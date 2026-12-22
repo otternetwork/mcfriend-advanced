@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.home.HomeMemory;
@@ -15,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.AABB;
@@ -125,9 +127,12 @@ public final class LeadHome implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        // Новый приказ — с нуля. После перерыва (бой, «застрял — выбирается») выход копаем дальше:
+        // иначе небо над своей же ямой сошло бы за выход, и Боря ушёл бы к дому без игрока
+        boolean fresh = who.firstTimeGuidingHome();
         this.trip = -1;
         this.wait2 = false;
-        this.diggingExit = false;
+        this.diggingExit = !fresh && this.diggingExit;
         this.stationaryTicks = 0;
         this.distantTicks = 0;
         this.progressTicks = 0;
@@ -137,7 +142,8 @@ public final class LeadHome implements Task {
         this.passedCrumbs.clear();
         this.resetStairs();
         this.walkerUpTries = 0;
-        this.wasUnderground = !WalkerEntity.choice(who.level(), who.blockPosition());
+        this.wasUnderground = this.underGround(who.level(), who);
+        this.diggingExit = this.diggingExit && this.wasUnderground;
 
         if (who.level() instanceof ServerLevel world3) {
             ServerPlayer player = this.player(who, world3);
@@ -146,7 +152,7 @@ public final class LeadHome implements Task {
             }
         }
 
-        if (who.firstTimeGuidingHome()) {
+        if (fresh) {
             String[] remarks = this.wasUnderground ? START_BELOW : START_ABOVE;
             who.bubble().say2(remarks[who.getRandom().nextInt(remarks.length)]);
         }
@@ -197,7 +203,7 @@ public final class LeadHome implements Task {
             this.distantTicks = 0;
         }
 
-        boolean underGround = !WalkerEntity.choice(world3, who.blockPosition());
+        boolean underGround = this.underGround(world3, who);
 
         // Если были под землёй и выбрались на поверхность!
         if (this.wasUnderground && !underGround) {
@@ -346,7 +352,7 @@ public final class LeadHome implements Task {
             return;
         }
 
-        boolean underGround = !WalkerEntity.choice(world3, who.blockPosition());
+        boolean underGround = this.underGround(world3, who);
         if (underGround) {
             if (this.diggingExit) {
                 // Лестницу копает digExit() каждый тик; после ожидания игрока продолжаем ту же ступень
@@ -388,6 +394,14 @@ public final class LeadHome implements Task {
         who.building3(true);
         who.sendTo(homePoint(world3, home));
         this.trip = who.trip();
+    }
+
+    // Небо над головой — ещё не выход: из ямы глубже одной ступени под землёй (верх своей же лестницы,
+    // колодец 1x1) игрок без своих блоков не вылезет. Поэтому прокопанную лестницу ведём до уровня земли.
+    private boolean underGround(Level level, BoryaEntity who) {
+        BlockPos feet = who.blockPosition();
+        return !WalkerEntity.choice(level, feet)
+            || this.diggingExit && level instanceof ServerLevel world3 && Where.lowerTerrain(world3, feet) > 1;
     }
 
     // Выход наверх для игрока: прямая лестница в камне, ступень на 1 бл выше и на 1 бл вбок.
@@ -733,7 +747,6 @@ public final class LeadHome implements Task {
         who.onFoot(false);
         this.trip = -1;
         this.wait2 = false;
-        this.diggingExit = false;
         this.currentCrumb = null;
     }
 
