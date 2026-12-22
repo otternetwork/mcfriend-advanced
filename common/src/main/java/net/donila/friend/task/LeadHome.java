@@ -569,6 +569,11 @@ public final class LeadHome implements Task {
             if (!Route.empty(world3, floor2, underFeet)) {
                 return "под ступенью не пол";
             }
+            // Под пустым полом снова пусто — это проход (хотя бы своя лестница позади), блок в нём запер бы игрока
+            BlockPos under = floor2.below();
+            if (Route.empty(world3, under, world3.getBlockState(under))) {
+                return "под ступенью проход, не закладываю";
+            }
             if (Burrow.block(who) <= 0) {
                 return "под ступень нечего подложить";
             }
