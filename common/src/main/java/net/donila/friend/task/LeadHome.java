@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
@@ -460,6 +461,12 @@ public final class LeadHome implements Task {
                 Burrow.diggingOut(who, world3, cell, this);
                 return;
             }
+        }
+
+        // Песок или гравий сверху ещё сыплется в ступень: ждём, пока ляжет, и докапываем — иначе засыплет на шаге
+        if (!world3.getEntitiesOfClass(FallingBlockEntity.class, new AABB(track).inflate(1.0, 6.0, 1.0)).isEmpty()) {
+            this.standStill(who);
+            return;
         }
 
         BlockPos floor2 = track.below();
