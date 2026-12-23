@@ -360,8 +360,9 @@ public final class Boom implements Task {
             this.jumpOff(who, where);
         }
 
+        // Вздрагивает (flinch выше) и молча, и с репликой: в журнал - в обоих случаях (по нему считает дневник DiaryBook).
+        who.diary().write(now2, "вздрогнул", Lines.BLAST.equals(kind) ? "от взрыва" : "от молнии", "", 1, this.name(), this.whySo);
         if (phrase == null) {
-            who.diary().write(now2, "вздрогнул", Lines.BLAST.equals(kind) ? "от взрыва" : "от молнии", "", 1, this.name(), this.whySo);
             who.eyes().look2(where, false);
             this.move2 = wait ? Boom.Move.CREEPER_DASHED : Boom.Move.HOLD_OUT;
             this.wait2 = wait ? 60 : 30;

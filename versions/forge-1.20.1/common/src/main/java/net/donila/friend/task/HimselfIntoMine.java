@@ -2349,6 +2349,7 @@ public final class HimselfIntoMine implements Task {
                 int howMany = e.getValue() - was.getOrDefault(e.getKey(), 0);
                 if (howMany > 0) {
                     who.pickaxe().mines(e.getKey(), howMany);
+                    who.diaryBook().mined(e.getKey(), howMany);
                 }
             }
 

@@ -121,6 +121,7 @@ public class McFriend {
             net.donila.friend.drop.WaitedDrops.register();
             net.donila.friend.task.ToolKind.register();
             net.donila.friend.task.Jewellery.register();
+            net.donila.friend.diary.DiaryBook.register();
             net.donila.friend.talk.Spectator.register();
             optionalModules.run();
         });
@@ -217,6 +218,7 @@ public class McFriend {
         Platform.get().events().serverTickStart(TickMeter::begin);
         TalkCommand.register();
         Fight.register();
+        net.donila.friend.diary.DiaryBook.registerEvents();
         WorldSkills.register();
         Appearance.register();
         Departure.register();
