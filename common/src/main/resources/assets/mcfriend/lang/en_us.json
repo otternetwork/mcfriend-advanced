@@ -110,6 +110,8 @@
   "mcfriend.settings.glow": "Glow Colors",
   "mcfriend.settings.journeymap": "Borya's Home on JourneyMap",
   "mcfriend.settings.journeymap.hint": "Marks Borya's home on the JourneyMap fullscreen map and minimap. Your saved waypoints are not changed.",
+  "mcfriend.settings.lowgraphics": "Light graphics",
+  "mcfriend.settings.lowgraphics.hint": "For weak computers: no background blur in the skill, mine and fight screens, and Borya's window (H) shows his figure instead of the live picture of the world.",
   "mcfriend.journeymap.home": "Borya's home",
   "mcfriend.exposure.caption.plain": "With %s",
   "mcfriend.exposure.caption.home": "With %s by the house",

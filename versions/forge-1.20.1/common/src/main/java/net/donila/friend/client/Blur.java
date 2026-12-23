@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  * The chain is built once and re-sized together with the window.
  *
  * <p>If the chain cannot be built at all, the blur is simply skipped: a missing cosmetic must
- * never take a screen down.
+ * never take a screen down. With {@link LowGraphics} on it is skipped the same way.
  */
 public final class Blur {
 
@@ -32,7 +32,7 @@ public final class Blur {
     public static void applied(float partialValues) {
         Minecraft game = Minecraft.getInstance();
         RenderTarget goals2 = game.getMainRenderTarget();
-        if (didNotWork || goals2 == null) {
+        if (didNotWork || goals2 == null || LowGraphics.on()) {
             return;
         }
 

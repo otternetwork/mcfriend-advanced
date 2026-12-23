@@ -100,6 +100,8 @@
   "mcfriend.settings.glow": "发光颜色",
   "mcfriend.settings.journeymap": "在JourneyMap上显示鲍里亚的家",
   "mcfriend.settings.journeymap.hint": "在JourneyMap的全屏地图和小地图上标出鲍里亚的家。已保存的路径点不会改变。",
+  "mcfriend.settings.lowgraphics": "轻量画面",
+  "mcfriend.settings.lowgraphics.hint": "适合配置较低的电脑：技能、挖矿和战斗界面不模糊背景，鲍里亚窗口（H）显示他的身形，而不是实时的世界画面。",
   "mcfriend.journeymap.home": "鲍里亚的家",
   "mcfriend.exposure.caption.plain": "和%s在一起",
   "mcfriend.exposure.caption.home": "和%s在屋旁",

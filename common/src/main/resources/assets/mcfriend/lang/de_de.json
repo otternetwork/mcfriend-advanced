@@ -100,6 +100,8 @@
   "mcfriend.settings.glow": "Leuchtfarben",
   "mcfriend.settings.journeymap": "Borjas Zuhause auf JourneyMap",
   "mcfriend.settings.journeymap.hint": "Markiert Borjas Zuhause auf der Vollbildkarte und der Minikarte von JourneyMap. Deine gespeicherten Wegpunkte bleiben unverändert.",
+  "mcfriend.settings.lowgraphics": "Leichte Grafik",
+  "mcfriend.settings.lowgraphics.hint": "Für schwache Computer: keine Hintergrundunschärfe in den Fenstern für Fähigkeiten, Mine und Kampf, und Borjas Fenster (H) zeigt seine Figur statt des lebendigen Bildes der Welt.",
   "mcfriend.journeymap.home": "Borjas Zuhause",
   "mcfriend.exposure.caption.plain": "Mit %s",
   "mcfriend.exposure.caption.home": "Mit %s am Haus",
