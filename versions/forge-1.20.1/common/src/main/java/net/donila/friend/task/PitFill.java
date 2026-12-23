@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.home.Landscape;
+import net.donila.friend.home.Placed;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -28,7 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -39,8 +40,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
- * Колесо «Засыпь эту яму» (навык «Строительство»): игрок смотрит на яму, Боря засыпает её снизу вверх землёй и
- * булыжником из мешка, а если не хватает - из сундуков дома. Верхний слой - земля, если её хватает.
+ * Колесо «Засыпь эту яму» (навык «Строительство»): игрок смотрит на яму, Боря засыпает её снизу вверх землёй из
+ * мешка, а если не хватает - из сундуков дома.
+ *
+ * <p>Каждый засыпанный блок отмечается в {@link Placed}, как земля, насыпанная игроком: его не копают ни сбор земли
+ * ({@code Blocks}/{@code BlockStock}), ни добыча камня ({@code DigsStone}), ни прокладка пути ({@code Route}). Отдельной
+ * отметки «поставил Боря» в коде нет (столбы и ступеньки он помнит сам и сам разбирает). Поэтому только земля, без
+ * булыжника: земля - {@link Landscape}, и для угадывания дома ({@code HomeGuess}, {@code Presence}, {@code HomeEvents})
+ * отмеченная земля не постройка, а отмеченный булыжник стал бы «стеной» дома.
  *
  * <p>Яма - замкнутая выемка в земле или камне: заливка воздуха от дна поднимается слой за слоем, пока не выйдет за
  * края ямы; последний замкнутый слой - уровень краёв. Не берётся: не замкнутое (ровная земля, слишком широкая выемка,
@@ -66,10 +73,9 @@ public final class PitFill implements Task {
     private static final ResourceLocation TOO_DEEP = Lines.PIT_TOO_DEEP;
     private static final ResourceLocation NEED = Lines.PIT_NEED_BLOCKS;
     private static final ResourceLocation DONE = Lines.PIT_DONE;
-    private static final Predicate<ItemStack> MATERIAL = stack -> stack.is(Items.DIRT) || stack.is(Items.COBBLESTONE);
+    private static final Predicate<ItemStack> MATERIAL = stack -> stack.is(Items.DIRT);
 
     private List<BlockPos> cells;
-    private Set<BlockPos> top;
     private ServerLevel level;
     private long askedAt;
     private int placed;
@@ -137,7 +143,6 @@ public final class PitFill implements Task {
             return true;
         }
         job.cells = survey.cells();
-        job.top = survey.top();
         job.level = player.serverLevel();
         job.askedAt = job.level.getGameTime();
         job.placed = 0;
@@ -181,9 +186,9 @@ public final class PitFill implements Task {
 
     // --- Осмотр ямы ---
 
-    private record Survey(List<BlockPos> cells, Set<BlockPos> top, ResourceLocation refusal) {
+    private record Survey(List<BlockPos> cells, ResourceLocation refusal) {
         static Survey refused(ResourceLocation why) {
-            return new Survey(List.of(), Set.of(), why);
+            return new Survey(List.of(), why);
         }
     }
 
@@ -254,13 +259,7 @@ public final class PitFill implements Task {
     private static Survey planned(Set<BlockPos> air) {
         List<BlockPos> order = new ArrayList<>(air);
         order.sort(Comparator.comparingInt(BlockPos::getY));
-        Set<BlockPos> top = new HashSet<>();
-        for (BlockPos pos : air) {
-            if (!air.contains(pos.above())) {
-                top.add(pos);
-            }
-        }
-        return new Survey(List.copyOf(order), Set.copyOf(top), null);
+        return new Survey(List.copyOf(order), null);
     }
 
     private static boolean solid(ServerLevel level, BlockPos pos, BlockState state) {
@@ -320,7 +319,7 @@ public final class PitFill implements Task {
 
         if (this.atChest) {
             ToTheChest.Result result = this.toChest.tick(this.level, who,
-                box -> HouseholdChests.takeFromBoxN(who, box, MATERIAL, this.remaining() - count(who)));
+                box -> fromChest(box, who.bag(), this.remaining() - count(who)));
             if (result == ToTheChest.Result.GO) {
                 return;
             }
@@ -344,8 +343,7 @@ public final class PitFill implements Task {
             return;
         }
 
-        Item item = this.material(who, cell, true);
-        if (item == null) {
+        if (count(who) == 0) {
             BlockPos chest = this.chestTrips < CHEST_TRIPS && !this.noChest ? HouseholdChests.foundChest(who, this.level, MATERIAL) : null;
             if (chest != null) {
                 this.chestTrips++;
@@ -353,11 +351,7 @@ public final class PitFill implements Task {
                 this.toChest.began2(who, chest);
                 return;
             }
-            // В сундуки больше не за чем: земля, отложенная на верх, идёт и вниз.
-            item = this.material(who, cell, false);
-        }
-        if (item == null) {
-            McFriend.LOGGER.info("Боря: засыпка ямы — кончились земля и булыжник ({} из {})", this.placed, this.cells.size());
+            McFriend.LOGGER.info("Боря: засыпка ямы — кончилась земля ({} из {})", this.placed, this.cells.size());
             say(who, NEED);
             this.clear();
             return;
@@ -382,7 +376,7 @@ public final class PitFill implements Task {
             }
             return;
         }
-        if (this.place(who, cell, item)) {
+        if (this.place(who, cell)) {
             this.nextPlacement = now + PLACE_PAUSE;
         }
     }
@@ -397,8 +391,7 @@ public final class PitFill implements Task {
             return;
         }
         this.jumpedOver = null;
-        Item item = this.material(who, cell, false);
-        if (item != null && this.level.getBlockState(cell).isAir() && this.place(who, cell, item) && !higher) {
+        if (this.level.getBlockState(cell).isAir() && this.place(who, cell) && !higher) {
             who.moveTo(cell.getX() + 0.5, cell.getY() + 1.0, cell.getZ() + 0.5, who.getYRot(), who.getXRot());
         }
         this.nextPlacement = now + PLACE_PAUSE;
@@ -439,37 +432,17 @@ public final class PitFill implements Task {
         return best != null ? best : underBorya;
     }
 
-    /** Наверх - земля, а если её нет, булыжник; внизу сначала булыжник, а землю ({@code saveDirt}) бережём для верха. */
-    private Item material(BoryaEntity who, BlockPos cell, boolean saveDirt) {
-        int dirt = HouseholdChests.howManyInSack(who, stack -> stack.is(Items.DIRT));
-        int stone = HouseholdChests.howManyInSack(who, stack -> stack.is(Items.COBBLESTONE));
-        if (this.top.contains(cell)) {
-            return dirt > 0 ? Items.DIRT : (stone > 0 ? Items.COBBLESTONE : null);
-        }
-        if (stone > 0) {
-            return Items.COBBLESTONE;
-        }
-        int topLeft = 0;
-        if (saveDirt) {
-            for (BlockPos pos : this.top) {
-                if (this.level.getBlockState(pos).isAir()) {
-                    topLeft++;
-                }
-            }
-        }
-        return dirt > topLeft ? Items.DIRT : null;
-    }
-
-    private boolean place(BoryaEntity who, BlockPos cell, Item item) {
-        Block block = item == Items.DIRT ? Blocks.DIRT : Blocks.COBBLESTONE;
-        if (!take(who, item)) {
+    private boolean place(BoryaEntity who, BlockPos cell) {
+        if (!take(who, Items.DIRT)) {
             return false;
         }
-        BlockState state = block.defaultBlockState();
+        BlockState state = Blocks.DIRT.defaultBlockState();
         if (!this.level.setBlockAndUpdate(cell, state)) {
-            HouseholdChests.placedThing(who, new ItemStack(item));
+            HouseholdChests.placedThing(who, new ItemStack(Items.DIRT));
             return false;
         }
+        // Как земля, насыпанная игроком: копать её снова нельзя, постройкой она не считается (см. описание класса).
+        Placed.of(this.level).noteDown(cell);
         this.level.playSound(null, cell, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
         who.swing(InteractionHand.MAIN_HAND);
         this.placed++;
@@ -477,10 +450,12 @@ public final class PitFill implements Task {
         return true;
     }
 
-    /** Один блок из любого места мешка, включая ячейки для блоков. */
+    // Только обычные ячейки мешка: запас в ячейках для блоков (BoryaSack.BLOCK) - его столбы и выход из ям, его не
+    // тратим. Иначе он засыпал бы яму из запаса, а потом копал бы землю на новый запас.
+
     private static boolean take(BoryaEntity who, Item item) {
         Container bag = who.bag();
-        for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+        for (int slot = 0; slot < HouseholdChests.SLOT_SACK && slot < bag.getContainerSize(); slot++) {
             ItemStack stack = bag.getItem(slot);
             if (!stack.isEmpty() && stack.is(item)) {
                 stack.shrink(1);
@@ -493,7 +468,57 @@ public final class PitFill implements Task {
     }
 
     private static int count(BoryaEntity who) {
-        return HouseholdChests.howManyInSack(who, MATERIAL);
+        Container bag = who.bag();
+        int count = 0;
+        for (int slot = 0; slot < HouseholdChests.SLOT_SACK && slot < bag.getContainerSize(); slot++) {
+            ItemStack stack = bag.getItem(slot);
+            if (!stack.isEmpty() && MATERIAL.test(stack)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    /**
+     * Земля из сундука - только в обычные ячейки мешка ({@code Box.move} положил бы её и в запас блоков). Сколько
+     * влезет, считается до переноса; из сундука уходит ровно то, что легло в мешок.
+     */
+    private static void fromChest(Container box, Container bag, int max) {
+        int wanted = max;
+        for (int from = 0; from < box.getContainerSize() && wanted > 0; from++) {
+            ItemStack source = box.getItem(from);
+            if (source.isEmpty() || !MATERIAL.test(source)) {
+                continue;
+            }
+            for (int into = 0; into < HouseholdChests.SLOT_SACK && into < bag.getContainerSize() && wanted > 0 && !source.isEmpty(); into++) {
+                ItemStack there = bag.getItem(into);
+                int room;
+                if (there.isEmpty()) {
+                    room = bag.canPlaceItem(into, source.copyWithCount(1)) ? Math.min(source.getMaxStackSize(), bag.getMaxStackSize()) : 0;
+                } else if (ItemStack.isSameItemSameTags(there, source)) {
+                    room = Math.min(there.getMaxStackSize(), bag.getMaxStackSize()) - there.getCount();
+                } else {
+                    room = 0;
+                }
+                int moved = Math.min(Math.min(room, wanted), source.getCount());
+                if (moved <= 0) {
+                    continue;
+                }
+                if (there.isEmpty()) {
+                    bag.setItem(into, source.copyWithCount(moved));
+                } else {
+                    there.grow(moved);
+                    bag.setItem(into, there);
+                }
+                source.shrink(moved);
+                wanted -= moved;
+            }
+            box.setItem(from, source.isEmpty() ? ItemStack.EMPTY : source);
+        }
+        if (wanted < max) {
+            box.setChanged();
+            bag.setChanged();
+        }
     }
 
     private int remaining() {
@@ -523,7 +548,6 @@ public final class PitFill implements Task {
 
     private void clear() {
         this.cells = null;
-        this.top = null;
         this.jumpedOver = null;
     }
 }
