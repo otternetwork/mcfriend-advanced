@@ -30,6 +30,7 @@ import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Foe;
+import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
 import net.donila.friend.task.LeadHome;
@@ -358,6 +359,7 @@ public final class Wheel {
         }
 
         firewood(borya, answer, wait);
+        MineOrderTask.wheel(player, borya, answer, wait);
         RecoveryModule.answers(player, borya, answer);
         return answer;
     }
@@ -833,6 +835,7 @@ public final class Wheel {
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
+            if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {
