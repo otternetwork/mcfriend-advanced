@@ -55,6 +55,10 @@ public final class HomeRepair implements Task {
     static final long RETRY_DELAY = 20 * 30L;
     static final long CHEST_SEARCH_PERIOD = 20L;
     static final long NO_CHEST_DELAY = 20 * 10L;
+    static final long CELL_RETRY = 40L;
+    static final int CELL_TRIES = 8;
+    /** Lower cells first, so a block resting on another one is placed after its support. */
+    private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
     private final TowardTheChest walk = new TowardTheChest(16.0);
     private final Map<Item, Long> noChestUntil = new HashMap<>();
     private final Map<Long, CompoundTag> snapshot = new LinkedHashMap<>();
@@ -326,13 +330,14 @@ public final class HomeRepair implements Task {
             fetch(who, world, now);
             return;
         }
-        Cell next = pick(world, structure);
+        Cell next = pick(world, structure, now);
         boolean craterPass = false;
         if (next == null) {
-            next = pick(world, crater);
+            next = pick(world, crater, now);
             craterPass = next != null;
         }
         if (next == null) {
+            if (waiting(structure, now) || waiting(crater, now)) return;
             if (needsChest(who, world)) return;
             reportMissing(player, now);
             return;
@@ -344,7 +349,11 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        if (now < nextPlacement || !world.getEntities(who, new AABB(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) return;
+        if (now < nextPlacement) return;
+        if (!world.getEntities(who, new AABB(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
+            next.waitUntil = now + CELL_RETRY;
+            return;
+        }
         place(who, world, player, next, craterPass);
     }
 
@@ -376,8 +385,7 @@ public final class HomeRepair implements Task {
         for (Map.Entry<Long, CompoundTag> entry : snapshot.entrySet()) {
             BlockPos pos = BlockPos.of(entry.getKey());
             if (!insideZone(world, home, pos, player)) continue;
-            BlockState now = world.getBlockState(pos);
-            if (!now.isAir() && !now.canBeReplaced()) continue;
+            if (!world.getBlockState(pos).isAir()) continue;
             BlockState saved = readState(world, entry.getValue());
             Block block = saved.getBlock();
             if (block == null || block == Blocks.AIR) continue;
@@ -386,6 +394,8 @@ public final class HomeRepair implements Task {
             else structure.add(cell);
             include(pos);
         }
+        crater.sort(BOTTOM_UP);
+        structure.sort(BOTTOM_UP);
         return remaining() > 0;
     }
 
@@ -394,23 +404,18 @@ public final class HomeRepair implements Task {
         pruneList(world, structure);
     }
 
+    /** A cell that is no longer air (a player's block, water, snow, fire) is left as it is. */
     private void pruneList(ServerLevel world, List<Cell> cells) {
         for (Cell cell : cells) {
-            if (cell.done) continue;
-            if (!world.isLoaded(cell.pos) || !inBounds(cell.pos)) {
-                cell.done = true;
-                continue;
-            }
-            BlockState now = world.getBlockState(cell.pos);
-            if (!now.isAir() && !now.canBeReplaced()) cell.done = true;
+            if (cell.done || !world.isLoaded(cell.pos)) continue;
+            if (!inBounds(cell.pos) || !world.getBlockState(cell.pos).isAir()) cell.done = true;
         }
     }
 
-    private Cell pick(ServerLevel world, List<Cell> cells) {
+    private Cell pick(ServerLevel world, List<Cell> cells, long now) {
         for (Cell cell : cells) {
-            if (cell.done || cell.skip) continue;
-            BlockState now = world.getBlockState(cell.pos);
-            if (!now.isAir() && !now.canBeReplaced()) {
+            if (cell.done || cell.skip || cell.waitUntil > now || !world.isLoaded(cell.pos)) continue;
+            if (!world.getBlockState(cell.pos).isAir()) {
                 cell.done = true;
                 continue;
             }
@@ -420,14 +425,24 @@ public final class HomeRepair implements Task {
         return null;
     }
 
+    private static boolean waiting(List<Cell> cells, long now) {
+        for (Cell cell : cells) if (!cell.done && cell.waitUntil > now) return true;
+        return false;
+    }
+
+    /** Someone stands in the cell or its block can't stand yet: try other cells first, give up after a few tries. */
+    private static void retryLater(Cell cell, long now) {
+        cell.waitUntil = now + CELL_RETRY;
+        if (++cell.failures >= CELL_TRIES) cell.done = true;
+    }
+
     private void place(BoryaEntity who, ServerLevel world, Player player, Cell cell, boolean craterPass) {
         HomeMemory.Home home = who.home().home();
         if (home == null || !insideZone(world, home, cell.pos, player) || !inBounds(cell.pos)) {
             cell.done = true;
             return;
         }
-        BlockState current = world.getBlockState(cell.pos);
-        if (!current.isAir() && !current.canBeReplaced()) {
+        if (!world.getBlockState(cell.pos).isAir()) {
             cell.done = true;
             return;
         }
@@ -443,8 +458,9 @@ public final class HomeRepair implements Task {
             if (!needsChest(who, world)) cell.skip = true;
             return;
         }
-        if (state.isAir() || !world.setBlockAndUpdate(cell.pos, state)) {
-            cell.skip = true;
+        long now = world.getGameTime();
+        if (!state.canSurvive(world, cell.pos) || !world.setBlockAndUpdate(cell.pos, state)) {
+            retryLater(cell, now);
             return;
         }
         who.bag().removeItem(slot, 1);
@@ -751,6 +767,8 @@ public final class HomeRepair implements Task {
         final CompoundTag state;
         boolean done;
         boolean skip;
+        long waitUntil;
+        int failures;
 
         Cell(BlockPos pos, CompoundTag state) {
             this.pos = pos;
