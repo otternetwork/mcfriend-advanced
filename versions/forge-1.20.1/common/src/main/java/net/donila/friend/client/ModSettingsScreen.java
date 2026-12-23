@@ -169,7 +169,8 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initAppearance() {
-        place(3 * row, true);
+        boolean journeyMap = JourneyMapHome.available();
+        place((journeyMap ? 4 : 3) * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -184,6 +185,12 @@ public final class ModSettingsScreen extends Screen {
         addPress(Component.translatable("mcfriend.settings.glow"), button -> {
             if (this.minecraft != null) this.minecraft.setScreen(new GlowConfigScreen(this));
         }, x, y, w);
+        y += row;
+        // This computer's own switch, so it is on the page that is shown on someone else's server too.
+        if (journeyMap) {
+            toggle(x, y, w, "mcfriend.settings.journeymap", "mcfriend.settings.journeymap.hint",
+                JourneyMapHome::enabled, JourneyMapHome::toggle);
+        }
         nav(true, onboarding, false);
     }
 

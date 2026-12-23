@@ -98,6 +98,7 @@ public class McFriendClient {
             CraftingTableShow.class, (payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
         );
         Platform.get().network().onClient(HomeZones.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        JourneyMapHome.register();
         GlowSettings.load();
         Platform.get().network().onClient(TrackPayload.class, (payload, context) -> context.client().execute(() -> {
             switch (payload.action()) {

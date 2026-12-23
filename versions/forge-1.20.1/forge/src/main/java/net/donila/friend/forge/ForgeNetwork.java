@@ -42,8 +42,9 @@ public final class ForgeNetwork implements Network {
      * without their id. Bump it on any change to a message's format or to the message list
      * (added, removed or reordered declarations), otherwise mixed versions misread each other.
      * "2": home skill state got a short mask and the building points byte.
+     * "3": new message home_on_map (Borya's home for the JourneyMap marker).
      */
-    private static final String PROTOCOL_VERSION = "2";
+    private static final String PROTOCOL_VERSION = "3";
 
     /**
      * Version check for the channel.
