@@ -57,11 +57,22 @@ public final class OreForYou implements Task {
         this.with = who.tickCount;
         this.parcel.reset();
         this.trip = -1;
-        this.ended = this.you == null || who.pickaxe().own2(who).isEmpty();
+        this.ended = this.you == null || gives(who).isEmpty();
         who.pickaxe().oreYouDatIn = -1L;
         if (!this.ended) {
-            McFriend.LOGGER.info("Боря: «Отдай мне руду» — несу тебе свою руду: {}", who.pickaxe().own2(who));
+            McFriend.LOGGER.info("Боря: «Отдай мне руду» — несу тебе свою руду: {}", gives(who));
         }
+    }
+
+    // Руда похода без находок: находки (MiningFinds) идут в сундук дома (OreIntoChest), так и сказано в итоге похода
+    // (JobReport.trip).
+    private static Map<Item, Integer> gives(BoryaEntity who) {
+        Map<Item, Integer> ore = new LinkedHashMap<>(who.pickaxe().own2(who));
+        for (Item find : MiningFinds.ITEMS) {
+            ore.remove(find);
+        }
+
+        return ore;
     }
 
     @Override
@@ -91,7 +102,7 @@ public final class OreForYou implements Task {
     private void threw2(BoryaEntity who) {
         Pickaxe toward = who.pickaxe();
         int threw = 0;
-        Map<Item, Integer> GIVES = new LinkedHashMap<>(toward.own2(who));
+        Map<Item, Integer> GIVES = gives(who);
         int oneself = IronThings.leftBehindOneself(who, GIVES);
 
         for (Entry<Item, Integer> e : GIVES.entrySet()) {
