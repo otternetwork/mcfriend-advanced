@@ -28,7 +28,8 @@
 		"ItemAgeAccess",
 		"ServerLevelToWindow",
 		"SpawnNearBorya",
-		"DespawnNearBorya"
+		"DespawnNearBorya",
+		"ExplosionHomeRepair"
 	],
 	"injectors": {
 		"defaultRequire": 1
