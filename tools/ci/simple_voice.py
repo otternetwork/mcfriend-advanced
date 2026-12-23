@@ -33,8 +33,9 @@ def main():
     with running(directory, command, "simple-voice-active") as server:
         server.await_log("Borya Simple Voice Chat adapter ready", 25)
 
-    if loader in ("fabric", "neoforge") and minecraft == "1.21.1":
-        install_mod(directory, "plasmo-voice", f"{args.target}-2.2.1", loader, minecraft)
+    plasmo = {"fabric-1.21.1": "2.2.1", "neoforge-1.21.1": "2.2.1", "forge-1.20.1": "2.1.17"}.get(args.target)
+    if plasmo is not None:
+        install_mod(directory, "plasmo-voice", f"{args.target}-{plasmo}", loader, minecraft)
         with running(directory, command, "both-voice-mods") as server:
             server.await_log("Borya Simple Voice Chat adapter ready", 25)
             server.await_log("Borya Plasmo Voice adapter ready", 25)
