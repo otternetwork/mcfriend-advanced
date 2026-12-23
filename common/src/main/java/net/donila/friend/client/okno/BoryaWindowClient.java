@@ -40,6 +40,7 @@ public final class BoryaWindowClient {
     public static void register() {
         Platform.get().client().registerMenuScreen(BoryaWindow.TYPE, BoryaWindowScreen::new);
         key = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.borya_window", Type.KEYSYM, 72, "category.mcfriend"));
+        EntityCullingWhitelist.register();
         Platform.get().client().tickEnd(client -> {
             boolean was = heldDownWas;
             heldDownWas = heldDown(client);

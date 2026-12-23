@@ -150,6 +150,15 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private boolean onDoll;
     /** Столько тиков подряд живой Боря должен тикать, чтобы окно вернулось к нему со снимка. */
     private static final int LIVE_STEADY_TICKS = 20;
+    /** Живой Боря, его тик и углы головы и тела (текущие и старые), какими окно видело их после прошлого тика (см. {@link #oldTurns}). */
+    private int turnsWhose = -1;
+    private int turnsTick;
+    private float lastHead;
+    private float lastBody;
+    private float lastHeadO;
+    private float lastBodyO;
+    /** Запасная защита от урезанного тика уже писала в лог в этой сессии. */
+    private static boolean shortenedLogged;
 
     static void figure(BoryaWindowFigure f) {
         Minecraft game = Minecraft.getInstance();
@@ -793,6 +802,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         int whose = with != null ? with.borya() : (copies != null ? dollWhose : -1);
         LivingEntity alive = whose >= 0 && this.minecraft.level != null && this.minecraft.level.getEntity(whose) instanceof LivingEntity emph ? emph : null;
         LivingEntity whomGen = alive != null && (copies == null || !this.onDoll) ? alive : copies;
+        if (alive != null) {
+            this.oldTurns(alive);
+        }
+
         if (this.inEdge()) {
             this.noise(
                 g,
@@ -828,6 +841,46 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             int feetPos = cy + Math.round(whomGen.getBbHeight() * scale / 2.0F);
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, cx, feetPos, scale, (float)(cx - mouseX), (float)(cy - mouseY), whomGen);
         }
+    }
+
+    /**
+     * Запасная защита от урезанного тика. Полный тик ({@code LivingEntity.baseTick}) переносит {@code yHeadRotO} и
+     * {@code yBodyRotO} из углов конца прошлого тика, поэтому в первом кадре после него старые углы всегда равны тем,
+     * что окно запомнило тиком раньше. Entity Culling с {@code tickCulling} тикает невидимую в мире сущность без
+     * {@code baseTick}: {@code tickCount} растёт, {@code aiStep} крутит {@code yHeadRot}, а старые углы стоят, и голова
+     * в окне каждый тик откатывается назад. Тогда окно само ставит старые углы, как это сделал бы полный тик. Если
+     * Боря в {@code tickCullWhitelists} ({@link EntityCullingWhitelist}), тик полный и здесь ничего не меняется.
+     */
+    private void oldTurns(LivingEntity alive) {
+        boolean same = alive.getId() == this.turnsWhose;
+        if (same && alive.tickCount == this.turnsTick) {
+            return;
+        }
+
+        // Старый угол «застрял»: он тот же, что окно видело тиком раньше, хотя полный тик взял бы его из угла конца
+        // прошлого тика. Одно лишь отличие от этого угла бывает и в ванили, когда пакет сервера ставит угол напрямую.
+        boolean headStale = alive.yHeadRotO == this.lastHeadO && alive.yHeadRotO != this.lastHead;
+        boolean bodyStale = alive.yBodyRotO == this.lastBodyO && alive.yBodyRotO != this.lastBody;
+        if (same && alive.tickCount == this.turnsTick + 1 && (headStale || bodyStale)) {
+            if (!shortenedLogged) {
+                shortenedLogged = true;
+                McFriend.LOGGER.info(
+                    "H window: shortened update detected (tick {}: yHeadRotO {} / yBodyRotO {} not refreshed from {} / {}),"
+                        + " restoring old head and body angles; Entity Culling tickCulling?",
+                    alive.tickCount, alive.yHeadRotO, alive.yBodyRotO, this.lastHead, this.lastBody
+                );
+            }
+
+            alive.yHeadRotO = this.lastHead;
+            alive.yBodyRotO = this.lastBody;
+        }
+
+        this.turnsWhose = alive.getId();
+        this.turnsTick = alive.tickCount;
+        this.lastHead = alive.yHeadRot;
+        this.lastBody = alive.yBodyRot;
+        this.lastHeadO = alive.yHeadRotO;
+        this.lastBodyO = alive.yBodyRotO;
     }
 
     /** Один раз упавшая картинка мира больше не пытается рисоваться — окно живёт дальше. */
