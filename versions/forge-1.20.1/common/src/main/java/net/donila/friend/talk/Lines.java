@@ -157,6 +157,13 @@ public final class Lines {
     // A player felled a whole tree at once next to him; a player's spell moved him (talk/Spectator).
     public static final ResourceLocation TREE_FELLED = McFriend.id("tree_felled");
     public static final ResourceLocation SPELL_MOVED = McFriend.id("spell_moved");
+    // Mining order from a sample block (task/MineOrderTask).
+    public static final ResourceLocation MINE_ORDER_START = McFriend.id("mine_order_start");
+    public static final ResourceLocation MINE_ORDER_DONE = McFriend.id("mine_order_done");
+    public static final ResourceLocation MINE_ORDER_NONE = McFriend.id("mine_order_none");
+    public static final ResourceLocation MINE_ORDER_NO_TOOL = McFriend.id("mine_order_no_tool");
+    public static final ResourceLocation MINE_ORDER_FULL = McFriend.id("mine_order_full");
+    public static final ResourceLocation MINE_ORDER_STOP = McFriend.id("mine_order_stop");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1228,7 +1235,13 @@ public final class Lines {
         TPA_ARRIVED,
         CALLED_OVER,
         TREE_FELLED,
-        SPELL_MOVED
+        SPELL_MOVED,
+        MINE_ORDER_START,
+        MINE_ORDER_DONE,
+        MINE_ORDER_NONE,
+        MINE_ORDER_NO_TOOL,
+        MINE_ORDER_FULL,
+        MINE_ORDER_STOP
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;
