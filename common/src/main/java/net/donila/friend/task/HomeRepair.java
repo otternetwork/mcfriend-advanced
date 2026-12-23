@@ -1,9 +1,13 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
@@ -11,6 +15,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +36,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.particles.ParticleTypes;
@@ -44,7 +53,10 @@ public final class HomeRepair implements Task {
     static final int CRATER_DEPTH = 4;
     static final long OFFER_DURATION = 20 * 20L;
     static final long RETRY_DELAY = 20 * 30L;
+    static final long CHEST_SEARCH_PERIOD = 20L;
+    static final long NO_CHEST_DELAY = 20 * 10L;
     private final TowardTheChest walk = new TowardTheChest(16.0);
+    private final Map<Item, Long> noChestUntil = new HashMap<>();
     private final Map<Long, CompoundTag> snapshot = new LinkedHashMap<>();
     private final List<Cell> crater = new ArrayList<>();
     private final List<Cell> structure = new ArrayList<>();
@@ -58,6 +70,7 @@ public final class HomeRepair implements Task {
     private long nextOffer;
     private long nextSnapshot;
     private long nextPlacement;
+    private long nextChestSearch;
     private long lastBlast = -1L;
     private int minX, minY, minZ, maxX, maxY, maxZ;
     private int spent;
@@ -277,6 +290,8 @@ public final class HomeRepair implements Task {
         long now = who.level().getGameTime();
         walk.anew(now);
         nextPlacement = now;
+        nextChestSearch = now;
+        noChestUntil.clear();
         chestTarget = null;
     }
 
@@ -434,26 +449,55 @@ public final class HomeRepair implements Task {
         if (remaining() == 0) finish(who, player);
     }
 
+    /** Looks for missing materials in the home's chests at most once a second; an item no chest had waits longer. */
     private boolean needsChest(BoryaEntity who, ServerLevel world) {
-        for (Cell cell : structure) {
-            if (needFetch(who, world, cell)) return true;
+        long now = world.getGameTime();
+        if (now < nextChestSearch) return false;
+        nextChestSearch = now + CHEST_SEARCH_PERIOD;
+        Set<Item> wanted = new HashSet<>();
+        collectMissing(who, structure, now, wanted);
+        collectMissing(who, crater, now, wanted);
+        if (wanted.isEmpty()) return false;
+        for (BlockPos pos : homeChests(who, world)) {
+            Container box = Box.at(world, pos);
+            if (box != null && Box.has(box, stack -> wanted.contains(stack.getItem()))) {
+                chestTarget = pos;
+                return true;
+            }
         }
-        for (Cell cell : crater) {
-            if (needFetch(who, world, cell)) return true;
-        }
+        for (Item item : wanted) noChestUntil.put(item, now + NO_CHEST_DELAY);
         return false;
     }
 
-    private boolean needFetch(BoryaEntity who, ServerLevel world, Cell cell) {
-        if (cell.done) return false;
-        Block block = blockOf(cell.state);
-        if (block == null) return false;
-        Item item = itemOf(block);
-        if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) return false;
-        BlockPos chest = HouseholdChests.foundChest(who, world, stack -> stack.is(item));
-        if (chest == null) return false;
-        chestTarget = chest;
-        return true;
+    private void collectMissing(BoryaEntity who, List<Cell> cells, long now, Set<Item> wanted) {
+        for (Cell cell : cells) {
+            if (cell.done) continue;
+            Item item = itemOf(blockOf(cell.state));
+            if (item == null || wanted.contains(item) || noChestUntil.getOrDefault(item, 0L) > now) continue;
+            if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) continue;
+            wanted.add(item);
+        }
+    }
+
+    /** Chests and barrels of the home, from the loaded chunks' block entities instead of a block-by-block scan. */
+    private static List<BlockPos> homeChests(BoryaEntity who, ServerLevel world) {
+        List<BlockPos> chests = new ArrayList<>();
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return chests;
+        int[] box = homeBox(home);
+        for (int chunkX = SectionPos.blockToSectionCoord(box[0]); chunkX <= SectionPos.blockToSectionCoord(box[3]); chunkX++) {
+            for (int chunkZ = SectionPos.blockToSectionCoord(box[2]); chunkZ <= SectionPos.blockToSectionCoord(box[5]); chunkZ++) {
+                LevelChunk chunk = world.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) continue;
+                for (BlockEntity entity : chunk.getBlockEntities().values()) {
+                    BlockPos pos = entity.getBlockPos();
+                    if ((entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)
+                        && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos)) chests.add(pos.immutable());
+                }
+            }
+        }
+        chests.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(who.position())));
+        return chests;
     }
 
     private void fetch(BoryaEntity who, ServerLevel world, long now) {
