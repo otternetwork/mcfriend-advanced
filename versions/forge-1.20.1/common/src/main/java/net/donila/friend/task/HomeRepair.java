@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -63,6 +64,7 @@ public final class HomeRepair implements Task {
     static final long NO_CHEST_DELAY = 20 * 10L;
     static final long CELL_RETRY = 40L;
     static final int CELL_TRIES = 8;
+    static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
     private final TowardTheChest walk = new TowardTheChest(16.0);
@@ -81,10 +83,12 @@ public final class HomeRepair implements Task {
     private long nextSnapshot;
     private long nextPlacement;
     private long nextChestSearch;
+    private long nextDropScan;
     private long lastBlast = -1L;
     private int minX, minY, minZ, maxX, maxY, maxZ;
     private int spent;
     private BlockPos chestTarget;
+    private ItemEntity dropTarget;
 
     public void offer(BoryaEntity who) {
         if (!(who.level() instanceof ServerLevel world)) return;
@@ -311,6 +315,8 @@ public final class HomeRepair implements Task {
         nextChestSearch = now;
         noChestUntil.clear();
         chestTarget = null;
+        dropTarget = null;
+        nextDropScan = now;
     }
 
     @Override
@@ -336,6 +342,7 @@ public final class HomeRepair implements Task {
             fetch(who, world, now);
             return;
         }
+        if (collectDrop(who, world, now)) return;
         Cell next = pick(world, structure, now);
         boolean craterPass = false;
         if (next == null) {
@@ -369,6 +376,7 @@ public final class HomeRepair implements Task {
     public void end(BoryaEntity who) {
         walk.stop(who);
         chestTarget = null;
+        dropTarget = null;
     }
 
     private void capture(ServerLevel world, HomeMemory.Home home) {
@@ -556,6 +564,44 @@ public final class HomeRepair implements Task {
             HouseholdChests.takeFromBoxN(who, box, stack -> needed(stack.getItem()), 16);
         }
         chestTarget = null;
+        walk.anew(now);
+    }
+
+    /** What the blast knocked out lies in the damaged area: he picks up the drops he can put back first. */
+    private boolean collectDrop(BoryaEntity who, ServerLevel world, long now) {
+        if (dropTarget == null || !dropTarget.isAlive()) {
+            dropTarget = null;
+            if (now < nextDropScan) return false;
+            nextDropScan = now + DROP_SCAN_PERIOD;
+            AABB area = new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
+            double nearest = Double.MAX_VALUE;
+            for (ItemEntity drop : world.getEntitiesOfClass(ItemEntity.class, area, this::wantedDrop)) {
+                double distance = who.distanceToSqr(drop);
+                if (distance < nearest) {
+                    nearest = distance;
+                    dropTarget = drop;
+                }
+            }
+            if (dropTarget == null) return false;
+            walk.anew(now);
+        }
+        if (!walk.alongWillReach(who, dropTarget.blockPosition(), 1.5)) {
+            if (walk.notLeftPlace(now)) giveUpDrop(now);
+            return true;
+        }
+        walk.stop(who);
+        if (!dropTarget.hasPickUpDelay() && !who.pull(dropTarget)) giveUpDrop(now);
+        else if (!dropTarget.isAlive()) dropTarget = null;
+        return true;
+    }
+
+    private boolean wantedDrop(ItemEntity drop) {
+        return drop.isAlive() && !(drop.getOwner() instanceof Player) && needed(drop.getItem().getItem());
+    }
+
+    private void giveUpDrop(long now) {
+        dropTarget = null;
+        nextDropScan = now + DROP_SCAN_PERIOD * 5;
         walk.anew(now);
     }
 
