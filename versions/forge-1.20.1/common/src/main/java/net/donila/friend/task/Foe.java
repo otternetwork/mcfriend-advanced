@@ -3460,8 +3460,9 @@ public final class Foe implements Task {
         return world3.getServer().getPlayerList().getPlayerCount() == 0;
     }
 
+    // Игрок «в шахте, не достать» — но не тот, кого Боря сам выводит из-под земли: тот идёт следом по его лестнице
     static Player player(BoryaEntity who, double far) {
-        return who.mine().youUnreachable()
+        return who.mine().youUnreachable() && !who.guidingHome()
             ? null
             : who.level().getNearestPlayer(who.getX(), who.getY(), who.getZ(), far, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
     }
