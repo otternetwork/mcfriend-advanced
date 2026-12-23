@@ -211,5 +211,6 @@
   "mcfriend.build.changed": "Боря больше не может выполнить это предложение.",
   "mcfriend.build.materials": "Боре нужно %s шт. — %s.",
   "mcfriend.bag.capacity": "Мешок Бори (%s ячеек)",
+  "config.jade.plugin_mcfriend.borya": "Боря: дело, сытость, настроение",
   "mcfriend.settings.integration.toughasnails": "Tough As Nails"
 }
