@@ -154,6 +154,9 @@ public final class Lines {
     // A player teleported to him; he was called over from afar (task/BoryaTeleport).
     public static final ResourceLocation TPA_ARRIVED = McFriend.id("tpa_arrived");
     public static final ResourceLocation CALLED_OVER = McFriend.id("come_called");
+    // A player felled a whole tree at once next to him; a player's spell moved him (talk/Spectator).
+    public static final ResourceLocation TREE_FELLED = McFriend.id("tree_felled");
+    public static final ResourceLocation SPELL_MOVED = McFriend.id("spell_moved");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1223,7 +1226,9 @@ public final class Lines {
         DREAM_YOU_NOT_FAR,
         DREAM_YOU_THERE,
         TPA_ARRIVED,
-        CALLED_OVER
+        CALLED_OVER,
+        TREE_FELLED,
+        SPELL_MOVED
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;
