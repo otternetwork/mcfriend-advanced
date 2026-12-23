@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,11 +23,24 @@ final class JobReport {
 
     // Поход в шахту: руда при нём (и находки), сколько минут, почему вернулся, куда руда.
     // givesTo - кому отдаёт в руки, null - не отдаёт; where - куда несёт, если не в руки.
+    // Находки (MiningFinds) в руки не отдаются (OreForYou), они идут в сундук дома (OreIntoChest), а без дома остаются
+    // у него: когда руда идёт не туда же, они - отдельным куском со своим «куда».
     static void trip(BoryaEntity who, ServerLevel world3, OwnMine.Expedition p, Player givesTo, String where) {
         Map<Item, Integer> ore = who.pickaxe().own2(who);
+        boolean findsToChest = who.home().home() != null;
+        Map<Item, Integer> finds = new LinkedHashMap<>();
+        if (givesTo != null || !findsToChest) {
+            for (Item find : MiningFinds.ITEMS) {
+                Integer howMany = ore.remove(find);
+                if (howMany != null) {
+                    finds.put(find, howMany);
+                }
+            }
+        }
+
         String whySo = whySoHome(p.throwName);
         // Поход без просившего - его собственный, о нём только лог
-        if (p.whose == null || ore.isEmpty() && whySo.isEmpty()) {
+        if (p.whose == null || ore.isEmpty() && finds.isEmpty() && whySo.isEmpty()) {
             return;
         }
 
@@ -35,7 +49,7 @@ final class JobReport {
         String givesToName = givesTo == null ? "" : givesTo.getName().getString();
         Notice.send(who, p.whose, Notice.Kind.MINE, reader -> {
             List<Component> parts = new ArrayList<>(Notice.things(ore));
-            if (parts.isEmpty()) {
+            if (parts.isEmpty() && finds.isEmpty()) {
                 parts.add(Notice.part(reader, "без руды"));
             }
 
@@ -45,9 +59,16 @@ final class JobReport {
             }
 
             if (givesToId != null) {
-                parts.add(reader.getUUID().equals(givesToId) ? Notice.part(reader, "отдаёт тебе") : Notice.part(reader, "отдаёт: %s", givesToName));
+                if (!ore.isEmpty()) {
+                    parts.add(reader.getUUID().equals(givesToId) ? Notice.part(reader, "отдаёт тебе") : Notice.part(reader, "отдаёт: %s", givesToName));
+                }
             } else if (!where.isEmpty()) {
                 parts.add(Notice.part(reader, where));
+            }
+
+            if (!finds.isEmpty()) {
+                parts.addAll(Notice.things(finds));
+                parts.add(Notice.part(reader, findsToChest ? "несёт в сундук" : "оставил себе"));
             }
 
             return parts;

@@ -689,6 +689,7 @@
   "отдаёт: %s": "hands it to %s",
   "носит с собой, отдаст при встрече": "carries it, will hand it over when you meet",
   "несёт в сундук": "takes it to the chest",
+  "оставил себе": "keeps it",
   "брёвна ×%s": "logs ×%s",
   "отдал в руки": "handed over",
   "положил в сундук": "put in the chest",
@@ -942,5 +943,8 @@
   "Засыпь эту яму": "Fill this pit",
   "Хватит засыпать": "Stop filling",
   "Посмотри на дно ямы": "Look at the bottom of the pit",
+  "Тут не закрытая яма": "This is not a closed pit",
+  "Яма слишком большая": "The pit is too big",
+  "Яма слишком глубокая": "The pit is too deep",
   "Выключено правило mobGriefing": "The mobGriefing rule is off"
 }

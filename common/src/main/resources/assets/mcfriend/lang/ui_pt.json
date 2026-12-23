@@ -684,6 +684,7 @@
   "отдаёт: %s": "entrega para %s",
   "носит с собой, отдаст при встрече": "leva consigo, entrega quando encontrar",
   "несёт в сундук": "leva para o baú",
+  "оставил себе": "fica com ele",
   "брёвна ×%s": "troncos ×%s",
   "отдал в руки": "entregou em mãos",
   "положил в сундук": "guardou no baú",
@@ -932,5 +933,8 @@
   "Засыпь эту яму": "Tapa este buraco",
   "Хватит засыпать": "Para de tapar",
   "Посмотри на дно ямы": "Olha para o fundo do buraco",
+  "Тут не закрытая яма": "Isto não é um buraco fechado",
+  "Яма слишком большая": "O buraco é grande demais",
+  "Яма слишком глубокая": "O buraco é fundo demais",
   "Выключено правило mobGriefing": "A regra mobGriefing está desligada"
 }
