@@ -280,3 +280,6 @@ The port and shared code are by norwenkenji and contributors; QoL improvements b
 further development by [Sollarix Software](https://github.com/Sollarix-Software); this fork, the Forge 1.20.1 port of
 Kenshelent's features and the fixes marked above by [otternetwork](https://github.com/otternetwork).
 Every contributor's work is preserved in the git history.
+
+The code added in this fork can be used anywhere, as long as the source of your work stays public and open to forks:
+see [`LICENSE-OTTER.md`](LICENSE-OTTER.md).
