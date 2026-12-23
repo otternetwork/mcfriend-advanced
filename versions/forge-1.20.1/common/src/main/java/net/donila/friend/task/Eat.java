@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -1099,8 +1100,7 @@ public final class Eat implements Task {
                     && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
-                        Container boxN = Box.at(world3, p);
-                        if (boxN != null && Box.has(boxN, Eat::maySelf)) {
+                        if (Storage.has(world3, p, Eat::maySelf)) {
                             best2 = p.immutable();
                             nearest = d;
                         }
@@ -1161,7 +1161,10 @@ public final class Eat implements Task {
 
     private void takeRides(BoryaEntity who, ServerLevel world3) {
         Container boxN = Storage.container(world3, this.chest);
-        if (boxN != null) {
+        SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
+        if (store != null) {
+            this.takeRides(who, world3, store);
+        } else if (boxN != null) {
             double exists = stock(who);
             List<Integer> place2 = new ArrayList<>();
 
@@ -1200,6 +1203,47 @@ public final class Eat implements Task {
             if (take == 0 && noRoom) {
                 this.noRoomForFood(who, world3);
             }
+        }
+    }
+
+    // То же из хранилища мода: по одной штуке через SlotStore.takeSlot (мод сам отдаёт и считает), сначала то, что
+    // сытнее меньше. Не взялось, и в мешке ей нет места - мешок полон.
+    private void takeRides(BoryaEntity who, ServerLevel world3, SlotStore store) {
+        double exists = stock(who);
+        List<Integer> place2 = new ArrayList<>();
+
+        for (int i = 0; i < store.size(); i++) {
+            if (maySelf(store.look(i))) {
+                place2.add(i);
+            }
+        }
+
+        place2.sort(Comparator.comparingDouble(ix -> Food.restores(store.look(ix))));
+        int take = 0;
+        boolean noRoom = false;
+
+        for (int i : place2) {
+            ItemStack food = store.look(i);
+            while (exists < 10.0 && maySelf(food)) {
+                if (store.takeSlot(i, 1, who.bag()) == 0) {
+                    noRoom = Box.room(who.bag(), food.copyWithCount(1)) == 0;
+                    break;
+                }
+
+                take++;
+                exists += Food.restores(food.copyWithCount(1));
+                food = store.look(i);
+            }
+
+            if (exists >= 10.0 || noRoom) {
+                break;
+            }
+        }
+
+        McFriend.LOGGER.info("Боря: голоден — взял из хранилища {} {} шт. еды, в кармане на {} сытости",
+            store.where().toShortString(), take, String.format(Locale.ROOT, "%.1f", stock(who)));
+        if (take == 0 && noRoom) {
+            this.noRoomForFood(who, world3);
         }
     }
 

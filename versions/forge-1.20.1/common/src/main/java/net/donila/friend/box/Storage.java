@@ -1,13 +1,21 @@
 package net.donila.friend.box;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
+import net.donila.friend.McFriend;
 import net.donila.friend.mixin.ContainerLockAccess;
+import net.donila.friend.module.FriendModules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -23,11 +31,20 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 // ванильная, дают сигнал), запертые (LockCode), шалкеровые ящики (игрок уносит их с собой, уложенными в дорогу),
 // шкатулка с вещами погибшего из Twilight Forest (её открывает только владелец). Меньше 27 слотов - воронки,
 // раздатчики, печи, сундук из земли на 1 слот: не склад.
-// Все виды здесь берутся через Container (container()). Хранилище другого рода (IItemHandler модов) добавляется
-// новым видом в Kind: container() для него вернёт null, а перенос пойдёт своим путём.
+// Эти виды берутся через Container (container()). Хранилище модов, которое не Container, а только Forge
+// IItemHandler (ящики Storage Drawers, хранилище Occultism, поставленный рюкзак), - вид HANDLER: container() для
+// него вернёт null, класть и брать - через handler() (SlotStore). Такое хранилище: блок из тега
+// mcfriend:item_storage или обработчик хотя бы на 27 слотов, как у Container; без мода, который даёт слоты, и при
+// storage.itemHandlers=false его нет. Сигнал (Box.trapped) для него не важен: ящики с улучшением «редстоун» дают
+// сигнал всегда, а открывать их Боре не надо.
 public final class Storage {
     public static final int SLOTS = 27;
+    public static final String ITEM_HANDLERS = "storage.itemHandlers";
     private static final String CASKET = "twilightforest:keepsake_casket";
+    private static final String AE2 = "ae2";
+    private static final TagKey<Block> ITEM_STORAGE = TagKey.create(Registries.BLOCK, McFriend.id("item_storage"));
+    private static final List<Refined> POLICIES = new CopyOnWriteArrayList<>();
+    private static final List<Read> READS = new CopyOnWriteArrayList<>();
 
     private Storage() {
     }
@@ -39,20 +56,47 @@ public final class Storage {
         // Бочка: крышка - свойство OPEN блока.
         BARREL,
         // Любой другой Container на 27+ слотов (железные сундуки).
-        CONTAINER
+        CONTAINER,
+        // Не Container, а слоты мода (ItemSlots): только через SlotStore, крышки и звука нет.
+        HANDLER
+    }
+
+    public static void register() {
+        FriendModules.define(ITEM_HANDLERS, "true");
+    }
+
+    // Своё чтение слотов для хранилищ мода (которых касается, решает which; первое подходящее): reader получает
+    // блок и слоты лоадера и вернёт свои слоты (с label/mayPut/mayTake по API мода), те же или null - тогда это
+    // место не хранилище (пульт, через который видно соседние ящики, - чтобы не считать их дважды).
+    public static void slots(Predicate<BlockState> which, Reader reader) {
+        READS.add(new Read(which, reader));
+    }
+
+    public interface Reader {
+        ItemSlots read(BlockEntity entity, ItemSlots plain);
+    }
+
+    // Своё правило (что класть и брать) для хранилищ мода: которых касается, решает which. Первое подходящее;
+    // без него - SlotStore.SAME_ITEM.
+    public static void policy(Predicate<BlockState> which, SlotStore.Policy policy) {
+        POLICIES.add(new Refined(which, policy));
     }
 
     public static Kind kind(Level level, BlockPos where) {
         BlockState state = level.getBlockState(where);
-        if (Box.trapped(state) || !state.hasBlockEntity()) {
+        if (!state.hasBlockEntity()) {
             return Kind.NONE;
         } else if (state.getBlock() instanceof ChestBlock) {
-            return locked(level, where, state) ? Kind.NONE : Kind.CHEST;
+            return Box.trapped(state) || locked(level, where, state) ? Kind.NONE : Kind.CHEST;
         } else if (state.getBlock() instanceof BarrelBlock) {
-            return locked(level.getBlockEntity(where)) ? Kind.NONE : Kind.BARREL;
+            return Box.trapped(state) || locked(level.getBlockEntity(where)) ? Kind.NONE : Kind.BARREL;
         } else {
             BlockEntity entity = level.getBlockEntity(where);
-            return big(entity, state) && !locked(entity) ? Kind.CONTAINER : Kind.NONE;
+            if (entity instanceof Container) {
+                return !Box.trapped(state) && big(entity, state) && !locked(entity) ? Kind.CONTAINER : Kind.NONE;
+            } else {
+                return slots(entity, state) != null ? Kind.HANDLER : Kind.NONE;
+            }
         }
     }
 
@@ -64,6 +108,89 @@ public final class Storage {
     // прямо перед переносом (блок могли сломать, заменить, запереть).
     public static Container container(Level level, BlockPos where) {
         return is(level, where) ? Box.at(level, where) : null;
+    }
+
+    // Хранилище мода (HANDLER) на этом месте или null - так же прямо перед каждым переносом: блок и его слоты
+    // берутся заново. Незагруженный чанк не грузим.
+    public static SlotStore handler(Level level, BlockPos where) {
+        if (!level.isLoaded(where)) {
+            return null;
+        }
+
+        BlockState state = level.getBlockState(where);
+        if (!state.hasBlockEntity() || state.getBlock() instanceof ChestBlock
+            || state.getBlock() instanceof BarrelBlock) {
+            return null;
+        }
+
+        BlockEntity entity = level.getBlockEntity(where);
+        ItemSlots slots = entity instanceof Container ? null : slots(entity, state);
+        return slots == null ? null : new SlotStore(level, where, slots, policy(state));
+    }
+
+    // Сколько на этом месте того, что подходит под fits, - в любом хранилище Бори (0, если его тут нет).
+    public static int count(Level level, BlockPos where, Predicate<ItemStack> fits) {
+        Container box = container(level, where);
+        if (box != null) {
+            return Box.count(box, fits);
+        }
+
+        SlotStore store = handler(level, where);
+        return store == null ? 0 : store.count(fits);
+    }
+
+    public static boolean has(Level level, BlockPos where, Predicate<ItemStack> fits) {
+        Container box = container(level, where);
+        if (box != null) {
+            return Box.has(box, fits);
+        }
+
+        SlotStore store = handler(level, where);
+        return store != null && store.has(fits);
+    }
+
+    private static ItemSlots slots(BlockEntity entity, BlockState state) {
+        if (entity == null || !FriendModules.option(ITEM_HANDLERS, true)) {
+            return null;
+        }
+
+        // Сеть AE2 - своим путём (Ae2Module: энергия и права игрока), не как простые слоты.
+        if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(AE2)) {
+            return null;
+        }
+
+        ItemSlots slots = read(entity, state, ItemSlots.of(entity));
+        return slots != null && (state.is(ITEM_STORAGE) || slots.size() >= SLOTS) ? slots : null;
+    }
+
+    private static ItemSlots read(BlockEntity entity, BlockState state, ItemSlots plain) {
+        if (plain == null) {
+            return null;
+        }
+
+        for (Read read : READS) {
+            if (read.which().test(state)) {
+                return read.reader().read(entity, plain);
+            }
+        }
+
+        return plain;
+    }
+
+    private static SlotStore.Policy policy(BlockState state) {
+        for (Refined refined : POLICIES) {
+            if (refined.which().test(state)) {
+                return refined.policy();
+            }
+        }
+
+        return SlotStore.SAME_ITEM;
+    }
+
+    private record Refined(Predicate<BlockState> which, SlotStore.Policy policy) {
+    }
+
+    private record Read(Predicate<BlockState> which, Reader reader) {
     }
 
     // Похоже ли на хранилище - для поиска дома: сундук (и ловушка), бочка, большой Container. Запертость и
