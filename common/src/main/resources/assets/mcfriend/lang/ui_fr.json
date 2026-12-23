@@ -806,5 +806,18 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[maison] Hors des zones (maison : oui, endroit temporaire : oui)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[maison] Hors des zones (maison : oui, endroit temporaire : non)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[maison] Hors des zones (maison : non, endroit temporaire : oui)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[maison] Hors des zones (maison : non, endroit temporaire : non)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[maison] Hors des zones (maison : non, endroit temporaire : non)",
+  "Боря живёт только в обычном мире: позови его там": "Borya ne vit qu'à la Surface : appelle-le là-bas",
+  "Боря лежит без сознания (%s, у %d %d %d): подними его": "Borya est inconscient (%s, en %d %d %d) : relève-le",
+  "Боря и так в мире (%s, у %d %d %d)": "Borya est déjà dans le monde (%s, en %d %d %d)",
+  "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз через пару секунд": "Borya est quelque part dans le monde (%s, vers %d %d), mais cet endroit n'est pas chargé. Je le réveille : réessaie dans quelques secondes",
+  "Боря у игрока %s, на руках или в вещах: пусть отпустит его": "Borya est chez %s, dans ses bras ou dans ses affaires : qu'il le laisse partir",
+  "Боря сохранён у игрока %s, а он не в сети: пусть зайдёт и отпустит его": "Borya est enregistré chez le joueur %s, qui est hors ligne : il doit se connecter et le laisser partir",
+  "Не вышло позвать Борю: попробуй ещё раз": "Impossible d'appeler Borya : réessaie",
+  "%s вернул Борю": "%s a fait revenir Borya",
+  "Позвать Борю можно только к игроку: /borya return <игрок>": "Borya ne peut être appelé que vers un joueur : /borya return <joueur>",
+  "Боря вернулся": "Borya est de retour",
+  "Я вернулся. Давай в этот раз без глупостей, ладно?": "Je suis de retour. Cette fois, pas de bêtises, d'accord ?",
+  "Ну вот, я снова здесь. Соскучились?": "Et voilà, me revoilà. Je vous ai manqué ?",
+  "Я вернулся. Рюкзак пустой, начнём сначала.": "Je suis de retour. Mon sac est vide, on recommence à zéro."
 }

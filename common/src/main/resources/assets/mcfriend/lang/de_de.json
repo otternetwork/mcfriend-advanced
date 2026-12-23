@@ -16,6 +16,8 @@
   "item.mcfriend.stamp": "Stempel",
   "item.mcfriend.call": "Ruf",
   "item.mcfriend.exit": "Ausgang",
+  "item.mcfriend.borya_bell": "Borjas Glöckchen",
+  "item.mcfriend.borya_bell.desc": "Ruft Borja zurück, wenn er für immer gegangen oder gestorben ist. Nur in der Oberwelt und nur, wenn Borja nirgends ist",
   "entity.mcfriend.lupoglazych": "Lupoglasytsch",
   "item.mcfriend.gaze": "Blickzeiger",
   "mcfriend.subtitle.calm": "Borja miaut",

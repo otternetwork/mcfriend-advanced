@@ -16,6 +16,8 @@
   "item.mcfriend.stamp": "Tampon",
   "item.mcfriend.call": "Appel",
   "item.mcfriend.exit": "Sortie",
+  "item.mcfriend.borya_bell": "Clochette de Borya",
+  "item.mcfriend.borya_bell.desc": "Fait revenir Borya s'il est parti pour de bon ou s'il est mort. Seulement à la Surface et seulement quand Borya n'est nulle part dans le monde",
   "entity.mcfriend.lupoglazych": "Lupoglazych",
   "item.mcfriend.gaze": "Pointeur de regard",
   "mcfriend.subtitle.calm": "Borya miaule",

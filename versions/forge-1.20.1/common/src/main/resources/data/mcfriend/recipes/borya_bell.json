@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "GBG",
+    " F "
+  ],
+  "key": {
+    "S": {"item": "minecraft:string"},
+    "G": {"item": "minecraft:gold_ingot"},
+    "B": {"item": "minecraft:bell"},
+    "F": {"tag": "minecraft:fishes"}
+  },
+  "result": {"item": "mcfriend:borya_bell"}
+}

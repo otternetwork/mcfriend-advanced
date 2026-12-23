@@ -26,6 +26,8 @@
   "item.mcfriend.stamp": "Stamp",
   "item.mcfriend.call": "Call",
   "item.mcfriend.exit": "Exit",
+  "item.mcfriend.borya_bell": "Borya's Bell",
+  "item.mcfriend.borya_bell.desc": "Calls Borya back if he left for good or died. Only in the Overworld and only when Borya is nowhere in the world",
   "entity.mcfriend.lupoglazych": "Lupoglazych",
   "item.mcfriend.gaze": "Gaze pointer",
   "mcfriend.subtitle.calm": "Borya meows",

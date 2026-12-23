@@ -16,6 +16,8 @@
   "item.mcfriend.stamp": "印模",
   "item.mcfriend.call": "呼唤",
   "item.mcfriend.exit": "出口",
+  "item.mcfriend.borya_bell": "鲍里亚的铃铛",
+  "item.mcfriend.borya_bell.desc": "鲍里亚永远离开或死去后，把他叫回来。只能在主世界使用，并且只有当鲍里亚不在世界任何地方时才行",
   "entity.mcfriend.lupoglazych": "鼓眼仔",
   "item.mcfriend.gaze": "视线指针",
   "mcfriend.subtitle.calm": "鲍里亚在喵喵叫",

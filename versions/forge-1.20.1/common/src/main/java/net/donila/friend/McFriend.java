@@ -220,6 +220,7 @@ public class McFriend {
         WorldSkills.register();
         Appearance.register();
         Departure.register();
+        net.donila.friend.entity.BringBack.register();
         BoryaTab.register();
         Replay.register();
         HomePlots.register();
