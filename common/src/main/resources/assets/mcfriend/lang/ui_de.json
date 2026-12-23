@@ -769,5 +769,14 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: ja)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: nein)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: ja)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)",
+  "Отдай дневник": "Gib mir das Tagebuch",
+  "Это мне книга? Буду вести дневник!": "Ein Buch für mich? Ich führe ein Tagebuch!",
+  "Дневник! Буду писать каждый день. Не подглядывай.": "Ein Tagebuch! Ich schreibe jeden Tag. Nicht reinschauen.",
+  "Вот мой дневник. Только не смейся.": "Hier ist mein Tagebuch. Aber nicht lachen.",
+  "Держи. Там всё правда.": "Hier. Alles ist wahr.",
+  "У меня уже есть дневник. Держи обратно.": "Ich hab schon ein Tagebuch. Nimm das zurück.",
+  "Тут уже всё исписано. Держи обратно.": "Das ist schon vollgeschrieben. Nimm es zurück.",
+  "Я ещё ничего не написал. Держи обратно.": "Ich hab noch nichts geschrieben. Nimm es zurück.",
+  "Дневник кончился. Держи, читай. Только не смейся.": "Das Tagebuch ist voll. Hier, lies. Aber nicht lachen."
 }

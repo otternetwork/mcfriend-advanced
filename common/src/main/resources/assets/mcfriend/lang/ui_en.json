@@ -779,5 +779,14 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[home] Outside the zones (home: yes, temporary place: yes)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[home] Outside the zones (home: yes, temporary place: no)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[home] Outside the zones (home: no, temporary place: yes)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)",
+  "Отдай дневник": "Give me the diary",
+  "Это мне книга? Буду вести дневник!": "A book for me? I'll keep a diary!",
+  "Дневник! Буду писать каждый день. Не подглядывай.": "A diary! I'll write every day. No peeking.",
+  "Вот мой дневник. Только не смейся.": "Here's my diary. Just don't laugh.",
+  "Держи. Там всё правда.": "Here. It's all true.",
+  "У меня уже есть дневник. Держи обратно.": "I already have a diary. Take this one back.",
+  "Тут уже всё исписано. Держи обратно.": "This one is already full. Take it back.",
+  "Я ещё ничего не написал. Держи обратно.": "I haven't written anything yet. Take it back.",
+  "Дневник кончился. Держи, читай. Только не смейся.": "The diary is full. Here, read it. Just don't laugh."
 }

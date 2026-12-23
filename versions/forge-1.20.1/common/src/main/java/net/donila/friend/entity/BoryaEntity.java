@@ -26,6 +26,7 @@ import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.WeatherPanel;
 import net.donila.friend.debug.FromWhere;
 import net.donila.friend.diary.Diary;
+import net.donila.friend.diary.DiaryBook;
 import net.donila.friend.diary.When;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
@@ -380,6 +381,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Shelter sheltered2 = new Shelter();
     private final RainTalk aboutRain = new RainTalk();
     private final Diary diary = new Diary();
+    private final DiaryBook diaryBook = new DiaryBook();
     private static final int GATHER_EVERY = 10;
     private int sinceGathered;
     private final Map<String, BoryaEntity.Wants> wants;
@@ -770,6 +772,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.eyes.tick();
             this.bubble.tick();
             if (!this.level().isClientSide) FriendModules.tick(this);
+            if (!this.level().isClientSide) this.diaryBook.tick(this);
             if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.withoutDoes() && !this.isSleeping()
                 && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
                 this.music.listen(this);
@@ -2320,6 +2323,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(source, looting, causedByPlayer);
+        this.diaryBook.dropOnDeath(this);
+    }
+
     private void perished2() {
         this.entityData.set(FALLEN_STATE, true);
         Component reason = this.getCombatTracker().getDeathMessage();
@@ -2611,6 +2620,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.diary;
     }
 
+    public DiaryBook diaryBook() {
+        return this.diaryBook;
+    }
+
     @Override
     protected void given(Player who, ItemStack what) {
         super.given(who, what);
@@ -2685,6 +2698,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.gear.tool().pickedUp(this, taken);
         this.valuable.pickedUp(this, taken);
         net.donila.friend.task.Jewellery.pickedUp(this, taken);
+        DiaryBook.pickedUp(this, taken);
     }
 
     public boolean pull(ItemEntity lying) {
@@ -3974,6 +3988,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.burrowEntrance = burrow.isEmpty() ? List.of() : List.copyOf(entrance);
         this.notes.load(nbt);
         this.diary.load(nbt);
+        this.diaryBook.load(nbt);
         this.home.load(nbt);
         this.bed.load(nbt);
         this.eventHome.load(nbt, this.level().getGameTime());
@@ -4072,6 +4087,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());
         this.notes.save(nbt);
         this.diary.save(nbt);
+        this.diaryBook.save(nbt);
         this.home.save(nbt);
         this.bed.save(nbt);
         this.eventHome.save(nbt);
