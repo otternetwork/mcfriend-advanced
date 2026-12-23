@@ -56,6 +56,7 @@ import net.minecraft.core.particles.ParticleTypes;
 public final class HomeRepair implements Task {
     static final int SNAPSHOT_LIMIT = 512;
     static final int BLAST_LIMIT = 1024;
+    static final int JOB_LIMIT = 2048;
     static final int BORYA_SEARCH = 64;
     static final int BLAST_RADIUS = 8;
     static final int CRATER_DEPTH = 4;
@@ -688,19 +689,25 @@ public final class HomeRepair implements Task {
     void recordBlast(BoryaEntity who, Map<BlockPos, BlockState> lost) {
         HomeMemory.Home home = who.home().home();
         if (home == null) return;
-        if (offered || accepted || paused || remaining() > 0) {
-            McFriend.LOGGER.info("Боря: ремонт — взрыв у дома во время другого ремонта, {} блоков не учтено", lost.size());
-            return;
+        boolean merge = offered || accepted || paused || remaining() > 0;
+        if (merge) {
+            // A second blast joins the open job; a spot blown again keeps its newest state.
+            crater.removeIf(cell -> lost.containsKey(cell.pos));
+            structure.removeIf(cell -> lost.containsKey(cell.pos));
+        } else {
+            ci = false;
+            crater.clear();
+            structure.clear();
+            resetBounds();
         }
-        ci = false;
-        crater.clear();
-        structure.clear();
-        resetBounds();
-        for (Map.Entry<BlockPos, BlockState> entry : lost.entrySet()) addCell(home, entry.getKey(), entry.getValue());
+        for (Map.Entry<BlockPos, BlockState> entry : lost.entrySet()) {
+            if (crater.size() + structure.size() >= JOB_LIMIT) break;
+            addCell(home, entry.getKey(), entry.getValue());
+        }
         crater.sort(BOTTOM_UP);
         structure.sort(BOTTOM_UP);
-        pendingUntil = who.level().getGameTime() + PENDING_DURATION;
-        McFriend.LOGGER.info("Боря: ремонт — запомнил повреждение дома от взрыва, блоков {}", remaining());
+        if (!accepted && !paused) pendingUntil = who.level().getGameTime() + PENDING_DURATION;
+        McFriend.LOGGER.info("Боря: ремонт — {} повреждение дома от взрыва, осталось блоков {}", merge ? "добавил" : "запомнил", remaining());
     }
 
     private void addCell(HomeMemory.Home home, BlockPos pos, BlockState state) {
