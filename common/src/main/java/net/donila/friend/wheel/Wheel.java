@@ -33,6 +33,8 @@ import net.donila.friend.task.Foe;
 import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.task.GoToBlock;
 import net.donila.friend.diary.DiaryBook;
+import net.donila.friend.task.PitFill;
+import net.donila.friend.task.Orders;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
 import net.donila.friend.task.LeadHome;
@@ -276,6 +278,7 @@ public final class Wheel {
                 )
             );
         }
+        PitFill.wheel(player, borya, answer, wait);
 
         DiaryBook.wheel(player, borya, answer, wait);
 
@@ -364,8 +367,9 @@ public final class Wheel {
             answer.add(new WheelShow.Answer("это_тебе", "Это тебе", wait.isEmpty(), wait, INTERACTION));
         }
 
-        firewood(borya, answer, wait);
+        firewood(player, borya, answer, wait);
         MineOrderTask.wheel(player, borya, answer, wait);
+        Orders.wheel(player, borya, answer);
         RecoveryModule.answers(player, borya, answer);
         return answer;
     }
@@ -388,7 +392,7 @@ public final class Wheel {
             || borya.stockTree().waitYourAnswer();
     }
 
-    private static void firewood(BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
+    private static void firewood(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
         Request r2 = borya.firewood();
         if (r2 != null && r2.go2() && !r2.oneself) {
             answer.add(
@@ -464,6 +468,10 @@ public final class Wheel {
                 answer.add(food2(borya, conduct, wait));
                 inMine(borya, answer, conduct, wait);
                 household(borya, answer, conduct, wait);
+            }
+
+            if (cannot.isEmpty()) {
+                ChopHere.answers(player, answer);
             }
         }
     }
@@ -669,6 +677,11 @@ public final class Wheel {
     }
 
     private static boolean firewoodBegan(ServerPlayer player, BoryaEntity borya, int choice) {
+        return firewoodBegan(player, borya, choice, null);
+    }
+
+    // area - «Руби тут»: рубить только в этом месте (choice 0 - пока там есть деревья).
+    private static boolean firewoodBegan(ServerPlayer player, BoryaEntity borya, int choice, BlockPos area) {
         if (borya.walled() != null) {
             return true;
         }
@@ -726,6 +739,16 @@ public final class Wheel {
         } else {
             newName = new Request(player.getUUID(), player.blockPosition());
             newName.choice = choice;
+        }
+
+        if (area != null) {
+            newName.area(area, Request.AREA_RADIUS, choice == 0);
+            if (choice == 0) {
+                int tier = newName.hand ? 0 : Axes.tierBy(borya);
+                newName.howMany = Math.max(Axes.howMany(tier, 64), Axes.howMany(tier, 128));
+            }
+
+            McFriend.LOGGER.info("Боря: колесо — «Руби тут» {} у {}, радиус {}", new Object[]{choice == 0 ? "всё" : choice, area.toShortString(), Request.AREA_RADIUS});
         }
 
         newName.behindMe = borya.switched("ходить за мной");
@@ -815,6 +838,7 @@ public final class Wheel {
             }
         } else {
             BlockPos bed = bed(player, requestWord.look());
+            PitFill.opened(player, requestWord.look());
             // Не кровать, а хранилище под прицелом - его место едет в том же поле (PawWheel).
             BlockPos box = bed == null ? PawWheel.looked(player, requestWord.look()) : null;
             List<WheelShow.Answer> answer = answer(player, borya, bed);
@@ -853,6 +877,12 @@ public final class Wheel {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
             if (DiaryBook.GIVE_BACK.equals(answer.id())) return DiaryBook.giveBack(borya, player);
+            if (PitFill.isChoice(answer.id())) return PitFill.choice(player, borya, answer.id());
+            if (Orders.isChoice(answer.id())) return Orders.choice(player, borya, answer.id());
+            if (ChopHere.isChoice(answer.id())) {
+                BlockPos area = ChopHere.look(player);
+                return area != null && firewoodBegan(player, borya, ChopHere.howMany(answer.id()), area);
+            }
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {

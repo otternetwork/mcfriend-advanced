@@ -187,6 +187,8 @@ public final class Eat implements Task {
     private int deferred2;
     private ServerPlayer deferredWhomDat;
     private long deferredWith;
+    // Отдать только то, что не ждёт печки (Cooking.cooksFirst): так отдаёт своё голодному игроку. По «Найди еды» - всё.
+    private boolean deferredCookedOnly;
     private static final Pattern WORD_FROM_GIVE = Pattern.compile("(^|[^а-яё])(держи|на|вот|бери|возьми|угощайся|забери)([^а-яё]|$)");
     private boolean foodSelf;
     private long fromGiveWith;
@@ -918,6 +920,16 @@ public final class Eat implements Task {
         return Food.edible(s) && !bad(s) && !special(s);
     }
 
+    static boolean raw(ItemStack s) {
+        return RAW.contains(s.getItem());
+    }
+
+    // Сырое мясо и рыба ждут печки (Cooking), если у дома есть свободная печка и топливо; совсем голодный (ниже
+    // MINES_LOWER) ест и сырое.
+    private static boolean waitsForFurnace(BoryaEntity who, ItemStack s, double sated) {
+        return sated >= MINES_LOWER && raw(s) && Cooking.cooksFirst(who);
+    }
+
     static boolean mayFromHand(ItemStack s) {
         return maySelf(s) || s.is(Items.GOLDEN_CARROT);
     }
@@ -937,7 +949,8 @@ public final class Eat implements Task {
 
         for (int i = 0; i < sack.getContainerSize(); i++) {
             ItemStack s = sack.getItem(i);
-            if (maySelf(s)) {
+            // Заказанную еду (хлеб, печёное) и её вход не съедает, пока заказ идёт.
+            if (maySelf(s) && !waitsForFurnace(who, s, sated) && !who.craftOrder().reserves(s)) {
                 double give = Food.restores(s);
                 if (give <= place3 && give < less) {
                     best = s;
@@ -2160,10 +2173,11 @@ public final class Eat implements Task {
                 if (you.getFoodData().getFoodLevel() <= 6 && now2 >= this.fromGaveOwnIn && !who.angry()) {
                     for (int i = 0; i < who.bag().getContainerSize(); i++) {
                         ItemStack s = who.bag().getItem(i);
-                        if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                        if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)
+                            && !(raw(s) && Cooking.cooksFirst(who))) {
                             this.fromGaveOwnIn = now2 + 6000L;
                             Remark.say2(who, Lines.FOOD_GIVES_OWN, null);
-                            this.deferred3(1, you, now2);
+                            this.deferred3(1, you, now2, true);
                             McFriend.LOGGER.info("Боря: у тебя полоска еды почти пустая — отдал своё");
                             return;
                         }
@@ -2185,10 +2199,11 @@ public final class Eat implements Task {
         return sated < 7.0 && stock(who) <= 0.0 && !(who.tasks().current() instanceof Eat p && p.step2 == Eat.Step.FOOD);
     }
 
-    private void deferred3(int howMany, ServerPlayer whomDat, long now2) {
+    private void deferred3(int howMany, ServerPlayer whomDat, long now2, boolean cookedOnly) {
         this.deferred2 = howMany;
         this.deferredWhomDat = whomDat;
         this.deferredWith = now2;
+        this.deferredCookedOnly = cookedOnly;
     }
 
     private void deferred(BoryaEntity who) {
@@ -2199,7 +2214,8 @@ public final class Eat implements Task {
             if (now2 - this.deferredWith >= 5L && (word2 || !who.bubble().say() || now2 - this.deferredWith >= 100L)) {
                 for (int i = 0; i < who.bag().getContainerSize() && this.deferred2 != 0; i++) {
                     ItemStack s = who.bag().getItem(i);
-                    if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)) {
+                    if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)
+                        && !(this.deferredCookedOnly && raw(s) && Cooking.cooksFirst(who))) {
                         int howMany = this.deferred2 < 0 ? s.getCount() : Math.min(this.deferred2, s.getCount());
                         Toss.underFeet(who, s.split(howMany), this.deferredWhomDat.position());
                         if (this.deferred2 > 0) {
@@ -2367,7 +2383,7 @@ public final class Eat implements Task {
                     Remark.say2(who, kind, null, mark2);
                     McFriend.LOGGER.info("Боря: «Найди еды» — принёс тебе {} ({})", exists, kind.getPath());
                     if (exists > 0) {
-                        this.deferred3(-1, you, now2);
+                        this.deferred3(-1, you, now2, false);
                     }
 
                     this.threwIn = now2;

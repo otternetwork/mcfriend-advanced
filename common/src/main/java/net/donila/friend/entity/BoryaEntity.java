@@ -391,6 +391,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private static final int GATHER_EVERY = 10;
     private int sinceGathered;
     private final Map<String, BoryaEntity.Wants> wants;
+    private final net.donila.friend.task.CraftOrder craftOrder = new net.donila.friend.task.CraftOrder();
     private Request firewood;
     private final net.donila.friend.task.MineOrder mineOrder = new net.donila.friend.task.MineOrder();
     private UUID foundFood;
@@ -2784,6 +2785,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.foundFoodBehindMe = true;
     }
 
+    public net.donila.friend.task.CraftOrder craftOrder() {
+        return this.craftOrder;
+    }
+
     public Request firewood() {
         return this.firewood;
     }
@@ -4082,6 +4087,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.eventHome.load(nbt, this.level().getGameTime());
         this.met.load(nbt);
         this.said.load(nbt, this.level().getGameTime());
+        this.craftOrder.load(nbt);
         this.firewood = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
         this.mineOrder.load(nbt);
         this.inventory.load(nbt.getCompound("Инвентарь"));
@@ -4184,6 +4190,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.eventHome.save(nbt);
         this.met.save(nbt);
         this.said.save(nbt);
+        this.craftOrder.save(nbt);
         if (this.firewood != null) {
             nbt.put("Дрова", this.firewood.save());
         }

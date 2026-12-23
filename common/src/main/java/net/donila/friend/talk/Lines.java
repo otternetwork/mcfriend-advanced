@@ -170,6 +170,23 @@ public final class Lines {
     public static final ResourceLocation SLEEP_GUARD_GO = McFriend.id("sleep_guard_go");
     public static final ResourceLocation SLEEP_GUARD_DONE = McFriend.id("sleep_guard_done");
     public static final ResourceLocation SLEEP_GUARD_CANNOT = McFriend.id("sleep_guard_cannot");
+    // Затоптанную грядку нечем вскопать (task/Farming, GardenRepair).
+    public static final ResourceLocation GARDEN_REPAIR_HOE = McFriend.id("garden_repair_hoe");
+    // Колесо «Засыпь эту яму» (task/PitFill): взялся, не яма, слишком большая, слишком глубокая, нечем, готово.
+    public static final ResourceLocation PIT_ACCEPT = McFriend.id("pit_accept");
+    public static final ResourceLocation PIT_REFUSE = McFriend.id("pit_refuse");
+    public static final ResourceLocation PIT_TOO_BIG = McFriend.id("pit_too_big");
+    public static final ResourceLocation PIT_TOO_DEEP = McFriend.id("pit_too_deep");
+    public static final ResourceLocation PIT_NEED_BLOCKS = McFriend.id("pit_need_blocks");
+    public static final ResourceLocation PIT_DONE = McFriend.id("pit_done");
+    // Order to make a thing (task/CraftOrderTask, task/Orders).
+    public static final ResourceLocation CRAFT_ORDER_START = McFriend.id("craft_order_start");
+    public static final ResourceLocation CRAFT_ORDER_DONE = McFriend.id("craft_order_done");
+    public static final ResourceLocation CRAFT_ORDER_MISSING = McFriend.id("craft_order_missing");
+    public static final ResourceLocation CRAFT_ORDER_STUCK = McFriend.id("craft_order_stuck");
+    public static final ResourceLocation CRAFT_ORDER_CANCEL = McFriend.id("craft_order_cancel");
+    // "Руби тут": how many trees he sees in the shown place (task/Wood).
+    public static final ResourceLocation CHOP_HERE_COUNT = McFriend.id("chop_here_count");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -368,6 +385,10 @@ public final class Lines {
     public static final ResourceLocation GROVE_GO = McFriend.id("grove_go");
     public static final ResourceLocation FARMING = McFriend.id("farm_help");
     public static final ResourceLocation FARMING_NO = McFriend.id("farm_need");
+    // Рыбалка (Fishing) - садится ловить.
+    public static final ResourceLocation FISHING_GO = McFriend.id("fishing_go");
+    // Готовка (Cooking) - ждёт у печки, пока жарится еда.
+    public static final ResourceLocation COOK_WAIT = McFriend.id("cook_wait");
     public static final ResourceLocation HUSBANDRY = McFriend.id("breed_help");
     public static final ResourceLocation HUSBANDRY_NO = McFriend.id("breed_need");
     public static final ResourceLocation GARDEN_OPENS = McFriend.id("garden_unlock");
@@ -1134,6 +1155,8 @@ public final class Lines {
         GROVE_GO,
         FARMING,
         FARMING_NO,
+        FISHING_GO,
+        COOK_WAIT,
         HUSBANDRY,
         HUSBANDRY_NO,
         GARDEN_OPENS,
@@ -1281,7 +1304,20 @@ public final class Lines {
         GO_TO_BLOCK_FAIL,
         SLEEP_GUARD_GO,
         SLEEP_GUARD_DONE,
-        SLEEP_GUARD_CANNOT
+        SLEEP_GUARD_CANNOT,
+        GARDEN_REPAIR_HOE,
+        PIT_ACCEPT,
+        PIT_REFUSE,
+        PIT_TOO_BIG,
+        PIT_TOO_DEEP,
+        PIT_NEED_BLOCKS,
+        PIT_DONE,
+        CRAFT_ORDER_START,
+        CRAFT_ORDER_DONE,
+        CRAFT_ORDER_MISSING,
+        CRAFT_ORDER_STUCK,
+        CRAFT_ORDER_CANCEL,
+        CHOP_HERE_COUNT
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;
@@ -1293,7 +1329,7 @@ public final class Lines {
     private static final String FOLDER = "assets/mcfriend/lines/";
     /** Папка переводов реплик: {@code lines_<код>/}, код — из {@link Язык#LANGUAGES}. */
     private static final String TRANSLATED_FOLDER = "assets/mcfriend/lines_%s/";
-    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe");
+    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe", "кто", "who", "сколько", "count");
     private static final Pattern WITH_NUMBER = Pattern.compile("^\\d+\\.\\s*(.*)$");
     private static final Pattern PRIORITY_LINES = Pattern.compile("^приоритет\\s+(-?\\d+)$");
     private static final Pattern GAZE_LINES = Pattern.compile("^взгляд\\s+(.+)$");

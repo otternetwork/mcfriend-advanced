@@ -89,6 +89,7 @@ public final class TaskLine {
         Map.entry("ждёт у входа", thing2("Ждёт тебя у входа", Items.TORCH)),
         Map.entry("в своей шахте", thing2("В своей шахте", Items.IRON_PICKAXE)),
         Map.entry("подготовка к шахте", thing2("Готовится к шахте", Items.TORCH)),
+        Map.entry("делает по заказу", thing2("Делает вещь по заказу", Items.CRAFTING_TABLE)),
         Map.entry("обморок", new TaskLine.Manner("В обмороке", b -> ItemStack.EMPTY, 2)),
         Map.entry("без сознания", new TaskLine.Manner("Без сознания", b -> ItemStack.EMPTY, 1)),
         Map.entry("грустит о кирке хозяйки", withoutIcon("Грустит о кирке хозяйки")),
@@ -109,6 +110,8 @@ public final class TaskLine {
         Map.entry("учится копать", withoutIcon("Учится копать")),
         Map.entry("рвёт ягоды", withoutIcon("Рвёт ягоды")),
         Map.entry("помогает на грядках", thing2("Помогает на грядках", Items.IRON_HOE)),
+        Map.entry("ловит рыбу", thing2("Ловит рыбу", Items.FISHING_ROD)),
+        Map.entry("готовит еду", thing2("Готовит еду", Items.FURNACE)),
         Map.entry("помогает разводить зверей", thing2("Помогает разводить зверей", Items.WHEAT))
     );
     private static final TaskLine.Manner COMMAND_ORDER = thing2("Выполняет приказ", Items.MAP);

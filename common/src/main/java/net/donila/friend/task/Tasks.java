@@ -52,6 +52,7 @@ public final class Tasks {
                 new MinePrep(),
                 repair,
                 building,
+                new PitFill(),
                 new Unload(),
                 new WalkHome(),
                 new FogRetreat(),
@@ -94,6 +95,7 @@ public final class Tasks {
                 new Wood(),
                 new MineOrderTask(),
                 new HimselfIntoMine(),
+                new CraftOrderTask(),
                 new Afar(),
                 new Dismantle(),
                 new Unloading(),
@@ -101,11 +103,13 @@ public final class Tasks {
                 new ForSaplings(),
                 new PlantsGrove(),
                 new SaplingsIntoChest(),
+                new Cooking(),
                 new Farming(),
                 new Husbandry(),
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
+                new Fishing(),
                 new HomeIdle(),
                 new AtEntrance(),
                 new NothingToDo()
@@ -156,6 +160,16 @@ public final class Tasks {
 
     public Player boatCompanion() {
         return this.current instanceof Follow follow ? follow.boatCompanion() : null;
+    }
+
+    /** Дело этого вида из списка Бори (у каждого вида одно), например чтобы колесо отдало ему просьбу. */
+    public <T extends Task> T find(Class<T> kind) {
+        for (Task task : this.all) {
+            if (kind.isInstance(task)) {
+                return kind.cast(task);
+            }
+        }
+        return null;
     }
 
     public Task current() {

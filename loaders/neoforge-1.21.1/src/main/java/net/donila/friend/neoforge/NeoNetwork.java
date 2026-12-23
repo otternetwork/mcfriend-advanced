@@ -31,6 +31,7 @@ public final class NeoNetwork implements Network {
     /**
      * 2: навыки решает сервер (skill_buy / skill_show_* / skill_notice, skills_snapshot_v2).
      * 3: новое сообщение storage_paws (лапки на Бориных хранилищах).
+     * 3: новые сообщения order_ask и order_state (окно заказа на вещь).
      */
     private static final String PROTOCOL_VERSION = "3";
 
