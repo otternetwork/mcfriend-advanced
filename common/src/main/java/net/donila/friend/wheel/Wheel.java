@@ -29,6 +29,7 @@ import net.donila.friend.skills.SkillTiers;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.DungeonLoot;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.task.GoToBlock;
@@ -281,6 +282,8 @@ public final class Wheel {
         PitFill.wheel(player, borya, answer, wait);
 
         DiaryBook.wheel(player, borya, answer, wait);
+
+        DungeonLoot.wheel(player, borya, answer, wait);
 
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
@@ -883,6 +886,7 @@ public final class Wheel {
                 BlockPos area = ChopHere.look(player);
                 return area != null && firewoodBegan(player, borya, ChopHere.howMany(answer.id()), area);
             }
+            if (DungeonLoot.LOOT.equals(answer.id())) return DungeonLoot.asked(borya, player);
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {

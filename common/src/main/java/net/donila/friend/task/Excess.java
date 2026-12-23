@@ -68,7 +68,8 @@ public final class Excess {
     }
 
     static boolean yourOrNeed(BoryaEntity who, ItemStack s) {
-        if (s.is(ItemTags.BEDS)) {
+        if (s.is(ItemTags.BEDS) || Ranged.crossbow(s)) {
+            // У арбалета, в отличие от лука, нет своей ячейки мешка: с навыком «Арбалет» он не лишний и в сундук не уходит.
             return true;
         } else if (Fishing.skill() && Fishing.rod(s)) {
             // С навыком «Рыбалка» удочка нужна ему самому: в сундук не уходит.

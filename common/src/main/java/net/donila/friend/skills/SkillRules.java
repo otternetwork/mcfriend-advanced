@@ -17,12 +17,13 @@ final class SkillRules {
     private record Node(String id, int tier, String previous) {
     }
 
-    /** Повторяет FightScreen.NODE: ряды мечей и брони связаны, ряды 2 и 3 нет, размах требует м1. */
+    /** Повторяет FightScreen.NODE: ряды мечей и брони связаны, ряды 2 и 3 нет, размах требует м1, арбалет и меткость - лук. */
     private static final List<Node> FIGHT = List.of(
         new Node("м1", 1, null), new Node("м2", 2, "м1"), new Node("м3", 3, "м2"), new Node("м4", 4, "м3"), new Node("м5", 5, "м4"),
         new Node("б1", 1, null), new Node("б2", 2, "б1"), new Node("б3", 3, "б2"), new Node("б4", 4, "б3"),
         new Node("лук", 2, null), new Node("скелеты", 3, null), new Node("крипер", 4, null),
-        new Node("размах", 2, "м1"), new Node("щит", 3, null), new Node("прыжок", 4, null)
+        new Node("размах", 2, "м1"), new Node("щит", 3, null), new Node("прыжок", 4, null),
+        new Node(FightProgress.CROSSBOW, 5, "лук"), new Node(FightProgress.ACCURACY, 5, "лук")
     );
     /** Повторяет MineScreen.NODE: кирки и удача связаны по ряду, «сам» требует к3, «находки» идут за «сам». */
     private static final List<Node> MINE = List.of(

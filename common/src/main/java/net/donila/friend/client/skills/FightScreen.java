@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.client.LowGraphics;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -267,6 +268,40 @@ public class FightScreen extends Screen {
             "Удар в прыжке",
             "Секретная техника Бори! Подпрыгнуть, замахнуться и ударить сверху. Только никому не рассказывай!",
             "Боря научится бить в прыжке. Такой удар сильнее обычного."
+        ),
+        new FightScreen.Node(
+            FightProgress.CROSSBOW,
+            2,
+            5,
+            "crossbow",
+            false,
+            -1,
+            -1,
+            0.0F,
+            13.0F,
+            List.of(),
+            32,
+            "лук",
+            "Арбалет",
+            "Боря и арбалет? Это же почти лук, только щёлкает! Дай ему арбалет, он разберётся.",
+            "Боря научится стрелять из арбалета. Арбалет и стрелы нужны в мешке."
+        ),
+        new FightScreen.Node(
+            FightProgress.ACCURACY,
+            3,
+            5,
+            "arrow",
+            false,
+            0,
+            0,
+            0.0F,
+            13.0F,
+            List.of(),
+            32,
+            "лук",
+            "Меткость",
+            "Боря долго целится и почти не промахивается. Стрелы прилетают чуть больнее.",
+            "Стрелы Бори из лука и арбалета бьют чуть сильнее."
         )
     );
     private static final Set<Integer> WITHOUT_LINK_N = Set.of(2, 3);
@@ -956,7 +991,7 @@ public class FightScreen extends Screen {
         RenderSystem.depthMask(true);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderTarget world3 = this.minecraft.getMainRenderTarget();
-        boolean melt = af < 1.0;
+        boolean melt = af < 1.0 && !LowGraphics.on();
         if (melt) {
             if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
                 if (this.sharp != null) {
@@ -979,7 +1014,9 @@ public class FightScreen extends Screen {
             this.sharp = null;
         }
 
-        this.minecraft.gameRenderer.processBlurEffect(partialTick);
+        if (!LowGraphics.on()) {
+            this.minecraft.gameRenderer.processBlurEffect(partialTick);
+        }
         world3.bindWrite(false);
         picture2(g, DIMMING, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
         if (melt) {

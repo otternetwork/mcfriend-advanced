@@ -69,9 +69,11 @@ public final class Tiredness {
 
                 double satiety = who.meters().value("сытость");
                 double hunger = satiety < 2.0 ? 2.0 : (satiety < 5.0 ? 1.2 : 1.0);
-                ENERGY.speed(work * hunger);
+                // Выносливость от бега и работы (Growth) - до 15% медленнее.
+                double drain = who.growth().energyDrain();
+                ENERGY.speed(work * hunger * drain);
                 if (ENERGY.value() > ENERGY.min()) {
-                    this.tookFromHunger = this.tookFromHunger + ENERGY.perMinute() * work * (hunger - 1.0) / 1200.0;
+                    this.tookFromHunger = this.tookFromHunger + ENERGY.perMinute() * work * drain * (hunger - 1.0) / 1200.0;
                 }
             }
         }
@@ -84,6 +86,7 @@ public final class Tiredness {
         }
 
         this.tookFromHunger = 0.0;
+        who.growth().ate();
     }
 
     public double tookFromHunger() {
