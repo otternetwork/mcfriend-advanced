@@ -89,6 +89,8 @@ public final class HomeRepair implements Task {
         if (accepted && !paused) return;
         if (offered || paused) {
             ServerPlayer player = requester(world);
+            if (paused && !eligible(who, player) && HouseholdChests.playerNearby(who, 12) instanceof ServerPlayer other
+                && eligible(who, other)) player = other;
             if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
             if (!ci && (!eligible(who, player) || (!paused && now >= reviewUntil))) {
                 if (!paused) discard(now);
@@ -113,15 +115,19 @@ public final class HomeRepair implements Task {
         player.displayClientMessage(Component.translatable("mcfriend.repair.offer", remaining()), false);
     }
 
+    /** Borya is shared: any player next to him answers the offer, stops, resumes or cancels the job. */
     public boolean interact(BoryaEntity who, Player player) {
-        if ((!offered && !paused && !accepted) || requester == null || !player.getUUID().equals(requester)) return false;
+        if ((!offered && !paused && !accepted) || !nearby(who, player)) return false;
         ServerLevel world = (ServerLevel) who.level();
         long now = world.getGameTime();
         if (player.isShiftKeyDown()) {
-            if (accepted || paused) {
+            if (accepted) {
                 paused = true;
                 accepted = false;
-                player.displayClientMessage(Component.translatable("mcfriend.repair.paused", remaining()), true);
+                player.displayClientMessage(Component.translatable("mcfriend.repair.stopped", remaining()), true);
+            } else if (paused) {
+                discard(now);
+                player.displayClientMessage(Component.translatable("mcfriend.repair.cancelled"), true);
             } else {
                 discard(now);
                 player.displayClientMessage(Component.translatable("mcfriend.repair.declined"), true);
@@ -130,6 +136,7 @@ public final class HomeRepair implements Task {
         }
         if (paused) {
             if (!eligible(who, player)) return true;
+            requester = player.getUUID();
             paused = false;
             accepted = true;
             reviewUntil = now + 20 * 180L;
@@ -141,6 +148,7 @@ public final class HomeRepair implements Task {
             discard(now);
             player.displayClientMessage(Component.translatable("mcfriend.repair.changed"), true);
         } else {
+            requester = player.getUUID();
             accepted = true;
             offered = false;
             reviewUntil = now + 20 * 180L;
@@ -585,9 +593,13 @@ public final class HomeRepair implements Task {
         return player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
     }
 
-    private static boolean eligible(BoryaEntity who, Player player) {
+    private static boolean nearby(BoryaEntity who, Player player) {
         return player != null && player.isAlive() && !player.isSpectator() && !who.refusesHelp(player)
-            && who.distanceToSqr(player) <= 144 && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
+            && who.distanceToSqr(player) <= 144;
+    }
+
+    private static boolean eligible(BoryaEntity who, Player player) {
+        return nearby(who, player) && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
             && who.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
