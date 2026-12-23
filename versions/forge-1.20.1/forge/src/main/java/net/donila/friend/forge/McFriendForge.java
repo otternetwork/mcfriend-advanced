@@ -51,6 +51,12 @@ public final class McFriendForge {
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept), "forge", net.minecraft.world.item.ItemStack::getTag);
         DelightInteraction.register();
+        BackpackCaptureGuard.register();
+        OwnedMobsTruce.register();
+        DimensionGuard.register();
+        // Teleporting to Borya posts the same event as /tp, so TeleportCraft's /back remembers the spot left.
+        net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
+            !net.minecraftforge.event.ForgeEventFactory.onEntityTeleportCommand(player, x, y, z).isCanceled());
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {

@@ -3,10 +3,10 @@ name: release
 # Релиз на GitHub — ТОЛЬКО с пуша тега vX.Y.Z (или vX.Y.Z-rc.1 и т.п.).
 # Не срабатывает на PR и main.
 #
-# workflow_dispatch есть только для повтора публикации на Modrinth и CurseForge, если
-# какой-то из этих шагов упал после уже вышедшего GitHub-релиза: Gradle не запускается,
-# GitHub-релиз не создаётся и не меняется. Опечатка в теге не создаст
-# пустой immutable-релиз.
+# workflow_dispatch есть только для повтора публикации на Modrinth, CurseForge
+# и уведомления в Discord, если какой-то из этих шагов упал после уже вышедшего
+# GitHub-релиза: Gradle не запускается, GitHub-релиз не создаётся и не меняется.
+# Опечатка в теге не создаст пустой immutable-релиз.
 #
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties;
@@ -18,7 +18,9 @@ name: release
 #   7. выложить каждый jar на Modrinth отдельной версией. Если секрета
 #      MODRINTH_TOKEN нет — warning и пропуск, GitHub-релиз уже опубликован;
 #   8. после Modrinth выложить те же jar на CurseForge. Если не задан секрет
-#      CURSEFORGE_TOKEN или CURSEFORGE_PROJECT_ID — warning и пропуск.
+#      CURSEFORGE_TOKEN или CURSEFORGE_PROJECT_ID — warning и пропуск;
+#   9. отправить уведомление в Discord через webhook. Если секрета
+#      DISCORD_WEBHOOK_URL нет — warning и пропуск.
 # Опубликованный релиз больше не меняем.
 #
 #
@@ -33,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Существующий тег (например v1.2.0), если шаг Modrinth или CurseForge упал и его нужно повторить"
+        description: "Существующий тег (например v1.2.0), если шаг Modrinth, CurseForge или Discord упал и его нужно повторить"
         required: true
         type: string
 
@@ -217,6 +219,7 @@ jobs:
     needs: [verify-version, build, forge-legacy]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
       id-token: write
@@ -393,6 +396,7 @@ jobs:
   publish-modrinth:
     name: publish-modrinth
     runs-on: ubuntu-latest
+    environment: release
     needs: [publish]
     if: >-
       always()
@@ -422,6 +426,7 @@ jobs:
   publish-curseforge:
     name: publish-curseforge
     runs-on: ubuntu-latest
+    environment: release
     needs: [publish, publish-modrinth]
     if: >-
       always()
@@ -446,3 +451,34 @@ jobs:
           TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
           export TAG
           tools/publish-curseforge.sh
+
+  # После публикации GitHub-релиза (или по ручному повтору). Уходит даже если
+  # Modrinth или CurseForge пропустились: GitHub-релиз уже опубликован.
+  publish-discord:
+    name: publish-discord
+    runs-on: ubuntu-latest
+    environment: release
+    needs: [publish, publish-modrinth, publish-curseforge]
+    if: >-
+      always()
+      && (
+        (github.event_name == 'push' && needs.publish.result == 'success')
+        || github.event_name == 'workflow_dispatch'
+      )
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Уведомление в Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          MODRINTH_PROJECT_ID: xRYHBcAy
+          TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          export TAG
+          tools/publish-discord.sh

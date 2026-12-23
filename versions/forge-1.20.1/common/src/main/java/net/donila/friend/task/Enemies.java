@@ -297,6 +297,8 @@ public final class Enemies {
         if (m.isAlive() && !m.isRemoved()) {
             if (m.getTags().contains("mcfriend_povtor")) {
                 return false;
+            } else if (OwnedMobs.truce(m)) {
+                return false;
             } else if (Threat.threat(m)) {
                 return true;
             } else {

@@ -90,6 +90,7 @@ import net.donila.friend.task.Hunger;
 import net.donila.friend.task.HoldsFish;
 import net.donila.friend.task.LongRun;
 import net.donila.friend.task.OtherWorld;
+import net.donila.friend.task.OwnedMobs;
 import net.donila.friend.task.WalledIn;
 import net.donila.friend.task.BlockStock;
 import net.donila.friend.task.WoodStock;
@@ -333,6 +334,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Buildings building22 = new Buildings();
     private final OtherWorld otherWorld = new OtherWorld();
     private boolean fromWritten;
+    // Истинно только на время его собственного переноса домой из другого мира (notInOwnWorld).
+    private boolean ownWorldMove;
     private final Inventory inventory = new Inventory();
     private final BlockStock stockBlock = new BlockStock();
     private final WoodStock stockTree = new WoodStock();
@@ -736,9 +739,17 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public void tick() {
+        if (!this.level().isClientSide) {
+            this.notInOwnWorld();
+            if (this.isRemoved()) {
+                this.headBeforeBoatPosition = this.getYHeadRot();
+                return;
+            }
+        }
+
         super.tick();
         this.noticeBreakage();
-        if (!this.notInOwnWorld()) {
+        if (this.level().isClientSide || OtherWorld.top(this.level())) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
             }
@@ -1038,7 +1049,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         boolean hold2 = this.isBlocking();
         boolean inShield = !this.level().isClientSide && this.isDamageSourceBlocked(source);
         float was = this.getHealth();
-        float absorption = this.getAbsorptionAmount();
         Vec3 move2To = this.getDeltaMovement();
         this.inShieldNow = inShield && amount > 0.0F;
 
@@ -1049,7 +1059,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.inShieldNow = false;
         }
 
-        if (!this.level().isClientSide && source.getEntity() instanceof Player player && !player.isSpectator()) {
+        if (!this.level().isClientSide && source.getEntity() instanceof Player player && !player.isSpectator()
+            && !FakePlayers.fake(player)) {
             this.pushed2(player);
         }
 
@@ -1090,9 +1101,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (painful && !this.level().isClientSide) {
+            // Удары игрока здоровье не меняют: actuallyHurt их пропускает.
+            // Реакция запускается по самому попаданию, пока настройка включена.
             if (net.donila.friend.settings.HitReactions.enabled()
-                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
-                    && source.getEntity() instanceof Player hitter) {
+                    && source.getEntity() instanceof Player hitter && !FakePlayers.fake(hitter)) {
                 this.reactToPlayerHit(hitter);
             } else {
                 this.sayAboutDamage(source);
@@ -1990,8 +2002,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return false;
     }
 
+    // Порталы (свои и из модов: Сумеречный лес, Ars, Iron's) спрашивают это перед переносом. Сам Боря
+    // меняет мир только в notInOwnWorld; там же и разрешает. Перенос двумя аргументами (Forge) мимо этого
+    // флага не проходит: загрузчик отменяет его, пока флаг ложный.
     public boolean canChangeDimensions() {
-        return true;
+        return this.ownWorldMove;
     }
 
     public Entity changeDimension(ServerLevel newName) {
@@ -2007,6 +2022,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    // Тот же уход домой, что и в tick, но без тика: для мира, где сущности сейчас не тикают (OtherWorld.underKey).
+    public void backFromOtherWorld() {
+        this.notInOwnWorld();
+    }
+
     private boolean notInOwnWorld() {
         if (!(this.level() instanceof ServerLevel world3 && !OtherWorld.top(world3))) {
             return false;
@@ -2018,17 +2038,27 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             ServerLevel top = world3.getServer().overworld();
             HomeMemory.Home home = this.home().home();
             BlockPos whereTo = home != null ? BlockPos.containing(home.x(), home.lower(), home.z()) : top.getSharedSpawnPos();
-            top.getChunk(whereTo);
-            int y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+            int y = home != null ? whereTo.getY() : top.getSharedSpawnPos().getY();
+            if (home == null && top.getChunkSource().getChunkNow(whereTo.getX() >> 4, whereTo.getZ() >> 4) != null) {
+                y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+            }
             McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.dimension().location().getPath(), whereTo.toShortString());
-            Platform.get()
-                .moveToDimension(
-                    this,
-                    top,
-                    new Vec3(whereTo.getX() + 0.5, home != null ? whereTo.getY() : y, whereTo.getZ() + 0.5),
-                    this.getYRot(),
-                    this.getXRot()
-                );
+            Entity moved;
+            this.ownWorldMove = true;
+            try {
+                // Сначала на поверхность над домом: низ дома (home.lower()) бывает в полу, там он застревал в камне.
+                moved = Platform.get().moveToDimension(this, top, new Vec3(whereTo.getX() + 0.5, y, whereTo.getZ() + 0.5), this.getYRot(), this.getXRot());
+            } finally {
+                this.ownWorldMove = false;
+            }
+
+            // Потом, как при переносе домой, на место, где можно стоять: у дома, иначе у точки появления мира.
+            // Не нашлось нигде — остаётся на поверхности.
+            if (moved instanceof BoryaEntity there
+                && !Teleport.inWorld(there, whereTo, "из другого мира — " + (home != null ? "домой" : "к точке появления мира"))
+                && home != null) {
+                Teleport.inWorld(there, top.getSharedSpawnPos(), "из другого мира — у дома встать негде, к точке появления мира");
+            }
             return true;
         }
     }
@@ -2261,7 +2291,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     protected void actuallyHurt(DamageSource source, float amount) {
-        if (!(source.getEntity() instanceof Player)) {
+        // A machine's fake player hurts like any other trap; only real players can't wound him.
+        if (!(source.getEntity() instanceof Player player) || FakePlayers.fake(player)) {
             float was = this.getHealth();
             super.actuallyHurt(source, amount);
             if (this.getHealth() < was) {
@@ -2779,7 +2810,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private boolean hitNotKnocksOffRoadHome(DamageSource fromWhere) {
-        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getEntity() instanceof Player) && this.tasks.current() instanceof HomeIdle && this.inPathHome();
+        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getEntity() instanceof Player player && !FakePlayers.fake(player))
+            && this.tasks.current() instanceof HomeIdle && this.inPathHome();
     }
 
     public boolean inPathHome() {
@@ -3038,6 +3070,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (!OtherWorld.top(this.level())) {
+            return;
+        }
+
         this.notes.tidy(this.level().getGameTime());
         this.gather();
         this.homeBuilding.offer(this);
@@ -3092,7 +3128,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
         if (this.home.tick(this)) {
-            this.eventHome.check(this, this.home.player(), this.home.last());
+            ServerPlayer homePlayer = this.home.player();
+            if (homePlayer != null) {
+                this.eventHome.check(this, homePlayer, this.home.last());
+            }
+
             this.bed.check(this);
         }
 
@@ -3488,7 +3528,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         List<Vec3> where = new ArrayList<>();
 
-        for (Mob m : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(48.0), mX -> mX instanceof Enemy && mX.isAlive())) {
+        for (Mob m : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(48.0),
+            mX -> mX instanceof Enemy && mX.isAlive() && !OwnedMobs.truce(mX))) {
             boolean hit = m == this.getLastHurtByMob() && this.tickCount - this.getLastHurtByMobTimestamp() <= 40;
             if (this.enemy.know(m) || m.getTarget() == this || hit) {
                 where.add(m.position());
@@ -4069,6 +4110,20 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         nbt.put("Выключатели", mine);
+    }
+
+    /**
+     * Every player is his ally, whatever the scoreboard says. Magic mods ask the target: Ars Nouveau damage glyphs
+     * and Iron's spell projectiles then pass him by, Iron's healing circles and buffs reach him. Vanilla only asks
+     * this of an attacker in combat targeting, and Borya never targets players; a player's own melee and arrows ask
+     * nothing, so a punch still lands.
+     */
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        if (entity instanceof Player player && !player.isSpectator()) {
+            return true;
+        }
+        return super.isAlliedTo(entity);
     }
 
     @Override

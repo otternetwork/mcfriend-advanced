@@ -12,6 +12,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.Presence;
 import net.donila.friend.home.Zones;
+import net.donila.friend.task.OtherWorld;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -78,14 +79,19 @@ public final class HomeMemory {
         this.tick2 = 0;
         PlayerEntity playerEntity = world3.getClosestPlayer(who.getX(), who.getY(), who.getZ(), 128.0, EntityPredicates.EXCEPT_SPECTATOR);
         if (playerEntity instanceof ServerPlayerEntity && (player = (ServerPlayerEntity)playerEntity).isAlive()) {
-            this.check(who, player);
-            return true;
+            return this.check(who, player);
         }
         return false;
     }
 
-    public void check(BoryaEntity who, ServerPlayerEntity player) {
+    public boolean check(BoryaEntity who, ServerPlayerEntity player) {
+        if (who == null || player == null) {
+            return false;
+        }
         ServerWorld world3 = player.getServerWorld();
+        if (world3 == null || who.getEntityWorld() != world3 || !OtherWorld.top((World)world3)) {
+            return false;
+        }
         long now2 = world3.getTime();
         List<HomeGuess.Score> nearby = HomeGuess.rate(world3, player.getBlockPos(), 48, player);
         this.last = nearby;
@@ -95,7 +101,7 @@ public final class HomeMemory {
         if (HomeMemory.one(suggested, this.home)) {
             this.home = suggested;
             this.wait2 = null;
-            return;
+            return true;
         }
         if (this.wait2 != null && HomeMemory.one(suggested, this.wait2)) {
             this.written2(who, this.home, suggested, now2);
@@ -104,9 +110,10 @@ public final class HomeMemory {
             }
             this.home = suggested;
             this.wait2 = null;
-            return;
+            return true;
         }
         this.wait2 = suggested;
+        return true;
     }
 
     private Home offer(ServerPlayerEntity player, List<HomeGuess.Score> nearby, long now2) {

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mcfriend:borya",
+      "required": false
+    }
+  ]
+}

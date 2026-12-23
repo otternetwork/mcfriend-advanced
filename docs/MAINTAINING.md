@@ -26,8 +26,12 @@
    `MODRINTH_TOKEN`, а затем на CurseForge (если заданы `CURSEFORGE_TOKEN` и `CURSEFORGE_PROJECT_ID`). Если секрета или ID нет, шаг пишет предупреждение и не валит уже
    вышедший GitHub-релиз. Повтор той же версии или того же файла
    пропускается. Как тег превращается в `version_type` / `releaseType` — в [`RELEASES.md`](RELEASES.md).
+7. После этого workflow отправляет уведомление в Discord, если задан секрет
+   `DISCORD_WEBHOOK_URL`. Нет секрета — предупреждение и пропуск, уже вышедший
+   GitHub-релиз не откатывается. Стабильный тег и пререлиз (`v1.2.0-rc.1`) дают
+   разные заголовки и цвета embed.
 
-Если шаг Modrinth или CurseForge упал, его можно повторить без пересборки: Actions → release →
+Если шаг Modrinth, CurseForge или Discord упал, его можно повторить без пересборки: Actions → release →
 Run workflow, в поле `tag` укажите тот же тег. Gradle не запускается, GitHub-релиз
 не создаётся и не меняется. Новые выпуски по-прежнему выходят только пушем тега.
 
@@ -83,6 +87,7 @@ Run workflow, в поле `tag` укажите тот же тег. Gradle не �
 | Неизменяемость опубликованных релизов | Settings → General → Releases |
 | Токен публикации на Modrinth | Settings → Secrets and variables → Actions, секрет `MODRINTH_TOKEN` |
 | Токен и ID проекта CurseForge | Settings → Secrets and variables → Actions: секрет `CURSEFORGE_TOKEN` и переменная (или секрет) `CURSEFORGE_PROJECT_ID` |
+| Webhook уведомлений о релизе в Discord | Settings → Secrets and variables → Actions или окружение `release`: секрет `DISCORD_WEBHOOK_URL` |
 | Приватные сообщения об уязвимостях | Settings → Code security, вкладка Security → Report a vulnerability; правила — [SECURITY.md](../.github/SECURITY.md) |
 | Первый запуск Actions у внешнего контрибьютора | Settings → Actions: требуется одобрение workflow из форка |
 | Обязательные статус-чеки | в ruleset `main_protect`, после того как job хотя бы раз отработал |
@@ -92,4 +97,4 @@ Workflows: `.github/workflows/ci.yml`, `live.yml`, `emotecraft.yml`, `codeql.yml
 В `ci.yml` у job `checkCommonPurity` есть шаг «Нет кириллицы в идентификаторах».
 Он выключен (`if: false`) до слияния #25, #26 и #27; после них `if` меняют на `true`
 (словарь — [`NAMING.md`](NAMING.md)).
-У `release.yml` ручной запуск есть только как повтор шагов Modrinth / CurseForge для уже вышедшего тега.
+У `release.yml` ручной запуск есть только как повтор шагов Modrinth / CurseForge / Discord для уже вышедшего тега.
