@@ -44,6 +44,7 @@ public final class Tasks {
                 new Fight(),
                 new Foe(),
                 new WalledIn(),
+                new IntoPortal(),
                 new LeadHome(),
                 new MinePrep(),
                 building,
@@ -253,7 +254,7 @@ public final class Tasks {
                     break;
                 }
 
-                if (task != ended && task.claims(who)) {
+                if (task != ended && NetherTrip.allows(who, task) && task.claims(who)) {
                     if (this.current != null && this.current.hold2(who) && task.rank() < 60) {
                         break;
                     }

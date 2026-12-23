@@ -89,6 +89,7 @@ import net.donila.friend.task.Throws;
 import net.donila.friend.task.Hunger;
 import net.donila.friend.task.HoldsFish;
 import net.donila.friend.task.LongRun;
+import net.donila.friend.task.NetherTrip;
 import net.donila.friend.task.OtherWorld;
 import net.donila.friend.task.OwnedMobs;
 import net.donila.friend.task.WalledIn;
@@ -750,7 +751,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         super.tick();
         this.noticeBreakage();
-        if (this.level().isClientSide || OtherWorld.top(this.level())) {
+        if (this.level().isClientSide || OtherWorld.top(this.level()) || this.otherWorld.netherTrip().there(this)) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
             }
@@ -769,7 +770,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             this.eyes.tick();
             this.bubble.tick();
-            if (!this.level().isClientSide) FriendModules.tick(this);
+            // Связки с модами — в обычном мире; в походе в ад только его собственный ИИ (task/NetherTrip).
+            if (!this.level().isClientSide && OtherWorld.top(this.level())) FriendModules.tick(this);
             if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.withoutDoes() && !this.isSleeping()
                 && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
                 this.music.listen(this);
@@ -2004,14 +2006,30 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     // Порталы (свои и из модов: Сумеречный лес, Ars, Iron's) спрашивают это перед переносом. Сам Боря
-    // меняет мир только в notInOwnWorld; там же и разрешает. Перенос двумя аргументами (Forge) мимо этого
-    // флага не проходит: загрузчик отменяет его, пока флаг ложный.
+    // меняет мир только в notInOwnWorld (там же и разрешает) и в портале ада за игроком (task/NetherTrip).
+    // Перенос двумя аргументами (Forge) мимо этого флага не проходит: загрузчик отменяет его, если не travelsTo.
     public boolean canChangeDimensions() {
-        return this.ownWorldMove;
+        return this.ownWorldMove || this.otherWorld.netherTrip().portalOpen(this);
+    }
+
+    /** Может ли его собственный переход унести его сейчас в этот мир (forge/DimensionGuard). */
+    public boolean travelsTo(ResourceKey<Level> where) {
+        return this.ownWorldMove || this.otherWorld.netherTrip().opens(this, where);
     }
 
     public Entity changeDimension(ServerLevel newName) {
-        if (!OtherWorld.top(newName)) {
+        NetherTrip trip = this.otherWorld.netherTrip();
+        if (trip.opens(this, newName.dimension())) {
+            // В портал ада за игроком: копию в новом мире делают из этого состояния.
+            if (OtherWorld.top(this.level())) {
+                this.otherWorld.release2(this);
+            }
+
+            trip.leaving(this, newName.dimension());
+            Entity moved = super.changeDimension(newName);
+            trip.left(this, moved);
+            return moved;
+        } else if (!OtherWorld.top(newName)) {
             McFriend.LOGGER
                 .info(
                     "Боря: в {} меня не перенести — порталы и переносы в другой мир на меня не работают",
@@ -2030,6 +2048,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private boolean notInOwnWorld() {
         if (!(this.level() instanceof ServerLevel world3 && !OtherWorld.top(world3))) {
+            return false;
+        } else if (this.otherWorld.netherTrip().there(this)) {
+            // В аду с игроком (task/NetherTrip); без игрока поход кончается, и отсюда он уходит домой.
             return false;
         } else if (!this.fromWritten) {
             McFriend.LOGGER.info("Боря: появиться в {} не могу — только в обычном мире", world3.dimension().location().getPath());
@@ -3081,6 +3102,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (!OtherWorld.top(this.level())) {
+            if (this.otherWorld.netherTrip().there(this)) {
+                this.netherAiStep();
+            }
+
             return;
         }
 
@@ -3219,6 +3244,71 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.water.tick(this);
         this.aboutRain.tick(this);
         this.aboutTired.tick(this);
+        if (Panel.running() && ++this.sinceShown >= 5) {
+            this.sinceShown = 0;
+            Panel.publish(this.getId(), this.snapshot());
+        }
+    }
+
+    // Поход в ад с игроком (task/NetherTrip): ходить за ним, драться, есть, говорить и смотреть по сторонам.
+    // Дом, кровать, шахта, склад, роща, стройки и перенос к тебе по обычным правилам ждут обычного мира;
+    // какие дела можно брать, решает NetherTrip.allows.
+    private void netherAiStep() {
+        this.notes.tidy(this.level().getGameTime());
+        this.waitedDrops.tick(this, !this.wants.isEmpty(), this::wantsLifts);
+        this.gather();
+
+        for (Panel.Flip flip : Panel.flips(this.getId())) {
+            this.flip(flip.name(), flip.on());
+        }
+
+        TalkPanel.take(this);
+
+        for (Panel.Edit edit : Panel.take(this.getId())) {
+            this.meters.set(edit.meter(), edit.value());
+        }
+
+        this.tired.tick(this);
+        if (this.ordered && Tiredness.withoutStrength(this)) {
+            McFriend.LOGGER.info("Боря: сил нет — приказ бросаю");
+            this.stop();
+            Remark.say2(this, Lines.WITHOUT_STRENGTH, null);
+        }
+
+        this.grumbling3();
+        this.changeDue();
+        this.whenYouWillCome();
+        this.lookOnPrepThrow();
+        this.grumblingLook();
+        this.lookForNowSay2();
+        this.answerLook();
+        this.youDatLook();
+        this.afterBrawlLook();
+        if (Tiredness.step(this) && !this.runsAway) {
+            this.onPrepStep("устал");
+        }
+
+        for (Meters.Change change : this.meters.tick()) {
+            McFriend.LOGGER
+                .info(
+                    "Боря: {} {} — пояс {} из {}",
+                    new Object[]{change.meter().name(), change.down() ? "упало до" : "поднялось до", change.to(), change.meter().levels() - 1}
+                );
+        }
+
+        this.ears().blast(this);
+        this.watched.tick(this);
+        this.hunger.tick(this);
+        boolean quiet = this.silentWithoutYouDat();
+        this.met.silent(quiet);
+        this.said.silent(quiet);
+        this.enemy.tick(this);
+        this.heals();
+        this.waitAnswer();
+        this.tasks.tick(this);
+        this.gear.tick(this);
+        this.otherWorld.netherTrip().tick(this);
+        this.shieldSlows();
         if (Panel.running() && ++this.sinceShown >= 5) {
             this.sinceShown = 0;
             Panel.publish(this.getId(), this.snapshot());
