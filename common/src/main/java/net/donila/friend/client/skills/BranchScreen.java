@@ -91,16 +91,24 @@ public class BranchScreen extends Screen {
                     this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
                 }, false);
             }
+            // Вторая страница ветки «Боря»: на первой нет мест. Кнопка - под «Строительством».
+            addBranchButton(Component.literal(Language.tr("Ещё умения") + " ›"), () -> {
+                this.back = true;
+                this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BORYA_MORE));
+            }, true, 1);
         }
     }
 
     private void addBranchButton(String key, Runnable action, boolean right) {
-        Component label = Component.translatable(key);
+        addBranchButton(Component.translatable(key), action, right, 0);
+    }
+
+    private void addBranchButton(Component label, Runnable action, boolean right, int row) {
         int width = Math.max(this.font.width(label) + 10, Math.round(120 * this.frameScale));
         int height = Math.max(14, Math.round(20 * this.frameScale));
         int x = right ? Math.round(this.frameX + (WIDTH - 16) * this.frameScale) - width
             : Math.round(this.frameX + 16 * this.frameScale);
-        int y = Math.round(this.frameY + 13 * this.frameScale);
+        int y = Math.round(this.frameY + 13 * this.frameScale) + row * (height + 2);
         this.addRenderableWidget(Button.builder(label, button -> action.run()).bounds(x, y, width, height).build());
     }
 
@@ -111,7 +119,8 @@ public class BranchScreen extends Screen {
 
     public void onClose() {
         this.back = true;
-        this.minecraft.setScreen(this.branch == Branches.TACZ ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
+        boolean subpage = this.branch == Branches.TACZ || this.branch == Branches.BORYA_MORE;
+        this.minecraft.setScreen(subpage ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
     }
 
     public void removed() {

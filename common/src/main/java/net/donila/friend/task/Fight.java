@@ -649,13 +649,13 @@ public final class Fight implements Task {
                     who.startUsingItem(InteractionHand.MAIN_HAND);
                     this.drawstringWith = now2;
                 }
-            } else if (now2 - this.drawstringWith >= 20L) {
+            } else if (now2 - this.drawstringWith >= Ranged.draw(who.getMainHandItem())) {
                 this.shot(who, m, now2);
             }
 
             return true;
         } else {
-            if (who.isUsingItem() && who.getUseItem().is(Items.BOW)) {
+            if (who.isUsingItem() && Ranged.weapon(who.getUseItem())) {
                 who.stopUsingItem();
             }
 
@@ -1190,6 +1190,9 @@ public final class Fight implements Task {
         ItemStack BOW = who.getMainHandItem();
         AbstractArrow arrow = ProjectileUtil.getMobArrow(who, new ItemStack(Items.ARROW), 1.0F, BOW);
         arrow.pickup = Gear.endless(BOW) ? Pickup.CREATIVE_ONLY : Pickup.ALLOWED;
+        // «Меткость» и уровень дальнего боя (Ranged, Growth): немного к базовому урону стрелы.
+        arrow.setBaseDamage(arrow.getBaseDamage() + Ranged.arrowBonus(who));
+        who.growth().shot();
         double whereToX = m.getX() - who.getX();
         double whereToZ = m.getZ() - who.getZ();
         double inFar = Math.max(0.01, Math.hypot(whereToX, whereToZ));
@@ -1197,11 +1200,15 @@ public final class Fight implements Task {
         whereToX = m.getX() - arrow.getX();
         whereToZ = m.getZ() - arrow.getZ();
         arrow.shoot(whereToX, m.getY(0.3333) - arrow.getY() + Math.hypot(whereToX, whereToZ) * 0.2, whereToZ, 1.6F, 2.0F);
-        who.playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (who.getRandom().nextFloat() * 0.4F + 0.8F));
+        who.playSound(Ranged.sound(BOW), 1.0F, 1.0F / (who.getRandom().nextFloat() * 0.4F + 0.8F));
         who.level().addFreshEntity(arrow);
         Gear.minusArrow(who, BOW);
+        boolean crossbow = BOW.is(Items.CROSSBOW);
         BOW.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
-        if (who.getMainHandItem().isEmpty()) {
+        if (who.getMainHandItem().isEmpty() && crossbow) {
+            // Реплик про арбалет нет, а «лук сломался» тут неверно: только в лог.
+            McFriend.LOGGER.info("Боря: арбалет сломался");
+        } else if (who.getMainHandItem().isEmpty()) {
             McFriend.LOGGER.info("Боря: лук сломался");
             Remark.say2(who, Lines.FIGHT_BROKE, this, Set.of("лук"));
         } else if (!Gear.existsArrow(who)) {

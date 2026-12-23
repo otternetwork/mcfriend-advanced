@@ -6,8 +6,20 @@ public final class FightProgress {
     public static final int[] NEED = new int[]{2, 5, 9, 12};
     private static final int[] ZOMBIE_ON_PREP_LEVEL_N = new int[]{2, 3, 4, 5, 6, 8, 11, 15, 20, 27, 36, 47, 63, 84, 112};
     public static final int LAST = ZOMBIE_ON_PREP_LEVEL_N.length;
+    /** Арбалет из мешка как оружие дальнего боя. Ступень 5, только после «лук» (SkillRules.FIGHT). */
+    public static final String CROSSBOW = "арбалет";
+    /** Меткость: стрелы Бори бьют чуть сильнее. Ступень 5, только после «лук». */
+    public static final String ACCURACY = "меткость";
 
     private FightProgress() {
+    }
+
+    public static boolean crossbow() {
+        return take(CROSSBOW);
+    }
+
+    public static boolean accuracy() {
+        return take(ACCURACY);
     }
 
     public static int points() {

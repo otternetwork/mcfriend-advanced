@@ -120,7 +120,7 @@ public final class Gear {
     }
 
     static boolean canBow(BoryaEntity who) {
-        return skillBow() && !found(who, Items.BOW, true).isEmpty() && !found(who, Items.ARROW, false).isEmpty();
+        return skillBow() && !bestBow(who).isEmpty() && !found(who, Items.ARROW, false).isEmpty();
     }
 
     private static boolean skillShield() {
@@ -202,6 +202,14 @@ public final class Gear {
             }
         }
 
+        // Лука нет - арбалет из руки или мешка, если взят навык «Арбалет» (Ranged).
+        if (best2.isEmpty()) {
+            best2 = Ranged.crossbow(who.getMainHandItem()) ? who.getMainHandItem() : found(who, Items.CROSSBOW, false);
+            if (!Ranged.crossbow(best2)) {
+                best2 = ItemStack.EMPTY;
+            }
+        }
+
         return best2;
     }
 
@@ -224,7 +232,7 @@ public final class Gear {
 
     void byTakeBow(BoryaEntity who, Entity goals2) {
         ItemStack inHand = who.getMainHandItem();
-        if (inHand.is(Items.BOW)) {
+        if (Ranged.weapon(inHand)) {
             this.returnSword(who, goals2);
             if (who.getMainHandItem() == inHand && intoSack(who, inHand)) {
                 who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -459,7 +467,7 @@ public final class Gear {
         if (this.may()) {
             long now2 = who.level().getGameTime();
             ItemStack inHand = who.getMainHandItem();
-            if ((tierSword(inHand) > 0 || inHand.is(Items.BOW)) && now2 - this.brawlIn > 40L && !(who.tasks().current() instanceof Fight)) {
+            if ((tierSword(inHand) > 0 || Ranged.weapon(inHand)) && now2 - this.brawlIn > 40L && !(who.tasks().current() instanceof Fight)) {
                 this.swordBrawl = ItemStack.EMPTY;
                 if (intoSack(who, inHand)) {
                     who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -564,7 +572,7 @@ public final class Gear {
             offFrom.displayClientMessage(Component.translatable(shield ? "mcfriend.gear.no_shield" : "mcfriend.gear.no_bow").withStyle(ChatFormatting.GRAY), false);
             McFriend.LOGGER.info("Боря: снаряжение — {}, таким не умею, вернул", what.getItem());
         } else {
-            if (can && (!ARROW || !found(who, Items.BOW, true).isEmpty())) {
+            if (can && (!ARROW || !bestBow(who).isEmpty())) {
                 who.answer2(Lines.FIGHT_TAKE, offFrom, mark2);
             }
 
