@@ -13,9 +13,10 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    # otter: our fork's build branch (otternetwork/mcfriend-advanced).
+    branches: [main, otter]
   pull_request:
-    branches: [main]
+    branches: [main, otter]
 
 concurrency:
   group: ci-${{ github.ref }}
