@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
@@ -79,8 +78,8 @@ public final class Flood implements Hazard {
 
         for (int sx = fromX; sx <= toX; sx++) {
             for (int sz = fromZ; sz <= toZ; sz++) {
-                ChunkAccess chunk = level.getChunkSource().getChunk(sx, sz, false);
-                if (chunk instanceof LevelChunk full) {
+                LevelChunk full = level.getChunkSource().getChunkNow(sx, sz);
+                if (full != null) {
                     for (int sy = fromY; sy <= toY; sy++) {
                         int index = full.getSectionIndexFromSectionY(sy);
                         if (index >= 0 && index < full.getSections().length) {

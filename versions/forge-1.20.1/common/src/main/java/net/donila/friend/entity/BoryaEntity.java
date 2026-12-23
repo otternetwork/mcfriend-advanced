@@ -737,9 +737,17 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public void tick() {
+        if (!this.level().isClientSide) {
+            this.notInOwnWorld();
+            if (this.isRemoved()) {
+                this.headBeforeBoatPosition = this.getYHeadRot();
+                return;
+            }
+        }
+
         super.tick();
         this.noticeBreakage();
-        if (!this.notInOwnWorld()) {
+        if (this.level().isClientSide || OtherWorld.top(this.level())) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
             }
@@ -1039,7 +1047,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         boolean hold2 = this.isBlocking();
         boolean inShield = !this.level().isClientSide && this.isDamageSourceBlocked(source);
         float was = this.getHealth();
-        float absorption = this.getAbsorptionAmount();
         Vec3 move2To = this.getDeltaMovement();
         this.inShieldNow = inShield && amount > 0.0F;
 
@@ -1092,8 +1099,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         if (painful && !this.level().isClientSide) {
+            // Удары игрока здоровье не меняют: actuallyHurt их пропускает.
+            // Реакция запускается по самому попаданию, пока настройка включена.
             if (net.donila.friend.settings.HitReactions.enabled()
-                    && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
                     && source.getEntity() instanceof Player hitter && !FakePlayers.fake(hitter)) {
                 this.reactToPlayerHit(hitter);
             } else {
@@ -2020,8 +2028,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             ServerLevel top = world3.getServer().overworld();
             HomeMemory.Home home = this.home().home();
             BlockPos whereTo = home != null ? BlockPos.containing(home.x(), home.lower(), home.z()) : top.getSharedSpawnPos();
-            top.getChunk(whereTo);
-            int y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+            int y = home != null ? whereTo.getY() : top.getSharedSpawnPos().getY();
+            if (home == null && top.getChunkSource().getChunkNow(whereTo.getX() >> 4, whereTo.getZ() >> 4) != null) {
+                y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
+            }
             McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.dimension().location().getPath(), whereTo.toShortString());
             Platform.get()
                 .moveToDimension(
@@ -3042,6 +3052,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (!OtherWorld.top(this.level())) {
+            return;
+        }
+
         this.notes.tidy(this.level().getGameTime());
         this.gather();
         this.homeBuilding.offer(this);
@@ -3096,7 +3110,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
         if (this.home.tick(this)) {
-            this.eventHome.check(this, this.home.player(), this.home.last());
+            ServerPlayer homePlayer = this.home.player();
+            if (homePlayer != null) {
+                this.eventHome.check(this, homePlayer, this.home.last());
+            }
+
             this.bed.check(this);
         }
 

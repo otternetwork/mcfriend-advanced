@@ -3,3 +3,24 @@
 *                   @Sollarix-Software/mcfriend-team
 
 # Автор мода — DoNila (net.donila.friend). Код мода принадлежит ему, см. LICENSE.
+
+# Критичная инфраструктура, сборка и релизы. В CODEOWNERS побеждает последнее
+# совпадение, поэтому эти пути закреплены только за владельцем @MrHelenberg.
+/.github/                 @MrHelenberg
+/gradle/                  @MrHelenberg
+/tools/                   @MrHelenberg
+build.gradle*             @MrHelenberg
+settings.gradle*          @MrHelenberg
+gradle.properties         @MrHelenberg
+/gradlew                  @MrHelenberg
+/gradlew.bat              @MrHelenberg
+/version.properties       @MrHelenberg
+
+# Корневого gradlew в репозитории нет: обёртки лежат в loaders/ и versions/.
+# Пайплайн Forge 1.16.5 — в versions/1.16.5/tools/. Общие Gradle-скрипты —
+# gradle/mod-version.gradle и tools/ci/*.gradle.
+gradle/                   @MrHelenberg
+gradlew                   @MrHelenberg
+gradlew.bat               @MrHelenberg
+*.gradle                  @MrHelenberg
+/versions/1.16.5/tools/   @MrHelenberg

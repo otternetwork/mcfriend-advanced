@@ -205,8 +205,7 @@ public final class HomeMemory {
                 this.tick2 = 0;
                 if (world3.getNearestPlayer(who.getX(), who.getY(), who.getZ(), 128.0, EntitySelector.NO_SPECTATORS) instanceof ServerPlayer player
                     && player.isAlive()) {
-                    this.check(who, player);
-                    return true;
+                    return this.check(who, player);
                 } else {
                     return false;
                 }
@@ -215,10 +214,14 @@ public final class HomeMemory {
         return false;
     }
 
-    public void check(BoryaEntity who, ServerPlayer player) {
+    public boolean check(BoryaEntity who, ServerPlayer player) {
+        if (who == null || player == null) {
+            return false;
+        }
+
         ServerLevel world3 = player.serverLevel();
-        if (!OtherWorld.top(world3)) {
-            return;
+        if (world3 == null || who.level() != world3 || !OtherWorld.top(world3)) {
+            return false;
         }
         long now2 = world3.getGameTime();
         List<HomeGuess.Score> allNearby = HomeGuess.rate(world3, player.blockPosition(), 48, player);
@@ -258,6 +261,7 @@ public final class HomeMemory {
         this.checkRelocation(who, player, nearby, now2);
         this.checkCamp(who, player, nearby, now2);
         this.checkOldHome(who, player, now2);
+        return true;
     }
 
     private HomeMemory.Home offer(ServerPlayer player, List<HomeGuess.Score> nearby, long now2) {
