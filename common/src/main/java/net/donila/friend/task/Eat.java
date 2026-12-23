@@ -1084,7 +1084,8 @@ public final class Eat implements Task {
     }
 
     // Еда дома - в любом его хранилище (Storage): разгружается Боря и в бочки, и в железные сундуки, значит и еду
-    // там ищет.
+    // там ищет. Сначала - в Бориных (с лапкой, StorageMarks); нет в них еды - в остальных хранилищах дома (он же кот),
+    // но оттуда понемногу (StockOrder.foodEnough). Только дома и только то, что Storage открывает (не запертое).
     static BlockPos chestGreyHaired(BoryaEntity who, ServerLevel world3, int far) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24)) {
@@ -1092,16 +1093,20 @@ public final class Eat implements Task {
             int cz = Mth.floor(home.z());
             BlockPos best2 = null;
             double nearest = (double)far * far;
+            boolean marksInHome = StockOrder.marksInHome(world3, who);
+            int bestTier = Integer.MAX_VALUE;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 if (world3.isLoaded(p)
                     && Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
-                    if (!(d > nearest)) {
+                    int tier = StockOrder.notHis(world3, p, marksInHome);
+                    if (!(d > (double)far * far) && (tier < bestTier || tier == bestTier && !(d > nearest))) {
                         if (Storage.has(world3, p, Eat::maySelf)) {
                             best2 = p.immutable();
                             nearest = d;
+                            bestTier = tier;
                         }
                     }
                 }
@@ -1144,7 +1149,12 @@ public final class Eat implements Task {
             this.look2(who, Vec3.atCenterOf(this.chest));
             if (now2 >= this.pauseTo) {
                 if (!this.take) {
+                    List<ItemStack> before = StockOrder.snapshot(who.bag());
                     this.takeRides(who, world3);
+                    if (this.foreign == null) {
+                        StockOrder.took(who, world3, this.chest, before);
+                    }
+
                     who.swing(InteractionHand.MAIN_HAND);
                     this.take = true;
                     this.pauseTo = now2 + 10L;
@@ -1165,6 +1175,7 @@ public final class Eat implements Task {
             this.takeRides(who, world3, store);
         } else if (boxN != null) {
             double exists = stock(who);
+            double enough = StockOrder.foodEnough(who, world3, this.chest, 10.0);
             List<Integer> place2 = new ArrayList<>();
 
             for (int i = 0; i < boxN.getContainerSize(); i++) {
@@ -1179,11 +1190,11 @@ public final class Eat implements Task {
 
             for (int i : place2) {
                 ItemStack stack;
-                for (stack = boxN.getItem(i); exists < 10.0 && !stack.isEmpty(); take++) {
+                for (stack = boxN.getItem(i); exists < enough && !stack.isEmpty(); take++) {
                     ItemStack one = stack.split(1);
                     if (!who.stow(one).isEmpty()) {
                         stack.grow(1);
-                        exists = 10.0;
+                        exists = enough;
                         noRoom = true;
                         break;
                     }
@@ -1192,7 +1203,7 @@ public final class Eat implements Task {
                 }
 
                 boxN.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
-                if (exists >= 10.0) {
+                if (exists >= enough) {
                     break;
                 }
             }
@@ -1209,6 +1220,7 @@ public final class Eat implements Task {
     // сытнее меньше. Не взялось, и в мешке ей нет места - мешок полон.
     private void takeRides(BoryaEntity who, ServerLevel world3, SlotStore store) {
         double exists = stock(who);
+        double enough = StockOrder.foodEnough(who, world3, store.where(), 10.0);
         List<Integer> place2 = new ArrayList<>();
 
         for (int i = 0; i < store.size(); i++) {
@@ -1223,7 +1235,7 @@ public final class Eat implements Task {
 
         for (int i : place2) {
             ItemStack food = store.look(i);
-            while (exists < 10.0 && maySelf(food)) {
+            while (exists < enough && maySelf(food)) {
                 if (store.takeSlot(i, 1, who.bag()) == 0) {
                     noRoom = Box.room(who.bag(), food.copyWithCount(1)) == 0;
                     break;
@@ -1234,7 +1246,7 @@ public final class Eat implements Task {
                 food = store.look(i);
             }
 
-            if (exists >= 10.0 || noRoom) {
+            if (exists >= enough || noRoom) {
                 break;
             }
         }

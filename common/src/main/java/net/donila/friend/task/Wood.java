@@ -3327,6 +3327,16 @@ public final class Wood implements Task {
         int cz = (int)Math.floor(home.z());
         int saw = 0;
         int out = 0;
+        // Борины хранилища (с лапкой) - первыми, и по содержимому (StockOrder): брёвна - к дереву, не к еде.
+        boolean marksInHome = StockOrder.marksInHome(world3, who);
+        ItemStack sample = ItemStack.EMPTY;
+        for (int i = 0; i < who.bag().getContainerSize() && sample.isEmpty(); i++) {
+            if (WoodenThings.log(who.bag().getItem(i))) {
+                sample = who.bag().getItem(i);
+            }
+        }
+
+        int bestRank = Integer.MAX_VALUE;
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
             if (Storage.is(world3, p)) {
@@ -3338,9 +3348,11 @@ public final class Wood implements Task {
                     SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
                     if (boxN != null ? existsPlace(boxN, who.bag()) : store != null && existsPlace(store, who.bag())) {
                         double d = p.distSqr(who.blockPosition());
-                        if (d < nearest) {
+                        int rank = StockOrder.rank(world3, p, marksInHome, boxN, store, sample);
+                        if (rank < bestRank || rank == bestRank && d < nearest) {
                             best2 = p.immutable();
                             nearest = d;
+                            bestRank = rank;
                         }
                     }
                 }

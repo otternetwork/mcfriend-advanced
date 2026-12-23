@@ -349,23 +349,42 @@ public final class Blocks implements Task {
         int cz = Mth.floor(home.z());
         BlockPos best2 = null;
         double nearest = Double.MAX_VALUE;
+        // Борины хранилища (с лапкой) - первыми; класть - ещё и по содержимому (StockOrder), а не просто ближайшее.
+        boolean marksInHome = StockOrder.marksInHome(world3, who);
+        ItemStack sample = placed2 ? firstBlock(who) : ItemStack.EMPTY;
+        int bestRank = Integer.MAX_VALUE;
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
             if (world3.isLoaded(p) && Storage.is(world3, p) && BoryaBed.inHome(home, p)) {
                 double d = who.distanceToSqr(Vec3.atCenterOf(p));
-                if (!(d >= nearest)) {
-                    Container boxN = Box.at(world3, p);
-                    SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
-                    if (boxN != null && (placed2 ? placeExists(boxN) : Box.has(boxN, BoryaSack::block))
-                        || store != null && (placed2 ? placeExists(who, store) : store.has(BoryaSack::block))) {
+                Container boxN = Box.at(world3, p);
+                SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
+                if (boxN != null && (placed2 ? placeExists(boxN) : Box.has(boxN, BoryaSack::block))
+                    || store != null && (placed2 ? placeExists(who, store) : store.has(BoryaSack::block))) {
+                    int rank = placed2
+                        ? StockOrder.rank(world3, p, marksInHome, boxN, store, sample)
+                        : StockOrder.notHis(world3, p, marksInHome);
+                    if (rank < bestRank || rank == bestRank && d < nearest) {
                         best2 = p.immutable();
                         nearest = d;
+                        bestRank = rank;
                     }
                 }
             }
         }
 
         return best2;
+    }
+
+    private static ItemStack firstBlock(BoryaEntity who) {
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (BoryaSack.block(s)) {
+                return s;
+            }
+        }
+
+        return ItemStack.EMPTY;
     }
 
     // В хранилище мода место смотрит сам мод (SlotStore.room) - для тех блоков, что у Бори в мешке.

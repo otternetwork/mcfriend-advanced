@@ -77,6 +77,8 @@ final class ToTheChest {
             if (this.step2 == 1) {
                 Container boxN = Storage.container(world3, this.chest);
                 SlotStore store = boxN == null && inStore != null ? Storage.handler(world3, this.chest) : null;
+                // Что взял отсюда (семена, мотыгу, корм...), лишним вернётся сюда же (StockOrder).
+                java.util.List<net.minecraft.world.item.ItemStack> before = StockOrder.snapshot(who.bag());
                 if (boxN != null) {
                     task2.accept(boxN);
                     boxN.setChanged();
@@ -85,6 +87,8 @@ final class ToTheChest {
                     inStore.accept(store);
                     who.bag().setChanged();
                 }
+
+                StockOrder.took(who, world3, this.chest, before);
 
                 who.swing(InteractionHand.MAIN_HAND);
                 this.step2 = 2;
