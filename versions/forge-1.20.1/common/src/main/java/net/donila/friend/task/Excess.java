@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -18,8 +19,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.phys.Vec3;
 
 public final class Excess {
@@ -299,13 +298,16 @@ public final class Excess {
         return s;
     }
 
-    // Куда можно разгрузиться: сундук, мясной склад Butchercraft или бочка, но бочка - только когда мешок
-    // не переполнен. chest() выбирает, а whole() проверяет выбранное по этому одному правилу: раньше whole()
-    // бочку не пускал, «идёт разгрузиться» кончалось сразу и бралось снова, а Боря с полным мешком не брал еду.
+    // Куда можно разгрузиться: хранилище (Storage: сундук, железный сундук...), мясной склад Butchercraft или бочка,
+    // но бочка - только когда мешок не переполнен. chest() выбирает, а whole() проверяет выбранное по этому одному
+    // правилу: раньше whole() бочку не пускал, «идёт разгрузиться» кончалось сразу и бралось снова, а Боря с полным
+    // мешком не брал еду.
     static boolean storage(BoryaEntity who, ServerLevel world3, BlockPos p, boolean meatStock) {
+        Storage.Kind kind = Storage.kind(world3, p);
         return meatStock
-            || world3.getBlockState(p).getBlock() instanceof ChestBlock
-            || !who.hasBagOverflow() && world3.getBlockState(p).getBlock() instanceof BarrelBlock;
+            || kind == Storage.Kind.CHEST
+            || kind == Storage.Kind.CONTAINER
+            || !who.hasBagOverflow() && kind == Storage.Kind.BARREL;
     }
 
     static boolean whole(BoryaEntity who, ServerLevel world3, BlockPos p) {

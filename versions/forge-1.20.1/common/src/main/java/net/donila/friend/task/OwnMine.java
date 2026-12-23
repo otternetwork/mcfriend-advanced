@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -24,9 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class OwnMine {
@@ -589,7 +588,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if (be instanceof Container cont && Storage.is(world3, toward)) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack s = cont.getItem(i);
                     if (s.is(Items.IRON_INGOT)) {
@@ -709,7 +708,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if (be instanceof Container cont && Storage.is(world3, toward)) {
                 for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
                     ItemStack s = cont.getItem(i);
                     if (!s.isEmpty() && filter.test(s)) {
@@ -884,7 +883,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if (be instanceof Container cont && Storage.is(world3, toward)) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
                 for (int i = 0; i < cont.getContainerSize(); i++) {

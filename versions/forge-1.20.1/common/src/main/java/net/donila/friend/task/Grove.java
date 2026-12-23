@@ -268,8 +268,7 @@ public final class Grove {
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
             if (world3.isLoaded(p)) {
                 BlockState s = world3.getBlockState(p);
-                if (s.getBlock() instanceof ChestBlock
-                    && !net.donila.friend.box.Box.trapped(world3, p)
+                if (net.donila.friend.box.Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)
                     && (!s.hasProperty(ChestBlock.TYPE) || s.getValue(ChestBlock.TYPE) != ChestType.LEFT)
                     && net.donila.friend.box.Box.at(world3, p) != null) {

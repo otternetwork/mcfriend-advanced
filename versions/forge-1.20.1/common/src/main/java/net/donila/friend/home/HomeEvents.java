@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Storage;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
@@ -32,10 +33,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -248,7 +247,7 @@ public final class HomeEvents {
 
             BlockPos p = (BlockPos)var7.next();
             state = world3.getBlockState(p);
-            if (thing2(state)) {
+            if (thing2(world3, p, state)) {
                 o = zones(nearby, p);
                 if (o != null
                     && o.exists(HomeGuess.Clue.BOX)
@@ -764,10 +763,9 @@ public final class HomeEvents {
         }
     }
 
-    private static boolean thing2(BlockState state) {
+    private static boolean thing2(ServerLevel world3, BlockPos p, BlockState state) {
         return state.getBlock() instanceof BedBlock
-            || state.getBlock() instanceof ChestBlock
-            || state.getBlock() instanceof BarrelBlock
+            || Storage.looks(world3, p, state)
             || state.getBlock() instanceof DoorBlock;
     }
 
