@@ -333,6 +333,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Buildings building22 = new Buildings();
     private final OtherWorld otherWorld = new OtherWorld();
     private boolean fromWritten;
+    // Истинно только на время его собственного переноса домой из другого мира (notInOwnWorld).
+    private boolean ownWorldMove;
+    // Отказ в переносе пишется в лог не чаще раза в 5 с (портал из мода спрашивает каждый тик).
+    private static final long REFUSAL_LOG_EVERY = 100L;
+    private static long refusalLoggedAt = -REFUSAL_LOG_EVERY;
     private final Inventory inventory = new Inventory();
     private final BlockStock stockBlock = new BlockStock();
     private final WoodStock stockTree = new WoodStock();
@@ -1995,21 +2000,37 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return false;
     }
 
+    // Порталы (свои и из модов: Сумеречный лес, Ars, Iron's) спрашивают это перед переносом. Сам Боря
+    // меняет мир только в notInOwnWorld; там же и разрешает.
     public boolean canChangeDimensions(Level from, Level to) {
-        return OtherWorld.top(to);
+        return from == to || this.ownWorldMove && OtherWorld.top(to);
     }
 
+    // В 1.21.1 любой перенос в другой мир, ванильный или из мода, идёт через этот метод (у Forge и NeoForge
+    // нет второго варианта с ITeleporter, как в 1.20.1), так что отдельного запрета в загрузчиках не нужно.
+    // Перенос копией (/tp, Waystones) идёт мимо него - того возвращает домой OtherWorld (STRANDED).
     public Entity changeDimension(DimensionTransition teleportTarget) {
-        if (!OtherWorld.top(teleportTarget.newLevel())) {
-            McFriend.LOGGER
-                .info(
-                    "Боря: в {} меня не перенести — порталы и переносы в другой мир на меня не работают",
-                    teleportTarget.newLevel().dimension().location().getPath()
-                );
+        boolean otherLevel = teleportTarget.newLevel() != this.level();
+        if (otherLevel && (!this.ownWorldMove || !OtherWorld.top(teleportTarget.newLevel()))) {
+            // Блок портала из мода может спрашивать каждый тик, пока он в нём стоит: строка в лог раз в 5 с.
+            long now = this.level().getGameTime();
+            if (now - refusalLoggedAt >= REFUSAL_LOG_EVERY || now < refusalLoggedAt) {
+                refusalLoggedAt = now;
+                McFriend.LOGGER
+                    .info(
+                        "Боря: в {} меня не перенести — в другой мир я ухожу только сам, домой",
+                        teleportTarget.newLevel().dimension().location().getPath()
+                    );
+            }
             return null;
         } else {
             return super.changeDimension(teleportTarget);
         }
+    }
+
+    // Тот же уход домой, что и в tick, но без тика: для мира, где сущности сейчас не тикают (OtherWorld.underKey).
+    public void backFromOtherWorld() {
+        this.notInOwnWorld();
     }
 
     private boolean notInOwnWorld() {
@@ -2028,16 +2049,31 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
             }
             McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.dimension().location().getPath(), whereTo.toShortString());
-            this.changeDimension(
-                new DimensionTransition(
-                    top,
-                    new Vec3(whereTo.getX() + 0.5, home != null ? whereTo.getY() : y, whereTo.getZ() + 0.5),
-                    Vec3.ZERO,
-                    this.getYRot(),
-                    this.getXRot(),
-                    DimensionTransition.DO_NOTHING
-                )
-            );
+            Entity moved;
+            this.ownWorldMove = true;
+            try {
+                // Сначала на поверхность над домом: низ дома (home.lower()) бывает в полу, там он застревал в камне.
+                moved = this.changeDimension(
+                    new DimensionTransition(
+                        top,
+                        new Vec3(whereTo.getX() + 0.5, y, whereTo.getZ() + 0.5),
+                        Vec3.ZERO,
+                        this.getYRot(),
+                        this.getXRot(),
+                        DimensionTransition.DO_NOTHING
+                    )
+                );
+            } finally {
+                this.ownWorldMove = false;
+            }
+
+            // Потом, как при переносе домой, на место, где можно стоять: у дома, иначе у точки появления мира.
+            // Не нашлось нигде — остаётся на поверхности.
+            if (moved instanceof BoryaEntity there
+                && !Teleport.inWorld(there, whereTo, "из другого мира — " + (home != null ? "домой" : "к точке появления мира"))
+                && home != null) {
+                Teleport.inWorld(there, top.getSharedSpawnPos(), "из другого мира — у дома встать негде, к точке появления мира");
+            }
             return true;
         }
     }
