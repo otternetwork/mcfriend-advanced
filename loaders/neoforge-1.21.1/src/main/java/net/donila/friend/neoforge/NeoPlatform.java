@@ -8,7 +8,9 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.platform.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
@@ -110,5 +112,10 @@ public final class NeoPlatform implements Platform {
     @Override
     public boolean canSendToServer(CustomPacketPayload.Type<?> type) {
         return network.canSendToServer(type);
+    }
+
+    @Override
+    public boolean canPerformAction(ItemStack stack, String action) {
+        return stack.canPerformAction(ItemAbility.get(action));
     }
 }

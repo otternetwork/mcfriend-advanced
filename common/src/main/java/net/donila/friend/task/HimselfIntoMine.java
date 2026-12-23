@@ -2380,10 +2380,24 @@ public final class HimselfIntoMine implements Task {
                 this.empty++;
             }
 
-            boolean take2 = blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
-            world3.destroyBlock(where, take2, who);
+            // Модовая руда копается как камень, но выпавшее не пропадает: подбирает и считает своей рудой, как в beat()
+            boolean moddedOre = ModdedRock.ore(s);
+            boolean take2 = moddedOre ? !Excess.packed(who) : blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
+            Map<Item, Integer> was = moddedOre ? Pickaxe.oreByHim(who) : Map.of();
+            world3.destroyBlock(where, take2 || moddedOre, who);
             if (take2) {
                 who.underBack(where);
+            }
+
+            if (moddedOre) {
+                for (Entry<Item, Integer> e : Pickaxe.oreByHim(who).entrySet()) {
+                    int howMany = e.getValue() - was.getOrDefault(e.getKey(), 0);
+                    if (howMany > 0) {
+                        who.pickaxe().mines(e.getKey(), howMany);
+                    }
+                }
+
+                McFriend.LOGGER.info("Боря: своя шахта — выкопал модовую руду {} в {}", s.getBlock().getName().getString(), where.toShortString());
             }
 
             ItemStack than = who.getMainHandItem();
@@ -2910,7 +2924,13 @@ public final class HimselfIntoMine implements Task {
         }
 
         this.carryWith = -1L;
+        // Ждал встречи с рудой (AT_MET) - строку об итоге уже показал
+        boolean told = p.step2 == OwnMine.Step.AT_MET;
         if (you != null) {
+            if (!told) {
+                JobReport.trip(who, world3, p, ore ? you : null, "");
+            }
+
             if (ore) {
                 OreForYou.pressed(who, you);
             }
@@ -2936,11 +2956,12 @@ public final class HimselfIntoMine implements Task {
             sh.ended(false);
             this.ended = true;
         } else if (who.home().home() == null && ore) {
-            if (p.step2 != OwnMine.Step.AT_MET) {
+            if (!told) {
                 McFriend.LOGGER
                     .info(
                         "Боря: своя шахта — поход кончен ({}), ни тебя, ни дома: ношу руду с собой, отдам при встрече", p.throwName.isEmpty() ? "норма" : p.throwName
                     );
+                JobReport.trip(who, world3, p, null, "носит с собой, отдаст при встрече");
             }
 
             p.step2 = OwnMine.Step.AT_MET;
@@ -2961,6 +2982,10 @@ public final class HimselfIntoMine implements Task {
                         (world3.getGameTime() - p.began) / 20L
                     }
                 );
+            if (!told) {
+                JobReport.trip(who, world3, p, null, ore ? "несёт в сундук" : "");
+            }
+
             sh.ended(p.behindMe);
             this.ended = true;
         }
@@ -3099,7 +3124,7 @@ public final class HimselfIntoMine implements Task {
             return false;
         }
         BlockState s = world3.getBlockState(wall);
-        return Underground.ore(s) == null && !(s.getBlock() instanceof FallingBlock);
+        return Underground.ore(s) == null && !ModdedRock.ore(s) && !(s.getBlock() instanceof FallingBlock);
     }
 
     // Блок, который Боря ещё выкопает: на намеченной трассе лестницы или в разметке коридоров и веток этажа

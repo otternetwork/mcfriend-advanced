@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /** Fabric implementation of the loader services used by the shared code. */
 public final class FabricPlatform implements Platform {
@@ -86,5 +87,11 @@ public final class FabricPlatform implements Platform {
     @Override
     public boolean canSendToServer(CustomPacketPayload.Type<?> type) {
         return ClientPlayNetworking.canSend(type);
+    }
+
+    /** Fabric has no tool action API: ToolKind falls back to the tool tags and the vanilla classes. */
+    @Override
+    public boolean canPerformAction(ItemStack stack, String action) {
+        return false;
     }
 }

@@ -129,7 +129,7 @@ public final class Excess {
         } else if (s.is(Items.LEATHER) || s.is(Items.FEATHER) || s.is(ItemTags.WOOL)) {
             return 1;
         } else {
-            return !(s.getItem() instanceof ArmorItem) && BoryaSack.own2(s) < 0 && !s.is(ItemTags.SHOVELS) ? 3 : 2;
+            return !(s.getItem() instanceof ArmorItem) && BoryaSack.own2(s) < 0 && !ToolKind.shovel(s) ? 3 : 2;
         }
     }
 

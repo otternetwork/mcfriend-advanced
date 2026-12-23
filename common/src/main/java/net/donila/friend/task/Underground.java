@@ -615,7 +615,7 @@ public final class Underground {
                 && !s.is(Items.LAPIS_LAZULI)
                 && !s.is(Items.EMERALD)
                 && !s.is(Items.DIAMOND)
-            ? s.getItem() instanceof BlockItem block && ore(block.getBlock().defaultBlockState()) != null
+            ? s.getItem() instanceof BlockItem block && ore(block.getBlock().defaultBlockState()) != null || ModdedRock.ore(s)
             : true;
     }
 

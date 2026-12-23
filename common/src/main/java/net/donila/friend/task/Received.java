@@ -140,7 +140,7 @@ public final class Received implements Task {
 
     public static void byTakeFromHand(BoryaEntity who) {
         ItemStack in = who.getOffhandItem();
-        if (in.is(ItemTags.SWORDS) || in.is(ItemTags.AXES) || Tools.genus(in) != null) {
+        if (ToolKind.tool(in) || Tools.genus(in) != null) {
             who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }

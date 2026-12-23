@@ -93,7 +93,7 @@ public final class WoodenThings {
     }
 
     public static boolean fit(WoodenThings.Thing in, ItemStack s) {
-        if (in.thisShe(s) && !FormerOwnerPickaxe.hid(s)) {
+        if (in.thisShe(s) && !FormerOwnerPickaxe.hid(s) && !ToolKind.broken(s)) {
             return in == WoodenThings.Thing.SWORD ? Gear.canSword2(s) : BoryaSack.alongStrength(s);
         } else {
             return false;
@@ -873,11 +873,11 @@ public final class WoodenThings {
             }
 
             return switch (this) {
-                case SWORD -> s.getItem() instanceof SwordItem;
-                case PICKAXE -> s.is(ItemTags.PICKAXES);
-                case AXE -> s.is(ItemTags.AXES);
-                case SHOVEL -> s.is(ItemTags.SHOVELS);
-                case HOE -> s.is(ItemTags.HOES);
+                case SWORD -> ToolKind.sword(s);
+                case PICKAXE -> ToolKind.pickaxe(s);
+                case AXE -> ToolKind.axe(s);
+                case SHOVEL -> ToolKind.shovel(s);
+                case HOE -> ToolKind.hoe(s);
             };
         }
 

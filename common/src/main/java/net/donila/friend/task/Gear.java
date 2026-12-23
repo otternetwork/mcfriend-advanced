@@ -71,14 +71,15 @@ public final class Gear {
     }
 
     public static int tierSword(ItemStack than) {
-        if (!(!than.isEmpty() && than.getItem() instanceof SwordItem && than.getItem() instanceof TieredItem t)) {
+        Tiers t = ToolKind.sword(than) ? ToolKind.likeTiers(than) : null;
+        if (t == null) {
             return 0;
-        } else if (t.getTier() == Tiers.WOOD) {
+        } else if (t == Tiers.WOOD) {
             return 1;
-        } else if (t.getTier() == Tiers.STONE) {
+        } else if (t == Tiers.STONE) {
             return 2;
-        } else if (t.getTier() != Tiers.IRON && t.getTier() != Tiers.GOLD) {
-            return t.getTier() == Tiers.DIAMOND ? 4 : 5;
+        } else if (t != Tiers.IRON && t != Tiers.GOLD) {
+            return t == Tiers.DIAMOND ? 4 : 5;
         } else {
             return 3;
         }
@@ -89,6 +90,9 @@ public final class Gear {
             Holder<ArmorMaterial> material = armor.getMaterial();
             if (material.equals(ArmorMaterials.LEATHER) || material.equals(ArmorMaterials.CHAIN) || material.equals(ArmorMaterials.TURTLE)) {
                 return 1;
+            } else if (ToolKind.likeArmor(than) > 0) {
+                // Модовая броня (защита в атрибутах) - по защите, а не «незеритовая» за чужой материал
+                return ToolKind.likeArmor(than);
             } else if (!material.equals(ArmorMaterials.IRON) && !material.equals(ArmorMaterials.GOLD)) {
                 return material.equals(ArmorMaterials.DIAMOND) ? 3 : 4;
             } else {
@@ -104,7 +108,7 @@ public final class Gear {
     }
 
     static boolean canSword2(ItemStack sword) {
-        return canSword(tierSword(sword));
+        return canSword(tierSword(sword)) && !ToolKind.broken(sword);
     }
 
     static boolean canSpan(BoryaEntity who) {
@@ -273,6 +277,11 @@ public final class Gear {
     }
 
     static float damageWithoutEnchant(ItemStack sword) {
+        float modded = ToolKind.moddedAttack(sword);
+        if (modded > 0.0F) {
+            return modded;
+        }
+
         return sword.getItem() instanceof TieredItem t ? t.getTier().getAttackDamageBonus() + 4.0F : 2.0F;
     }
 
@@ -304,12 +313,12 @@ public final class Gear {
 
     static ItemStack bestSword(BoryaEntity who, Entity goals2) {
         ItemStack inHand = who.getMainHandItem();
-        ItemStack best2 = canSword(tierSword(inHand)) ? inHand : ItemStack.EMPTY;
+        ItemStack best2 = canSword2(inHand) ? inHand : ItemStack.EMPTY;
         float STRENGTH = best2.isEmpty() ? 0.0F : damage(best2, goals2);
 
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
-            if (canSword(tierSword(s))) {
+            if (canSword2(s)) {
                 float with = damage(s, goals2);
                 if (best2.isEmpty() || with > STRENGTH) {
                     best2 = s;
@@ -358,8 +367,8 @@ public final class Gear {
     }
 
     static double pointsArmor(ItemStack parts2) {
-        return parts2.getItem() instanceof ArmorItem armor
-            ? armor.getDefense() / 2.0 + armor.getToughness() / 2.0 + 0.5 * Enchantments.levelN(parts2, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)
+        return parts2.getItem() instanceof ArmorItem
+            ? ToolKind.defense(parts2) / 2.0 + ToolKind.toughness(parts2) / 2.0 + 0.5 * Enchantments.levelN(parts2, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)
             : 0.0;
     }
 
@@ -506,7 +515,7 @@ public final class Gear {
     }
 
     static ResourceLocation notCan(ItemStack what) {
-        return what.is(ItemTags.SHOVELS) ? Lines.SHOVEL_NOT_CAN : (what.is(ItemTags.AXES) ? Lines.FIREWOOD_NOT_CAN : Lines.FIGHT_NOT_CAN);
+        return ToolKind.shovel(what) ? Lines.SHOVEL_NOT_CAN : (ToolKind.axe(what) ? Lines.FIREWOOD_NOT_CAN : Lines.FIGHT_NOT_CAN);
     }
 
     public void gift2(BoryaEntity who, ItemStack what, Player offFrom) {
@@ -573,16 +582,17 @@ public final class Gear {
     }
 
     private static String kindSword(ItemStack than) {
-        if (than.getItem() instanceof TieredItem t) {
-            return t.getTier() == Tiers.WOOD
+        Tiers t = ToolKind.likeTiers(than);
+        if (t != null) {
+            return t == Tiers.WOOD
                 ? "деревянный"
                 : (
-                    t.getTier() == Tiers.STONE
+                    t == Tiers.STONE
                         ? "каменный"
                         : (
-                            t.getTier() == Tiers.IRON
+                            t == Tiers.IRON
                                 ? "железный"
-                                : (t.getTier() == Tiers.GOLD ? "золотой" : (t.getTier() == Tiers.DIAMOND ? "алмазный" : "незеритовый"))
+                                : (t == Tiers.GOLD ? "золотой" : (t == Tiers.DIAMOND ? "алмазный" : "незеритовый"))
                         )
                 );
         } else {

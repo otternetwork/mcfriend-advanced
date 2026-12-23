@@ -3,7 +3,7 @@ package net.donila.friend.wood;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.item.Enchantments;
 import net.donila.friend.skills.OpenSkills;
-import net.minecraft.world.item.AxeItem;
+import net.donila.friend.task.ToolKind;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
@@ -14,16 +14,17 @@ public final class Axes {
     }
 
     public static int tier(ItemStack than) {
-        if (!(!than.isEmpty() && than.getItem() instanceof AxeItem && than.getItem() instanceof TieredItem t)) {
+        Tiers t = ToolKind.axe(than) ? ToolKind.likeTiers(than) : null;
+        if (t == null) {
             return 0;
-        } else if (t.getTier() == Tiers.WOOD) {
+        } else if (t == Tiers.WOOD) {
             return 1;
-        } else if (t.getTier() == Tiers.STONE || t.getTier() == Tiers.GOLD) {
+        } else if (t == Tiers.STONE || t == Tiers.GOLD) {
             return 2;
-        } else if (t.getTier() == Tiers.IRON) {
+        } else if (t == Tiers.IRON) {
             return 3;
         } else {
-            return t.getTier() == Tiers.DIAMOND ? 4 : 5;
+            return t == Tiers.DIAMOND ? 4 : 5;
         }
     }
 
@@ -33,7 +34,7 @@ public final class Axes {
 
     public static boolean fit(ItemStack than) {
         int with = tier(than);
-        return with > 0 && with <= can();
+        return with > 0 && with <= can() && !ToolKind.broken(than);
     }
 
     public static double speed(ItemStack axe) {
