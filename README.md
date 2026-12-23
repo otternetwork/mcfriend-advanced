@@ -1,22 +1,18 @@
-**English** | [Русский](README.ru.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+**English** | [Русский](README.ru.md)
 
 # mcfriend-advanced
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Sollarix-Software/mcfriend-advanced/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Sollarix-Software/mcfriend-advanced/actions/workflows/ci.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/Sollarix-Software/mcfriend-advanced/codeql.yml?branch=main&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/Sollarix-Software/mcfriend-advanced/actions/workflows/codeql.yml)
-[![Version](https://img.shields.io/github/v/tag/Sollarix-Software/mcfriend-advanced?sort=semver&style=for-the-badge&logo=github&logoColor=white&label=Version&color=2b74b8)](https://github.com/Sollarix-Software/mcfriend-advanced/tags)
-[![Issues](https://img.shields.io/github/issues/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/Sollarix-Software/mcfriend-advanced/issues)
-[![Stars](https://img.shields.io/github/stars/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/Sollarix-Software/mcfriend-advanced/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/ci.yml?branch=otter&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/codeql.yml?branch=otter&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/codeql.yml)
+[![Issues](https://img.shields.io/github/issues/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/otternetwork/mcfriend-advanced/issues)
+[![Stars](https://img.shields.io/github/stars/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/otternetwork/mcfriend-advanced/stargazers)
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
-[![Telegram](https://img.shields.io/badge/Telegram-%40sollarixsoftware-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/sollarixsoftware)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
-[![Modrinth](https://img.shields.io/modrinth/dt/xRYHBcAy?style=for-the-badge&logo=modrinth&logoColor=white&color=00AF5C&label=Modrinth)](https://modrinth.com/project/xRYHBcAy)
-[![CurseForge](https://img.shields.io/badge/CurseForge-mcfriend--advanced-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced)
 
-**mcfriend-advanced** is a continuation of the **“Borya”** (mcfriend) mod for Minecraft by the
-[Sollarix Software](https://github.com/Sollarix-Software) team. One shared mod codebase with thin wrappers
+This is otternetwork's fork of **mcfriend-advanced** by [Sollarix Software](https://github.com/Sollarix-Software),
+a continuation of the **“Borya”** (mcfriend) mod for Minecraft. One shared mod codebase with thin wrappers
 for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.
 
 The project is non-commercial: by the author's condition, the mod is not monetized.
@@ -24,13 +20,91 @@ The project is non-commercial: by the author's condition, the mod is not monetiz
 ## Where the project comes from
 
 - The original “Borya” mod was created by **DoNila** (the mod's channel is [t.me/mcfriend_borya](https://t.me/mcfriend_borya)).
-- The port to a shared codebase and multiple loaders is [norwenkenji/mcfriend](https://github.com/norwenkenji/mcfriend).
+- The port to a shared codebase and multiple loaders is [norwenkenji/mcfriend](https://github.com/norwenkenji/mcfriend)
+  (now [noctivvv/mcfriend](https://github.com/noctivvv/mcfriend)).
 - QoL, base and interface improvements are in [Kenshelent/mcfriend](https://github.com/Kenshelent/mcfriend).
-- mcfriend-advanced continues this line: history, authorship and all credits are preserved.
+- [Sollarix-Software/mcfriend-advanced](https://github.com/Sollarix-Software/mcfriend-advanced) continues
+  norwenkenji's port with Kenshelent's changes (its git history starts from norwenkenji's code). It is developed by
+  **MrHelenberg** ([Sollarix Software](https://github.com/Sollarix-Software)) with contributions from others.
+- **This repository**, [otternetwork/mcfriend-advanced](https://github.com/otternetwork/mcfriend-advanced), is a
+  GitHub fork of Sollarix's mcfriend-advanced. It is built and tested for a friends' Forge 1.20.1 server with one
+  shared Borya. The `otter` branch is Sollarix's `main` plus the changes below; Sollarix's `main` is merged in
+  regularly, and fixes are offered back to Sollarix as pull requests.
+- History, authorship and all credits are preserved.
 
-## What it has on top of norwenkenji's port
+## What it has on top of Sollarix's port
 
-These changes came from the Kenshelent fork:
+Changes you get only in this fork for now. Most of them are offered to Sollarix; once Sollarix takes one, it moves
+to the next section.
+
+- **Borya's window (`H`):** his head no longer flickers when Entity Culling is installed, and the distance text is
+  sharp at any interface scale.
+- **“Lead us home”:**
+  - the staircase out of a cave goes up to the real ground, also in rain, and never walls you in;
+  - if something shoots at him on the way, he runs to you instead of going home alone;
+  - his lines when he comes back to you are in English for English players.
+- **Full bag:** Borya stops walking back and forth for things he has no room for (a crafting table, sticks, a
+  furnace, tools, armor).
+- **Time commands:** time added with `/time add` counts as time Borya has lived; jumping the clock with `/time set`
+  does not.
+- **Wheel (`R`):** “Active search” and “Passive tracking” show whether they are on right now.
+- **Old command name:** `/боря очнись` still works next to `/borya wakeup` (only in this fork).
+- **For server owners:** a quieter log, and the log line at startup names the exact build.
+
+## What Sollarix added on top of norwenkenji's port
+
+Most of this was made by MrHelenberg (Sollarix Software). Parts marked *(otternetwork)* were contributed from this
+fork and taken by Sollarix.
+
+- **Borya speaks your language:**
+  - English, translated by Serj-Kir in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake), on all
+    versions; also French, Portuguese, German, Chinese and Japanese;
+  - on a server each player hears Borya in their own language;
+  - more of his lines and messages translated *(otternetwork)*.
+- **New skill branches:**
+  - gardening and herding;
+  - a bigger bag and building, now a separate “Building” branch;
+  - first aid, and going back for your things after you die;
+  - skills can be bought on a Forge 1.20.1 server *(otternetwork)*.
+- **Borya notices more:**
+  - different kinds of damage, potions (also splash and lingering ones), music discs, fireworks and TNT minecarts;
+  - he takes a nod or a head shake as an answer to his questions;
+  - he reacts to PatPat and pings, and carries a torch in the dark;
+  - he rides a boat with you, eats in the boat and waits out the rain under a roof.
+- **Looks:** a 3D tail and built-in cat skins.
+- **Convenience:**
+  - a settings screen (also reachable from Minecraft's options) and a short setup on first join; on a server the
+    settings that the server decides are hidden *(otternetwork)*;
+  - Borya is shown in the player list (`Tab`), and there is a history of what he said;
+  - commands are in English (`/borya ...`);
+  - on 1.21.1 he answers chat messages addressed to him.
+- **Works with other mods** (only when that mod is installed; some only on certain versions):
+  - nature and farming: Dynamic Trees (he fells them at the base), Farmer's Delight, Serene Seasons, Naturalist,
+    Alex's Mobs, Weather2;
+  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons, minds
+    Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
+  - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
+  - storage and carrying: an Applied Energistics 2 network as his home storage, Butchercraft carcasses, Carry On
+    (you carry Borya, he carries chests);
+  - fun and voice: Emotecraft, Exposure photos, Simple Voice Chat and Plasmo Voice.
+- **Kenshelent's features on Forge 1.20.1:** the features listed below first came to Sollarix on 1.21.1 only.
+  otternetwork brought them to Forge 1.20.1, MrHelenberg added his fixes, and otternetwork fixed what turned up in
+  the in-game test.
+- **Fixes** (a selection):
+  - nothing gets lost from a full bag: items that don't fit a special slot stay *(otternetwork)*, a tool offered
+    to him doesn't cost him his stacks, and tools he borrowed go back to whoever gave them;
+  - a hungry Borya with a full bag makes room for food instead of starving next to it *(otternetwork)*;
+  - barrels at home work for ore, excess and food *(otternetwork)*;
+  - he leaves his burrow when the monsters can't reach him *(otternetwork)*;
+  - he finds the bed in a new home *(otternetwork)*;
+  - `/time set day` no longer makes him think it is the world's first day *(otternetwork)*;
+  - in his mine, torches go on the walls, not on the steps or on blocks he is about to dig, and he doesn't freeze
+    on the emergency stairs when his pickaxe breaks or it rains *(otternetwork)*;
+  - lines that stayed silent speak again, and his speech stays above the action bar *(otternetwork)*;
+  - a player with a different mod version can't join and get glitches *(otternetwork)*;
+  - the settings file can't be corrupted by a crash.
+
+Kenshelent's changes (from the Kenshelent fork):
 
 - **Built-in `borya-glow`:** a passive locator pointer, an active search that highlights Borya,
   and a settings screen right in the mod, no separate addon needed.
@@ -175,7 +249,9 @@ Details are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) and [`docs/REVIEW.
 A port to a new loader or version lives in `loaders/` or `versions/`, and the shared code
 is not touched without need.
 
-Bugs and suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+Bugs and suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues). Problems with
+this fork's own changes (see “What it has on top of Sollarix's port”) go to
+[this fork's Issues](https://github.com/otternetwork/mcfriend-advanced/issues).
 How to cut a release and maintain the repository — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
 ## Authors and license
@@ -190,5 +266,6 @@ the screenshot is [`docs/author-permission.png`](docs/author-permission.png).
 That is why there will be no paid access to builds, no selling of the mod and no ads inside the builds.
 
 The port and shared code are by norwenkenji and contributors; QoL improvements by Kenshelent;
-further development by [Sollarix Software](https://github.com/Sollarix-Software).
+further development by [Sollarix Software](https://github.com/Sollarix-Software); this fork, the Forge 1.20.1 port of
+Kenshelent's features and the fixes marked above by [otternetwork](https://github.com/otternetwork).
 Every contributor's work is preserved in the git history.

@@ -1,22 +1,18 @@
-[English](README.md) | **Русский** | [Français](README.fr.md) | [Português](README.pt.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+[English](README.md) | **Русский**
 
 # mcfriend-advanced
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Sollarix-Software/mcfriend-advanced/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/Sollarix-Software/mcfriend-advanced/actions/workflows/ci.yml)
-[![CodeQL](https://img.shields.io/github/actions/workflow/status/Sollarix-Software/mcfriend-advanced/codeql.yml?branch=main&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/Sollarix-Software/mcfriend-advanced/actions/workflows/codeql.yml)
-[![Version](https://img.shields.io/github/v/tag/Sollarix-Software/mcfriend-advanced?sort=semver&style=for-the-badge&logo=github&logoColor=white&label=Version&color=2b74b8)](https://github.com/Sollarix-Software/mcfriend-advanced/tags)
-[![Issues](https://img.shields.io/github/issues/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/Sollarix-Software/mcfriend-advanced/issues)
-[![Stars](https://img.shields.io/github/stars/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/Sollarix-Software/mcfriend-advanced/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/ci.yml?branch=otter&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/codeql.yml?branch=otter&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/codeql.yml)
+[![Issues](https://img.shields.io/github/issues/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/otternetwork/mcfriend-advanced/issues)
+[![Stars](https://img.shields.io/github/stars/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/otternetwork/mcfriend-advanced/stargazers)
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#цели-сборки)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#цели-сборки)
-[![Telegram](https://img.shields.io/badge/Telegram-%40sollarixsoftware-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/sollarixsoftware)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
-[![Modrinth](https://img.shields.io/modrinth/dt/xRYHBcAy?style=for-the-badge&logo=modrinth&logoColor=white&color=00AF5C&label=Modrinth)](https://modrinth.com/project/xRYHBcAy)
-[![CurseForge](https://img.shields.io/badge/CurseForge-mcfriend--advanced-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced)
 
-**mcfriend-advanced** — развитие мода **«Боря»** (mcfriend) для Minecraft от команды
-[Sollarix Software](https://github.com/Sollarix-Software). Один общий код мода и обёртки
+Это форк otternetwork от **mcfriend-advanced** команды [Sollarix Software](https://github.com/Sollarix-Software) —
+развития мода **«Боря»** (mcfriend) для Minecraft. Один общий код мода и обёртки
 под Fabric, Forge и NeoForge для 1.21.1, а также ветки для 1.20.1 и 1.16.5.
 
 Проект некоммерческий: по условию автора мод не монетизируется.
@@ -24,13 +20,91 @@
 ## Откуда проект
 
 - Оригинальный мод «Боря» создал **DoNila** (канал мода — [t.me/mcfriend_borya](https://t.me/mcfriend_borya)).
-- Порт на общий код и лоадеры — [norwenkenji/mcfriend](https://github.com/norwenkenji/mcfriend).
+- Порт на общий код и лоадеры — [norwenkenji/mcfriend](https://github.com/norwenkenji/mcfriend)
+  (теперь [noctivvv/mcfriend](https://github.com/noctivvv/mcfriend)).
 - Улучшения QoL, баз и интерфейса — [Kenshelent/mcfriend](https://github.com/Kenshelent/mcfriend).
-- mcfriend-advanced продолжает эту линию: история, авторство и все кредиты сохранены.
+- [Sollarix-Software/mcfriend-advanced](https://github.com/Sollarix-Software/mcfriend-advanced) продолжает
+  порт norwenkenji вместе с изменениями Kenshelent (его история git начинается с кода norwenkenji). Его развивает
+  **MrHelenberg** ([Sollarix Software](https://github.com/Sollarix-Software)) с помощью других участников.
+- **Этот репозиторий**, [otternetwork/mcfriend-advanced](https://github.com/otternetwork/mcfriend-advanced), —
+  форк mcfriend-advanced от Sollarix на GitHub. Его собирают и проверяют для сервера друзей на Forge 1.20.1 с одним
+  общим Борей. Ветка `otter` — это `main` от Sollarix плюс изменения ниже; `main` от Sollarix регулярно вливается
+  сюда, а исправления отправляются обратно в Sollarix как pull request-ы.
+- История, авторство и все кредиты сохранены.
 
-## Что уже есть сверх порта norwenkenji
+## Что есть сверх версии Sollarix
 
-Эти изменения пришли из форка Kenshelent:
+То, что пока есть только в этом форке. Большая часть предложена Sollarix; когда Sollarix что-то принимает, оно
+переезжает в следующий раздел.
+
+- **Окно Бори (`H`):** голова больше не дёргается с установленным Entity Culling, а текст расстояния чёткий при
+  любом масштабе интерфейса.
+- **«Выведи нас домой»:**
+  - лестница из пещеры доходит до настоящей земли, в том числе в дождь, и никогда не замуровывает игрока;
+  - если по дороге в Борю стреляют, он бежит к тебе, а не уходит домой один;
+  - его реплики, когда он возвращается к тебе, есть на английском для англоязычных игроков.
+- **Полный мешок:** Боря больше не ходит туда-сюда за тем, что ему некуда положить (верстак, палки, печка,
+  инструменты, доспехи).
+- **Команды времени:** время, добавленное `/time add`, засчитывается Боре как прожитое; скачок часов через
+  `/time set` — нет.
+- **Колесо (`R`):** «Активный поиск» и «Пассивное отслеживание» показывают, включены ли они сейчас.
+- **Старое имя команды:** `/боря очнись` по-прежнему работает рядом с `/borya wakeup` (только в этом форке).
+- **Для владельцев серверов:** лог потише, а строка в логе при запуске называет точную сборку.
+
+## Что Sollarix добавил сверх порта norwenkenji
+
+Большую часть сделал MrHelenberg (Sollarix Software). Пункты с пометкой *(otternetwork)* сделаны в этом форке и
+приняты в Sollarix.
+
+- **Боря говорит на твоём языке:**
+  - английский — перевод Serj-Kir из [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake), на всех
+    версиях; а также французский, португальский, немецкий, китайский и японский;
+  - на сервере каждый игрок слышит Борю на своём языке;
+  - переведено больше его реплик и сообщений *(otternetwork)*.
+- **Новые ветки навыков:**
+  - садоводство и животноводство;
+  - больше места в мешке и стройка, теперь отдельная ветка «Строительство»;
+  - первая помощь и возвращение за твоими вещами после смерти;
+  - навыки можно покупать на сервере Forge 1.20.1 *(otternetwork)*.
+- **Боря замечает больше:**
+  - разные виды урона, зелья (в том числе взрывные и оседающие), пластинки, фейерверки и вагонетки с ТНТ;
+  - принимает кивок или покачивание головой как ответ на свой вопрос;
+  - реагирует на PatPat и пинги, носит факел в темноте;
+  - катается с тобой в лодке, ест в лодке и пережидает дождь под крышей.
+- **Внешний вид:** 3D-хвост и встроенные кошачьи окраски.
+- **Удобство:**
+  - экран настроек (открывается и из настроек Minecraft) и короткая настройка при первом входе; на сервере
+    настройки, которые решает сервер, скрыты *(otternetwork)*;
+  - Боря виден в списке игроков (`Tab`), и есть история того, что он говорил;
+  - команды на английском (`/borya ...`);
+  - на 1.21.1 он отвечает на сообщения в чате, обращённые к нему.
+- **Работает с другими модами** (только если этот мод установлен; некоторые только на отдельных версиях):
+  - природа и хозяйство: Dynamic Trees (рубит их у основания), Farmer's Delight, Serene Seasons, Naturalist,
+    Alex's Mobs, Weather2;
+  - безопасность: обходит механизмы Create и ловушки SecurityCraft, держится подальше от драконов Ice and Fire,
+    следит за кислородом Ad Astra, реагирует на From The Fog, Zombie Awareness и Tough As Nails;
+  - бой: дальность оружия Better Combat, Combat Roll, оружие TaCZ (первый этап, по умолчанию выключено);
+  - склад и переноска: сеть Applied Energistics 2 как домашний склад, туши Butchercraft, Carry On (ты носишь
+    Борю, он носит сундуки);
+  - веселье и голос: Emotecraft, фото Exposure, Simple Voice Chat и Plasmo Voice.
+- **Возможности Kenshelent на Forge 1.20.1:** перечисленное ниже сначала пришло в Sollarix только на 1.21.1.
+  otternetwork перенёс это на Forge 1.20.1, MrHelenberg добавил свои исправления, а otternetwork исправил то, что
+  нашлось при проверке в игре.
+- **Исправления** (выборочно):
+  - из полного мешка ничего не пропадает: вещи, которые не влезают в особую ячейку, остаются *(otternetwork)*,
+    предложенный инструмент не стоит Боре его стаков, а одолженные инструменты возвращаются тем, кто их дал;
+  - голодный Боря с полным мешком освобождает место под еду, а не голодает рядом с ней *(otternetwork)*;
+  - домашние бочки работают для руды, лишнего и еды *(otternetwork)*;
+  - он вылезает из норы, когда злые не могут до него добраться *(otternetwork)*;
+  - он находит кровать в новом доме *(otternetwork)*;
+  - `/time set day` больше не заставляет его думать, что идёт первый день мира *(otternetwork)*;
+  - в своей шахте факелы висят на стенах, а не на ступенях и не на блоках, которые он сейчас вскопает, и он не
+    замирает на аварийной лестнице, когда ломается кирка или идёт дождь *(otternetwork)*;
+  - молчавшие реплики снова звучат, а его речь держится над строкой действий *(otternetwork)*;
+  - игрок с другой версией мода не может зайти и получить глюки *(otternetwork)*;
+  - файл настроек не портится при падении игры.
+
+Изменения Kenshelent (из форка Kenshelent):
 
 - **Встроенный `borya-glow`:** пассивный локатор-указатель, активный поиск с подсветкой Бори
   и экран настроек прямо в моде, отдельный аддон не нужен.
@@ -175,7 +249,9 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 Порт на новый лоадер или версию живёт в `loaders/` или `versions/`, общий код при этом
 не трогается без необходимости.
 
-Баги и предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues).
+Баги и предложения — в [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues). Проблемы с
+собственными изменениями этого форка (см. «Что есть сверх версии Sollarix») — в
+[Issues этого форка](https://github.com/otternetwork/mcfriend-advanced/issues).
 Как выпускать релиз и сопровождать репозиторий — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
 ## Авторы и лицензия
@@ -190,5 +266,6 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 Поэтому здесь не будет платного доступа к сборкам, продажи мода и рекламы внутри сборок.
 
 Порт и общий код — norwenkenji и участники; улучшения QoL — Kenshelent;
-дальнейшее развитие — [Sollarix Software](https://github.com/Sollarix-Software).
+дальнейшее развитие — [Sollarix Software](https://github.com/Sollarix-Software); этот форк, перенос возможностей
+Kenshelent на Forge 1.20.1 и отмеченные выше исправления — [otternetwork](https://github.com/otternetwork).
 Вклад каждого участника сохраняется в истории git.
