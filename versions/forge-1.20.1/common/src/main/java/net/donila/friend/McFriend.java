@@ -39,6 +39,7 @@ import net.donila.friend.glow.TrackPayload;
 import net.donila.friend.home.BoryaBedSync;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.HomeGuess;
+import net.donila.friend.home.HomeOnMapSync;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.Placed;
 import net.donila.friend.home.PlacedAsk;
@@ -171,6 +172,7 @@ public class McFriend {
         net.donila.friend.skills.HomeSkillNetwork.register();
         Platform.get().network().s2c(new Network.Type<>(BoryaBeds.class, BoryaBeds.ID, BoryaBeds::read));
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
+        HomeOnMapSync.register();
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
         Platform.get().events().playerDisconnect((handler, server) -> {
             BoryaBedSync.forgets(handler);
