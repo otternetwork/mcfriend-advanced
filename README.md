@@ -62,6 +62,38 @@ to the next section.
 - **Old command name:** `/боря очнись` still works next to `/borya wakeup` (only in this fork).
 - **For server owners:** a quieter log, and the log line at startup names the exact build.
 
+### Integrations with other mods (Minecraft 1.20.1, Forge and NeoForge)
+
+Made for our modpack; each one switches itself on only when that mod is installed. Not in the 1.21.1 and 1.16.5
+builds.
+
+- **Storage:** iron chests (Iron Chests) and barrels count as his home storage everywhere; he also uses Storage
+  Drawers (only drawers that already hold the item, locks and void upgrades respected), Occultism dimensional storage
+  and placed Sophisticated Backpacks. Items move only through the mods' own transfer code, so nothing is duplicated
+  or lost; trapped and locked containers are left alone.
+- **Can't be captured:** the Ars Nouveau containment jar, Occultism soul gem, Forbidden & Arcanus quantum catcher and
+  the Sophisticated Backpacks mob catcher no longer take Borya.
+- **Magic:** players' damage spells pass him by while heals and buffs still land (Ars Nouveau, Iron's Spells); Iron's
+  priests heal him; player-owned summons, familiars and tamed wolves are friends, not enemies, and don't attack him;
+  Blood Magic can't sacrifice him.
+- **Mining and tools:** he digs through modded ore and rock in his mine and brings modded ore home (dangerous blocks
+  such as stella arcanum stay untouched); he recognises and uses Tinkers' Construct and Forbidden & Arcanus tools and
+  armor, and treats a broken Tinkers tool as broken.
+- **Trees:** tomCraft trees count as trees; Twilight Forest magic saplings are never planted by him.
+- **Worlds and travel:** every portal is a hazard he walks around, mods can't pull him into other dimensions, and if
+  he ends up there anyway he returns home on his own. With Waystones he comes along on warps in the same world when
+  he follows you. With TeleportCraft: `/tpa borya` (also `/borya tp`) takes you to him, `/borya come` calls him to
+  you, and `/back` works after it.
+- **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
+  gets it back.
+- **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood.
+- **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
+  down don't count as "a player built here".
+- **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
+  the drops he is about to pick up, a player's TeleportCraft `/sethome` helps him find home, his debug items are
+  hidden in JEI, and he has a few new remarks (a whole tree felled at once, being teleported by a spell, some
+  Additional Structures buildings).
+
 ## What Sollarix added on top of norwenkenji's port
 
 Most of this was made by MrHelenberg (Sollarix Software). Parts marked *(otternetwork)* were contributed from this
