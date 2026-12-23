@@ -26,6 +26,8 @@
   "item.mcfriend.stamp": "Оттиск",
   "item.mcfriend.call": "Зов",
   "item.mcfriend.exit": "Выход",
+  "item.mcfriend.borya_bell": "Колокольчик Бори",
+  "item.mcfriend.borya_bell.desc": "Зовёт Борю назад, если он ушёл навсегда или погиб. Только в обычном мире и только когда Бори нигде нет",
   "entity.mcfriend.lupoglazych": "Лупоглазыч",
   "item.mcfriend.gaze": "Указка взгляда",
   "mcfriend.subtitle.calm": "Боря мяукает",

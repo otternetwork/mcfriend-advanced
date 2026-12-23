@@ -769,5 +769,18 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: ja)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: nein)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: ja)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)",
+  "Боря живёт только в обычном мире: позови его там": "Borja lebt nur in der Oberwelt: ruf ihn dort",
+  "Боря лежит без сознания (%s, у %d %d %d): подними его": "Borja liegt bewusstlos (%s, bei %d %d %d): hilf ihm auf",
+  "Боря и так в мире (%s, у %d %d %d)": "Borja ist schon in der Welt (%s, bei %d %d %d)",
+  "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз через пару секунд": "Borja ist irgendwo in der Welt (%s, nahe %d %d), aber dieser Ort ist nicht geladen. Ich wecke ihn: versuch es in ein paar Sekunden noch einmal",
+  "Боря у игрока %s, на руках или в вещах: пусть отпустит его": "Borja ist bei %s, getragen oder in den Sachen: er soll ihn loslassen",
+  "Боря сохранён у игрока %s, а он не в сети: пусть зайдёт и отпустит его": "Borja ist bei Spieler %s gespeichert, der offline ist: er muss sich einloggen und ihn loslassen",
+  "Не вышло позвать Борю: попробуй ещё раз": "Borja ließ sich nicht rufen: versuch es noch einmal",
+  "%s вернул Борю": "%s hat Borja zurückgeholt",
+  "Позвать Борю можно только к игроку: /borya return <игрок>": "Borja kann nur zu einem Spieler gerufen werden: /borya return <Spieler>",
+  "Боря вернулся": "Borja ist zurück",
+  "Я вернулся. Давай в этот раз без глупостей, ладно?": "Ich bin zurück. Diesmal ohne Dummheiten, ja?",
+  "Ну вот, я снова здесь. Соскучились?": "Na also, ich bin wieder da. Habt ihr mich vermisst?",
+  "Я вернулся. Рюкзак пустой, начнём сначала.": "Ich bin zurück. Der Rucksack ist leer, wir fangen von vorne an."
 }

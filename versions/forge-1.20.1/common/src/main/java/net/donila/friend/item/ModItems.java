@@ -35,6 +35,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -50,9 +51,11 @@ public class ModItems {
     public static final Item CALL = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("call"), new Call(new Properties().stacksTo(1)));
     public static final Item EXIT = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("exit"), new Exit(new Properties().stacksTo(1)));
     public static final Item RECORDER = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("recorder"), new Recorder(new Properties().stacksTo(1)));
+    public static final Item BORYA_BELL = (Item)Platform.get().registry().register(BuiltInRegistries.ITEM, McFriend.id("borya_bell"), new BoryaBell(new Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     public static void register() {
         Platform.get().registry().creativeTab(TOOLS, entries -> {
+            entries.accept(BORYA_BELL);
             entries.accept(WAND);
             entries.accept(MARKER);
             entries.accept(GAUGE);

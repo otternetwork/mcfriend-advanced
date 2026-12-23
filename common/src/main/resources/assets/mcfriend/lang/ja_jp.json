@@ -16,6 +16,8 @@
   "item.mcfriend.stamp": "スタンプ",
   "item.mcfriend.call": "呼び声",
   "item.mcfriend.exit": "出口",
+  "item.mcfriend.borya_bell": "ボリャの鈴",
+  "item.mcfriend.borya_bell.desc": "ボリャが永遠に去ったり死んだりしたとき、呼び戻す。オーバーワールドで、ボリャが世界のどこにもいないときだけ使える",
   "entity.mcfriend.lupoglazych": "ルポグラズィチ",
   "item.mcfriend.gaze": "視線ポインター",
   "mcfriend.subtitle.calm": "ボリャが鳴く",

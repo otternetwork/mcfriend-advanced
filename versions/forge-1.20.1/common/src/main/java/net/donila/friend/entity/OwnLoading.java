@@ -32,6 +32,18 @@ public final class OwnLoading extends SavedData {
         return !this.where.isEmpty();
     }
 
+    /** Боря и кусок, где он был последним, для проверки «есть ли он где-то» ({@link BringBack}). */
+    Map<UUID, Long> saved() {
+        return Map.copyOf(this.where);
+    }
+
+    /** Снять запись о Боре, которого в его куске уже нет: кусок загружен, а Бори там не нашли. */
+    void forget(UUID borya) {
+        if (this.where.remove(borya) != null) {
+            this.setDirty();
+        }
+    }
+
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
     }

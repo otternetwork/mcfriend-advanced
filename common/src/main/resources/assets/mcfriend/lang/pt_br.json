@@ -16,6 +16,8 @@
   "item.mcfriend.stamp": "Carimbo",
   "item.mcfriend.call": "Chamado",
   "item.mcfriend.exit": "Saída",
+  "item.mcfriend.borya_bell": "Sininho do Borya",
+  "item.mcfriend.borya_bell.desc": "Chama o Borya de volta se ele foi embora para sempre ou morreu. Só na Superfície e só quando o Borya não está em lugar nenhum do mundo",
   "entity.mcfriend.lupoglazych": "Lupoglazych",
   "item.mcfriend.gaze": "Ponteiro de olhar",
   "mcfriend.subtitle.calm": "Borya mia",
