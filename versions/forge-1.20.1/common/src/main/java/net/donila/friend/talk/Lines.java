@@ -157,6 +157,9 @@ public final class Lines {
     // A player felled a whole tree at once next to him; a player's spell moved him (talk/Spectator).
     public static final ResourceLocation TREE_FELLED = McFriend.id("tree_felled");
     public static final ResourceLocation SPELL_MOVED = McFriend.id("spell_moved");
+    // Колесо «Иди к этому блоку» (task/GoToBlock): взялся, не дошёл.
+    public static final ResourceLocation GO_TO_BLOCK_ACCEPT = McFriend.id("go_to_block_accept");
+    public static final ResourceLocation GO_TO_BLOCK_FAIL = McFriend.id("go_to_block_fail");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1228,7 +1231,9 @@ public final class Lines {
         TPA_ARRIVED,
         CALLED_OVER,
         TREE_FELLED,
-        SPELL_MOVED
+        SPELL_MOVED,
+        GO_TO_BLOCK_ACCEPT,
+        GO_TO_BLOCK_FAIL
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

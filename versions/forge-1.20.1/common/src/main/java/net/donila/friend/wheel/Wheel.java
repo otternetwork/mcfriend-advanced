@@ -29,6 +29,7 @@ import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.BoryaTeleport;
 import net.donila.friend.task.Foe;
+import net.donila.friend.task.GoToBlock;
 import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
@@ -292,6 +293,8 @@ public final class Wheel {
 
             answer.add(new WheelShow.Answer("кровать", "Это твоя кровать", cannot.isEmpty(), cannot, HOME_FOLDER));
         }
+
+        GoToBlock.wheel(player, borya, answer, wait);
 
         HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
         if (homeQuestion != HomeMemory.Question.NO) {
@@ -833,6 +836,7 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.choice())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
+            if (GoToBlock.isChoice(answer.id())) return GoToBlock.choice(player, borya, answer.id());
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             switch (answer.id()) {
