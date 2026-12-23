@@ -2404,7 +2404,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return this.perished() && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(damageSource);
+        return this.perished() && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || BloodMagicDamage.sacrifice(damageSource)
+            || super.isInvulnerableTo(damageSource);
     }
 
     public boolean canBeSeenAsEnemy() {

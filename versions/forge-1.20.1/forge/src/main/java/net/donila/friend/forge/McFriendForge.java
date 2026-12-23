@@ -53,6 +53,7 @@ public final class McFriendForge {
         DelightInteraction.register();
         BackpackCaptureGuard.register();
         OwnedMobsTruce.register();
+        BloodMagicGuard.register(modBus);
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {
