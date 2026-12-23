@@ -320,4 +320,16 @@ public final class ForgeEvents implements Events {
     public void playerChangedWorld(PlayerWorldChangeHandler callback) {
         PLAYER_CHANGED_WORLD.add(callback);
     }
+
+    @Override
+    public void playerSleepAttempt(java.util.function.BiConsumer<ServerPlayer, BlockPos> callback) {
+        // Posted at the start of ServerPlayer.startSleepInBed, before the vanilla checks; lowest priority, and only
+        // when no other mod has already refused the sleep.
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, false,
+            net.minecraftforge.event.entity.player.PlayerSleepInBedEvent.class, event -> {
+                if (event.getResultStatus() == null && event.getOptionalPos().isPresent() && event.getEntity() instanceof ServerPlayer player) {
+                    callback.accept(player, event.getOptionalPos().get());
+                }
+            });
+    }
 }

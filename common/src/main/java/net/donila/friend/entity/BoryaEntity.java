@@ -23,6 +23,7 @@ import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.WeatherPanel;
 import net.donila.friend.debug.FromWhere;
 import net.donila.friend.diary.Diary;
+import net.donila.friend.diary.DiaryBook;
 import net.donila.friend.diary.When;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
@@ -86,6 +87,7 @@ import net.donila.friend.task.Throws;
 import net.donila.friend.task.Hunger;
 import net.donila.friend.task.HoldsFish;
 import net.donila.friend.task.LongRun;
+import net.donila.friend.task.NetherTrip;
 import net.donila.friend.task.OtherWorld;
 import net.donila.friend.task.WalledIn;
 import net.donila.friend.task.BlockStock;
@@ -252,6 +254,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private long nextHitRemark;
     private UUID poutsOnPrep;
     private long poutsTo = -1L;
+    private boolean madeUp;
     private long hurtBehindWallTo = -1L;
     private long hurtBehindMinesTo = -1L;
     private long hurtBehindWaterTo = -1L;
@@ -362,6 +365,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final DynamicGameEventListener<Ears> ears = new DynamicGameEventListener(new Ears(this));
     private final Enemies enemy = new Enemies();
     private final Watched watched = new Watched();
+    private final net.donila.friend.task.SneakGreeting sneakGreeting = new net.donila.friend.task.SneakGreeting();
     private final HomeMemory home = new HomeMemory();
     private final BoryaBed bed = new BoryaBed();
     private final HomeEvents eventHome = new HomeEvents();
@@ -383,6 +387,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Shelter sheltered2 = new Shelter();
     private final RainTalk aboutRain = new RainTalk();
     private final Diary diary = new Diary();
+    private final DiaryBook diaryBook = new DiaryBook();
     private static final int GATHER_EVERY = 10;
     private int sinceGathered;
     private final Map<String, BoryaEntity.Wants> wants;
@@ -752,7 +757,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         super.tick();
-        if (this.level().isClientSide || OtherWorld.top(this.level())) {
+        if (this.level().isClientSide || OtherWorld.top(this.level()) || this.otherWorld.netherTrip().there(this)) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
             }
@@ -771,7 +776,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             this.eyes.tick();
             this.bubble.tick();
-            if (!this.level().isClientSide) FriendModules.tick(this);
+            // Связки с модами — в обычном мире; в походе в ад только его собственный ИИ (task/NetherTrip).
+            if (!this.level().isClientSide && OtherWorld.top(this.level())) FriendModules.tick(this);
+            if (!this.level().isClientSide) this.diaryBook.tick(this);
             if (!this.level().isClientSide && this.tickCount % 10 == 0 && this.withoutDoes() && !this.isSleeping()
                 && !this.inFaint() && !this.dangerous() && this.getTarget() == null) {
                 this.music.listen(this);
@@ -1292,6 +1299,37 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void pouts(Player onPrep, long to) {
         this.poutsOnPrep = onPrep.getUUID();
         this.poutsTo = to;
+        this.madeUp = false;
+    }
+
+    // Еда или цветок от того, на кого дуется: остаток обиды вдвое короче, один раз за обиду.
+    // По мотивам Sovai-0/mcfriend f79dfc1 (принятьИзвинение).
+    private void acceptApology(ItemStack what, Player from) {
+        if (this.level().isClientSide || this.madeUp || !this.poutsOnPrep(from)) return;
+        if (!what.has(net.minecraft.core.component.DataComponents.FOOD) && Flowers.kind(what) == null) return;
+
+        long now = this.level().getGameTime();
+        long was = this.poutsTo;
+        this.poutsTo = now + (was - now) / 2;
+        this.madeUp = true;
+        // Злость с той же обиды кончается вместе с ней: причину узнаём по совпавшему сроку, другую злость не трогаем.
+        if (this.hurtTo == was) {
+            if (this.hurtBehindWallTo == was) this.hurtBehindWallTo = this.poutsTo;
+            if (this.hurtBehindMinesTo == was) this.hurtBehindMinesTo = this.poutsTo;
+            if (this.hurtBehindWaterTo == was) this.hurtBehindWaterTo = this.poutsTo;
+            if (this.hurtBehindFurnaceTo == was) this.hurtBehindFurnaceTo = this.poutsTo;
+            this.hurtTo = this.poutsTo;
+        }
+        // Обида за удары: и отказ слушаться этого игрока короче вдвое.
+        boolean refusal = this.playerHits.halveRefusal(from.getUUID(), now);
+        McFriend.LOGGER.info("Боря: {} мирится ({}) — дуюсь ещё {} с{}", from.getName().getString(), what.getHoverName().getString(),
+            (this.poutsTo - now) / 20L, refusal ? ", отказ за удары тоже короче" : "");
+        // Злой Боря молчит всё, кроме ворчания (angrySilent): тогда отвечает на подарок так же.
+        if (this.angry()) {
+            this.grumbling2(Lines.MADE_UP, Set.of(), from);
+        } else {
+            this.answer2(Lines.MADE_UP, from);
+        }
     }
 
     public boolean poutsOnPrep(Entity who2) {
@@ -2000,14 +2038,16 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return true;
     }
 
+    // Порталы берут его, только пока он идёт за игроком в портал ада (task/NetherTrip); мир, куда можно,
+    // проверяют canChangeDimensions и changeDimension.
     public boolean canUsePortal(boolean allowVehicles) {
-        return false;
+        return this.otherWorld.netherTrip().portalOpen(this);
     }
 
     // Порталы (свои и из модов: Сумеречный лес, Ars, Iron's) спрашивают это перед переносом. Сам Боря
-    // меняет мир только в notInOwnWorld; там же и разрешает.
+    // меняет мир только в notInOwnWorld (там же и разрешает) и в портале ада за игроком (task/NetherTrip).
     public boolean canChangeDimensions(Level from, Level to) {
-        return from == to || this.ownWorldMove && OtherWorld.top(to);
+        return from == to || this.ownWorldMove && OtherWorld.top(to) || this.otherWorld.netherTrip().opens(this, to.dimension());
     }
 
     // В 1.21.1 любой перенос в другой мир, ванильный или из мода, идёт через этот метод (у Forge и NeoForge
@@ -2015,7 +2055,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     // Перенос копией (/tp, Waystones) идёт мимо него - того возвращает домой OtherWorld (STRANDED).
     public Entity changeDimension(DimensionTransition teleportTarget) {
         boolean otherLevel = teleportTarget.newLevel() != this.level();
-        if (otherLevel && (!this.ownWorldMove || !OtherWorld.top(teleportTarget.newLevel()))) {
+        NetherTrip trip = this.otherWorld.netherTrip();
+        if (otherLevel && trip.opens(this, teleportTarget.newLevel().dimension())) {
+            // В портал ада за игроком: копию в новом мире делают из этого состояния.
+            if (OtherWorld.top(this.level())) {
+                this.otherWorld.release2(this);
+            }
+
+            trip.leaving(this, teleportTarget.newLevel().dimension());
+            Entity moved = super.changeDimension(teleportTarget);
+            trip.left(this, moved);
+            return moved;
+        } else if (otherLevel && (!this.ownWorldMove || !OtherWorld.top(teleportTarget.newLevel()))) {
             // Блок портала из мода может спрашивать каждый тик, пока он в нём стоит: строка в лог раз в 5 с.
             long now = this.level().getGameTime();
             if (now - refusalLoggedAt >= REFUSAL_LOG_EVERY || now < refusalLoggedAt) {
@@ -2039,6 +2090,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private boolean notInOwnWorld() {
         if (!(this.level() instanceof ServerLevel world3 && !OtherWorld.top(world3))) {
+            return false;
+        } else if (this.otherWorld.netherTrip().there(this)) {
+            // В аду с игроком (task/NetherTrip); без игрока поход кончается, и отсюда он уходит домой.
             return false;
         } else if (!this.fromWritten) {
             McFriend.LOGGER.info("Боря: появиться в {} не могу — только в обычном мире", world3.dimension().location().getPath());
@@ -2285,6 +2339,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         } else {
             super.die(damageSource);
         }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean causedByPlayer) {
+        super.dropCustomDeathLoot(world, source, causedByPlayer);
+        this.diaryBook.dropOnDeath(this);
     }
 
     private void perished2() {
@@ -2575,6 +2635,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.diary;
     }
 
+    public DiaryBook diaryBook() {
+        return this.diaryBook;
+    }
+
     @Override
     protected void given(Player who, ItemStack what) {
         super.given(who, what);
@@ -2648,6 +2712,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.fish.pickedUp(this, taken);
         this.gear.tool().pickedUp(this, taken);
         this.valuable.pickedUp(this, taken);
+        DiaryBook.pickedUp(this, taken);
     }
 
     public boolean pull(ItemEntity lying) {
@@ -2995,6 +3060,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void noteGift(ItemStack what, Player from) {
         if (from != null && !what.isEmpty()) {
+            this.acceptApology(what, from);
             Task now = this.tasks.current();
             this.diary
                 .write(
@@ -3048,6 +3114,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected void customServerAiStep() {
         super.customServerAiStep();
         if (!OtherWorld.top(this.level())) {
+            if (this.otherWorld.netherTrip().there(this)) {
+                this.netherAiStep();
+            }
+
             return;
         }
 
@@ -3102,6 +3172,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.ears().sky(this);
         this.ears().blast(this);
         this.watched.tick(this);
+        this.sneakGreeting.tick(this);
         this.weather.tick(this);
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
@@ -3186,6 +3257,71 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.water.tick(this);
         this.aboutRain.tick(this);
         this.aboutTired.tick(this);
+        if (Panel.running() && ++this.sinceShown >= 5) {
+            this.sinceShown = 0;
+            Panel.publish(this.getId(), this.snapshot());
+        }
+    }
+
+    // Поход в ад с игроком (task/NetherTrip): ходить за ним, драться, есть, говорить и смотреть по сторонам.
+    // Дом, кровать, шахта, склад, роща, стройки и перенос к тебе по обычным правилам ждут обычного мира;
+    // какие дела можно брать, решает NetherTrip.allows.
+    private void netherAiStep() {
+        this.notes.tidy(this.level().getGameTime());
+        this.gather();
+
+        for (Panel.Flip flip : Panel.flips(this.getId())) {
+            this.flip(flip.name(), flip.on());
+        }
+
+        TalkPanel.take(this);
+
+        for (Panel.Edit edit : Panel.take(this.getId())) {
+            this.meters.set(edit.meter(), edit.value());
+        }
+
+        this.tired.tick(this);
+        if (this.ordered && Tiredness.withoutStrength(this)) {
+            McFriend.LOGGER.info("Боря: сил нет — приказ бросаю");
+            this.stop();
+            Remark.say2(this, Lines.WITHOUT_STRENGTH, null);
+        }
+
+        this.grumbling3();
+        this.changeDue();
+        this.whenYouWillCome();
+        this.throwName2.tick(this);
+        this.lookOnPrepThrow();
+        this.grumblingLook();
+        this.lookForNowSay2();
+        this.answerLook();
+        this.youDatLook();
+        this.afterBrawlLook();
+        if (Tiredness.step(this) && !this.runsAway) {
+            this.onPrepStep("устал");
+        }
+
+        for (Meters.Change change : this.meters.tick()) {
+            McFriend.LOGGER
+                .info(
+                    "Боря: {} {} — пояс {} из {}",
+                    new Object[]{change.meter().name(), change.down() ? "упало до" : "поднялось до", change.to(), change.meter().levels() - 1}
+                );
+        }
+
+        this.ears().blast(this);
+        this.watched.tick(this);
+        this.hunger.tick(this);
+        boolean quiet = this.silentWithoutYouDat();
+        this.met.silent(quiet);
+        this.said.silent(quiet);
+        this.enemy.tick(this);
+        this.heals();
+        this.waitAnswer();
+        this.tasks.tick(this);
+        this.gear.tick(this);
+        this.otherWorld.netherTrip().tick(this);
+        this.shieldSlows();
         if (Panel.running() && ++this.sinceShown >= 5) {
             this.sinceShown = 0;
             Panel.publish(this.getId(), this.snapshot());
@@ -3940,6 +4076,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.burrowEntrance = burrow.isEmpty() ? List.of() : List.copyOf(entrance);
         this.notes.load(nbt);
         this.diary.load(nbt);
+        this.diaryBook.load(nbt, this.registryAccess());
         this.home.load(nbt);
         this.bed.load(nbt);
         this.eventHome.load(nbt, this.level().getGameTime());
@@ -3977,6 +4114,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.playerHits.restore(hitRefusals, this.level().getGameTime());
         this.poutsOnPrep = nbt.hasUUID("ДуетсяНа") ? nbt.getUUID("ДуетсяНа") : null;
         this.poutsTo = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.level().getGameTime() + 1200L) : -1L;
+        this.madeUp = nbt.getBoolean("ПринялИзвинение");
         this.firewoodRefusal = nbt.getString("ДроваОтказ");
         if (nbt.contains("Выключатели")) {
             CompoundTag mine = nbt.getCompound("Выключатели");
@@ -4040,6 +4178,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());
         this.notes.save(nbt);
         this.diary.save(nbt);
+        this.diaryBook.save(nbt, this.registryAccess());
         this.home.save(nbt);
         this.bed.save(nbt);
         this.eventHome.save(nbt);
@@ -4082,6 +4221,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (this.poutsOnPrep != null) {
             nbt.putUUID("ДуетсяНа", this.poutsOnPrep);
             nbt.putLong("ДуетсяДо", this.poutsTo);
+            nbt.putBoolean("ПринялИзвинение", this.madeUp);
         }
 
         nbt.putString("ДроваОтказ", this.firewoodRefusal);

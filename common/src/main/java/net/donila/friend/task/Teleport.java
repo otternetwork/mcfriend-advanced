@@ -570,7 +570,7 @@ public final class Teleport {
         return null;
     }
 
-    private static BlockPos towardYouDat(ServerLevel world3, BoryaEntity who, Player you) {
+    static BlockPos towardYouDat(ServerLevel world3, BoryaEntity who, Player you) {
         double growth = who.getBbHeight();
         boolean lower = Cramped.underGround(world3, you.blockPosition());
         BlockPos offFrom = Terrain.footing(world3, you.blockPosition(), growth);

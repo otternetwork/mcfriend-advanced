@@ -333,7 +333,8 @@ public final class Fight implements Task {
 
     private Mob fightTarget(BoryaEntity who) {
         Enemies enemy = who.enemy();
-        if (this.goals2 != null && this.goals2.isAlive() && this.goals2.level() == who.level() && this.goals2.distanceTo(who) <= 40.0) {
+        if (this.goals2 != null && this.goals2.isAlive() && this.goals2.level() == who.level() && this.goals2.distanceTo(who) <= 40.0
+            && !SleepGuard.leftBox(who, this.goals2)) {
             long now2 = who.level().getGameTime();
             Mob nearest = this.nearestGoals(who, enemy, now2);
             if (nearest != null) {
@@ -368,6 +369,10 @@ public final class Fight implements Task {
 
         Mob pinged = net.donila.friend.module.pingwheel.PingWheelModule.hostileTarget(who);
         if (pinged != null && willTake(who, pinged)) return pinged;
+
+        // Охрана сна: монстр у кровати, из-за которого игроку нельзя лечь (task/SleepGuard).
+        Mob guarded = SleepGuard.target(who);
+        if (guarded != null && willTake(who, guarded)) return guarded;
 
         Player you = who.level().getNearestPlayer(who, 32.0);
         if (you != null && !you.isSpectator()) {

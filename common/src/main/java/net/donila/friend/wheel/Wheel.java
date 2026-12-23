@@ -31,6 +31,8 @@ import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.MineOrderTask;
+import net.donila.friend.task.GoToBlock;
+import net.donila.friend.diary.DiaryBook;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
 import net.donila.friend.task.LeadHome;
@@ -275,6 +277,8 @@ public final class Wheel {
             );
         }
 
+        DiaryBook.wheel(player, borya, answer, wait);
+
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
             answer.add(new WheelShow.Answer("разбудить", "Разбудить Борю", cannot.isEmpty(), cannot, INTERACTION));
@@ -297,6 +301,8 @@ public final class Wheel {
 
             answer.add(new WheelShow.Answer("кровать", "Это твоя кровать", cannot.isEmpty(), cannot, HOME_FOLDER));
         }
+
+        GoToBlock.wheel(player, borya, answer, wait);
 
         HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
         if (homeQuestion != HomeMemory.Question.NO) {
@@ -843,8 +849,10 @@ public final class Wheel {
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
+            if (GoToBlock.isChoice(answer.id())) return GoToBlock.choice(player, borya, answer.id());
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
+            if (DiaryBook.GIVE_BACK.equals(answer.id())) return DiaryBook.giveBack(borya, player);
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {

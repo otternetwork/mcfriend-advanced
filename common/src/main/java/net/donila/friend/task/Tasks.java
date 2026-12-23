@@ -44,6 +44,9 @@ public final class Tasks {
                 new Fight(),
                 new Foe(),
                 new WalledIn(),
+                new IntoPortal(),
+                new GoToBlock(),
+                new SleepGuard(),
                 new LeadHome(),
                 new RecoveryTask(),
                 new MinePrep(),
@@ -159,6 +162,16 @@ public final class Tasks {
         return this.current;
     }
 
+    /** Дело этого вида из списка Бори (у каждого вида одно), например чтобы колесо отдало ему просьбу. */
+    public <T extends Task> T find(Class<T> kind) {
+        for (Task task : this.all) {
+            if (kind.isInstance(task)) {
+                return kind.cast(task);
+            }
+        }
+        return null;
+    }
+
     public Task pushesOut() {
         return this.pushesOut;
     }
@@ -255,7 +268,7 @@ public final class Tasks {
                     break;
                 }
 
-                if (task != ended && task.claims(who)) {
+                if (task != ended && NetherTrip.allows(who, task) && task.claims(who)) {
                     if (this.current != null && this.current.hold2(who) && task.rank() < 60) {
                         break;
                     }

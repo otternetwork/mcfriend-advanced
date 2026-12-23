@@ -116,6 +116,7 @@ public class McFriend {
             net.donila.friend.task.TaczCombat.register();
             net.donila.friend.task.ModdedRock.register();
             net.donila.friend.task.ToolKind.register();
+            net.donila.friend.diary.DiaryBook.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
@@ -216,9 +217,12 @@ public class McFriend {
         Platform.get().events().serverTickStart(TickMeter::begin);
         TalkCommand.register();
         Fight.register();
+        net.donila.friend.diary.DiaryBook.registerEvents();
+        net.donila.friend.task.SleepGuard.register();
         WorldSkills.register();
         Appearance.register();
         Departure.register();
+        net.donila.friend.entity.BringBack.register();
         BoryaTab.register();
         Replay.register();
         HomePlots.register();

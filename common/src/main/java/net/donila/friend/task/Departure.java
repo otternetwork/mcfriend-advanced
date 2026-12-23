@@ -59,6 +59,16 @@ public final class Departure extends SavedData {
         by.setDirty();
     }
 
+    /** Борю вернули колокольчиком или {@code /borya return}: мир снова его принимает. */
+    public static void cameBack(MinecraftServer server) {
+        Departure by = of(server);
+        if (by.leave2) {
+            by.leave2 = false;
+            by.setDirty();
+            McFriend.LOGGER.info("Боря: уход забыт — его вернули");
+        }
+    }
+
     public static void register() {
         Platform.get().events().entityLoad((entity, world3) -> {
             if (entity instanceof BoryaEntity && leave2(world3)) {
@@ -95,6 +105,8 @@ public final class Departure extends SavedData {
             world3.playSound(null, where.x, where.y, where.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 1.0F, 1.0F);
             LightningBolt lightning = (LightningBolt)EntityType.LIGHTNING_BOLT.create(world3);
             if (lightning != null) {
+                // Молния ухода - только картинка и гром: настоящая поджигала бы блоки и била игроков и мобов рядом.
+                lightning.setVisualOnly(true);
                 lightning.moveTo(where.x, where.y, where.z);
                 world3.addFreshEntity(lightning);
             }

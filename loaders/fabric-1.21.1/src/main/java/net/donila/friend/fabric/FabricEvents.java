@@ -4,6 +4,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.donila.friend.platform.Events;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -133,5 +135,16 @@ public final class FabricEvents implements Events {
     @Override
     public void playerChangedWorld(PlayerWorldChangeHandler callback) {
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(callback::changed);
+    }
+
+    @Override
+    public void playerSleepAttempt(BiConsumer<ServerPlayer, BlockPos> callback) {
+        // Called at the start of ServerPlayer.startSleepInBed; an earlier listener's refusal stops the chain before us.
+        EntitySleepEvents.ALLOW_SLEEPING.register((player, sleepingPos) -> {
+            if (player instanceof ServerPlayer serverPlayer) {
+                callback.accept(serverPlayer, sleepingPos);
+            }
+            return null;
+        });
     }
 }

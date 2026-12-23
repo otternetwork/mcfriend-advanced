@@ -322,4 +322,17 @@ public final class NeoEvents implements Events {
     public void playerChangedWorld(PlayerWorldChangeHandler callback) {
         PLAYER_CHANGED_WORLD.add(callback);
     }
+
+    @Override
+    public void playerSleepAttempt(java.util.function.BiConsumer<ServerPlayer, BlockPos> callback) {
+        // NeoForge asks after the vanilla checks: pass the attempt on when they allow it or refuse only for monsters
+        // nearby, and nobody (vanilla or another mod) refused for another reason.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+            net.neoforged.neoforge.event.entity.player.CanPlayerSleepEvent.class, event -> {
+                net.minecraft.world.entity.player.Player.BedSleepingProblem problem = event.getProblem();
+                if (problem == null || problem == net.minecraft.world.entity.player.Player.BedSleepingProblem.NOT_SAFE) {
+                    callback.accept(event.getEntity(), event.getPos());
+                }
+            });
+    }
 }

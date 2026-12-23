@@ -159,6 +159,17 @@ public final class Lines {
     public static final ResourceLocation MINE_ORDER_NO_TOOL = McFriend.id("mine_order_no_tool");
     public static final ResourceLocation MINE_ORDER_FULL = McFriend.id("mine_order_full");
     public static final ResourceLocation MINE_ORDER_STOP = McFriend.id("mine_order_stop");
+    // The player he sulks at gave him food or a flower: the grudge is halved (BoryaEntity.acceptApology).
+    public static final ResourceLocation MADE_UP = McFriend.id("pout_made_up");
+    // A player crouched three times quickly while looking at him (task/SneakGreeting).
+    public static final ResourceLocation SNEAK_HELLO = McFriend.id("idle_shift_hello");
+    // Колесо «Иди к этому блоку» (task/GoToBlock): взялся, не дошёл.
+    public static final ResourceLocation GO_TO_BLOCK_ACCEPT = McFriend.id("go_to_block_accept");
+    public static final ResourceLocation GO_TO_BLOCK_FAIL = McFriend.id("go_to_block_fail");
+    // Охрана сна (task/SleepGuard): идёт разгонять монстров у кровати, разогнал, с этими не справится.
+    public static final ResourceLocation SLEEP_GUARD_GO = McFriend.id("sleep_guard_go");
+    public static final ResourceLocation SLEEP_GUARD_DONE = McFriend.id("sleep_guard_done");
+    public static final ResourceLocation SLEEP_GUARD_CANNOT = McFriend.id("sleep_guard_cannot");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -488,6 +499,20 @@ public final class Lines {
     public static final ResourceLocation MINE_SLIME = McFriend.id("mine_slime_first");
     public static final ResourceLocation MINE_RETURN = McFriend.id("mine_nether_return");
     public static final ResourceLocation MINE_DRAGON = McFriend.id("mine_end_dragon_won");
+    // A Nether trip with a player (task/NetherTrip, after MrGlany NetherRemarks): a portal lit while he follows,
+    // through the portal and back, and what he sees there.
+    public static final ResourceLocation NETHER_PORTAL_READY = McFriend.id("nether_portal_ready");
+    public static final ResourceLocation NETHER_ENTER = McFriend.id("nether_enter");
+    public static final ResourceLocation NETHER_RETURN = McFriend.id("nether_return");
+    public static final ResourceLocation NETHER_AMBIENT = McFriend.id("nether_ambient");
+    public static final ResourceLocation NETHER_LAVA = McFriend.id("nether_lava");
+    public static final ResourceLocation NETHER_GLOWSTONE = McFriend.id("nether_glowstone");
+    public static final ResourceLocation NETHER_QUARTZ = McFriend.id("nether_quartz");
+    public static final ResourceLocation NETHER_GOLD = McFriend.id("nether_gold");
+    public static final ResourceLocation NETHER_CRIMSON = McFriend.id("nether_crimson");
+    public static final ResourceLocation NETHER_WARPED = McFriend.id("nether_warped");
+    public static final ResourceLocation NETHER_SOUL_SAND = McFriend.id("nether_soul_sand");
+    public static final ResourceLocation NETHER_BASALT = McFriend.id("nether_basalt");
     public static final ResourceLocation BURNS = McFriend.id("on_fire");
     public static final ResourceLocation HURT_CACTUS = McFriend.id("hurt_cactus");
     public static final ResourceLocation HURT_MAGMA = McFriend.id("hurt_magma");
@@ -606,7 +631,10 @@ public final class Lines {
         DREAM_YOU_SET_DOWN,
         DREAM_ONE_FAR,
         DREAM_YOU_NOT_FAR,
-        DREAM_YOU_THERE
+        DREAM_YOU_THERE,
+        NETHER_PORTAL_READY,
+        NETHER_ENTER,
+        NETHER_RETURN
     );
     public static final ResourceLocation FIGHT_GIVE = McFriend.id("fight_gear_ask");
     public static final ResourceLocation FIGHT_FIST = McFriend.id("fight_gear_fists");
@@ -1234,7 +1262,26 @@ public final class Lines {
         MINE_ORDER_NONE,
         MINE_ORDER_NO_TOOL,
         MINE_ORDER_FULL,
-        MINE_ORDER_STOP
+        MINE_ORDER_STOP,
+        MADE_UP,
+        SNEAK_HELLO,
+        NETHER_PORTAL_READY,
+        NETHER_ENTER,
+        NETHER_RETURN,
+        NETHER_AMBIENT,
+        NETHER_LAVA,
+        NETHER_GLOWSTONE,
+        NETHER_QUARTZ,
+        NETHER_GOLD,
+        NETHER_CRIMSON,
+        NETHER_WARPED,
+        NETHER_SOUL_SAND,
+        NETHER_BASALT,
+        GO_TO_BLOCK_ACCEPT,
+        GO_TO_BLOCK_FAIL,
+        SLEEP_GUARD_GO,
+        SLEEP_GUARD_DONE,
+        SLEEP_GUARD_CANNOT
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

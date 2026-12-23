@@ -31,6 +31,7 @@ public final class OtherWorld {
     private boolean youReturn;
     private final Set<Long> hold3 = new HashSet<>();
     private boolean dragonVictory;
+    private final NetherTrip netherTrip = new NetherTrip();
     public static boolean YOU_OUTSIDE_FOR_WALL;
     // Попавшие в чужой мир за этот тик сервера; живёт до конца тика.
     private static final Set<BoryaEntity> STRANDED = new HashSet<>();
@@ -43,12 +44,17 @@ public final class OtherWorld {
         return this.whereTo;
     }
 
+    public NetherTrip netherTrip() {
+        return this.netherTrip;
+    }
+
     public static boolean top(Level world3) {
         return OtherWorld.World.which2(world3) == OtherWorld.World.TOP;
     }
 
     public static void underKey() {
         Platform.get().events().playerChangedWorld((you, fromWhere, whereTo) -> {
+            NetherTrip.crossed(you, fromWhere, whereTo);
             for (ServerLevel world3 : you.server.getAllLevels()) {
                 if (top(world3)) {
                     for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive())) {
@@ -81,7 +87,7 @@ public final class OtherWorld {
         // перестаёт тикать сущности (emptyTime в ServerLevel.tick), так что своего тика он бы там не дождался.
         // Домой его отправляет следующий тик сервера.
         Platform.get().events().entityLoad((who2, world3) -> {
-            if (who2 instanceof BoryaEntity borya && !top(world3)) {
+            if (who2 instanceof BoryaEntity borya && !top(world3) && !borya.otherWorld().netherTrip().there(borya)) {
                 STRANDED.add(borya);
             }
         });
@@ -92,7 +98,9 @@ public final class OtherWorld {
                     borya.backFromOtherWorld();
                 }
             }
+            NetherTrip.watch(server);
         });
+        Platform.get().events().playerDisconnect(NetherTrip::loggedOff);
     }
 
     public void youCrossed(BoryaEntity who, OtherWorld.World fromWhere, OtherWorld.World whereTo) {
@@ -102,6 +110,13 @@ public final class OtherWorld {
                 McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere.from2());
             }
         } else if (fromWhere == OtherWorld.World.TOP) {
+            if (this.netherTrip.crossing() != null) {
+                // Идёт за тобой в портал (NetherTrip); пока идёт, куски держат его живым.
+                McFriend.LOGGER.info("Боря: ты ушёл {} — иду за тобой в портал, домой не иду", whereTo.into2());
+                this.holdAtOnceNow(who);
+                return;
+            }
+
             boolean button = who.switched("ходить за мной");
             boolean inPlaceInMine = who.mine().locked();
             boolean sawOff = who.conduct() != BoryaEntity.SeeOff.NO && Cramped.underGround(who.level(), who.blockPosition());
@@ -163,6 +178,8 @@ public final class OtherWorld {
                 this.hold(world3, who);
                 this.gladVictory(world3, who);
             }
+
+            this.netherTrip.tick(who);
         }
     }
 
@@ -272,6 +289,7 @@ public final class OtherWorld {
         }
 
         my2.putLongArray("держу", this.hold3.stream().mapToLong(Long::longValue).toArray());
+        this.netherTrip.save(my2);
         tag.put("mcfriend_другой_мир", my2);
     }
 
@@ -287,6 +305,8 @@ public final class OtherWorld {
             for (long toward : my2.getLongArray("держу")) {
                 this.hold3.add(toward);
             }
+
+            this.netherTrip.load(my2);
         }
     }
 
