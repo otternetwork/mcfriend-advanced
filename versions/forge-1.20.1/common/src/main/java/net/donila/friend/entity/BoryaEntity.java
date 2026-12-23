@@ -90,6 +90,7 @@ import net.donila.friend.task.Hunger;
 import net.donila.friend.task.HoldsFish;
 import net.donila.friend.task.LongRun;
 import net.donila.friend.task.OtherWorld;
+import net.donila.friend.task.OwnedMobs;
 import net.donila.friend.task.WalledIn;
 import net.donila.friend.task.BlockStock;
 import net.donila.friend.task.WoodStock;
@@ -3491,7 +3492,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         List<Vec3> where = new ArrayList<>();
 
-        for (Mob m : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(48.0), mX -> mX instanceof Enemy && mX.isAlive())) {
+        for (Mob m : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(48.0),
+            mX -> mX instanceof Enemy && mX.isAlive() && !OwnedMobs.truce(mX))) {
             boolean hit = m == this.getLastHurtByMob() && this.tickCount - this.getLastHurtByMobTimestamp() <= 40;
             if (this.enemy.know(m) || m.getTarget() == this || hit) {
                 where.add(m.position());

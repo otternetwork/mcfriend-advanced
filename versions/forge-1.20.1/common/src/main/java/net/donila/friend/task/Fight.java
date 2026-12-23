@@ -1169,7 +1169,9 @@ public final class Fight implements Task {
             .getEntitiesOfClass(
                 LivingEntity.class,
                 new AABB(offFrom, to).inflate(1.0),
-                toward -> toward != who && toward != m && toward.isAlive() && !(toward instanceof Player) && !(toward instanceof Mob mob && Enemies.angry(mob))
+                // A player's pet or summon in the line is a bystander even while it fights for its owner.
+                toward -> toward != who && toward != m && toward.isAlive() && !(toward instanceof Player)
+                    && (!(toward instanceof Mob mob && Enemies.angry(mob)) || OwnedMobs.byPlayer(toward))
             )) {
             if (bothers(who2, offFrom, to)) {
                 return true;
