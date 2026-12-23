@@ -3,9 +3,12 @@ package net.donila.friend.task;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -15,6 +18,7 @@ import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wheel.Wheel;
+import net.donila.friend.wheel.WheelAsk;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -75,6 +79,15 @@ public final class PitFill implements Task {
     private static final ResourceLocation DONE = Lines.PIT_DONE;
     private static final Predicate<ItemStack> MATERIAL = stack -> stack.is(Items.DIRT);
 
+    // Прицел колеса живёт, пока колесо открыто (до 30 с); без колеса (команда) - 5 с, чтобы список и выбор совпали.
+    private static final long WHEEL_TARGET = 600L;
+    private static final long COMMAND_TARGET = 100L;
+
+    private record Target(BlockPos floor, long when, long until) {
+    }
+
+    private static final Map<UUID, Target> TARGETS = new HashMap<>();
+
     private List<BlockPos> cells;
     private ServerLevel level;
     private long askedAt;
@@ -113,7 +126,7 @@ public final class PitFill implements Task {
                         ? "Боря злится"
                         : (!player.serverLevel().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                             ? "Выключено правило mobGriefing"
-                            : (floor(player) == null ? "Посмотри на дно ямы" : wait)))));
+                            : (target(player) == null ? "Посмотри на дно ямы" : wait)))));
         answer.add(new WheelShow.Answer(FILL, "Засыпь эту яму", cannot.isEmpty(), cannot, Wheel.ASKED));
     }
 
@@ -131,7 +144,8 @@ public final class PitFill implements Task {
             job.clear();
             return true;
         }
-        BlockPos floor = floor(player);
+        BlockPos floor = target(player);
+        TARGETS.remove(player.getUUID());
         if (floor == null) {
             return false;
         }
@@ -152,6 +166,29 @@ public final class PitFill implements Task {
             floor.toShortString(), job.cells.size(), player.getName().getString());
         say(borya, ACCEPT);
         return true;
+    }
+
+    /**
+     * Колесо открылось (пакет {@code WheelAsk}). Прицел запоминается сразу, и пункт колеса и выбор потом берут его же:
+     * поворот игрока на сервере может отставать, и без этого пункт был бы активным, а выбор - отказом. Клиент не
+     * видел блока под прицелом (небо) - ямы нет.
+     */
+    public static void opened(ServerPlayer player, long look) {
+        long now = player.serverLevel().getGameTime();
+        BlockPos floor = look == WheelAsk.NOWHERE ? null : floor(player);
+        TARGETS.put(player.getUUID(), new Target(floor, now, now + WHEEL_TARGET));
+    }
+
+    /** Дно ямы для этого колеса: запомненное при открытии, а без него (команда {@code /borya wheel}) - луч сейчас. */
+    private static BlockPos target(ServerPlayer player) {
+        long now = player.serverLevel().getGameTime();
+        TARGETS.values().removeIf(target -> now < target.when() || now > target.until());
+        Target known = TARGETS.get(player.getUUID());
+        if (known == null) {
+            known = new Target(floor(player), now, now + COMMAND_TARGET);
+            TARGETS.put(player.getUUID(), known);
+        }
+        return known.floor();
     }
 
     /** Дно ямы под прицелом игрока: блок, на который он смотрит сверху, или дно под стенкой, на которую смотрит. */
@@ -490,11 +527,13 @@ public final class PitFill implements Task {
             if (source.isEmpty() || !MATERIAL.test(source)) {
                 continue;
             }
-            for (int into = 0; into < HouseholdChests.SLOT_SACK && into < bag.getContainerSize() && wanted > 0 && !source.isEmpty(); into++) {
+            int slots = Math.min(HouseholdChests.SLOT_SACK, bag.getContainerSize());
+            for (int into = 0; into < slots && wanted > 0 && !source.isEmpty(); into++) {
                 ItemStack there = bag.getItem(into);
                 int room;
                 if (there.isEmpty()) {
-                    room = bag.canPlaceItem(into, source.copyWithCount(1)) ? Math.min(source.getMaxStackSize(), bag.getMaxStackSize()) : 0;
+                    int stack = Math.min(source.getMaxStackSize(), bag.getMaxStackSize());
+                    room = bag.canPlaceItem(into, source.copyWithCount(1)) ? stack : 0;
                 } else if (ItemStack.isSameItemSameTags(there, source)) {
                     room = Math.min(there.getMaxStackSize(), bag.getMaxStackSize()) - there.getCount();
                 } else {

@@ -806,6 +806,7 @@ public final class Wheel {
             }
         } else {
             BlockPos bed = bed(player, requestWord.look());
+            PitFill.opened(player, requestWord.look());
             Platform.get().sendToPlayer(
                 player, new WheelShow(borya.getName().getString(), answer(player, borya, bed), bed == null ? Long.MIN_VALUE : bed.asLong())
             );
