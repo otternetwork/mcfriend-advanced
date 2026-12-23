@@ -208,6 +208,8 @@ public final class Said {
                 return 6000L;
             } else if (Lines.water(kind)) {
                 return 6000L;
+            } else if (Lines.TNT_PLACED.equals(kind)) {
+                return 200L;
             } else if (Lines.thunder(kind)) {
                 return 1200L;
             } else {
