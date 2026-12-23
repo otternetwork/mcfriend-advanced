@@ -77,6 +77,7 @@ public class McFriendClient {
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
         SkillSync.registerClient();
+        OrderScreen.register();
         Platform.get().network().onClient(MineWindow.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {

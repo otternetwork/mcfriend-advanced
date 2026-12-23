@@ -33,8 +33,11 @@ import net.minecraftforge.network.payload.PayloadFlow;
 public final class ForgeNetwork implements Network {
 
     private static final ResourceLocation CHANNEL_ID = ResourceLocation.fromNamespaceAndPath("mcfriend", "main");
-    /** 2: skills are server-authoritative (skill_buy / skill_show_* / skill_notice, skills_snapshot_v2). */
-    private static final int PROTOCOL_VERSION = 2;
+    /**
+     * 2: skills are server-authoritative (skill_buy / skill_show_* / skill_notice, skills_snapshot_v2).
+     * 3: new messages order_ask and order_state (craft order window).
+     */
+    private static final int PROTOCOL_VERSION = 3;
 
     private final List<Declaration<?>> clientbound = new ArrayList<>();
     private final List<Declaration<?>> serverbound = new ArrayList<>();

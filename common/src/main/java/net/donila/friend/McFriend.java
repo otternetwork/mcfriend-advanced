@@ -237,6 +237,8 @@ public class McFriend {
         Pickaxe.underKey();
         Platform.get().network().s2c(MineWindow.TYPE, MineWindow.CODEC);
         SkillSync.register();
+        // Заказы (order_ask, order_state) - в конец.
+        net.donila.friend.task.Orders.register();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);
