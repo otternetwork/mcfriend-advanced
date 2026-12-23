@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -59,8 +61,6 @@ import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -1083,7 +1083,9 @@ public final class Eat implements Task {
         }
     }
 
-    // Еда дома - в сундуке или в бочке: разгружается Боря и в бочки (Excess.storage), значит и еду там ищет.
+    // Еда дома - в любом его хранилище (Storage): разгружается Боря и в бочки, и в железные сундуки, значит и еду
+    // там ищет. Сначала - в Бориных (с лапкой, StorageMarks); нет в них еды - в остальных хранилищах дома (он же кот),
+    // но оттуда понемногу (StockOrder.foodEnough). Только дома и только то, что Storage открывает (не запертое).
     static BlockPos chestGreyHaired(BoryaEntity who, ServerLevel world3, int far) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24)) {
@@ -1091,18 +1093,20 @@ public final class Eat implements Task {
             int cz = Mth.floor(home.z());
             BlockPos best2 = null;
             double nearest = (double)far * far;
+            boolean marksInHome = StockOrder.marksInHome(world3, who);
+            int bestTier = Integer.MAX_VALUE;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 if (world3.isLoaded(p)
-                    && (world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock)
-                    && !Box.trapped(world3, p)
+                    && Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
-                    if (!(d > nearest)) {
-                        Container boxN = Box.at(world3, p);
-                        if (boxN != null && Box.has(boxN, Eat::maySelf)) {
+                    int tier = StockOrder.notHis(world3, p, marksInHome);
+                    if (!(d > (double)far * far) && (tier < bestTier || tier == bestTier && !(d > nearest))) {
+                        if (Storage.has(world3, p, Eat::maySelf)) {
                             best2 = p.immutable();
                             nearest = d;
+                            bestTier = tier;
                         }
                     }
                 }
@@ -1145,7 +1149,12 @@ public final class Eat implements Task {
             this.look2(who, Vec3.atCenterOf(this.chest));
             if (now2 >= this.pauseTo) {
                 if (!this.take) {
+                    List<ItemStack> before = StockOrder.snapshot(who.bag());
                     this.takeRides(who, world3);
+                    if (this.foreign == null) {
+                        StockOrder.took(who, world3, this.chest, before);
+                    }
+
                     who.swing(InteractionHand.MAIN_HAND);
                     this.take = true;
                     this.pauseTo = now2 + 10L;
@@ -1160,9 +1169,13 @@ public final class Eat implements Task {
     }
 
     private void takeRides(BoryaEntity who, ServerLevel world3) {
-        Container boxN = Box.at(world3, this.chest);
-        if (boxN != null) {
+        Container boxN = Storage.container(world3, this.chest);
+        SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
+        if (store != null) {
+            this.takeRides(who, world3, store);
+        } else if (boxN != null) {
             double exists = stock(who);
+            double enough = StockOrder.foodEnough(who, world3, this.chest, 10.0);
             List<Integer> place2 = new ArrayList<>();
 
             for (int i = 0; i < boxN.getContainerSize(); i++) {
@@ -1177,11 +1190,11 @@ public final class Eat implements Task {
 
             for (int i : place2) {
                 ItemStack stack;
-                for (stack = boxN.getItem(i); exists < 10.0 && !stack.isEmpty(); take++) {
+                for (stack = boxN.getItem(i); exists < enough && !stack.isEmpty(); take++) {
                     ItemStack one = stack.split(1);
                     if (!who.stow(one).isEmpty()) {
                         stack.grow(1);
-                        exists = 10.0;
+                        exists = enough;
                         noRoom = true;
                         break;
                     }
@@ -1190,7 +1203,7 @@ public final class Eat implements Task {
                 }
 
                 boxN.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
-                if (exists >= 10.0) {
+                if (exists >= enough) {
                     break;
                 }
             }
@@ -1200,6 +1213,48 @@ public final class Eat implements Task {
             if (take == 0 && noRoom) {
                 this.noRoomForFood(who, world3);
             }
+        }
+    }
+
+    // То же из хранилища мода: по одной штуке через SlotStore.takeSlot (мод сам отдаёт и считает), сначала то, что
+    // сытнее меньше. Не взялось, и в мешке ей нет места - мешок полон.
+    private void takeRides(BoryaEntity who, ServerLevel world3, SlotStore store) {
+        double exists = stock(who);
+        double enough = StockOrder.foodEnough(who, world3, store.where(), 10.0);
+        List<Integer> place2 = new ArrayList<>();
+
+        for (int i = 0; i < store.size(); i++) {
+            if (maySelf(store.look(i))) {
+                place2.add(i);
+            }
+        }
+
+        place2.sort(Comparator.comparingDouble(ix -> Food.restores(store.look(ix))));
+        int take = 0;
+        boolean noRoom = false;
+
+        for (int i : place2) {
+            ItemStack food = store.look(i);
+            while (exists < enough && maySelf(food)) {
+                if (store.takeSlot(i, 1, who.bag()) == 0) {
+                    noRoom = Box.room(who.bag(), food.copyWithCount(1)) == 0;
+                    break;
+                }
+
+                take++;
+                exists += Food.restores(food.copyWithCount(1));
+                food = store.look(i);
+            }
+
+            if (exists >= enough || noRoom) {
+                break;
+            }
+        }
+
+        McFriend.LOGGER.info("Боря: голоден — взял из хранилища {} {} шт. еды, в кармане на {} сытости",
+            store.where().toShortString(), take, String.format(Locale.ROOT, "%.1f", stock(who)));
+        if (take == 0 && noRoom) {
+            this.noRoomForFood(who, world3);
         }
     }
 

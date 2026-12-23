@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
@@ -28,7 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -550,13 +550,13 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private void byChest(BoryaEntity who, ServerLevel world3, long now2) {
-        if (this.chest == null || !(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock)) {
+        if (this.chest == null || !Storage.is(world3, this.chest)) {
             this.ended = true;
         } else if (this.byChest) {
             Gaze.eye3(who, Vec3.atCenterOf(this.chest));
             if (now2 >= this.pauseTo) {
                 if (!this.movedOver) {
-                    Container boxN = Box.at(world3, this.chest);
+                    Container boxN = Storage.container(world3, this.chest);
                     if (boxN != null) {
                         switch (this.step2) {
                             case READY:

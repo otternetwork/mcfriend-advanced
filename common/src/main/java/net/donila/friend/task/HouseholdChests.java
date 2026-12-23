@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.List;
 import java.util.function.Predicate;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -17,9 +18,6 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Общие проверки, работа с мешком и добор расходников из сундуков для хозяйства. */
@@ -136,11 +134,10 @@ final class HouseholdChests {
             if (!world3.isLoaded(p)) {
                 continue;
             }
-            BlockState st = world3.getBlockState(p);
-            if (!(st.getBlock() instanceof ChestBlock) && !(st.getBlock() instanceof BarrelBlock)) {
+            if (!Storage.is(world3, p)) {
                 continue;
             }
-            if (Box.trapped(world3, p) || (home != null && !BoryaBed.inHome(home, p))) {
+            if (home != null && !BoryaBed.inHome(home, p)) {
                 continue;
             }
             double d = who.distanceToSqr(Vec3.atCenterOf(p));

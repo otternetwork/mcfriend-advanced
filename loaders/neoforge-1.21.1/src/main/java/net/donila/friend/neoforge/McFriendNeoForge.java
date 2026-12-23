@@ -36,6 +36,7 @@ public final class McFriendNeoForge {
 
         NeoRegistry.init(modBus);
         NeoEvents.init();
+        NeoItemSlots.install();
 
         boolean client = FMLEnvironment.dist.isClient();
         if (client) {
@@ -50,6 +51,9 @@ public final class McFriendNeoForge {
         McFriend.init(() -> {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
+            // Occultism and Sophisticated Backpacks have official 1.21.1 builds for NeoForge only.
+            net.donila.friend.box.OccultismStorageModule.register();
+            net.donila.friend.box.PlacedBackpackModule.register();
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
             BoryaChat.onMessage(event.getPlayer(), event.getRawText()));

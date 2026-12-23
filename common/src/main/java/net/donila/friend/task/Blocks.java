@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
@@ -21,7 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
@@ -348,21 +349,54 @@ public final class Blocks implements Task {
         int cz = Mth.floor(home.z());
         BlockPos best2 = null;
         double nearest = Double.MAX_VALUE;
+        // Борины хранилища (с лапкой) - первыми; класть - ещё и по содержимому (StockOrder), а не просто ближайшее.
+        boolean marksInHome = StockOrder.marksInHome(world3, who);
+        ItemStack sample = placed2 ? firstBlock(who) : ItemStack.EMPTY;
+        int bestRank = Integer.MAX_VALUE;
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-            if (world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+            if (world3.isLoaded(p) && Storage.is(world3, p) && BoryaBed.inHome(home, p)) {
                 double d = who.distanceToSqr(Vec3.atCenterOf(p));
-                if (!(d >= nearest)) {
-                    Container boxN = Box.at(world3, p);
-                    if (boxN != null && (placed2 ? placeExists(boxN) : Box.has(boxN, BoryaSack::block))) {
+                Container boxN = Box.at(world3, p);
+                SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
+                if (boxN != null && (placed2 ? placeExists(boxN) : Box.has(boxN, BoryaSack::block))
+                    || store != null && (placed2 ? placeExists(who, store) : store.has(BoryaSack::block))) {
+                    int rank = placed2
+                        ? StockOrder.rank(world3, p, marksInHome, boxN, store, sample)
+                        : StockOrder.notHis(world3, p, marksInHome);
+                    if (rank < bestRank || rank == bestRank && d < nearest) {
                         best2 = p.immutable();
                         nearest = d;
+                        bestRank = rank;
                     }
                 }
             }
         }
 
         return best2;
+    }
+
+    private static ItemStack firstBlock(BoryaEntity who) {
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (BoryaSack.block(s)) {
+                return s;
+            }
+        }
+
+        return ItemStack.EMPTY;
+    }
+
+    // В хранилище мода место смотрит сам мод (SlotStore.room) - для тех блоков, что у Бори в мешке.
+    private static boolean placeExists(BoryaEntity who, SlotStore store) {
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (BoryaSack.block(s) && store.room(s) > 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean placeExists(Container boxN) {
@@ -377,17 +411,25 @@ public final class Blocks implements Task {
     }
 
     private void byChest(BoryaEntity who, ServerLevel world3, long now2) {
-        if (this.chest == null || !(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock)) {
+        if (this.chest == null || !Storage.is(world3, this.chest)) {
             this.ended = true;
         } else if (this.byChest) {
             Gaze.eye3(who, Vec3.atCenterOf(this.chest));
             if (now2 >= this.pauseTo) {
                 if (!this.movedOver) {
-                    Container boxN = Box.at(world3, this.chest);
-                    if (boxN != null && who.bag() instanceof BoryaSack sack) {
-                        int howMany = this.step2 == Blocks.Step.TAKE
-                            ? take2(boxN, sack, 128 - BlockStock.all2(who))
-                            : placed2(sack, boxN, BlockStock.all2(who) - 128);
+                    Container boxN = Storage.container(world3, this.chest);
+                    SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
+                    if ((boxN != null || store != null) && who.bag() instanceof BoryaSack sack) {
+                        int howMany;
+                        if (boxN != null) {
+                            howMany = this.step2 == Blocks.Step.TAKE
+                                ? take2(boxN, sack, 128 - BlockStock.all2(who))
+                                : placed2(sack, boxN, BlockStock.all2(who) - 128);
+                        } else {
+                            howMany = this.step2 == Blocks.Step.TAKE
+                                ? take2(store, sack, 128 - BlockStock.all2(who))
+                                : placed2(sack, store, BlockStock.all2(who) - 128);
+                        }
                         McFriend.LOGGER
                             .info(
                                 "Боря: блоки — {} {} шт., блоков {}",
@@ -445,6 +487,33 @@ public final class Blocks implements Task {
         boxN.setChanged();
         sack.collectMoreBlock();
         return take;
+    }
+
+    private static int take2(SlotStore store, BoryaSack sack, int must) {
+        int take = must <= 0 ? 0 : store.take(BoryaSack::block, must, sack);
+        sack.collectMoreBlock();
+        return take;
+    }
+
+    // В хранилище мода: каждая часть - через SlotStore.put, что не легло, остаётся в мешке.
+    private static int placed2(BoryaSack sack, SlotStore store, int excess) {
+        int placed = 0;
+
+        for (int i = 0; i < 27 && placed < excess; i++) {
+            ItemStack s = sack.getItem(i);
+            if (BoryaSack.block(s)) {
+                int n = Math.min(s.getCount(), excess - placed);
+                int lay = n - store.put(s.copyWithCount(n)).getCount();
+                s.shrink(lay);
+                placed += lay;
+                if (s.isEmpty()) {
+                    sack.setItem(i, ItemStack.EMPTY);
+                }
+            }
+        }
+
+        sack.setChanged();
+        return placed;
     }
 
     private static int placed2(BoryaSack sack, Container boxN, int excess) {

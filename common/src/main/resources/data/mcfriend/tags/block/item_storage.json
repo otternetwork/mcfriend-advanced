@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#storagedrawers:drawers", "required": false},
+    {"id": "storagedrawers:controller", "required": false},
+    {"id": "storagedrawers:controller_io", "required": false},
+    {"id": "occultism:storage_controller", "required": false},
+    {"id": "occultism:stable_wormhole", "required": false},
+    {"id": "sophisticatedbackpacks:backpack", "required": false},
+    {"id": "sophisticatedbackpacks:copper_backpack", "required": false},
+    {"id": "sophisticatedbackpacks:iron_backpack", "required": false},
+    {"id": "sophisticatedbackpacks:gold_backpack", "required": false},
+    {"id": "sophisticatedbackpacks:diamond_backpack", "required": false},
+    {"id": "sophisticatedbackpacks:netherite_backpack", "required": false}
+  ]
+}

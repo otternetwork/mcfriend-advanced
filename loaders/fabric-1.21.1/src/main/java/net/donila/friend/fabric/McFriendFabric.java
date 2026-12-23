@@ -16,6 +16,7 @@ public final class McFriendFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         Platform.install(new FabricPlatform());
+        FabricItemSlots.install();
         McFriend.init(() -> {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();

@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.SlotStore;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -24,9 +26,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class OwnMine {
@@ -589,7 +589,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if (be instanceof Container cont && Storage.is(world3, toward)) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack s = cont.getItem(i);
                     if (s.is(Items.IRON_INGOT)) {
@@ -709,12 +709,18 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            if (be instanceof Container cont && Storage.is(world3, toward)) {
                 for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
                     ItemStack s = cont.getItem(i);
                     if (!s.isEmpty() && filter.test(s)) {
                         must -= transferToSack(cont, i, sack, must);
                     }
+                }
+            } else if (be != null) {
+                // Хранилище мода (ящики и подобные): сколько отдаст и сколько влезет, считает SlotStore.
+                SlotStore store = Storage.handler(world3, toward);
+                if (store != null) {
+                    must -= store.take(filter, must, sack);
                 }
             }
         }
@@ -884,17 +890,25 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && be instanceof Container cont) {
+            // Хранилище мода (ящики и подобные) - через SlotStore; оттуда факелы и уголь потом возьмёт collectFromHome.
+            SlotStore store = be == null || be instanceof Container ? null : Storage.handler(world3, toward);
+            if (be instanceof Container && Storage.is(world3, toward) || store != null) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
-                for (int i = 0; i < cont.getContainerSize(); i++) {
-                    ItemStack s = cont.getItem(i);
-                    if (s.is(Items.TORCH)) {
-                        hasTorch = true;
-                        break;
-                    }
-                    if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
-                        hasCoal = true;
+                if (store != null) {
+                    hasTorch = store.has(s -> s.is(Items.TORCH));
+                    hasCoal = store.has(s -> s.is(Items.COAL) || s.is(Items.CHARCOAL));
+                } else {
+                    Container cont = (Container) be;
+                    for (int i = 0; i < cont.getContainerSize(); i++) {
+                        ItemStack s = cont.getItem(i);
+                        if (s.is(Items.TORCH)) {
+                            hasTorch = true;
+                            break;
+                        }
+                        if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
+                            hasCoal = true;
+                        }
                     }
                 }
                 double d = toward.distToCenterSqr(who.position());

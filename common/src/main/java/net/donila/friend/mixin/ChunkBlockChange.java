@@ -1,6 +1,7 @@
 package net.donila.friend.mixin;
 
 import net.donila.friend.home.Placed;
+import net.donila.friend.home.StorageMarks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +18,7 @@ public abstract class ChunkBlockChange {
         BlockState was = (BlockState)cir.getReturnValue();
         if (was != null && was.getBlock() != state.getBlock() && ((LevelChunk)(Object)this).getLevel() instanceof ServerLevel server) {
             Placed.shiftN(server, pos, was, state);
+            StorageMarks.blockChanged(server, pos);
         }
     }
 }
