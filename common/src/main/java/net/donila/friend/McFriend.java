@@ -40,6 +40,8 @@ import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.glow.TrackPayload;
 import net.donila.friend.home.BoryaBedSync;
 import net.donila.friend.home.BoryaBeds;
+import net.donila.friend.home.StoragePawSync;
+import net.donila.friend.home.StoragePaws;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.Placed;
@@ -176,10 +178,13 @@ public class McFriend {
         net.donila.friend.skills.HomeSkillNetwork.register();
         Platform.get().network().s2c(BoryaBeds.TYPE, BoryaBeds.CODEC);
         Platform.get().network().s2c(TrackPayload.TYPE, TrackPayload.CODEC);
+        Platform.get().network().s2c(StoragePaws.TYPE, StoragePaws.CODEC);
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
+        Platform.get().events().serverTickEnd(StoragePawSync::tick);
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
         Platform.get().events().playerDisconnect((handler, server) -> {
             BoryaBedSync.forgets(handler);
+            StoragePawSync.forgets(handler);
             ActiveSearch.disconnect(handler);
         });
         Platform.get().events().useBlock((player, world3, hand, whereTo) -> {
