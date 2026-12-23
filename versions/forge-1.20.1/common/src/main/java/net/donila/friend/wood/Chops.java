@@ -23,7 +23,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -73,7 +72,7 @@ public final class Chops {
         Set<Block> species = new LinkedHashSet<>(Chops.Recall.of(world3).species(who2));
         if (who2 != null && world3.getPlayerByUUID(who2) instanceof ServerPlayer player) {
             for (ItemStack s : player.getInventory().items) {
-                if (s.is(ItemTags.LOGS) && s.getItem() instanceof BlockItem b) {
+                if (Trees.logItem(s) && s.getItem() instanceof BlockItem b) {
                     species.add(b.getBlock());
                 }
             }

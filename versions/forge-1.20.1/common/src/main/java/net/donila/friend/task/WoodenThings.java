@@ -367,7 +367,7 @@ public final class WoodenThings {
     }
 
     public static boolean log(ItemStack s) {
-        return s.is(ItemTags.LOGS);
+        return net.donila.friend.wood.Trees.logItem(s);
     }
 
     public static boolean plank(ItemStack s) {

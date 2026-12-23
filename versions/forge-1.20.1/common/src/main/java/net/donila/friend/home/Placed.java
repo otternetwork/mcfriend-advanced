@@ -7,12 +7,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.List;
+import net.donila.friend.wood.Trees;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,24 +55,24 @@ public final class Placed extends SavedData {
                 mark.noteDown(pos);
                 mark.remember(pos, level.getGameTime());
             } else {
-                if (became.is(BlockTags.LOGS)
+                if (Trees.logBlock(became)
                     && mark.saplingCleared == pos.asLong()
                     && mark.saplingWhen == level.getGameTime()
                     && mark.grow.add(pos.asLong())) {
                     mark.setDirty();
                 }
 
-                if (!mark.grow.isEmpty() && !became.is(BlockTags.LOGS) && mark.grow.remove(pos.asLong())) {
+                if (!mark.grow.isEmpty() && !Trees.logBlock(became) && mark.grow.remove(pos.asLong())) {
                     mark.setDirty();
                 }
 
                 if (mark.exists(pos)) {
-                    if (was.is(BlockTags.SAPLINGS) && became.isAir()) {
+                    if (Trees.saplingBlock(was) && became.isAir()) {
                         mark.saplingCleared = pos.asLong();
                         mark.saplingWhen = level.getGameTime();
                     }
 
-                    if (was.is(BlockTags.SAPLINGS) && became.is(BlockTags.LOGS) && mark.grow.add(pos.asLong())) {
+                    if (Trees.saplingBlock(was) && Trees.logBlock(became) && mark.grow.add(pos.asLong())) {
                         mark.setDirty();
                     }
 
