@@ -22,7 +22,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -204,7 +203,7 @@ public final class Grove {
     }
 
     static boolean saplingLying(ServerLevel world3, Grove.Felled with) {
-        return lying(world3, with).stream().anyMatch(e -> e.getItem().is(ItemTags.SAPLINGS));
+        return lying(world3, with).stream().anyMatch(e -> Trees.saplingItem(e.getItem()));
     }
 
     void withTake(List<Grove.Felled> which) {
@@ -281,7 +280,7 @@ public final class Grove {
     }
 
     static boolean sapling(ItemStack s) {
-        return !s.isEmpty() && (DynamicTreesModule.seed(s.getItem()) || s.is(ItemTags.SAPLINGS) && s.getItem() instanceof BlockItem);
+        return !s.isEmpty() && (DynamicTreesModule.seed(s.getItem()) || Trees.saplingItem(s) && s.getItem() instanceof BlockItem);
     }
 
     static int inChest(ServerLevel world3, HomeMemory.Home home) {
@@ -549,7 +548,7 @@ public final class Grove {
                 }
 
                 BlockState s = world3.getBlockState(above);
-                if (s.is(BlockTags.SAPLINGS) || s.is(Blocks.MANGROVE_PROPAGULE) || s.is(BlockTags.LOGS)) {
+                if (Trees.saplingBlock(s) || s.is(Blocks.MANGROVE_PROPAGULE) || Trees.logBlock(s)) {
                     return Grove.Cell.OCCUPIED;
                 }
             }

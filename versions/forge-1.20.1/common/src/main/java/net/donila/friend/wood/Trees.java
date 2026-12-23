@@ -15,11 +15,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -36,7 +40,25 @@ public final class Trees {
     }
 
     public static boolean log(BlockState s) {
-        return s.is(BlockTags.LOGS) || DynamicTreesModule.active() && DynamicTreesModule.branch(s);
+        return logBlock(s) || DynamicTreesModule.active() && DynamicTreesModule.branch(s);
+    }
+
+    // Бревно по тегам. Деревья tomcraftmod (strongwood, silvawood) есть только в logs_that_burn, не в logs.
+    public static boolean logBlock(BlockState s) {
+        return s.is(BlockTags.LOGS) || s.is(BlockTags.LOGS_THAT_BURN);
+    }
+
+    public static boolean logItem(ItemStack s) {
+        return s.is(ItemTags.LOGS) || s.is(ItemTags.LOGS_THAT_BURN);
+    }
+
+    // Саженцы tomcraftmod - простой SaplingBlock без тега saplings.
+    public static boolean saplingBlock(BlockState s) {
+        return s.is(BlockTags.SAPLINGS) || s.getBlock() instanceof SaplingBlock;
+    }
+
+    public static boolean saplingItem(ItemStack s) {
+        return s.is(ItemTags.SAPLINGS) || s.getItem() instanceof BlockItem b && b.getBlock() instanceof SaplingBlock;
     }
 
     private static boolean harvestLog(BlockState state) {
@@ -126,7 +148,7 @@ public final class Trees {
 
             for (Direction toward : Direction.values()) {
                 BlockPos with = b.relative(toward);
-                if (mark.exists(with) && !world3.getBlockState(with).is(BlockTags.SAPLINGS) && !torch(world3.getBlockState(with))) {
+                if (mark.exists(with) && !saplingBlock(world3.getBlockState(with)) && !torch(world3.getBlockState(with))) {
                     return refusal(whySo, "к дереву прижат блок игрока: " + with.toShortString());
                 }
 
@@ -136,7 +158,10 @@ public final class Trees {
             }
         }
 
-        if (foliage < 4 && !begun) {
+        // Листва у брёвен не из тега logs (tomcraftmod) опадает сама: для ванильного распада листвы бревна рядом нет.
+        // Такое дерево, выросшее из посаженного саженца, остаётся деревом и без листвы.
+        boolean leafless = your && !first.is(BlockTags.LOGS);
+        if (foliage < 4 && !begun && !leafless) {
             return refusal(whySo, hangs ? "ствол не на земле, живой листвы " + foliage + " — остатки" : "живой листвы у брёвен " + foliage + " — не дерево");
         }
 
@@ -202,7 +227,7 @@ public final class Trees {
                 && your.getZ() >= z0 - d3
                 && your.getZ() <= z1 + d3) {
                 BlockState s = world3.getBlockState(your);
-                if (!s.isAir() && !s.is(BlockTags.SAPLINGS) && !torch(s)) {
+                if (!s.isAir() && !saplingBlock(s) && !torch(s)) {
                     for (Direction sides : Direction.values()) {
                         BlockPos with = your.relative(sides);
                         if (!mark.exists(with) && aliveLeaf(world3.getBlockState(with)) && hold(world3, with, own)) {
@@ -277,13 +302,14 @@ public final class Trees {
 
     static boolean building(BlockState s) {
         return !s.isAir()
-            && !s.is(BlockTags.LOGS)
+            && !logBlock(s)
             && !s.is(BlockTags.LEAVES)
+            && !(s.getBlock() instanceof LeavesBlock)
             && !s.canBeReplaced()
             && !s.is(BlockTags.DIRT)
             && !s.is(BlockTags.SAND)
             && !s.is(BlockTags.BASE_STONE_OVERWORLD)
-            && !s.is(BlockTags.SAPLINGS)
+            && !saplingBlock(s)
             && !s.is(BlockTags.FLOWERS)
             && !s.is(BlockTags.CROPS)
             && s.getFluidState().isEmpty()

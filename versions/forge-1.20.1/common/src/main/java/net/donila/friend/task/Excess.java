@@ -70,7 +70,7 @@ public final class Excess {
     static boolean yourOrNeed(BoryaEntity who, ItemStack s) {
         if (s.is(ItemTags.BEDS)) {
             return true;
-        } else if (who.firewood() != null && s.is(ItemTags.LOGS)) {
+        } else if (who.firewood() != null && WoodenThings.log(s)) {
             return true;
         } else {
             return !WoodenThings.mines2() || !WoodenThings.ownTree(s) && !IronThings.own(who, s)
@@ -109,7 +109,7 @@ public final class Excess {
             || s.is(Items.SAND)
             || s.is(Items.RED_SAND)
             || s.is(Items.FLINT)
-            || s.is(ItemTags.SAPLINGS)
+            || net.donila.friend.wood.Trees.saplingItem(s)
             || s.is(Items.STICK)
             || s.is(ItemTags.VILLAGER_PLANTABLE_SEEDS)
             || s.is(Items.WHEAT_SEEDS)
@@ -318,6 +318,6 @@ public final class Excess {
 
     static boolean needDoes(BoryaEntity who, ItemEntity e) {
         ItemStack s = e.getItem();
-        return s.getItem().getFoodProperties() != null || s.is(ItemTags.LOGS) || Underground.ore2(s) || e.getOwner() == who;
+        return s.getItem().getFoodProperties() != null || WoodenThings.log(s) || Underground.ore2(s) || e.getOwner() == who;
     }
 }
