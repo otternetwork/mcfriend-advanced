@@ -59,8 +59,31 @@ public final class Structures {
         Map.entry("nether_fossil", new String[]{"окаменелость"}),
         Map.entry("buried_treasure", new String[]{"клад"})
     );
+    // Постройки модов - по полному id (мод:постройка); id AdditionalStructures 4.2 - из его data/worldgen/structure.
+    private static final Map<String, String[]> MODDED = Map.ofEntries(
+        Map.entry("additionalstructures:pyramid_1", new String[]{"пирамида"}),
+        Map.entry("additionalstructures:pyramid_2", new String[]{"пирамида"}),
+        Map.entry("additionalstructures:maya_temple", new String[]{"храм майя"}),
+        Map.entry("additionalstructures:tomb_1", new String[]{"гробница"}),
+        Map.entry("additionalstructures:tomb_2", new String[]{"гробница"}),
+        Map.entry("additionalstructures:tomb_3", new String[]{"гробница"}),
+        Map.entry("additionalstructures:tomb_4", new String[]{"гробница"}),
+        Map.entry("additionalstructures:desert_tomb_1", new String[]{"гробница"}),
+        Map.entry("additionalstructures:desert_tomb_2", new String[]{"гробница"}),
+        Map.entry("additionalstructures:illager_house_1", new String[]{"дом иллагеров"}),
+        Map.entry("additionalstructures:meteor", new String[]{"метеорит"})
+    );
 
     private Structures() {
+    }
+
+    // Метки постройки: ванильные - по имени без пространства, моды - по полному id; null - не знаем такую.
+    private static String[] marks(ResourceLocation name) {
+        if (name == null) {
+            return null;
+        }
+
+        return "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : MODDED.get(name.toString());
     }
 
     public static Set<String> name() {
@@ -126,6 +149,12 @@ public final class Structures {
             }
         }
 
+        for (String[] m : MODDED.values()) {
+            for (String one : m) {
+                all.add(one);
+            }
+        }
+
         all.add("чужая постройка");
         all.add("подземелье");
         return all;
@@ -149,7 +178,7 @@ public final class Structures {
             StructureStart began = world3.structureManager().getStructureWithPieceAt(where, building2);
             if (began != null && began.isValid()) {
                 ResourceLocation name = registryRef.getKey(building2);
-                String[] m = name != null && "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : null;
+                String[] m = marks(name);
                 String parts2 = parts2(began, where);
                 if (m == null) {
                     return new Structures.Building("чужая постройка", null, (name == null ? "?" : name.toString()) + " " + parts2);
@@ -194,7 +223,7 @@ public final class Structures {
 
     private static boolean village(Registry<Structure> registryRef, Structure building2) {
         ResourceLocation name = registryRef.getKey(building2);
-        String[] m = name != null && "minecraft".equals(name.getNamespace()) ? TABLE.get(name.getPath()) : null;
+        String[] m = marks(name);
         if (m == null) {
             return false;
         }
