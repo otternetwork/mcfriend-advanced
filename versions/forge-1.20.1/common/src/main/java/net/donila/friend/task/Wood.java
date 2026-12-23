@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
@@ -737,6 +738,10 @@ public final class Wood implements Task {
         if (!r2.oneself) {
             int tier = r2.hand ? 0 : Axes.tierBy(who);
             r2.howMany = r2.help ? 100000 : Axes.howMany(tier, r2.choice);
+            if (r2.area != null && r2.areaAll) {
+                // «Всё тут»: сколько унесёт топором такого уровня, а кончатся деревья в месте - кончит раньше.
+                r2.howMany = Math.max(Axes.howMany(tier, 64), Axes.howMany(tier, 128));
+            }
         }
 
         r2.question = "";
@@ -1314,9 +1319,19 @@ public final class Wood implements Task {
         List<Trees.Tree> fit = new ArrayList<>();
 
         for (Trees.Tree d3 : found) {
-            if (!r2.cannot.contains(d3.lower().asLong()) && d3.log2().stream().noneMatch(b -> r2.cannot.contains(b.asLong()))) {
+            if (!r2.cannot.contains(d3.lower().asLong()) && d3.log2().stream().noneMatch(b -> r2.cannot.contains(b.asLong())) && r2.inArea(d3.lower())) {
                 fit.add(d3);
             }
+        }
+
+        if (r2.area != null) {
+            // «Руби тут»: только деревья в показанном месте, без своей рощи и любимых пород.
+            if (!r2.areaSaid && !fit.isEmpty()) {
+                r2.areaSaid = true;
+                Remark.say2(who, Lines.CHOP_HERE_COUNT, this, Set.of(), Set.of(), Map.of("сколько", String.valueOf(fit.size())));
+            }
+
+            return fit.stream().min(Comparator.comparingDouble(d3 -> d3.lower().distSqr(who.blockPosition()))).orElse(null);
         }
 
         Grove grove = who.grove();
@@ -1346,7 +1361,9 @@ public final class Wood implements Task {
     }
 
     private static int radiusSearching(BoryaEntity who, Request r2) {
-        if (r2.far) {
+        if (r2.area != null) {
+            return r2.areaRadius;
+        } else if (r2.far) {
             return 64;
         } else {
             return r2.oneself && who.home().home() == null ? Math.min(radius, 32) : radius;
@@ -1355,7 +1372,8 @@ public final class Wood implements Task {
 
     private void noTree(BoryaEntity who, ServerLevel world3, Request r2) {
         boolean oneselfWithoutHome2 = r2.oneself && who.home().home() == null;
-        if (!r2.far && !oneselfWithoutHome2) {
+        // «Руби тут»: в показанном месте деревьев больше нет - в другой лес не идёт.
+        if (!r2.far && !oneselfWithoutHome2 && r2.area == null) {
             BlockPos forest = forestAlongMap(world3, r2.fromWhere);
             if (forest != null) {
                 r2.far = true;

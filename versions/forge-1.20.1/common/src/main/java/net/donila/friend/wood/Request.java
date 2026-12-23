@@ -63,6 +63,12 @@ public final class Request {
     public Vec3 goFromWhere;
     // Рубка «себе» ради заказа на вещь (task/CraftSupply): сколько рубить, решает заказ, а не пересчёт своих вещей.
     public boolean forOrder;
+    // «Руби тут»: рубить только деревья с комлем в area радиусом areaRadius; areaAll - пока там есть деревья.
+    public BlockPos area;
+    public int areaRadius;
+    public boolean areaAll;
+    public boolean areaSaid;
+    public static final int AREA_RADIUS = 12;
     public static final String AXE = "топор";
     public static final String YOUR = "твоё";
     public static final String CHEST = "сундук";
@@ -75,6 +81,27 @@ public final class Request {
     public Request(UUID whose, BlockPos fromWhere) {
         this.whose = whose;
         this.fromWhere = fromWhere.immutable();
+    }
+
+    /** Рубить только тут: место и радиус; all - пока деревья тут не кончатся. */
+    public void area(BlockPos where, int radius, boolean all) {
+        this.area = where.immutable();
+        this.areaRadius = radius;
+        this.areaAll = all;
+        this.areaSaid = false;
+        this.fromWhere = this.area;
+        this.far = false;
+    }
+
+    /** Комель дерева в месте «Руби тут» (или места нет). */
+    public boolean inArea(BlockPos lower) {
+        if (this.area == null) {
+            return true;
+        }
+
+        double dx = lower.getX() - this.area.getX();
+        double dz = lower.getZ() - this.area.getZ();
+        return dx * dx + dz * dz <= (double)this.areaRadius * this.areaRadius && Math.abs(lower.getY() - this.area.getY()) <= this.areaRadius;
     }
 
     public boolean go2() {
@@ -135,6 +162,13 @@ public final class Request {
         t.putInt("ownSticks", this.ownStick);
         if (this.forOrder) {
             t.putBoolean("forOrder", true);
+        }
+
+        if (this.area != null) {
+            t.putLong("area", this.area.asLong());
+            t.putInt("areaR", this.areaRadius);
+            t.putBoolean("areaAll", this.areaAll);
+            t.putBoolean("areaSaid", this.areaSaid);
         }
 
         return t;
@@ -211,6 +245,13 @@ public final class Request {
         r2.own = t.getInt("ownLogs");
         r2.ownStick = t.getInt("ownSticks");
         r2.forOrder = t.getBoolean("forOrder");
+        if (t.contains("area", 4)) {
+            r2.area = BlockPos.of(t.getLong("area"));
+            r2.areaRadius = Math.max(3, Math.min(24, t.getInt("areaR")));
+            r2.areaAll = t.getBoolean("areaAll");
+            r2.areaSaid = t.getBoolean("areaSaid");
+        }
+
         return r2;
     }
 
