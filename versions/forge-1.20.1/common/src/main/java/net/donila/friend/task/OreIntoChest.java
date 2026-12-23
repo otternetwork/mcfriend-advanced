@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -15,8 +16,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -144,10 +143,11 @@ public final class OreIntoChest implements Task {
         }
     }
 
-    // Куда класть руду: сундук или бочка. chest() выбирает, а tick() проверяет выбранное по одному правилу:
-    // раньше chest() брал и бочку, а tick() пускал только сундук, и дело кончалось, ничего не положив.
+    // Куда класть руду: хранилище (Storage: сундук, бочка, железный сундук...). chest() выбирает, а tick() проверяет
+    // выбранное по одному правилу: раньше chest() брал и бочку, а tick() пускал только сундук, и дело кончалось,
+    // ничего не положив.
     static boolean storage(ServerLevel world3, BlockPos p) {
-        return world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock;
+        return Storage.is(world3, p);
     }
 
     static int genus(Container boxN, Map<Item, Integer> ore) {
@@ -227,7 +227,7 @@ public final class OreIntoChest implements Task {
                 Gaze.eye3(who, Vec3.atCenterOf(this.chest));
                 if (var9 >= this.pauseTo) {
                     if (this.step2 == 1) {
-                        Container boxN = Box.at(world3, this.chest);
+                        Container boxN = Storage.container(world3, this.chest);
                         int n = boxN == null ? 0 : placed2(who, boxN);
                         this.placed += n;
                         McFriend.LOGGER.info("Боря: дома — положил руду в сундук {}: {} шт.", this.chest.toShortString(), n);

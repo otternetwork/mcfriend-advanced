@@ -1,0 +1,99 @@
+package net.donila.friend.box;
+
+import net.donila.friend.mixin.ContainerLockAccess;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+
+// Что Боря считает своим хранилищем дома. Одно правило и для поиска (еда, руда, лишнее, блоки, дерево, саженцы,
+// факелы), и для проверки на месте перед тем, как класть или брать: раньше одни дела смотрели ChestBlock, другие ещё
+// и бочку, третьи ChestBlockEntity, и железный сундук (ironchest) не видел никто.
+// Хранилище: сундук (кроме ловушки), бочка или любой другой блок, чей BlockEntity - Container хотя бы на 27 слотов
+// (железные сундуки и подобные). Не хранилище: ловушки (у ironchest это не TrappedChestBlock, но они, как и
+// ванильная, дают сигнал), запертые (LockCode), шалкеровые ящики (игрок уносит их с собой, уложенными в дорогу),
+// шкатулка с вещами погибшего из Twilight Forest (её открывает только владелец). Меньше 27 слотов - воронки,
+// раздатчики, печи, сундук из земли на 1 слот: не склад.
+// Все виды здесь берутся через Container (container()). Хранилище другого рода (IItemHandler модов) добавляется
+// новым видом в Kind: container() для него вернёт null, а перенос пойдёт своим путём.
+public final class Storage {
+    public static final int SLOTS = 27;
+    private static final String CASKET = "twilightforest:keepsake_casket";
+
+    private Storage() {
+    }
+
+    public enum Kind {
+        NONE,
+        // Ванильный сундук и его потомки: двойной сундук - одно хранилище, крышка - blockEvent.
+        CHEST,
+        // Бочка: крышка - свойство OPEN блока.
+        BARREL,
+        // Любой другой Container на 27+ слотов (железные сундуки).
+        CONTAINER
+    }
+
+    public static Kind kind(Level level, BlockPos where) {
+        BlockState state = level.getBlockState(where);
+        if (Box.trapped(state) || !state.hasBlockEntity()) {
+            return Kind.NONE;
+        } else if (state.getBlock() instanceof ChestBlock) {
+            return locked(level, where, state) ? Kind.NONE : Kind.CHEST;
+        } else if (state.getBlock() instanceof BarrelBlock) {
+            return locked(level.getBlockEntity(where)) ? Kind.NONE : Kind.BARREL;
+        } else {
+            BlockEntity entity = level.getBlockEntity(where);
+            return big(entity, state) && !locked(entity) ? Kind.CONTAINER : Kind.NONE;
+        }
+    }
+
+    public static boolean is(Level level, BlockPos where) {
+        return kind(level, where) != Kind.NONE;
+    }
+
+    // Хранилище, куда класть и откуда брать, или null, если на этом месте его больше нет: проверять
+    // прямо перед переносом (блок могли сломать, заменить, запереть).
+    public static Container container(Level level, BlockPos where) {
+        return is(level, where) ? Box.at(level, where) : null;
+    }
+
+    // Похоже ли на хранилище - для поиска дома: сундук (и ловушка), бочка, большой Container. Запертость и
+    // ловушки не важны: важно, что тут живут.
+    public static boolean looks(BlockGetter level, BlockPos where, BlockState state) {
+        return state.getBlock() instanceof ChestBlock
+            || state.getBlock() instanceof BarrelBlock
+            || state.hasBlockEntity() && big(level.getBlockEntity(where), state);
+    }
+
+    private static boolean big(BlockEntity entity, BlockState state) {
+        return entity instanceof Container box
+            && box.getContainerSize() >= SLOTS
+            && !(entity instanceof ShulkerBoxBlockEntity)
+            && !BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(CASKET);
+    }
+
+    // У двойного сундука замок может стоять на любой половине: ванильный сундук тогда не откроется целиком.
+    private static boolean locked(Level level, BlockPos where, BlockState state) {
+        if (locked(level.getBlockEntity(where))) {
+            return true;
+        } else if (state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            return locked(level.getBlockEntity(where.relative(ChestBlock.getConnectedDirection(state))));
+        } else {
+            return false;
+        }
+    }
+
+    // Замок ванильный (NBT Lock): открывает только предмет с этим именем, а у Бори в руках его нет.
+    private static boolean locked(BlockEntity entity) {
+        return entity instanceof BaseContainerBlockEntity box && !((ContainerLockAccess)box).mcfriend$lockKey().unlocksWith(ItemStack.EMPTY);
+    }
+}
