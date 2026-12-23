@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  *   <li>Выносливость: каждые 10 минут бега или работы киркой и топором - энергия тратится на 5% медленнее,
  *       не больше 15%.</li>
  *   <li>Выносливость еды: каждые 10 съеденных порций - сытость тратится на 5% медленнее, не больше 15%.</li>
+ *   <li>Дальний бой: каждые 20 выстрелов - +0,1 к урону стрелы, не больше 5 уровней (у Serj-Kir 10 по +0,25).</li>
  * </ul>
  *
  * Хранятся только счётчики, уровни из них считаются; счётчики дальше потолка не растут. Всё в сущности Бори под
@@ -29,11 +30,15 @@ public final class Growth {
     static final int MEALS_PER_LEVEL = 10;
     static final int ENDURANCE_MAX = 3;
     static final double ENDURANCE_STEP = 0.05;
+    static final int SHOTS_PER_LEVEL = 20;
+    static final int RANGED_MAX = 5;
+    static final double RANGED_STEP = 0.1;
     private static final UUID HEALTH_ID = UUID.fromString("5d0f7a43-6c1e-4b8a-9f3e-2a7c1b9e4d61");
     private static final String HEALTH_NAME = "mcfriend:growth_health";
     private int fightTicks;
     private int workTicks;
     private int meals;
+    private int shots;
 
     /** Каждый тик сервера, после усталости. */
     public void tick(BoryaEntity who) {
@@ -64,6 +69,26 @@ public final class Growth {
                 McFriend.LOGGER.info("Боря: дольше сыт - уровень {}", this.foodLevel());
             }
         }
+    }
+
+    /** Боря выстрелил из лука или арбалета (Fight.shot). */
+    public void shot() {
+        if (this.shots < SHOTS_PER_LEVEL * RANGED_MAX) {
+            int was = this.rangedLevel();
+            this.shots++;
+            if (this.rangedLevel() > was) {
+                McFriend.LOGGER.info("Боря: метче стреляет - уровень дальнего боя {}", this.rangedLevel());
+            }
+        }
+    }
+
+    public int rangedLevel() {
+        return Math.min(RANGED_MAX, this.shots / SHOTS_PER_LEVEL);
+    }
+
+    /** Прибавка к базовому урону стрелы от уровня дальнего боя (у обычной стрелы он 2). */
+    public double arrowBonus() {
+        return RANGED_STEP * this.rangedLevel();
     }
 
     public int healthBonus() {
@@ -119,6 +144,7 @@ public final class Growth {
         mine.putInt("бой", this.fightTicks);
         mine.putInt("работа", this.workTicks);
         mine.putInt("еда", this.meals);
+        mine.putInt("выстрелы", this.shots);
         tag.put("Рост", mine);
     }
 
@@ -127,5 +153,6 @@ public final class Growth {
         this.fightTicks = Math.max(0, mine.getInt("бой"));
         this.workTicks = Math.max(0, mine.getInt("работа"));
         this.meals = Math.max(0, mine.getInt("еда"));
+        this.shots = Math.max(0, mine.getInt("выстрелы"));
     }
 }

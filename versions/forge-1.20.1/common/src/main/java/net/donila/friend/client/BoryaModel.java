@@ -78,7 +78,9 @@ final class BoryaModel extends PlayerModel<WalkerEntity> {
     }
 
     public void prepareMobModel(WalkerEntity who, float step2, float span, float share2) {
-        this.rightArmPose = who.isUsingItem() && who.getUseItem().is(Items.BOW) ? ArmPose.BOW_AND_ARROW : ArmPose.EMPTY;
+        this.rightArmPose = !who.isUsingItem() ? ArmPose.EMPTY
+            : who.getUseItem().is(Items.BOW) ? ArmPose.BOW_AND_ARROW
+            : who.getUseItem().is(Items.CROSSBOW) ? ArmPose.CROSSBOW_CHARGE : ArmPose.EMPTY;
         this.leftArmPose = who.isUsingItem() && who.getUsedItemHand() == InteractionHand.OFF_HAND && who.getUseItem().is(Items.SHIELD) ? ArmPose.BLOCK : ArmPose.EMPTY;
         super.prepareMobModel(who, step2, span, share2);
         float raw = who.tailTuckAmount(share2);
