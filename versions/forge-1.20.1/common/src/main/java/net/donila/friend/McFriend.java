@@ -106,6 +106,7 @@ public class McFriend {
             net.donila.friend.task.Tasks.registerIntegrations();
             CreateTerrain.register();
             CombatIntegrations.register();
+            net.donila.friend.box.OccultismStorageModule.register();
             net.donila.friend.task.Butchercraft.register();
             net.donila.friend.box.Storage.register();
             net.donila.friend.task.Ae2Module.register();
