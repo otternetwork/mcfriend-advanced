@@ -78,8 +78,8 @@ public final class Cooking implements Task {
     }
 
     /**
-     * Сырое сейчас ждёт печки: у дома есть свободная печь или коптильня и топливо (в мешке или в сундуке дома), или
-     * он уже жарит. Ответ помнится 10 с: его спрашивает Eat каждый тик.
+     * Сырое сейчас ждёт печки: у дома есть свободная печь или коптильня и топливо (в мешке, в сундуке дома или огонь в
+     * самой печке), или он уже жарит. Ответ помнится 10 с: его спрашивает Eat каждый тик.
      */
     static boolean cooksFirst(BoryaEntity who) {
         if (!(who.level() instanceof ServerLevel world3)) {
@@ -101,8 +101,11 @@ public final class Cooking implements Task {
             return known.yes();
         }
 
-        boolean yes = FurnaceWork.freeNear(world3, center(home), FAR) != null
-            && (FurnaceWork.fuelInBag(who) || WoodenThings.chestWith(who, world3, FurnaceWork::fuel) != null);
+        // Огонь, что ещё горит в печке (хотя бы на одну вещь), - тоже топливо: claims его так же считает.
+        AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, FurnaceWork.freeNear(world3, center(home), FAR));
+        boolean yes = furnace2 != null
+            && (FurnaceWork.fuelInBag(who) || FurnaceWork.fire(furnace2) >= FurnaceWork.PER_ITEM
+                || WoodenThings.chestWith(who, world3, FurnaceWork::fuel) != null);
         KNOWN.put(who, new Cooking.Known(now2, yes));
         return yes;
     }
