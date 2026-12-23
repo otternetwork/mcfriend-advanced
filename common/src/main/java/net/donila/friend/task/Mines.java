@@ -86,6 +86,9 @@ public final class Mines implements Task {
     private int swing;
     private int beatWith;
     private Vec3 hand;
+    // Жила кончилась - подбирает выпавшее из неё вокруг (WorkDrops): руду (находок MiningFinds в 1.21.1 нет)
+    static final double VEIN_DROPS = 5.0;
+    private final WorkDrops veinDrops = new WorkDrops();
 
     static int weight(Underground.Ore which) {
         return switch (which) {
@@ -216,7 +219,11 @@ public final class Mines implements Task {
     public void tick(BoryaEntity who) {
         if (!this.ended && who.level() instanceof ServerLevel world3) {
             Pickaxe var6 = who.pickaxe();
-            if (this.step2 == Mines.Step.SAY) {
+            if (this.veinDrops.busy()) {
+                if (!this.veinDrops.tick(who, world3)) {
+                    this.ended = true;
+                }
+            } else if (this.step2 == Mines.Step.SAY) {
                 this.say(who);
             } else {
                 Pickaxe.Vein oreVein = var6.oreVein;
@@ -268,7 +275,12 @@ public final class Mines implements Task {
                                 if (this.goals2 == null) {
                                     McFriend.LOGGER.info("Боря: добыча — жила кончилась, добыл блоков {}", oreVein.mines);
                                     var6.dugTo(world3);
-                                    this.ended = true;
+                                    this.veinDrops.begin(
+                                        world3,
+                                        who.getBoundingBox().inflate(VEIN_DROPS, 3.0, VEIN_DROPS),
+                                        world3.getGameTime() - oreVein.tick2,
+                                        Underground::ore2
+                                    );
                                     return;
                                 }
                             }
@@ -807,6 +819,8 @@ public final class Mines implements Task {
         if (this.trip >= 0 && who.trip() == this.trip) {
             who.stop();
         }
+
+        this.veinDrops.stop(who, "добыча прервана");
 
         if (this.beat2 != null && who.level() instanceof ServerLevel world3) {
             world3.destroyBlockProgress(who.getId(), this.beat2, -1);

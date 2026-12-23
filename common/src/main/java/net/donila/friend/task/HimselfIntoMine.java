@@ -2924,7 +2924,13 @@ public final class HimselfIntoMine implements Task {
         }
 
         this.carryWith = -1L;
+        // Ждал встречи с рудой (AT_MET) - строку об итоге уже показал
+        boolean told = p.step2 == OwnMine.Step.AT_MET;
         if (you != null) {
+            if (!told) {
+                JobReport.trip(who, world3, p, ore ? you : null, "");
+            }
+
             if (ore) {
                 OreForYou.pressed(who, you);
             }
@@ -2950,11 +2956,12 @@ public final class HimselfIntoMine implements Task {
             sh.ended(false);
             this.ended = true;
         } else if (who.home().home() == null && ore) {
-            if (p.step2 != OwnMine.Step.AT_MET) {
+            if (!told) {
                 McFriend.LOGGER
                     .info(
                         "Боря: своя шахта — поход кончен ({}), ни тебя, ни дома: ношу руду с собой, отдам при встрече", p.throwName.isEmpty() ? "норма" : p.throwName
                     );
+                JobReport.trip(who, world3, p, null, "носит с собой, отдаст при встрече");
             }
 
             p.step2 = OwnMine.Step.AT_MET;
@@ -2975,6 +2982,10 @@ public final class HimselfIntoMine implements Task {
                         (world3.getGameTime() - p.began) / 20L
                     }
                 );
+            if (!told) {
+                JobReport.trip(who, world3, p, null, ore ? "несёт в сундук" : "");
+            }
+
             sh.ended(p.behindMe);
             this.ended = true;
         }

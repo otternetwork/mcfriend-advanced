@@ -109,6 +109,9 @@ public final class Wood implements Task {
     private int stepTick;
     private int stepTick2;
     private final List<ItemEntity> throwName3 = new ArrayList<>();
+    // Подбор разлетевшегося после срубленного дерева (WorkDrops); treeBegan - когда взялся рубить это дерево
+    private final WorkDrops treeDrops = new WorkDrops();
+    private long treeBegan = -1L;
     private long throwIn = -1L;
     private long picksUpTo = -1L;
     private boolean fromGiveAgain;
@@ -388,6 +391,7 @@ public final class Wood implements Task {
         this.jumpWith = null;
         this.stepWhereTo = null;
         this.sid = false;
+        this.treeDrops.stop(who, "дрова прерваны");
         if (this.trip >= 0 && who.trip() == this.trip || this.upTripWire >= 0 && who.trip() == this.upTripWire) {
             who.stop();
         }
@@ -496,6 +500,12 @@ public final class Wood implements Task {
                                 byTakeAxe(who);
                             }
 
+                            // Срубил дерево - сначала поднимает разлетевшееся вокруг него, потом дальше; только на земле
+                            if (this.treeDrops.busy() && afterTree(r2.step2) && !onPrepHeight(r2) && who.onGround()
+                                && this.treeDrops.tick(who, world3)) {
+                                return;
+                            }
+
                             switch (r2.step2) {
                                 case AXE:
                                     this.axe(who, world3, r2);
@@ -542,6 +552,11 @@ public final class Wood implements Task {
         } else {
             this.ended = true;
         }
+    }
+
+    // Шаги, на которых он ходит по земле от дерева к дереву или с дровами: подбор после дерева их не ломает
+    private static boolean afterTree(Request.Step step2) {
+        return step2 == Request.Step.SEARCH || step2 == Request.Step.GO || step2 == Request.Step.FROM_GIVE || step2 == Request.Step.CHEST;
     }
 
     private void throwName2(BoryaEntity who, ServerLevel world3, Request r2) {
@@ -1591,6 +1606,7 @@ public final class Wood implements Task {
         if (this.tree != null) {
             net.minecraft.world.phys.AABB frameBox = this.tree.frameBox();
             who.wanted("дерево", lying -> frameBox.contains(lying.position()) && fallenWithTree(lying.getItem()), world3.getGameTime() + 6000L);
+            this.treeBegan = world3.getGameTime();
         }
     }
 
@@ -1960,6 +1976,11 @@ public final class Wood implements Task {
         }
 
         r2.logTree.clear();
+        if (this.treeBegan >= 0L) {
+            this.treeDrops.begin(world3, this.tree.frameBox(), this.treeBegan, Wood::fallenWithTree);
+            this.treeBegan = -1L;
+        }
+
         this.tree = null;
         this.stands2 = null;
         r2.tree = null;
@@ -3187,6 +3208,11 @@ public final class Wood implements Task {
     }
 
     private void ready(BoryaEntity who, Request r2, boolean clean) {
+        // Что сложил в сундук, о том строка уже была (inChest)
+        if (r2.inChest == 0) {
+            JobReport.wood(who, r2, r2.chopped, "отдал в руки");
+        }
+
         if (r2.behindMe) {
             who.flip("ходить за мной", true);
         }
@@ -3299,6 +3325,7 @@ public final class Wood implements Task {
                     this.chestStep = 2;
                     this.pauseTo = world3.getGameTime() + 10L;
                     McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", log, this.chestWhereTo.toShortString());
+                    JobReport.wood(who, r2, log, "положил в сундук");
                 } else {
                     Box.close(world3, this.chestWhereTo);
                     this.chestWhereTo = null;
