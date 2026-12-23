@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -53,6 +54,8 @@ public final class Fishing implements Task {
     static final int NOTHING_AGAIN = 1200;
     static final int CAST_PAUSE = 10;
     static final int REEL_PAUSE = 8;
+    /** «Богатый улов»: с такой вероятностью к рыбе ещё одна. */
+    static final float RICH = 0.35F;
     private Fishing.Step step2 = Fishing.Step.GO;
     private BlockPos water;
     private BlockPos shore;
@@ -356,6 +359,15 @@ public final class Fishing implements Task {
         who.swing(InteractionHand.MAIN_HAND);
         world3.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F, 0.4F / (who.getRandom().nextFloat() * 0.4F + 0.8F));
         world3.sendParticles(ParticleTypes.SPLASH, bobber.x, bobber.y, bobber.z, 6, 0.15, 0.0, 0.15, 0.0);
+
+        // «Богатый улов»: иногда к пойманной рыбе ещё одна такая же (мусор не удваивается).
+        if (BoryaSkills.richCatch() && who.getRandom().nextFloat() < RICH) {
+            ItemStack fish = catch2.stream().filter(s -> s.is(ItemTags.FISHES)).findFirst().orElse(ItemStack.EMPTY);
+            if (!fish.isEmpty()) {
+                McFriend.LOGGER.info("Боря: рыбалка — богатый улов, ещё 1 × {}", fish.getItem());
+                catch2.add(fish.copyWithCount(1));
+            }
+        }
 
         for (ItemStack s : catch2) {
             McFriend.LOGGER.info("Боря: рыбалка — поймал {} × {}", s.getCount(), s.getItem());
