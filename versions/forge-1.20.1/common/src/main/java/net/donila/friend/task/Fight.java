@@ -16,6 +16,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.debug.ActionLog;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.meter.Tiredness;
+import net.donila.friend.move.Roof;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.OpenSkills;
@@ -768,7 +769,11 @@ public final class Fight implements Task {
                     double far = Math.max(0.01, Math.hypot(awayX, awayZ));
                     int x = Mth.floor(who.getX() + awayX / far * 8.0);
                     int z = Mth.floor(who.getZ() + awayZ / far * 8.0);
-                    this.whereTo = new BlockPos(x, who.level().getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                    // Под крышей ада карта высот - это крыша: там отскакиваю на пол у своей высоты.
+                    this.whereTo = Roof.ground(who.level(), x, z, who.getBlockY(), who.getBbHeight());
+                    if (this.whereTo == null) {
+                        this.whereTo = new BlockPos(x, who.getBlockY(), z);
+                    }
                 }
 
                 this.sentOffIn = now2;
