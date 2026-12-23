@@ -1,0 +1,68 @@
+package net.donila.friend.task;
+
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.FriendModules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+// Порода и руда других модов в своей шахте (только Forge 1.20.1). Раньше любой не ванильный блок был стеной: ход
+// кончался на первой жиле минералов tomCraft или серебра Occultism. Теперь такой блок копается как камень, если он
+// под кирку, его не ставил игрок, у него нет блок-сущности, он не твёрже камня-руды, а кирка Бори (и навык) его
+// добывает - мифрил под незеритовую кирку так и остаётся стеной, «бьёт вечно» не бывает. Кобальту Tinkers в этой
+// версии хватает железной кирки, он в mine_never_dig. Руду нарочно не ищет: только не упирается в неё и подбирает,
+// что выпало. Ванильные блоки не трогает.
+public final class ModdedRock {
+    public static final String ID = "moddedOres";
+    private static final String MCFRIEND = "mcfriend";
+    /** Не копать никогда: взрывается, проклинает или ловушка. Датапак может дополнить. */
+    private static final TagKey<Block> NEVER_DIG = block(MCFRIEND, "mine_never_dig");
+    /** Руда, с которой Боря собирает выпавшее: forge:ores и модовая руда без этого тега (минералы tomCraft). */
+    private static final TagKey<Block> FORGE_ORE_BLOCKS = block("forge", "ores");
+    private static final TagKey<Block> MODDED_ORE_BLOCKS = block(MCFRIEND, "modded_ores");
+    /** Твёрже - уже не порода: глубинносланцевая руда 4.5, обсидиан 50. */
+    private static final float HARDEST = 10.0F;
+
+    private ModdedRock() {
+    }
+
+    public static void register() {
+        FriendModules.define(ID, "true");
+    }
+
+    private static boolean on() {
+        return FriendModules.option(ID, true);
+    }
+
+    /** Модовая порода или руда, которую Боря копает в своём ходу как камень. Placed и разметку проверяет Route.breaks. */
+    static boolean digs(ServerLevel world3, BoryaEntity who, BlockPos p, BlockState s) {
+        return s.is(BlockTags.MINEABLE_WITH_PICKAXE)
+            && !vanilla(s.getBlock())
+            && !s.is(NEVER_DIG)
+            && !s.hasBlockEntity()
+            && s.isCollisionShapeFullBlock(world3, p)
+            && s.getDestroySpeed(world3, p) <= HARDEST
+            && on()
+            && Pickaxe.reference().isCorrectToolForDrops(s)
+            && Pickaxe.existsThan(who, s);
+    }
+
+    /** Модовая руда: выпавшее из неё Боря подбирает, а факел на неё не вешает - её выкопают. */
+    static boolean ore(BlockState s) {
+        return (s.is(FORGE_ORE_BLOCKS) || s.is(MODDED_ORE_BLOCKS)) && !vanilla(s.getBlock()) && !s.is(NEVER_DIG) && on();
+    }
+
+    private static boolean vanilla(Block what) {
+        return "minecraft".equals(BuiltInRegistries.BLOCK.getKey(what).getNamespace());
+    }
+
+    private static TagKey<Block> block(String namespace, String path) {
+        return TagKey.create(Registries.BLOCK, new ResourceLocation(namespace, path));
+    }
+}
