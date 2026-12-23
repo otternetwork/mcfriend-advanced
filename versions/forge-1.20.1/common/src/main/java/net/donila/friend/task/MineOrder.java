@@ -35,6 +35,7 @@ public final class MineOrder {
     private UUID asker;
     private BlockPos center;
     private boolean waitingTool;
+    private boolean forCraft;
 
     public boolean active() {
         return this.want > 0 && this.mined < this.want && this.block() != null;
@@ -52,7 +53,22 @@ public final class MineOrder {
         this.asker = asker;
         this.center = center.immutable();
         this.waitingTool = false;
+        this.forCraft = false;
         return true;
+    }
+
+    /** Заказ добычи ради заказа на вещь (CraftSupply): молча, дроп остаётся в мешке, отдавать некому. */
+    public boolean startForCraft(UUID asker, BlockPos center, Block block, int want) {
+        if (!this.start(asker, center, block, want)) {
+            return false;
+        }
+
+        this.forCraft = true;
+        return true;
+    }
+
+    public boolean forCraft() {
+        return this.forCraft;
     }
 
     public void cancel() {
@@ -62,6 +78,7 @@ public final class MineOrder {
         this.asker = null;
         this.center = null;
         this.waitingTool = false;
+        this.forCraft = false;
     }
 
     /** Засчитать добытые блоки. Истина, если заказ этим выполнен. */
@@ -173,6 +190,10 @@ public final class MineOrder {
         order.putUUID("asker", this.asker);
         order.putLong("center", this.center.asLong());
         order.putBoolean("waitingTool", this.waitingTool);
+        if (this.forCraft) {
+            order.putBoolean("forCraft", true);
+        }
+
         nbt.put(SAVED, order);
     }
 
@@ -196,6 +217,7 @@ public final class MineOrder {
 
         this.mined = Math.max(0, Math.min(this.want, order.getInt("mined")));
         this.waitingTool = order.getBoolean("waitingTool");
+        this.forCraft = order.getBoolean("forCraft");
     }
 
     private static Block blockOf(String raw) {

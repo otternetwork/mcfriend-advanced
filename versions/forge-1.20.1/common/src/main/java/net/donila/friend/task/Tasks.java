@@ -95,6 +95,7 @@ public final class Tasks {
                 new Hide(),
                 new Wood(),
                 new MineOrderTask(),
+                new CraftOrderTask(),
                 new HimselfIntoMine(),
                 new Afar(),
                 new Dismantle(),

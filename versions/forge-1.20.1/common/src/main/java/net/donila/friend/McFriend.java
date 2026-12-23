@@ -257,6 +257,8 @@ public class McFriend {
         Platform.get().network().s2c(new Network.Type<>(StoragePaws.class, StoragePaws.ID, StoragePaws::read));
         Platform.get().events().serverTickEnd(StoragePawSync::tick);
         Platform.get().events().playerDisconnect((handler, server) -> StoragePawSync.forgets(handler));
+        // Заказы (order_ask, order_state) - тоже в конец, после TrackPayload.
+        net.donila.friend.task.Orders.register();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

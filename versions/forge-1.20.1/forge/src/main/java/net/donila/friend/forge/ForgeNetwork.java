@@ -44,8 +44,9 @@ public final class ForgeNetwork implements Network {
      * "2": home skill state got a short mask and the building points byte.
      * "3": new message home_on_map (Borya's home for the JourneyMap marker).
      * "4": new message storage_paws (paw marks on Borya's storage), declared last.
+     * "5": new messages order_ask and order_state (orders window), declared last, after storage_paws.
      */
-    private static final String PROTOCOL_VERSION = "4";
+    private static final String PROTOCOL_VERSION = "5";
 
     /**
      * Version check for the channel.

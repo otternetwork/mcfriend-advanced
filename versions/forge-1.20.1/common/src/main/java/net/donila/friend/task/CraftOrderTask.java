@@ -1,0 +1,1110 @@
+package net.donila.friend.task;
+
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
+import net.donila.friend.drop.Toss;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.home.HomeMemory;
+import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.talk.Remark;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Работа по заказу на вещь ({@link CraftOrder}): прикинуть план партии ({@link CraftPlanner}) по мешку и сундукам
+ * дома, сходить к сундукам за тем, что в плане, сделать всё по шагам - за верстаком (своим или домашним), в руках
+ * (2 на 2) и в настоящей печке ({@link Smelting}), - и отнести сделанное попросившему или в сундук. Каждая операция
+ * верстака - в один тик: сначала проверка рецепта по id и места в мешке, потом списать вход и положить выход; ничего
+ * не теряется и не множится. Не хватает того, чего нигде нет, - подзаказ ({@link CraftSupply}) или просьба к
+ * игрокам; план пересчитывается только когда шаг не вышел.
+ *
+ * <p>По мотивам MrGlany/myfriend-Borya-reborn {@code CraftWork} и Sollarix/mcfriend-advanced PR #289
+ * {@code CraftingOrder}; исходный код DoNila.
+ */
+public final class CraftOrderTask implements Task {
+    static final int RANK = 2;
+    public static final String NAME = "делает по заказу";
+    static final long PLAN_EVERY = 20L;
+    static final long WAIT_RECHECK = 600L;
+    static final int REPLANS = 6;
+    static final int OPERATIONS = 400;
+    static final int UNLOAD_TRIES = 2;
+    static final int SUPPLY_TRIES = 2;
+    static final double CLOSE = 2.0;
+    static final double GIVE_CLOSE = 3.0;
+    static final double ASKER_FAR = 64.0;
+    static final double TELL_FAR = 32.0;
+    static final long REACH_FOR = 1200L;
+    private Phase phase = Phase.PLAN;
+    private boolean ended;
+    private CraftPlanner.Plan plan;
+    private int stepIndex;
+    private int stepDone;
+    private Map<Item, Integer> fetchLeft = new LinkedHashMap<>();
+    private List<BlockPos> storages = List.of();
+    private final ToTheChest chest = new ToTheChest();
+    private boolean atChest;
+    private int emptyVisits;
+    private BlockPos table;
+    private BlockPos tempTable;
+    private BlockPos furnacePos;
+    private BlockPos tempFurnace;
+    private BlockPos walkTarget;
+    private int trip = -1;
+    private long walkSince;
+    private long sendNotBefore;
+    private int sendFailed;
+    private boolean unreachable;
+    private int knock;
+    private int tick2;
+    private int replans;
+    private int operations;
+    private int unloadTrips;
+    private long nextPlan;
+    private long waitUntil;
+    private int bagSeen;
+    private Item goal = Items.AIR;
+    private boolean prereq;
+    private final Map<Item, Integer> supplyTries = new HashMap<>();
+    private int orderSeen = -1;
+    private Item toldMissing = Items.AIR;
+    private boolean skipAsker;
+    private CraftOrder order;
+
+    private enum Phase {
+        PLAN,
+        FURNACE_BACK,
+        FETCH,
+        STEP,
+        TIDY,
+        DELIVER
+    }
+
+    @Override
+    public String name() {
+        return NAME;
+    }
+
+    @Override
+    public String doing() {
+        CraftOrder order = this.order;
+        return order == null || !order.active() ? "" : order.itemId() + " " + Math.min(order.made(), order.count()) + "/" + order.count() + ", " + order.phase();
+    }
+
+    @Override
+    public int rank() {
+        return RANK;
+    }
+
+    @Override
+    public boolean claims(BoryaEntity who) {
+        CraftOrder order = who.craftOrder();
+        if (!order.active() || !(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.mine().locked()) {
+            return false;
+        }
+
+        if (!order.sub().isEmpty()) {
+            if (CraftSupply.running(who, order.sub())) {
+                order.phase(subPhase(order.sub()));
+                return false;
+            }
+
+            McFriend.LOGGER.info("Боря: заказ — подзаказ «{}» кончился, прикидываю заново", order.sub());
+            if (CraftOrder.SUB_MINE.equals(order.sub()) && who.mineOrder().forCraft()) {
+                // Ждёт кирку: такой заказ добычи заказу на вещь не поможет, решаем сами.
+                who.mineOrder().cancel();
+            }
+
+            order.sub("");
+            this.replans = 0;
+        }
+
+        long now2 = world3.getGameTime();
+        if (order.waiting() && now2 < this.waitUntil && bagSignature(who) == this.bagSeen) {
+            return false;
+        }
+
+        return now2 >= this.nextPlan || this.phase != Phase.PLAN;
+    }
+
+    private static String subPhase(String sub) {
+        return switch (sub) {
+            case CraftOrder.SUB_WOOD -> "Рубит дерево для заказа";
+            case CraftOrder.SUB_MINE -> "Добывает для заказа";
+            case CraftOrder.SUB_TRIP -> "Ходит в шахту для заказа";
+            default -> "";
+        };
+    }
+
+    @Override
+    public void begin(BoryaEntity who) {
+        CraftOrder order = who.craftOrder();
+        this.order = order;
+        if (order.number() != this.orderSeen) {
+            // Новый заказ: прежние попытки подзаказов и сказанное не в счёт.
+            this.orderSeen = order.number();
+            this.supplyTries.clear();
+            this.toldMissing = Items.AIR;
+            this.prereq = false;
+            this.replans = 0;
+            this.unloadTrips = 0;
+            this.operations = 0;
+        }
+
+        this.ended = false;
+        this.skipAsker = false;
+        this.phase = order.furnace() != null ? Phase.FURNACE_BACK : Phase.PLAN;
+        this.plan = null;
+        this.atChest = false;
+        this.table = null;
+        this.furnacePos = null;
+        this.walkTarget = null;
+        this.trip = -1;
+        this.knock = 0;
+        this.tick2 = 0;
+        this.emptyVisits = 0;
+    }
+
+    @Override
+    public void tick(BoryaEntity who) {
+        if (this.ended || !(who.level() instanceof ServerLevel world3)) {
+            return;
+        }
+
+        CraftOrder order = who.craftOrder();
+        long now2 = world3.getGameTime();
+        switch (this.phase) {
+            case PLAN -> this.plan(who, world3, order, now2);
+            case FURNACE_BACK -> this.furnaceBack(who, world3, order, now2);
+            case FETCH -> this.fetch(who, world3, order, now2);
+            case STEP -> this.step(who, world3, order, now2);
+            case TIDY -> this.tidy(who, world3, order, now2);
+            case DELIVER -> this.deliver(who, world3, order, now2);
+        }
+
+        if (this.unreachable) {
+            this.unreachable = false;
+            if (this.phase == Phase.DELIVER && !this.skipAsker) {
+                // До попросившего не дойти: тогда в сундук.
+                this.skipAsker = true;
+                this.walkTarget = null;
+            } else {
+                this.stuck(who, world3, order, "Не может дойти");
+            }
+        }
+    }
+
+    // ---- план ----
+
+    private void plan(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        if (now2 < this.nextPlan) {
+            return;
+        }
+
+        this.nextPlan = now2 + PLAN_EVERY;
+        order.phase("Прикидывает, из чего сделать");
+        if (!this.prereq && order.left() <= 0) {
+            this.phase = Phase.DELIVER;
+            return;
+        }
+
+        if (++this.replans > REPLANS) {
+            this.stuck(who, world3, order, "Не выходит");
+            return;
+        }
+
+        if (!this.prereq) {
+            this.goal = order.item();
+        }
+
+        int howMany = this.prereq ? 1 : order.left();
+        this.storages = CraftStock.storages(who, world3);
+        Map<Item, Integer> bag = CraftStock.bag(who);
+        Map<Item, Integer> stored = CraftStock.stored(world3, this.storages);
+        Map<Item, List<CraftPlanner.Way>> ways = CraftPlanner.index(world3.getRecipeManager(), world3.registryAccess());
+        if (!CraftPlanner.knows(ways, this.goal)) {
+            this.cancelled(who, world3, order, "не знаю, как это делать");
+            return;
+        }
+
+        boolean tableNear = tableNearby(who, world3) != null || bag.containsKey(Items.CRAFTING_TABLE);
+        boolean furnaceNear = Smelting.freeFurnace(world3, homeCenter(who)) != null || bag.containsKey(Items.FURNACE);
+        CraftPlanner.Plan found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear).plan(this.goal, howMany);
+        if (found == null) {
+            McFriend.LOGGER.info("Боря: заказ — {} × {}: плана нет даже с недостачей (петля или слишком глубоко)", this.goal, howMany);
+            this.stuck(who, world3, order, "Не выходит");
+            return;
+        }
+
+        if (!found.complete()) {
+            order.uses(found.uses());
+            this.supply(who, world3, order, found, now2);
+            return;
+        }
+
+        // Партия, которая влезет в мешок: иначе пополам.
+        int batch = howMany;
+        while (!fits(who, found) && batch > 1) {
+            batch = Math.max(1, batch / 2);
+            CraftPlanner.Plan smaller = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear).plan(this.goal, batch);
+            if (smaller == null || !smaller.complete()) {
+                break;
+            }
+
+            found = smaller;
+        }
+
+        if (!fits(who, found)) {
+            this.bagFull(who, world3, order, now2);
+            return;
+        }
+
+        this.plan = found;
+        order.uses(found.uses());
+        order.working();
+        this.fetchLeft = new LinkedHashMap<>(found.fetch());
+        this.stepIndex = 0;
+        this.stepDone = 0;
+        this.knock = 0;
+        this.emptyVisits = 0;
+        this.phase = this.fetchLeft.isEmpty() ? Phase.STEP : Phase.FETCH;
+        McFriend.LOGGER
+            .info(
+                "Боря: заказ — план на {} × {}{}: шагов {}, из сундуков {}, печь {} тиков{}{}",
+                new Object[]{
+                    this.goal,
+                    batch,
+                    this.prereq ? " (сначала инструмент)" : "",
+                    found.steps().size(),
+                    found.fetch(),
+                    found.heat(),
+                    found.table() ? ", свой верстак" : "",
+                    found.furnace() ? ", своя печка" : ""
+                }
+            );
+    }
+
+    // Влезет ли в мешок то, что надо взять из сундуков, и сделанное (грубо: по стопкам).
+    private static boolean fits(BoryaEntity who, CraftPlanner.Plan found) {
+        int slots = 0;
+        for (Map.Entry<Item, Integer> entry : found.fetch().entrySet()) {
+            int stack = Math.max(1, new ItemStack(entry.getKey()).getMaxStackSize());
+            slots += (entry.getValue() + stack - 1) / stack;
+        }
+
+        int stack = Math.max(1, new ItemStack(found.target()).getMaxStackSize());
+        slots += (found.made() + stack - 1) / stack;
+        return slots <= CraftStock.freeSlots(who) + 1;
+    }
+
+    private void supply(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Plan found, long now2) {
+        Map.Entry<Item, Integer> first = found.missing().entrySet().iterator().next();
+        Item item = first.getKey();
+        int howMany = first.getValue();
+        int tries = this.supplyTries.getOrDefault(item, 0);
+        CraftPlanner.Source source = CraftPlanner.source(item);
+        McFriend.LOGGER.info("Боря: заказ — не хватает {} × {} ({}), всего недостачи {}", new Object[]{item, howMany, source, found.missing()});
+        if (tries < SUPPLY_TRIES) {
+            String started = this.startSupply(who, world3, order, source, item, howMany);
+            if (started == null) {
+                return;
+            }
+
+            if (!started.isEmpty()) {
+                McFriend.LOGGER.info("Боря: заказ — само не добыть: {}", started);
+            }
+        }
+
+        this.ask(who, world3, order, item, howMany, now2);
+    }
+
+    // null - подзаказ пошёл (или сначала инструмент), иначе почему не вышло (пусто - такого подзаказа нет).
+    private String startSupply(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Source source, Item item, int howMany) {
+        switch (source) {
+            case WOOD -> {
+                if (!CraftSupply.wood(who, howMany)) {
+                    return "уже рубит";
+                }
+
+                this.supplied(order, item, CraftOrder.SUB_WOOD);
+                return null;
+            }
+            case MINE -> {
+                Block block = CraftSupply.mineBlock(item);
+                String cannot = CraftSupply.mineCannot(who, block);
+                if ("Боре нечем добыть такой блок".equals(cannot)
+                    && !this.prereq
+                    && Pickaxe.can()
+                    && this.supplyTries.getOrDefault(Items.WOODEN_PICKAXE, 0) == 0) {
+                    // Нечем копать: сначала сделать себе кирку (один раз за заказ), потом в добычу.
+                    this.supplyTries.put(Items.WOODEN_PICKAXE, 1);
+                    this.prereq = true;
+                    this.goal = Items.WOODEN_PICKAXE;
+                    this.replans = 0;
+                    McFriend.LOGGER.info("Боря: заказ — копать нечем: сначала деревянная кирка");
+                    return null;
+                }
+
+                if (!cannot.isEmpty() || !CraftSupply.mine(who, block, CraftSupply.blocksFor(item, howMany))) {
+                    return cannot;
+                }
+
+                this.supplied(order, item, CraftOrder.SUB_MINE);
+                return null;
+            }
+            case TRIP -> {
+                String cannot = CraftSupply.tripCannot(who);
+                if (!cannot.isEmpty() || !CraftSupply.trip(who, world3, CraftSupply.tripGoal(item))) {
+                    return cannot;
+                }
+
+                this.supplied(order, item, CraftOrder.SUB_TRIP);
+                return null;
+            }
+            default -> {
+                return "";
+            }
+        }
+    }
+
+    private void supplied(CraftOrder order, Item item, String sub) {
+        this.supplyTries.merge(item, 1, Integer::sum);
+        order.sub(sub);
+        order.working();
+        order.phase(subPhase(sub));
+        this.replans = 0;
+        this.ended = true;
+    }
+
+    // Нигде нет и самому не добыть: сказать один раз, ждать и перепроверять раз в 30 с или когда мешок изменится.
+    private void ask(BoryaEntity who, ServerLevel world3, CraftOrder order, Item item, int howMany, long now2) {
+        order.waitFor(item, howMany);
+        order.phase("Ждёт");
+        this.waitUntil = now2 + WAIT_RECHECK;
+        this.bagSeen = bagSignature(who);
+        this.replans = 0;
+        if (item != this.toldMissing) {
+            this.toldMissing = item;
+            Remark.say2(who, Lines.CRAFT_ORDER_MISSING, this);
+            tell(who, world3, order, "Боря, заказ: не хватает", new ItemStack(item, Math.max(1, Math.min(64, howMany))), howMany);
+            McFriend.LOGGER.info("Боря: заказ — жду {} × {}", item, howMany);
+        }
+
+        this.ended = true;
+    }
+
+    private void stuck(BoryaEntity who, ServerLevel world3, CraftOrder order, String why) {
+        this.dropTemp(who, world3);
+        order.waitFor(Items.AIR, 0);
+        order.phase(why);
+        this.waitUntil = world3.getGameTime() + WAIT_RECHECK * 2;
+        this.bagSeen = bagSignature(who);
+        this.replans = 0;
+        this.prereq = false;
+        Remark.say2(who, Lines.CRAFT_ORDER_STUCK, this);
+        McFriend.LOGGER.info("Боря: заказ — {}: {} ({} из {})", new Object[]{why, order.itemId(), order.made(), order.count()});
+        this.ended = true;
+    }
+
+    private void bagFull(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        if (order.undelivered() > 0) {
+            this.phase = Phase.DELIVER;
+            return;
+        }
+
+        if (this.unloadTrips < UNLOAD_TRIES && who.inventory().roomForOrder(who, world3, now2)) {
+            this.unloadTrips++;
+            McFriend.LOGGER.info("Боря: заказ — мешок полон, схожу разгрузиться");
+            this.ended = true;
+            return;
+        }
+
+        this.unloadTrips = 0;
+        this.stuck(who, world3, order, "Мешок полон");
+    }
+
+    private void cancelled(BoryaEntity who, ServerLevel world3, CraftOrder order, String why) {
+        McFriend.LOGGER.info("Боря: заказ — бросаю {}: {}", order.itemId(), why);
+        this.dropTemp(who, world3);
+        Remark.say2(who, Lines.CRAFT_ORDER_STUCK, this);
+        order.clear();
+        this.ended = true;
+    }
+
+    // ---- сундуки ----
+
+    private void fetch(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        order.phase("Берёт из сундука");
+        if (this.fetchLeft.isEmpty()) {
+            this.phase = Phase.STEP;
+            return;
+        }
+
+        if (!this.atChest) {
+            Item next = this.fetchLeft.keySet().iterator().next();
+            BlockPos where = CraftStock.with(world3, this.storages, next);
+            if (where == null || this.emptyVisits > 1) {
+                // Пока шёл, взяли или переложили: прикинуть заново.
+                this.phase = Phase.PLAN;
+                return;
+            }
+
+            this.chest.began2(who, where);
+            this.atChest = true;
+        }
+
+        int before = this.leftToFetch();
+        ToTheChest.Result result = this.chest.tick(world3, who, box -> this.takeFrom(box, who.bag()));
+        if (result == ToTheChest.Result.READY) {
+            this.atChest = false;
+            this.emptyVisits = this.leftToFetch() < before ? 0 : this.emptyVisits + 1;
+        } else if (result == ToTheChest.Result.NOT_STEPPED_TO) {
+            this.chest.closes2(world3);
+            this.atChest = false;
+            this.unreachable = true;
+        }
+    }
+
+    private int leftToFetch() {
+        return this.fetchLeft.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    // У сундука: взять всё из плана, что в нём есть, ровно столько, сколько переложилось.
+    private void takeFrom(Container box, Container bag) {
+        for (Item item : List.copyOf(this.fetchLeft.keySet())) {
+            int want = this.fetchLeft.get(item);
+            int moved = Box.move(box, bag, stack -> CraftStock.plain(stack) && stack.is(item), want);
+            if (moved >= want) {
+                this.fetchLeft.remove(item);
+            } else if (moved > 0) {
+                this.fetchLeft.put(item, want - moved);
+            }
+
+            if (moved > 0) {
+                McFriend.LOGGER.info("Боря: заказ — взял из сундука {} × {}", item, moved);
+            }
+        }
+    }
+
+    // ---- шаги ----
+
+    private void step(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        if (this.plan == null || this.stepIndex >= this.plan.steps().size()) {
+            this.phase = Phase.TIDY;
+            return;
+        }
+
+        CraftPlanner.Step step = this.plan.steps().get(this.stepIndex);
+        if (++this.operations > OPERATIONS) {
+            this.stuck(who, world3, order, "Не выходит");
+            return;
+        }
+
+        if (step.way().smelt()) {
+            this.smelt(who, world3, order, step, now2);
+        } else {
+            this.craft(who, world3, order, step, now2);
+        }
+    }
+
+    private void craft(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Step step, long now2) {
+        if (step.way().table()) {
+            order.phase("Работает за верстаком");
+            if (this.table == null || !world3.getBlockState(this.table).is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE)) {
+                this.table = tableNearby(who, world3);
+                this.knock = 0;
+                if (this.table == null && !this.placeTable(who, world3)) {
+                    this.stuck(who, world3, order, "Негде поставить верстак");
+                    return;
+                }
+            }
+
+            if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.table), CLOSE, now2)) {
+                return;
+            }
+
+            Gaze.eye3(who, Vec3.atCenterOf(this.table));
+            if (this.knock < Workshop.KNOCK) {
+                if (this.tick2++ % Workshop.BETWEEN == 0) {
+                    who.swing(InteractionHand.MAIN_HAND);
+                    world3.playSound(null, this.table, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.7F, 0.85F + who.getRandom().nextFloat() * 0.2F);
+                    this.knock++;
+                }
+
+                return;
+            }
+        } else {
+            order.phase("Мастерит");
+            this.stopWalking(who);
+        }
+
+        if (this.tick2++ % 5 != 0) {
+            return;
+        }
+
+        Made made = craftOnce(who, world3, step);
+        switch (made) {
+            case DONE -> {
+                if (!step.way().table()) {
+                    who.swing(InteractionHand.MAIN_HAND);
+                    world3.playSound(null, who.blockPosition(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.4F, 1.1F);
+                }
+
+                if (step.way().output() == order.item() && !this.prereq) {
+                    order.made(step.way().made());
+                    this.operations = 0;
+                }
+
+                this.nextStepIfDone(step);
+            }
+            case NO_ROOM -> this.bagFull(who, world3, order, now2);
+            default -> {
+                McFriend.LOGGER.info("Боря: заказ — шаг {} не вышел ({}), прикину заново", step.way().id(), made);
+                this.phase = Phase.PLAN;
+            }
+        }
+    }
+
+    private void nextStepIfDone(CraftPlanner.Step step) {
+        if (++this.stepDone >= step.times()) {
+            this.stepIndex++;
+            this.stepDone = 0;
+            boolean nextTable = this.plan != null && this.stepIndex < this.plan.steps().size() && this.plan.steps().get(this.stepIndex).way().table();
+            if (!nextTable || !step.way().table()) {
+                this.knock = 0;
+            }
+        }
+    }
+
+    enum Made {
+        DONE,
+        NO_INPUT,
+        NO_ROOM,
+        CHANGED
+    }
+
+    /**
+     * Одна операция верстака, целиком в одном тике: рецепт по id из нынешнего менеджера (после /reload он мог
+     * пропасть), вход из мешка, проверка совпадения, место под выход и остатки на копии мешка - и только потом
+     * списать вход и положить выход.
+     */
+    static Made craftOnce(BoryaEntity who, ServerLevel world3, CraftPlanner.Step step) {
+        CraftPlanner.Way way = step.way();
+        Optional<? extends Recipe<?>> found = world3.getRecipeManager().byKey(way.id());
+        if (found.isEmpty() || !(found.get() instanceof CraftingRecipe recipe)) {
+            return Made.CHANGED;
+        }
+
+        Container bag = who.bag();
+        int width = way.gridWidth();
+        int height = way.gridHeight();
+        NonNullList<ItemStack> grid = NonNullList.withSize(width * height, ItemStack.EMPTY);
+        Map<Integer, Integer> used = new HashMap<>();
+        for (int k = 0; k < way.slots().size(); k++) {
+            int slot = slotWith(bag, step.inputs().get(k), used);
+            if (slot < 0) {
+                return Made.NO_INPUT;
+            }
+
+            used.merge(slot, 1, Integer::sum);
+            int cell = way.shaped() ? way.cells().get(k) : k;
+            grid.set(cell, bag.getItem(slot).copyWithCount(1));
+        }
+
+        // Клетки - готовым списком: setItem у этого контейнера дёргает меню, а меню нет (как WoodenThings.plankFrom).
+        TransientCraftingContainer input = new TransientCraftingContainer(null, width, height, grid);
+        if (!recipe.matches(input, world3)) {
+            return Made.CHANGED;
+        }
+
+        ItemStack output = recipe.assemble(input, world3.registryAccess());
+        if (output.isEmpty() || !output.is(way.output())) {
+            return Made.CHANGED;
+        }
+
+        List<ItemStack> results = new java.util.ArrayList<>();
+        results.add(output);
+        for (ItemStack rest : recipe.getRemainingItems(input)) {
+            if (!rest.isEmpty()) {
+                results.add(rest);
+            }
+        }
+
+        if (!roomAfter(bag, used, results)) {
+            return Made.NO_ROOM;
+        }
+
+        for (Map.Entry<Integer, Integer> spent : used.entrySet()) {
+            ItemStack stack = bag.getItem(spent.getKey());
+            stack.shrink(spent.getValue());
+            if (stack.isEmpty()) {
+                bag.setItem(spent.getKey(), ItemStack.EMPTY);
+            }
+        }
+
+        bag.setChanged();
+        for (ItemStack result : results) {
+            ItemStack remainder = who.stow(result);
+            if (!remainder.isEmpty()) {
+                // Не должно случиться: место проверено на копии мешка.
+                Toss.underFeet(who, remainder, who.position());
+            }
+        }
+
+        McFriend.LOGGER.debug("Боря: заказ — сделал {} × {}", output.getCount(), output.getItem());
+        return Made.DONE;
+    }
+
+    private static int slotWith(Container bag, Item item, Map<Integer, Integer> used) {
+        for (int i = 0; i < Math.min(BoryaSack.USUALLY2, bag.getContainerSize()); i++) {
+            ItemStack stack = bag.getItem(i);
+            if (CraftStock.plain(stack) && stack.is(item) && stack.getCount() > used.getOrDefault(i, 0)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    // Влезут ли результаты, когда вход уже списан: проверка на копии мешка, сам мешок не трогается.
+    private static boolean roomAfter(Container bag, Map<Integer, Integer> used, List<ItemStack> results) {
+        if (!(bag instanceof BoryaSack)) {
+            return results.stream().allMatch(result -> Box.room(bag, result) >= result.getCount());
+        }
+
+        BoryaSack copy = new BoryaSack();
+        for (int i = 0; i < bag.getContainerSize() && i < copy.getContainerSize(); i++) {
+            ItemStack stack = bag.getItem(i).copy();
+            stack.shrink(used.getOrDefault(i, 0));
+            copy.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
+        }
+
+        for (ItemStack result : results) {
+            if (!copy.addItem(result.copy()).isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean placeTable(BoryaEntity who, ServerLevel world3) {
+        if (!WoodenThings.craftingTableInSack(who)) {
+            return false;
+        }
+
+        BlockPos where = WoodenThings.whereSetDown(world3, who, who.blockPosition());
+        if (where == null || !WoodenThings.setDownCraftingTable(who, world3, where)) {
+            return false;
+        }
+
+        this.table = where;
+        this.tempTable = where;
+        McFriend.LOGGER.info("Боря: заказ — поставил свой верстак {}", where.toShortString());
+        return true;
+    }
+
+    private void smelt(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Step step, long now2) {
+        order.phase("Плавит в печке");
+        if (order.furnace() == null) {
+            if (this.furnacePos == null || !Furnace.free(world3, this.furnacePos)) {
+                this.furnacePos = Smelting.freeFurnace(world3, homeCenter(who));
+                if (this.furnacePos == null && !this.placeFurnace(who, world3)) {
+                    this.stuck(who, world3, order, "Нет свободной печки");
+                    return;
+                }
+            }
+
+            if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.furnacePos), CLOSE, now2)) {
+                return;
+            }
+
+            AbstractFurnaceBlockEntity furnace = Smelting.at(world3, this.furnacePos);
+            if (furnace == null || !Furnace.free(world3, this.furnacePos)) {
+                this.furnacePos = null;
+                return;
+            }
+
+            Gaze.eye3(who, Vec3.atCenterOf(this.furnacePos));
+            Item input = step.inputs().get(0);
+            int loaded = Smelting.load(who, furnace, input, Math.min(step.times() - this.stepDone, Smelting.BATCH));
+            if (loaded == 0) {
+                this.phase = Phase.PLAN;
+                return;
+            }
+
+            if (!Smelting.fuel(who, world3, furnace, loaded * step.way().cook())) {
+                McFriend.LOGGER.info("Боря: заказ — топлива в мешке меньше, чем на {} × {}", loaded, input);
+            }
+
+            who.swing(InteractionHand.MAIN_HAND);
+            order.furnace(this.furnacePos, step.way().output(), loaded * step.way().made());
+            McFriend.LOGGER.info("Боря: заказ — положил в печку {} {} × {}", this.furnacePos.toShortString(), input, loaded);
+            return;
+        }
+
+        int took = this.atFurnace(who, world3, order, now2);
+        if (took < 0) {
+            return;
+        }
+
+        this.stepDone += Math.max(1, took / Math.max(1, step.way().made()));
+        if (this.stepDone >= step.times()) {
+            this.stepIndex++;
+            this.stepDone = 0;
+        }
+    }
+
+    private boolean placeFurnace(BoryaEntity who, ServerLevel world3) {
+        if (!Furnace.inSack(who)) {
+            return false;
+        }
+
+        BlockPos where = WoodenThings.whereSetDown(world3, who, who.blockPosition());
+        if (where == null || !Furnace.setDown2(who, world3, where)) {
+            return false;
+        }
+
+        this.furnacePos = where;
+        this.tempFurnace = where;
+        McFriend.LOGGER.info("Боря: заказ — поставил свою печку {}", where.toShortString());
+        return true;
+    }
+
+    // Ждать у печки, пока выплавится; -1 - ещё плавится (или идёт), иначе сколько забрал.
+    private int atFurnace(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        BlockPos where = order.furnace();
+        AbstractFurnaceBlockEntity furnace = Smelting.at(world3, where);
+        if (furnace == null) {
+            McFriend.LOGGER.info("Боря: заказ — печки {} больше нет", where.toShortString());
+            order.furnace(null, Items.AIR, 0);
+            this.phase = Phase.PLAN;
+            return -1;
+        }
+
+        if (!this.near(who, WoodenThings.whereGettingUp(world3, who, where), CLOSE + 1.0, now2)) {
+            return -1;
+        }
+
+        Gaze.eye3(who, Vec3.atCenterOf(where));
+        if (this.tick2++ % 20 != 0) {
+            return -1;
+        }
+
+        Item output = order.furnaceItem();
+        int ready = Smelting.ready(furnace, output);
+        boolean lit = world3.getBlockState(where).getValue(AbstractFurnaceBlock.LIT);
+        int waiting = Smelting.waiting(furnace);
+        if (ready < order.furnaceCount() && waiting > 0) {
+            if (!lit && Furnace.fire(world3, furnace) <= 0 && !Smelting.fuel(who, world3, furnace, waiting * 200)) {
+                // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново.
+                Smelting.takeBack(who, furnace, furnace.getItem(Furnace.ENTRANCE).getItem());
+            } else {
+                return -1;
+            }
+        }
+
+        int took = Smelting.take(who, furnace, output, order.furnaceCount());
+        if (took < ready && took < order.furnaceCount()) {
+            McFriend.LOGGER.info("Боря: заказ — из печки взял {} из {}: мешок полон", took, ready);
+        }
+
+        who.swing(InteractionHand.MAIN_HAND);
+        if (output == order.item() && !this.prereq) {
+            order.made(took);
+            this.operations = 0;
+        }
+
+        McFriend.LOGGER.info("Боря: заказ — забрал из печки {} × {}", output, took);
+        order.furnace(null, Items.AIR, 0);
+        if (took == 0) {
+            this.phase = Phase.PLAN;
+        }
+
+        return took;
+    }
+
+    private void furnaceBack(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        order.phase("Плавит в печке");
+        if (order.furnace() == null || this.atFurnace(who, world3, order, now2) >= 0) {
+            if (this.phase == Phase.FURNACE_BACK) {
+                this.phase = Phase.PLAN;
+            }
+        }
+    }
+
+    // Всё сделано: забрать свой верстак и печку, потом отдать или делать следующую партию.
+    private void tidy(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        if (this.prereq) {
+            this.prereq = false;
+            this.goal = order.item();
+            this.replans = 0;
+        }
+
+        if (this.tempTable != null) {
+            if (!this.near(who, this.tempTable, GIVE_CLOSE, now2)) {
+                return;
+            }
+
+            WoodenThings.tookAwayCraftingTable(who, world3, this.tempTable);
+            this.tempTable = null;
+            this.table = null;
+        }
+
+        if (this.tempFurnace != null) {
+            if (!this.near(who, this.tempFurnace, GIVE_CLOSE, now2)) {
+                return;
+            }
+
+            Furnace.tookAway(who, world3, this.tempFurnace);
+            this.tempFurnace = null;
+            this.furnacePos = null;
+        }
+
+        this.replans = 0;
+        this.unloadTrips = 0;
+        this.phase = order.left() <= 0 ? Phase.DELIVER : Phase.PLAN;
+    }
+
+    // Заказ отменили или он встал: свой верстак со своей печкой унести сразу, где бы ни стоял.
+    private void dropTemp(BoryaEntity who, ServerLevel world3) {
+        if (this.tempTable != null) {
+            WoodenThings.tookAwayCraftingTable(who, world3, this.tempTable);
+            this.tempTable = null;
+        }
+
+        if (this.tempFurnace != null && Furnace.tookAway(who, world3, this.tempFurnace)) {
+            this.tempFurnace = null;
+        }
+    }
+
+    // ---- отдать ----
+
+    private void deliver(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        Item target = order.item();
+        int inBag = HouseholdChests.howManyInSack(who, stack -> stack.is(target));
+        int give = Math.min(order.undelivered(), inBag);
+        if (give <= 0) {
+            if (order.left() <= 0) {
+                this.done(who, world3, order, "в мешке ничего не осталось");
+            } else {
+                this.phase = Phase.PLAN;
+            }
+
+            return;
+        }
+
+        ServerPlayer asker = this.skipAsker ? null : asker(who, world3, order);
+        if (asker != null) {
+            order.phase("Несёт заказ");
+            if (!this.near(who, asker.blockPosition(), GIVE_CLOSE, now2)) {
+                return;
+            }
+
+            Gaze.eye3(who, asker);
+            int given = 0;
+            Container bag = who.bag();
+            for (int i = 0; i < bag.getContainerSize() && given < give; i++) {
+                ItemStack stack = bag.getItem(i);
+                if (stack.is(target)) {
+                    ItemStack part = stack.split(Math.min(stack.getCount(), give - given));
+                    if (stack.isEmpty()) {
+                        bag.setItem(i, ItemStack.EMPTY);
+                    }
+
+                    Toss.underFeet(who, part, asker.position());
+                    given += part.getCount();
+                }
+            }
+
+            bag.setChanged();
+            order.delivered(given);
+            McFriend.LOGGER.info("Боря: заказ — отдал {} {} × {}", asker.getName().getString(), target, given);
+        } else {
+            if (!this.atChest) {
+                BlockPos where = WoodenThings.chestWhereTo(who, world3, stack -> stack.is(target));
+                if (where == null) {
+                    this.done(who, world3, order, "отдать некому и класть некуда: в мешке");
+                    return;
+                }
+
+                this.chest.began2(who, where);
+                this.atChest = true;
+            }
+
+            order.phase("Кладёт заказ в сундук");
+            final int want = give;
+            ToTheChest.Result result = this.chest.tick(world3, who, box -> {
+                int moved = Box.move(who.bag(), box, stack -> stack.is(target), want);
+                order.delivered(moved);
+                McFriend.LOGGER.info("Боря: заказ — положил в сундук {} × {}", target, moved);
+            });
+            if (result == ToTheChest.Result.READY) {
+                this.atChest = false;
+            } else if (result == ToTheChest.Result.NOT_STEPPED_TO) {
+                this.chest.closes2(world3);
+                this.atChest = false;
+                this.done(who, world3, order, "до сундука не дошёл: в мешке");
+                return;
+            }
+        }
+
+        if (order.delivered() >= order.count()) {
+            this.done(who, world3, order, "всё отдано");
+        } else if (order.undelivered() <= 0 && order.left() > 0) {
+            this.phase = Phase.PLAN;
+        }
+    }
+
+    private void done(BoryaEntity who, ServerLevel world3, CraftOrder order, String how) {
+        int made = Math.min(order.made(), order.count());
+        McFriend.LOGGER.info("Боря: заказ — готово: {} × {} ({})", new Object[]{order.itemId(), made, how});
+        this.dropTemp(who, world3);
+        Remark.say2(who, Lines.CRAFT_ORDER_DONE, this);
+        tell(who, world3, order, "Боря, заказ готов:", new ItemStack(order.item(), Math.max(1, Math.min(64, made))), made);
+        order.clear();
+        this.ended = true;
+    }
+
+    // ---- общее ----
+
+    static ServerPlayer asker(BoryaEntity who, ServerLevel world3, CraftOrder order) {
+        if (order.askedBy() == null) {
+            return null;
+        }
+
+        Player player = world3.getPlayerByUUID(order.askedBy());
+        return player instanceof ServerPlayer you && you.isAlive() && !you.isSpectator() && you.distanceTo(who) <= ASKER_FAR ? you : null;
+    }
+
+    /** Сообщение в чат попросившему и игрокам рядом: текст на их языке и вещь (её имя переводит клиент). */
+    static void tell(BoryaEntity who, ServerLevel world3, CraftOrder order, String russian, ItemStack thing, int howMany) {
+        for (ServerPlayer player : world3.players()) {
+            boolean asked = player.getUUID().equals(order.askedBy());
+            if (asked || player.distanceTo(who) <= TELL_FAR) {
+                player.sendSystemMessage(
+                    Component.literal(PlayerLanguage.tr(player, russian) + " ").append(thing.getHoverName()).append(" ×" + howMany)
+                );
+            }
+        }
+    }
+
+    private boolean near(BoryaEntity who, BlockPos stand, double close, long now2) {
+        double toward = Math.hypot(who.getX() - (stand.getX() + 0.5), who.getZ() - (stand.getZ() + 0.5));
+        if (toward <= close && Math.abs(who.getY() - stand.getY()) < 2.5) {
+            this.stopWalking(who);
+            return true;
+        }
+
+        if (!stand.equals(this.walkTarget)) {
+            this.walkTarget = stand.immutable();
+            this.walkSince = now2;
+            this.sendFailed = 0;
+            this.trip = -1;
+        }
+
+        if (now2 - this.walkSince > REACH_FOR || this.sendFailed >= 3) {
+            this.unreachable = true;
+            return false;
+        }
+
+        boolean going = this.trip >= 0 && who.trip() == this.trip;
+        if (!going && now2 >= this.sendNotBefore) {
+            if (this.trip >= 0) {
+                this.sendFailed++;
+            }
+
+            if (who.sendTo(stand)) {
+                this.trip = who.trip();
+            } else {
+                this.trip = -1;
+                this.sendFailed++;
+            }
+
+            this.sendNotBefore = now2 + 20L;
+        }
+
+        return false;
+    }
+
+    private void stopWalking(BoryaEntity who) {
+        if (this.trip >= 0 && who.trip() == this.trip) {
+            who.stop();
+        }
+
+        this.trip = -1;
+        this.walkTarget = null;
+    }
+
+    static BlockPos homeCenter(BoryaEntity who) {
+        HomeMemory.Home home = who.home().home();
+        return home == null ? who.blockPosition() : BlockPos.containing(home.x(), home.lower(), home.z());
+    }
+
+    // Верстак дома (без дома - рядом с ним), в 32 блоках.
+    static BlockPos tableNearby(BoryaEntity who, ServerLevel world3) {
+        return WoodenThings.craftingTableNearby(world3, homeCenter(who));
+    }
+
+    // Мешок изменился - пора перепроверить, не принесли ли то, чего ждём.
+    private static int bagSignature(BoryaEntity who) {
+        int signature = 0;
+        Container bag = who.bag();
+        for (int i = 0; i < bag.getContainerSize(); i++) {
+            ItemStack stack = bag.getItem(i);
+            if (!stack.isEmpty()) {
+                signature = signature * 31 + Item.getId(stack.getItem()) * 67 + stack.getCount();
+            }
+        }
+
+        return signature;
+    }
+
+    @Override
+    public boolean done(BoryaEntity who) {
+        return this.ended || !who.craftOrder().active() || !HouseholdChests.mayWork(who);
+    }
+
+    @Override
+    public void end(BoryaEntity who) {
+        if (who.level() instanceof ServerLevel world3) {
+            if (this.atChest) {
+                this.chest.closes2(world3);
+                this.chest.stop(who);
+            }
+
+            if (!who.craftOrder().active()) {
+                this.dropTemp(who, world3);
+            }
+        }
+
+        this.atChest = false;
+        this.stopWalking(who);
+        who.hurry(false);
+    }
+}

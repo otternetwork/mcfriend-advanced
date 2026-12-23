@@ -393,6 +393,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final net.donila.friend.drop.WaitedDrops waitedDrops = new net.donila.friend.drop.WaitedDrops();
     private Request firewood;
     private final net.donila.friend.task.MineOrder mineOrder = new net.donila.friend.task.MineOrder();
+    private final net.donila.friend.task.CraftOrder craftOrder = new net.donila.friend.task.CraftOrder();
     private UUID foundFood;
     private long foundFoodWith;
     private boolean foundFoodBehindMe;
@@ -2843,6 +2844,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.mineOrder;
     }
 
+    public net.donila.friend.task.CraftOrder craftOrder() {
+        return this.craftOrder;
+    }
+
     public long helpNotMust() {
         return this.helpNotMust;
     }
@@ -4135,6 +4140,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.said.load(nbt, this.level().getGameTime());
         this.firewood = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
         this.mineOrder.load(nbt);
+        this.craftOrder.load(nbt);
         this.inventory.load(nbt.getCompound("Инвентарь"));
         this.byHome = nbt.getBoolean("УДома");
         this.homeAlongButton = nbt.getBoolean("ДомойПоКнопке");
@@ -4240,6 +4246,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         this.mineOrder.save(nbt);
+        this.craftOrder.save(nbt);
 
         nbt.put("Инвентарь", this.inventory.save());
         nbt.putBoolean("УДома", this.byHome);
