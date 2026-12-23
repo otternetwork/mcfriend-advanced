@@ -11,6 +11,15 @@
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 
+<p align="center">
+  <a href="https://github.com/otternetwork/mcfriend-advanced/releases/latest">
+    <img alt="Download" height="60" src="https://img.shields.io/badge/%E2%AC%87%20Download-latest%20release-2ea44f?style=for-the-badge">
+  </a>
+  <br>
+  Pick the file for your game: for example <code>mcfriend-…-1.20.1-forge.jar</code> for Minecraft 1.20.1 with Forge.
+  Put it into the <code>mods</code> folder.
+</p>
+
 This is otternetwork's fork of **mcfriend-advanced** by [Sollarix Software](https://github.com/Sollarix-Software),
 a continuation of the **“Borya”** (mcfriend) mod for Minecraft. One shared mod codebase with thin wrappers
 for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.

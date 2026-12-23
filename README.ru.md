@@ -11,6 +11,15 @@
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#цели-сборки)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 
+<p align="center">
+  <a href="https://github.com/otternetwork/mcfriend-advanced/releases/latest">
+    <img alt="Скачать" height="60" src="https://img.shields.io/badge/%E2%AC%87%20%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D1%8E%D1%8E%20%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8E-2ea44f?style=for-the-badge">
+  </a>
+  <br>
+  Выбери файл под свою игру: например, <code>mcfriend-…-1.20.1-forge.jar</code> для Minecraft 1.20.1 с Forge.
+  Положи его в папку <code>mods</code>.
+</p>
+
 Это форк otternetwork от **mcfriend-advanced** команды [Sollarix Software](https://github.com/Sollarix-Software) —
 развития мода **«Боря»** (mcfriend) для Minecraft. Один общий код мода и обёртки
 под Fabric, Forge и NeoForge для 1.21.1, а также ветки для 1.20.1 и 1.16.5.
