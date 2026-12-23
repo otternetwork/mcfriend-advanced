@@ -47,6 +47,8 @@ public final class Tasks {
                 new Foe(),
                 new WalledIn(),
                 new IntoPortal(),
+                new GoToBlock(),
+                new SleepGuard(),
                 new LeadHome(),
                 new MinePrep(),
                 building,
@@ -163,6 +165,16 @@ public final class Tasks {
 
     public Task current() {
         return this.current;
+    }
+
+    /** Дело этого вида из списка Бори (у каждого вида одно), например чтобы колесо отдало ему просьбу. */
+    public <T extends Task> T find(Class<T> kind) {
+        for (Task task : this.all) {
+            if (kind.isInstance(task)) {
+                return kind.cast(task);
+            }
+        }
+        return null;
     }
 
     public Task pushesOut() {

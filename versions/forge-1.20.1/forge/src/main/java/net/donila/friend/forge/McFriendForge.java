@@ -57,6 +57,7 @@ public final class McFriendForge {
         OwnedMobsTruce.register();
         DimensionGuard.register();
         SpectatorEvents.register();
+        SleepGuardEvents.register();
         // Teleporting to Borya posts the same event as /tp, so TeleportCraft's /back remembers the spot left.
         net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
             !net.minecraftforge.event.ForgeEventFactory.onEntityTeleportCommand(player, x, y, z).isCanceled());
