@@ -2026,18 +2026,21 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             top.getChunk(whereTo);
             int y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
             McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.dimension().location().getPath(), whereTo.toShortString());
+            Entity moved;
             this.ownWorldMove = true;
             try {
-                Platform.get()
-                    .moveToDimension(
-                        this,
-                        top,
-                        new Vec3(whereTo.getX() + 0.5, home != null ? whereTo.getY() : y, whereTo.getZ() + 0.5),
-                        this.getYRot(),
-                        this.getXRot()
-                    );
+                // Сначала на поверхность над домом: низ дома (home.lower()) бывает в полу, там он застревал в камне.
+                moved = Platform.get().moveToDimension(this, top, new Vec3(whereTo.getX() + 0.5, y, whereTo.getZ() + 0.5), this.getYRot(), this.getXRot());
             } finally {
                 this.ownWorldMove = false;
+            }
+
+            // Потом, как при переносе домой, на место, где можно стоять: у дома, иначе у точки появления мира.
+            // Не нашлось нигде — остаётся на поверхности.
+            if (moved instanceof BoryaEntity there
+                && !Teleport.inWorld(there, whereTo, "из другого мира — " + (home != null ? "домой" : "к точке появления мира"))
+                && home != null) {
+                Teleport.inWorld(there, top.getSharedSpawnPos(), "из другого мира — у дома встать негде, к точке появления мира");
             }
             return true;
         }
