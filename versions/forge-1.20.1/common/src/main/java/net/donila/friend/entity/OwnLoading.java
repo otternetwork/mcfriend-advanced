@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.mind.Settings;
+import net.donila.friend.task.OtherWorld;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
@@ -34,6 +35,13 @@ public final class OwnLoading extends SavedData {
 
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
+        // В чужой мир его переносят только мимо него (/tp, перенос копией у Waystones). Игроков там может не быть,
+        // и без своей прогрузки он бы там стоял, пока кто-нибудь не придёт; с ней он тикнет и сам уйдёт домой.
+        Platform.get().events().entityLoad((entity, level) -> {
+            if (entity instanceof BoryaEntity borya && !OtherWorld.top(level)) {
+                hold(borya);
+            }
+        });
     }
 
     private static void wokeHim(MinecraftServer server) {
