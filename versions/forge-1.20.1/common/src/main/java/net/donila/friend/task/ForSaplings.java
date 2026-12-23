@@ -26,6 +26,8 @@ public final class ForSaplings implements Task {
     private boolean ended;
     private int began;
     private int gather;
+    // Саженцев при нём в начале сбора: разница - сколько собрал (JobReport)
+    private int hadSaplings;
     private final Parcel parcel = new Parcel();
     private final Planter planter = new Planter();
     private final GroveToHome home2 = new GroveToHome();
@@ -83,6 +85,7 @@ public final class ForSaplings implements Task {
         this.step2 = ForSaplings.Step.GATHER;
         this.began = who.tickCount;
         this.gather = Math.min(3600, 1200 + Math.max(0, this.goals2.size() - 1) * 600);
+        this.hadSaplings = Grove.inSack(who);
         this.parcel.reset();
         this.planter.reset();
         if (!this.ended && who.level() instanceof ServerLevel world3) {
@@ -117,6 +120,7 @@ public final class ForSaplings implements Task {
                 case PLANTED:
                     if (this.planter.tick(world3, who, who.grove())) {
                         McFriend.LOGGER.info("Боря: роща — посадил у срубленного {}, саженцев с собой {}", this.planter.planted(), Grove.inSack(who));
+                        JobReport.planted(who, this.planter.planted());
                         this.far2(world3, who);
                     }
                     break;
@@ -144,6 +148,7 @@ public final class ForSaplings implements Task {
                             "Боря: роща — собрал у деревьев ({}), саженцев с собой {}{}",
                             new Object[]{this.goals2.size(), Grove.inSack(who), lying.isEmpty() ? "" : ", остальное не достал"}
                         );
+                    JobReport.gathered(who, Grove.inSack(who) - this.hadSaplings);
                     if (this.goals2.stream().anyMatch(Grove.Felled::inGrove) && Grove.inSack(who) > 0) {
                         this.planter.began2(world3, who, who.grove());
                         if (!this.planter.empty()) {

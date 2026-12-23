@@ -3191,6 +3191,11 @@ public final class Wood implements Task {
     }
 
     private void ready(BoryaEntity who, Request r2, boolean clean) {
+        // Что сложил в сундук, о том строка уже была (inChest)
+        if (r2.inChest == 0) {
+            JobReport.wood(who, r2, r2.chopped, "отдал в руки");
+        }
+
         if (r2.behindMe) {
             who.flip("ходить за мной", true);
         }
@@ -3308,6 +3313,7 @@ public final class Wood implements Task {
                     this.chestStep = 2;
                     this.pauseTo = world3.getGameTime() + 10L;
                     McFriend.LOGGER.info("Боря: дрова — положил в сундук {} брёвен у {}", log, this.chestWhereTo.toShortString());
+                    JobReport.wood(who, r2, log, "положил в сундук");
                 } else {
                     Box.close(world3, this.chestWhereTo);
                     this.chestWhereTo = null;
