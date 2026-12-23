@@ -13,7 +13,6 @@ import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Placed;
-import net.donila.friend.home.Structures;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
@@ -39,13 +38,13 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * «Залутай сундук и отнеси домой»: у сундука постройки или данжа, который ничей, Боря по просьбе с колеса обыскивает
+ * «Залутай сундук и отнеси домой»: у сундука постройки или данжа, который ещё никто не открывал, Боря по просьбе с колеса обыскивает
  * ближайший такой сундук, берёт в мешок, что влезет, идёт домой («Иди домой») и раскладывает взятое по сундукам дома.
  * Свои вещи не трогает: домой уходит ровно то, что он вынул из сундука.
  *
  * <p>Ничей сундук - ванильный сундук или бочка (не ловушка, без замка, не Lootr и не сундук модов), не поставлен
- * игроком ({@link Placed}), не в доме, времянке или старом доме Бори и рядом с ними, и: ещё не открытый (есть
- * {@code LootTable}), или уже открытый, но в постройке или данже и без построек игрока вокруг. Ищет в
+ * игроком ({@link Placed}), не в доме, времянке или старом доме Бори и рядом с ними, и ещё ни разу не открытый (есть
+ * {@code LootTable}): в открытый кто-то мог уже положить свои вещи, такой не трогаем никогда. Ищет в
  * {@link #AROUND} блоках от игрока только в загруженных чанках.
  *
  * <p>Что ещё нести, помнит только в памяти: после перезапуска взятое просто лежит в мешке как обычное лишнее.
@@ -57,7 +56,6 @@ public final class DungeonLoot implements Task {
     static final int AROUND = 16;
     static final int HIGHER_LOWER = 6;
     static final double BORYA_NEAR = 32.0;
-    static final int BUILT_AROUND = 3;
     static final double HOME_AROUND = 24.0;
     static final long ORDER_WAITS = 2400L;
     static final long LOOK_HOME_EVERY = 200L;
@@ -530,17 +528,9 @@ public final class DungeonLoot implements Task {
         }
 
         // Сохранение сундука лут не разворачивает (в отличие от getItem/isEmpty), а LootTable у него - пока его никто
-        // не открыл. Замок (Lock) - чей-то.
+        // не открыл. Открытый не берём вовсе: в него игрок мог положить своё. Замок (Lock) - чей-то.
         CompoundTag saved = box.saveWithoutMetadata();
-        if (!saved.getString("Lock").isEmpty()) {
-            return false;
-        }
-
-        if (saved.contains(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, Tag.TAG_STRING)) {
-            return true;
-        }
-
-        return !box.isEmpty() && !Placed.of(world3).builtNearby(world3, p, BUILT_AROUND) && Structures.which(world3, p) != null;
+        return saved.getString("Lock").isEmpty() && saved.contains(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, Tag.TAG_STRING);
     }
 
     private static boolean homeZone(BoryaEntity who, BlockPos p) {
