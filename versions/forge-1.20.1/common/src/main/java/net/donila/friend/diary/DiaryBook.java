@@ -132,7 +132,8 @@ public final class DiaryBook {
     }
 
     void burned(long now) {
-        if (now - this.lavaIn > LAVA_AGAIN) {
+        boolean firstHit = this.lavaIn == Long.MIN_VALUE;
+        if (firstHit || now - this.lavaIn > LAVA_AGAIN) {
             this.count(DiaryPage.LAVA, 1);
         }
 
