@@ -932,5 +932,8 @@
   "Засыпь эту яму": "Comble ce trou",
   "Хватит засыпать": "Arrête de combler",
   "Посмотри на дно ямы": "Regarde le fond du trou",
+  "Тут не закрытая яма": "Ce n'est pas un trou fermé",
+  "Яма слишком большая": "Le trou est trop grand",
+  "Яма слишком глубокая": "Le trou est trop profond",
   "Выключено правило mobGriefing": "La règle mobGriefing est désactivée"
 }
