@@ -84,9 +84,14 @@ final class TowardTheChest {
             } else if (!this.movedOver) {
                 Container boxN = Storage.container(world3, this.chest);
                 SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
+                // Сюда - только то, чему лучше места в доме нет (StockOrder); переполненный мешок разгружается
+                // куда угодно: эти места выбирает Inventory.chest, со своими паузами.
+                java.util.function.Predicate<net.minecraft.world.item.ItemStack> here = this.overflowOnly
+                    ? s -> true
+                    : StockOrder.belongsHere(who, world3, this.chest, this.far);
                 int n = boxN != null
-                    ? Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest))
-                    : store != null ? Excess.placed2(who, store) : 0;
+                    ? Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest), here)
+                    : store != null ? Excess.placed2(who, store, here) : 0;
                 this.placed += n;
                 McFriend.LOGGER
                     .info(

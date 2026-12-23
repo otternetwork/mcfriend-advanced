@@ -26,6 +26,7 @@ import net.donila.friend.glow.TrackPayload;
 import net.donila.friend.home.BoryaBeds;
 import net.donila.friend.home.HomeZones;
 import net.donila.friend.home.PlacedMarks;
+import net.donila.friend.home.StoragePaws;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.MineWindow;
 import net.donila.friend.skills.SkillSync;
@@ -94,6 +95,7 @@ public class McFriendClient {
         Platform.get().network().onClient(BoxReport.class, (payload, context) -> context.client().execute(() -> BoxRenderer.accept(payload)));
         Platform.get().network().onClient(PlacedMarks.class, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
         Platform.get().network().onClient(BoryaBeds.class, (payload, context) -> context.client().execute(() -> BedPawRenderer.accept(payload)));
+        Platform.get().network().onClient(StoragePaws.class, (payload, context) -> context.client().execute(() -> StoragePawRenderer.accept(payload)));
         Platform.get().network().onClient(
             CraftingTableShow.class, (payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
         );
@@ -125,6 +127,7 @@ public class McFriendClient {
             BoxRenderer.forget();
             PlacedRenderer.forget();
             BedPawRenderer.forget();
+            StoragePawRenderer.forget();
             CraftingTableGhost.forget();
             PointerHud.reset();
             client.options.keyUp.setDown(false);
@@ -233,6 +236,7 @@ public class McFriendClient {
         Platform.get().client().afterEntities(RouteDebugRenderer::render);
         Platform.get().client().afterEntities(PlacedRenderer::render);
         Platform.get().client().afterEntities(BedPawRenderer::render);
+        Platform.get().client().afterEntities(StoragePawRenderer::render);
         Platform.get().client().afterEntities(CraftingTableGhost::render);
     }
 }
