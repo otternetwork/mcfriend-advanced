@@ -209,6 +209,7 @@ public class McFriend {
         TalkCommand.register();
         Fight.register();
         net.donila.friend.diary.DiaryBook.registerEvents();
+        net.donila.friend.task.SleepGuard.register();
         WorldSkills.register();
         Appearance.register();
         Departure.register();

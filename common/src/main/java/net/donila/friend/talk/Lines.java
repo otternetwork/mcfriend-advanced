@@ -156,6 +156,13 @@ public final class Lines {
     public static final ResourceLocation MADE_UP = McFriend.id("pout_made_up");
     // A player crouched three times quickly while looking at him (task/SneakGreeting).
     public static final ResourceLocation SNEAK_HELLO = McFriend.id("idle_shift_hello");
+    // Колесо «Иди к этому блоку» (task/GoToBlock): взялся, не дошёл.
+    public static final ResourceLocation GO_TO_BLOCK_ACCEPT = McFriend.id("go_to_block_accept");
+    public static final ResourceLocation GO_TO_BLOCK_FAIL = McFriend.id("go_to_block_fail");
+    // Охрана сна (task/SleepGuard): идёт разгонять монстров у кровати, разогнал, с этими не справится.
+    public static final ResourceLocation SLEEP_GUARD_GO = McFriend.id("sleep_guard_go");
+    public static final ResourceLocation SLEEP_GUARD_DONE = McFriend.id("sleep_guard_done");
+    public static final ResourceLocation SLEEP_GUARD_CANNOT = McFriend.id("sleep_guard_cannot");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1256,7 +1263,12 @@ public final class Lines {
         NETHER_CRIMSON,
         NETHER_WARPED,
         NETHER_SOUL_SAND,
-        NETHER_BASALT
+        NETHER_BASALT,
+        GO_TO_BLOCK_ACCEPT,
+        GO_TO_BLOCK_FAIL,
+        SLEEP_GUARD_GO,
+        SLEEP_GUARD_DONE,
+        SLEEP_GUARD_CANNOT
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

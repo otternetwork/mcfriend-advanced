@@ -100,6 +100,13 @@ public interface Events {
     /** A player moved between worlds. */
     void playerChangedWorld(PlayerWorldChangeHandler callback);
 
+    /**
+     * A player tries to lie down in a bed and no other mod refused it (Fabric {@code ALLOW_SLEEPING}, Forge
+     * {@code PlayerSleepInBedEvent} at the lowest priority - both before the vanilla checks; NeoForge
+     * {@code CanPlayerSleepEvent} after them, passed on only when they allow it or refuse for monsters nearby).
+     */
+    void playerSleepAttempt(BiConsumer<ServerPlayer, BlockPos> callback);
+
     @FunctionalInterface
     interface AttackEntityHandler {
         InteractionResult attack(Player player, Level level, InteractionHand hand, Entity target, EntityHitResult hit);
