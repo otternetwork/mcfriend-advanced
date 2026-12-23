@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
@@ -135,6 +136,28 @@ public final class Placed extends SavedData {
                 if (cell2 != null) {
                     for (int dy = -radius; dy <= radius; dy++) {
                         if (cell2.contains(BlockPos.asLong(x, center.getY() + dy, z))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /** {@link #existsNearby}, but a placed {@link Landscape} block does not count: the player did not build there. */
+    public boolean builtNearby(ServerLevel level, BlockPos center, int radius) {
+        MutableBlockPos placed = new MutableBlockPos();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int x = center.getX() + dx;
+                int z = center.getZ() + dz;
+                LongOpenHashSet cell2 = (LongOpenHashSet)this.piece2.get(ChunkPos.asLong(x >> 4, z >> 4));
+                if (cell2 != null) {
+                    for (int dy = -radius; dy <= radius; dy++) {
+                        if (cell2.contains(BlockPos.asLong(x, center.getY() + dy, z))
+                            && !Landscape.at(level, placed.set(x, center.getY() + dy, z))) {
                             return true;
                         }
                     }
