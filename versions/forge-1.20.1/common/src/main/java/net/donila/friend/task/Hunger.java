@@ -69,7 +69,8 @@ public final class Hunger {
             double sated = who.meters().value("сытость");
             Meter satiety = who.meters().get("сытость");
             if (satiety != null) {
-                satiety.speed(who.isSleeping() ? 0.5 : 1.0);
+                // Выносливость еды (Growth) - до 15% медленнее.
+                satiety.speed((who.isSleeping() ? 0.5 : 1.0) * who.growth().hungerDrain());
             }
 
             if (sated < 5.0) {
