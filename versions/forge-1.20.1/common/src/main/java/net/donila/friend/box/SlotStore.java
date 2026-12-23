@@ -36,7 +36,8 @@ public final class SlotStore {
     // Что Боря может делать с хранилищем этого рода. Своя для каждого мода (Storage.policy): ящики, хранилище
     // Occultism и рюкзак уточняют её потом.
     public interface Policy {
-        // Можно ли класть stack в слот, где сейчас лежит there (там может быть пусто).
+        // Можно ли класть stack в слот, где сейчас лежит there (там может быть пусто; для запертого слота мода - его
+        // предмет, ItemSlots.label).
         boolean mayPut(ItemStack there, ItemStack stack);
 
         // Можно ли брать из слота, где лежит there.
@@ -73,18 +74,32 @@ public final class SlotStore {
 
     // Сколько тут того, что Боря может взять (count и has не считают слоты, из которых брать нельзя).
     public int count(Predicate<ItemStack> fits) {
-        return this.total(there -> this.policy.mayTake(there) && fits.test(there));
+        int total = 0;
+
+        for (int slot = 0; slot < this.slots.size(); slot++) {
+            ItemStack there = this.slots.peek(slot);
+            if (!there.isEmpty() && this.mayTake(slot, there) && fits.test(there)) {
+                total += there.getCount();
+            }
+        }
+
+        return total;
     }
 
     public boolean has(Predicate<ItemStack> fits) {
         for (int slot = 0; slot < this.slots.size(); slot++) {
             ItemStack there = this.slots.peek(slot);
-            if (!there.isEmpty() && this.policy.mayTake(there) && fits.test(there)) {
+            if (!there.isEmpty() && this.mayTake(slot, there) && fits.test(there)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    // Правило рода и сам мод (ItemSlots.mayTake) - оба пускают брать из этого слота.
+    private boolean mayTake(int slot, ItemStack there) {
+        return this.policy.mayTake(there) && this.slots.mayTake(slot);
     }
 
     private int total(Predicate<ItemStack> fits) {
@@ -108,11 +123,42 @@ public final class SlotStore {
 
         int room = 0;
 
-        for (int slot = 0; slot < this.slots.size() && room < stack.getCount(); slot++) {
+        for (int slot : this.order(stack)) {
+            if (room >= stack.getCount()) {
+                break;
+            }
+
             room += this.fits(slot, stack.copyWithCount(stack.getCount() - room));
         }
 
         return room;
+    }
+
+    // Слоты, куда пробовать класть stack: сначала те, что под него (ItemSlots.label: он там лежит или под него
+    // заперто), потом остальные по порядку - пустые пойдут в ход, только если их пускает правило рода.
+    private int[] order(ItemStack stack) {
+        int size = this.slots.size();
+        int[] order = new int[size];
+        int next = 0;
+
+        for (int slot = 0; slot < size; slot++) {
+            if (this.labelled(slot, stack)) {
+                order[next++] = slot;
+            }
+        }
+
+        for (int slot = 0; slot < size; slot++) {
+            if (!this.labelled(slot, stack)) {
+                order[next++] = slot;
+            }
+        }
+
+        return order;
+    }
+
+    private boolean labelled(int slot, ItemStack stack) {
+        ItemStack label = this.slots.label(slot);
+        return !label.isEmpty() && ItemStack.isSameItemSameTags(label, stack);
     }
 
     // Положить stack; вернёт то, что не легло (сам stack не меняется).
@@ -122,7 +168,11 @@ public final class SlotStore {
             return left;
         }
 
-        for (int slot = 0; slot < this.slots.size() && !left.isEmpty(); slot++) {
+        for (int slot : this.order(stack)) {
+            if (left.isEmpty()) {
+                break;
+            }
+
             int offer = this.fits(slot, left);
             if (offer <= 0) {
                 continue;
@@ -196,7 +246,7 @@ public final class SlotStore {
     // обратно в тот же слот, а если и туда нельзя - падает у хранилища: ничего не пропадает.
     public int takeSlot(int slot, int amount, Container into) {
         ItemStack there = this.slots.peek(slot);
-        if (there.isEmpty() || amount <= 0 || !this.policy.mayTake(there)) {
+        if (there.isEmpty() || amount <= 0 || !this.mayTake(slot, there)) {
             return 0;
         }
 
@@ -232,10 +282,11 @@ public final class SlotStore {
         return got.getCount() - left;
     }
 
-    // Сколько из stack ляжет в этот слот: правило рода, видимое место в слоте и что скажет simulate.
+    // Сколько из stack ляжет в этот слот: правило рода (по тому, подо что слот), сам мод, видимое место в слоте и
+    // что скажет simulate.
     private int fits(int slot, ItemStack stack) {
         ItemStack there = this.slots.peek(slot);
-        if (!this.policy.mayPut(there, stack)) {
+        if (!this.policy.mayPut(this.slots.label(slot), stack) || !this.slots.mayPut(slot, stack)) {
             return 0;
         }
 

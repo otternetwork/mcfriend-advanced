@@ -44,6 +44,7 @@ public final class Storage {
     private static final String AE2 = "ae2";
     private static final TagKey<Block> ITEM_STORAGE = TagKey.create(Registries.BLOCK, McFriend.id("item_storage"));
     private static final List<Refined> POLICIES = new CopyOnWriteArrayList<>();
+    private static final List<Read> READS = new CopyOnWriteArrayList<>();
 
     private Storage() {
     }
@@ -62,6 +63,17 @@ public final class Storage {
 
     public static void register() {
         FriendModules.define(ITEM_HANDLERS, "true");
+    }
+
+    // Своё чтение слотов для хранилищ мода (которых касается, решает which; первое подходящее): reader получает
+    // блок и слоты лоадера и вернёт свои слоты (с label/mayPut/mayTake по API мода), те же или null - тогда это
+    // место не хранилище (пульт, через который видно соседние ящики, - чтобы не считать их дважды).
+    public static void slots(Predicate<BlockState> which, Reader reader) {
+        READS.add(new Read(which, reader));
+    }
+
+    public interface Reader {
+        ItemSlots read(BlockEntity entity, ItemSlots plain);
     }
 
     // Своё правило (что класть и брать) для хранилищ мода: которых касается, решает which. Первое подходящее;
@@ -147,8 +159,22 @@ public final class Storage {
             return null;
         }
 
-        ItemSlots slots = ItemSlots.of(entity);
+        ItemSlots slots = read(entity, state, ItemSlots.of(entity));
         return slots != null && (state.is(ITEM_STORAGE) || slots.size() >= SLOTS) ? slots : null;
+    }
+
+    private static ItemSlots read(BlockEntity entity, BlockState state, ItemSlots plain) {
+        if (plain == null) {
+            return null;
+        }
+
+        for (Read read : READS) {
+            if (read.which().test(state)) {
+                return read.reader().read(entity, plain);
+            }
+        }
+
+        return plain;
     }
 
     private static SlotStore.Policy policy(BlockState state) {
@@ -162,6 +188,9 @@ public final class Storage {
     }
 
     private record Refined(Predicate<BlockState> which, SlotStore.Policy policy) {
+    }
+
+    private record Read(Predicate<BlockState> which, Reader reader) {
     }
 
     // Похоже ли на хранилище - для поиска дома: сундук (и ловушка), бочка, большой Container. Запертость и
