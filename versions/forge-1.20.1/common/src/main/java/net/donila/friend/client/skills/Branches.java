@@ -47,7 +47,7 @@ final class Branches {
             more(BoryaSkills.GO_TO_BLOCK, 2, 3, new ItemStack(Items.COMPASS), List.of(), "Иди к этому блоку",
                 "В колесе появляется «Иди к этому блоку»: Боря подходит к блоку под прицелом и ничего не ломает."),
             more(BoryaSkills.GENEROUS, 3, 3, new ItemStack(Items.POPPY), List.of(), "Щедрый",
-                "Боря дарит подарки и цветы вдвое чаще.")
+                "Боря вдвое чаще благодарит за подаренные цветы.")
         ),
         List.of("Защита", "Рыбалка", "Просьбы", "Щедрость"),
         Set.of(0)

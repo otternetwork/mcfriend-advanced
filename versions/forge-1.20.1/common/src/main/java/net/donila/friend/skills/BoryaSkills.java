@@ -58,7 +58,7 @@ public final class BoryaSkills {
         return learned(THICK_FUR);
     }
 
-    /** Щедрый: подарки и цветы вдвое чаще. */
+    /** Щедрый: фразы про подаренные цветы вдвое чаще (Flowers.pause). */
     public static boolean generous() {
         return learned(GENEROUS);
     }
