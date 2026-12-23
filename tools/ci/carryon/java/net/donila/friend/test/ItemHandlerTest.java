@@ -2,6 +2,7 @@ package net.donila.friend.test;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.donila.friend.box.ItemSlots;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.module.FriendModules;
@@ -16,6 +17,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.EnchantmentTableBlockEntity;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -34,7 +36,9 @@ import net.minecraftforge.items.ItemStackHandler;
  *
  * <p>Vanilla has no block that exposes only an item handler, so the probe attaches one: enchanting tables get a
  * drawer-like handler (27 slots holding up to 1000 each), lecterns get a voiding one (accepts everything, keeps
- * nothing, like a full drawer with a void upgrade).
+ * nothing, like a full drawer with a void upgrade). Beacons get the drawer-like handler too, read through a
+ * {@link Storage#slots} reader the way a mod adapter does it: slot 2 is locked to cobblestone while empty, slot 1
+ * must not be taken from.
  */
 final class ItemHandlerTest {
     private static final ResourceLocation DRAWER = new ResourceLocation("mcfriend_carryon_test", "drawer");
@@ -44,10 +48,11 @@ final class ItemHandlerTest {
 
     static void attach() {
         MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, ItemHandlerTest::attachHandler);
+        Storage.slots(state -> state.is(Blocks.BEACON), (entity, plain) -> new Locked(plain));
     }
 
     private static void attachHandler(AttachCapabilitiesEvent<BlockEntity> event) {
-        if (event.getObject() instanceof EnchantmentTableBlockEntity) {
+        if (event.getObject() instanceof EnchantmentTableBlockEntity || event.getObject() instanceof BeaconBlockEntity) {
             event.addCapability(DRAWER, new Provider(new Drawer()));
         } else if (event.getObject() instanceof LecternBlockEntity) {
             event.addCapability(DRAWER, new Provider(new Voiding()));
@@ -67,14 +72,18 @@ final class ItemHandlerTest {
     private static void run(ServerLevel world) throws CommandSyntaxException {
         BlockPos drawerAt = new BlockPos(8, 100, 12);
         BlockPos voidAt = new BlockPos(10, 100, 12);
+        BlockPos lockedAt = new BlockPos(12, 100, 12);
         world.setBlockAndUpdate(drawerAt, Blocks.ENCHANTING_TABLE.defaultBlockState());
         world.setBlockAndUpdate(voidAt, Blocks.LECTERN.defaultBlockState());
+        world.setBlockAndUpdate(lockedAt, Blocks.BEACON.defaultBlockState());
         try {
             drawer(world, drawerAt);
             voiding(world, voidAt);
+            locked(world, lockedAt);
         } finally {
             world.setBlockAndUpdate(drawerAt, Blocks.AIR.defaultBlockState());
             world.setBlockAndUpdate(voidAt, Blocks.AIR.defaultBlockState());
+            world.setBlockAndUpdate(lockedAt, Blocks.AIR.defaultBlockState());
             FriendModules.setOption(Storage.ITEM_HANDLERS, true);
         }
     }
@@ -129,6 +138,26 @@ final class ItemHandlerTest {
         require(Storage.handler(world, at).put(ten).isEmpty() && handler.taken == 10, "a voiding slot with room gets one batch");
         require(Storage.handler(world, at).put(ten).getCount() == 10 && handler.taken == 10, "after the loss nothing goes there");
         require(Storage.handler(world, at).room(ten) == 0, "no room is reported after the loss");
+    }
+
+    private static void locked(ServerLevel world, BlockPos at) throws CommandSyntaxException {
+        IItemHandler handler = handler(world, at);
+        handler.insertItem(0, new ItemStack(Items.COBBLESTONE, 990), false);
+        handler.insertItem(1, new ItemStack(Items.TORCH, 10), false);
+        SimpleContainer bag = new SimpleContainer(9);
+        bag.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
+
+        SlotStore store = Storage.handler(world, at);
+        require(store != null && store.room(new ItemStack(Items.COBBLESTONE, 64)) == 64, "a locked slot has room");
+        require(store.putFrom(bag, stack -> true, 64) == 64 && handler.getStackInSlot(0).getCount() == DRAWER_LIMIT
+            && handler.getStackInSlot(2).getCount() == 54 && handler.getStackInSlot(3).isEmpty() && bag.isEmpty(),
+            "the slot with cobblestone fills first, then the one locked to it, no other slot");
+        require(!store.has(stack -> stack.is(Items.TORCH)) && store.count(stack -> stack.is(Items.TORCH)) == 0
+            && store.take(stack -> stack.is(Items.TORCH), 5, bag) == 0 && handler.getStackInSlot(1).getCount() == 10
+            && bag.isEmpty(), "a slot the mod keeps is neither counted nor taken from");
+        require(store.take(stack -> stack.is(Items.COBBLESTONE), 64, bag) == 64 && count(bag, Items.COBBLESTONE) == 64
+            && handler.getStackInSlot(0).getCount() + handler.getStackInSlot(2).getCount() == 990,
+            "nothing lost or doubled");
     }
 
     private static IItemHandler handler(ServerLevel world, BlockPos at) throws CommandSyntaxException {
@@ -203,6 +232,44 @@ final class ItemHandlerTest {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             return true;
+        }
+    }
+
+    /** The loader's slots as a mod adapter reads them: slot 2 is locked to cobblestone, slot 1 is the mod's own. */
+    private record Locked(ItemSlots plain) implements ItemSlots {
+        @Override
+        public int size() {
+            return plain.size();
+        }
+
+        @Override
+        public ItemStack peek(int slot) {
+            return plain.peek(slot);
+        }
+
+        @Override
+        public int limit(int slot) {
+            return plain.limit(slot);
+        }
+
+        @Override
+        public ItemStack insert(int slot, ItemStack stack, boolean simulate) {
+            return plain.insert(slot, stack, simulate);
+        }
+
+        @Override
+        public ItemStack extract(int slot, int amount, boolean simulate) {
+            return plain.extract(slot, amount, simulate);
+        }
+
+        @Override
+        public ItemStack label(int slot) {
+            return slot == 2 && plain.peek(slot).isEmpty() ? new ItemStack(Items.COBBLESTONE) : plain.peek(slot);
+        }
+
+        @Override
+        public boolean mayTake(int slot) {
+            return slot != 1;
         }
     }
 
