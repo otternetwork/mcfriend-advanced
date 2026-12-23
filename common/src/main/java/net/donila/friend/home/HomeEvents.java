@@ -217,6 +217,7 @@ public final class HomeEvents {
         }
 
         List<BlockPos> fresh = Placed.of(world3).fresh(who.blockPosition(), 32, now2 - 2400L);
+        fresh.removeIf(p -> Landscape.at(world3, p));
         if (fresh.isEmpty()) {
             return false;
         }

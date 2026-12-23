@@ -36,7 +36,7 @@ public final class Presence extends SavedData {
                 if (!player.isSpectator()) {
                     ServerLevel level = player.serverLevel();
                     BlockPos where = player.blockPosition();
-                    if (Placed.of(level).existsNearby(where, 6)) {
+                    if (Placed.of(level).builtNearby(level, where, 6)) {
                         of(level).stayABit(player.getUUID(), where, level.isNight() ? 2.0 : 1.0, level.getGameTime());
                     }
                 }

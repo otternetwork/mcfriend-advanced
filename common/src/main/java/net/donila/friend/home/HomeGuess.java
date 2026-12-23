@@ -159,7 +159,13 @@ public final class HomeGuess {
 
     private static LongOpenHashSet cell2(ServerLevel level, BlockPos center, int radius) {
         Placed mark = Placed.of(level);
-        LongOpenHashSet cell2 = new LongOpenHashSet(mark.nearby(center, radius));
+        // Placed dirt, sand or gravel is landscaping, not a house: it is no cell of a building.
+        LongOpenHashSet cell2 = new LongOpenHashSet();
+        for (long placed : mark.nearby(center, radius)) {
+            if (!Landscape.at(level, BlockPos.of(placed))) {
+                cell2.add(placed);
+            }
+        }
         LongArrayList queue = new LongArrayList();
         LongIterator neighbor = cell2.iterator();
 
@@ -184,7 +190,8 @@ public final class HomeGuess {
                 for (int dy = -1; dy <= 1; dy++) {
                     for (int dz = -1; dz <= 1; dz++) {
                         long with = BlockPos.asLong(x + dx, y + dy, z + dz);
-                        if (!cell2.contains(with) && mark.exists(neighborValue.set(x + dx, y + dy, z + dz))) {
+                        if (!cell2.contains(with) && mark.exists(neighborValue.set(x + dx, y + dy, z + dz))
+                            && !Landscape.at(level, neighborValue)) {
                             cell2.add(with);
                             queue.add(with);
                         }
