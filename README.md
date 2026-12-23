@@ -58,6 +58,32 @@ section. The mod integrations below are developed here.
 
 - **Old command name:** `/боря очнись` still works next to `/borya wakeup`.
 - **For server owners:** the log line at startup names the exact build.
+- **Fixes offered to Sollarix:** he doesn't lie down in a bed through a wall, a monster behind a wall doesn't keep him
+  awake, and "Иди домой" stops ore mining near you.
+
+### New things Borya does (Minecraft 1.20.1, Forge and NeoForge)
+
+Many of these come from other Borya forks that share DoNila's licence (Serj-Kir's mcfriend-remake, MrGlany's
+myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137); they were rewritten for this codebase. Not in the
+1.21.1 builds yet.
+
+- **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
+  the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
+- **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
+  smoker near home.
+- **Home:** repairs after explosions (exactly the destroyed blocks, after a player agrees), filling a pit you point at,
+  repairing trampled garden plots, no trampling of farmland by himself, bringing loot home from never-opened loot chests.
+- **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
+  where he took them, and a hungry Borya takes a little food from other home chests.
+- **Mining:** finds (enchanted books, golden apples), up to 32 torches placed a bit less often, torch preparation
+  for postponed trips, a one-line report after an asked-for trip or wood order, picking up drops after the work.
+- **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
+  block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
+  from activity.
+- **Life:** following you through Nether portals and back, a diary he writes in a book and quill, Borya's Bell (and
+  `/borya return`) to bring him back after he left for good, making up after a grudge with food or a flower, a
+  greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door.
+- **Settings:** a "Light graphics" option for weak PCs.
 
 ### Integrations with other mods (Minecraft 1.20.1, Forge and NeoForge)
 
