@@ -486,6 +486,20 @@ public final class Lines {
     public static final ResourceLocation MINE_SLIME = McFriend.id("mine_slime_first");
     public static final ResourceLocation MINE_RETURN = McFriend.id("mine_nether_return");
     public static final ResourceLocation MINE_DRAGON = McFriend.id("mine_end_dragon_won");
+    // A Nether trip with a player (task/NetherTrip, after MrGlany NetherRemarks): a portal lit while he follows,
+    // through the portal and back, and what he sees there.
+    public static final ResourceLocation NETHER_PORTAL_READY = McFriend.id("nether_portal_ready");
+    public static final ResourceLocation NETHER_ENTER = McFriend.id("nether_enter");
+    public static final ResourceLocation NETHER_RETURN = McFriend.id("nether_return");
+    public static final ResourceLocation NETHER_AMBIENT = McFriend.id("nether_ambient");
+    public static final ResourceLocation NETHER_LAVA = McFriend.id("nether_lava");
+    public static final ResourceLocation NETHER_GLOWSTONE = McFriend.id("nether_glowstone");
+    public static final ResourceLocation NETHER_QUARTZ = McFriend.id("nether_quartz");
+    public static final ResourceLocation NETHER_GOLD = McFriend.id("nether_gold");
+    public static final ResourceLocation NETHER_CRIMSON = McFriend.id("nether_crimson");
+    public static final ResourceLocation NETHER_WARPED = McFriend.id("nether_warped");
+    public static final ResourceLocation NETHER_SOUL_SAND = McFriend.id("nether_soul_sand");
+    public static final ResourceLocation NETHER_BASALT = McFriend.id("nether_basalt");
     public static final ResourceLocation BURNS = McFriend.id("on_fire");
     public static final ResourceLocation HURT_CACTUS = McFriend.id("hurt_cactus");
     public static final ResourceLocation HURT_MAGMA = McFriend.id("hurt_magma");
@@ -604,7 +618,10 @@ public final class Lines {
         DREAM_YOU_SET_DOWN,
         DREAM_ONE_FAR,
         DREAM_YOU_NOT_FAR,
-        DREAM_YOU_THERE
+        DREAM_YOU_THERE,
+        NETHER_PORTAL_READY,
+        NETHER_ENTER,
+        NETHER_RETURN
     );
     public static final ResourceLocation FIGHT_GIVE = McFriend.id("fight_gear_ask");
     public static final ResourceLocation FIGHT_FIST = McFriend.id("fight_gear_fists");
@@ -1228,7 +1245,19 @@ public final class Lines {
         TPA_ARRIVED,
         CALLED_OVER,
         TREE_FELLED,
-        SPELL_MOVED
+        SPELL_MOVED,
+        NETHER_PORTAL_READY,
+        NETHER_ENTER,
+        NETHER_RETURN,
+        NETHER_AMBIENT,
+        NETHER_LAVA,
+        NETHER_GLOWSTONE,
+        NETHER_QUARTZ,
+        NETHER_GOLD,
+        NETHER_CRIMSON,
+        NETHER_WARPED,
+        NETHER_SOUL_SAND,
+        NETHER_BASALT
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;
