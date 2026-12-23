@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
@@ -206,10 +207,10 @@ public final class MakesThings implements Task, Crafts {
             MakesThings.Step iron = jr == null ? null : this.iron(who, world3, jr, home);
             if (iron != null) {
                 return iron;
-            } else if (jr != null && !jr.armorPieceNow.isEmpty()) {
-                this.armorPiece.addAll(jr.armorPieceNow);
+            } else if (jr != null && !madeFits(who, jr.armorPieceNow).isEmpty()) {
+                this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
                 return this.tree(who, world3, z2, home, inSack);
-            } else if (!WoodenThings.setFull(who)) {
+            } else if (!WoodenThings.setFull(who) && setFits(who)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
             } else if (home != null && who.stockBlock().byOwnHome(who) && excessTree(who) > 0) {
                 this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree);
@@ -225,7 +226,10 @@ public final class MakesThings implements Task, Crafts {
 
                     for (BlockPos p : WoodenThings.chestHome(who, world3)) {
                         Container boxN = Box.at(world3, p);
-                        if (boxN != null && !WoodenThings.readyIn(boxN, in, my, z1.tier()).isEmpty()) {
+                        ItemStack ready = boxN == null ? ItemStack.EMPTY : WoodenThings.readyIn(boxN, in, my, z1.tier());
+                        // Готовый инструмент брать, только если мешок его примет: иначе takeReady клал его обратно,
+                        // и через 2 с Боря шёл к сундуку снова.
+                        if (!ready.isEmpty() && bagTakes(who, ready)) {
                             this.chest = p;
                             this.thing2 = in;
                             this.tier = z1.tier();
@@ -265,9 +269,9 @@ public final class MakesThings implements Task, Crafts {
                 return MakesThings.Step.DIG_STONE;
             }
 
-            this.does.addAll(WoodenThings.madeFrom(who, world3, need2, stoneByHim));
+            this.does.addAll(madeFits(who, WoodenThings.madeFrom(who, world3, need2, stoneByHim)));
             if (jr != null) {
-                this.armorPiece.addAll(jr.armorPieceNow);
+                this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
             }
 
             if (!this.empty()) {
@@ -288,7 +292,7 @@ public final class MakesThings implements Task, Crafts {
                     && who.meters().value("энергия") >= 5.0) {
                     this.stoneMust = WoodenThings.stoneOnPrep(wait);
                     return MakesThings.Step.DIG_STONE;
-                } else if (!WoodenThings.setFull(who)) {
+                } else if (!WoodenThings.setFull(who) && setFits(who)) {
                     return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
                 } else {
                     return jr == null ? null : this.ironThen(who, world3, jr, home);
@@ -307,7 +311,7 @@ public final class MakesThings implements Task, Crafts {
         int must = WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), all2.stick()) + SET + this.plankWithTop();
         if (all2.inPlank() >= must) {
             if (inSack.inPlank() < WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), inSack.stick()) + SET + this.plankWithTop()) {
-                this.chest = WoodenThings.chestWith(who, world3, WoodenThings::tree);
+                this.chest = WoodenThings.chestWith(who, world3, s -> WoodenThings.tree(s) && bagTakes(who, s));
                 return this.chest != null ? MakesThings.Step.TREE : null;
             } else if (this.empty()) {
                 return MakesThings.Step.SET;
@@ -315,7 +319,7 @@ public final class MakesThings implements Task, Crafts {
                 this.craftingTable = nearby;
                 return MakesThings.Step.MAKES;
             } else {
-                return MakesThings.Step.CRAFTING_TABLE;
+                return craftingTableFits(who) ? MakesThings.Step.CRAFTING_TABLE : null;
             }
         } else if (!z2.treeNo(world3)) {
             if (!BlockStock.day(world3) || Wood.rain(world3, who) || Sleep.youLayDown(world3, who) || who.meters().value("энергия") < 5.0) {
@@ -330,6 +334,33 @@ public final class MakesThings implements Task, Crafts {
 
     private static BlockPos craftingTableHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home) {
         return WoodenThings.craftingTableNearby(world3, home == null ? who.blockPosition() : BlockPos.containing(home.x(), home.lower(), home.z()));
+    }
+
+    // Верстак из 4 досок делать, только если мешок его примет: с полным мешком верстак падал на землю,
+    // «верстак поставить не вышло», и в следующий раз он делал новый из следующих досок.
+    private static boolean craftingTableFits(BoryaEntity who) {
+        return WoodenThings.craftingTableInSack(who)
+            || bagTakesAfter(who, new ItemStack(Items.CRAFTING_TABLE), WoodenThings::plank, 4);
+    }
+
+    // Набор с собой (верстак и палки) собирать, только если мешок их примет, иначе они тоже падали на землю.
+    private static boolean setFits(BoryaEntity who) {
+        return craftingTableFits(who)
+            && (Box.count(who.bag(), WoodenThings::stick) >= 2
+                || bagTakesAfter(who, new ItemStack(Items.STICK, 4), WoodenThings::plank, 2));
+    }
+
+    // Вещь за верстаком делать, только если мешок её примет: Workshop кладёт её в мешок, а без места она падала
+    // на землю (доспех надевается уже из мешка), и в следующий раз он делал её снова из нового железа.
+    private static <T extends WoodenThings.Product> List<T> madeFits(BoryaEntity who, List<T> what) {
+        List<T> fits = new ArrayList<>();
+        for (T in : what) {
+            if (bagTakesAfter(who, new ItemStack(in.object()), IronThings::ingot, in.iron())) {
+                fits.add(in);
+            }
+        }
+
+        return fits;
     }
 
     private static int excessTree(BoryaEntity who) {
@@ -955,8 +986,46 @@ public final class MakesThings implements Task, Crafts {
         return IronThings.coal(s) || WoodenThings.log(s) || WoodenThings.plank(s);
     }
 
+    // За деревом, железом или топливом к сундуку идти, только если мешок примет такой стек: с полным мешком
+    // он брал из сундука 0 и через 2 с шёл снова.
+    private static boolean bagTakes(BoryaEntity who, ItemStack s) {
+        return who.bag() instanceof BoryaSack sack && sack.canAddItem(s);
+    }
+
+    // Примет ли мешок сделанную вещь made, если на неё уйдут howMany штук spent: место есть уже сейчас или
+    // освободится, когда takeOut (тот же порядок клеток) выберет стек целиком.
+    static boolean bagTakesAfter(BoryaEntity who, ItemStack made, Predicate<ItemStack> spent, int howMany) {
+        if (!(who.bag() instanceof BoryaSack sack)) {
+            return false;
+        }
+
+        if (sack.canAddItem(made)) {
+            return true;
+        }
+
+        int remained = howMany;
+        for (int i = 0; i < sack.getContainerSize() && remained > 0; i++) {
+            ItemStack s = sack.getItem(i);
+            if (spent.test(s)) {
+                int take = Math.min(remained, s.getCount());
+                remained -= take;
+                if (take == s.getCount() && BoryaSack.availableSlot(i) && BoryaSack.fit(i, made)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static boolean underRain(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, BlockPos furnace) {
         return Wood.rain(world3, who) && !BoryaBed.inHome(home, furnace) && world3.canSeeSky(furnace.above());
+    }
+
+    // К печке за готовыми слитками идти, только если мешок их примет: с полным мешком он брал «0 слитков»
+    // и через 2 с шёл снова.
+    private static boolean ingotNowhere(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, IronStock emph) {
+        return Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0 && !bagTakes(who, new ItemStack(Items.IRON_INGOT));
     }
 
     static int smelter3(IronThings.Spread r2) {
@@ -970,7 +1039,7 @@ public final class MakesThings implements Task, Crafts {
 
         int atHim = r2.ingot + r2.raw + r2.inFurnace;
         if (r2.inChest > 0 && atHim < r2.onPrepGoals) {
-            BlockPos with = WoodenThings.chestWith(who, world3, IronThings::iron);
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> IronThings.iron(s) && bagTakes(who, s));
             if (with != null) {
                 this.chest = with;
                 this.ironMust = r2.onPrepGoals - atHim;
@@ -994,7 +1063,7 @@ public final class MakesThings implements Task, Crafts {
 
         AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, furnace);
         if (furnace2 != null && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
-            BlockPos with = WoodenThings.chestWith(who, world3, MakesThings::fuel);
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s));
             if (with == null) {
                 return null;
             }
@@ -1009,8 +1078,14 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private MakesThings.Step furnacePlaces(BoryaEntity who, ServerLevel world3) {
+        // Печку делать, только если мешок её примет: с полным мешком она падала на землю, «печку поставить не
+        // вышло», и через минуту он делал новую из следующих 8 булыжников.
+        if (!Furnace.inSack(who) && !bagTakesAfter(who, new ItemStack(Items.FURNACE), WoodenThings::stone2, 8)) {
+            return null;
+        }
+
         if (!Furnace.inSack(who) && WoodenThings.stoneByHim(who) < 8) {
-            BlockPos withStone = WoodenThings.chestWith(who, world3, WoodenThings::stone2);
+            BlockPos withStone = WoodenThings.chestWith(who, world3, s -> WoodenThings.stone2(s) && bagTakes(who, s));
             if (withStone != null) {
                 this.chest = withStone;
                 this.stoneMust = 8 - WoodenThings.stoneByHim(who);
@@ -1028,14 +1103,14 @@ public final class MakesThings implements Task, Crafts {
         IronStock emph = who.stockIron();
         if (emph.smelter2() != null && home != null && world3.isLoaded(emph.smelter2())) {
             AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, emph.smelter2());
-            if (furnace2 != null && !underRain(who, world3, home, emph.smelter2())) {
+            if (furnace2 != null && !underRain(who, world3, home, emph.smelter2()) && !ingotNowhere(who, furnace2, emph)) {
                 boolean READY = Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0;
                 if (READY || Furnace.fire(world3, furnace2) > 0 || Furnace.existsThanHeatIt(who) || emph.fuelTookAway() > 0) {
                     this.furnace = emph.smelter2();
                     return MakesThings.Step.SMELTER;
                 }
 
-                BlockPos with = WoodenThings.chestWith(who, world3, MakesThings::fuel);
+                BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s));
                 if (with != null) {
                     this.chest = with;
                     this.ironMust = Math.max(1, Furnace.ore(furnace2));
