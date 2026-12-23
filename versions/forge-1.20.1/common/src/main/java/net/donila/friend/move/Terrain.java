@@ -684,6 +684,8 @@ public final class Terrain {
             || litCampfire(state)
             || state.is(Blocks.END_PORTAL)
             || state.is(Blocks.NETHER_PORTAL)
+            // Порталы из модов (Сумеречный лес, варп-портал Ars Nouveau) тоже в этом теге.
+            || state.is(BlockTags.PORTALS)
             || state.is(Blocks.BUBBLE_COLUMN)
             || state.is(Blocks.POINTED_DRIPSTONE);
     }
