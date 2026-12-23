@@ -36,6 +36,7 @@ public final class McFriendNeoForge {
 
         NeoRegistry.init(modBus);
         NeoEvents.init();
+        NeoItemSlots.install();
 
         boolean client = FMLEnvironment.dist.isClient();
         if (client) {
