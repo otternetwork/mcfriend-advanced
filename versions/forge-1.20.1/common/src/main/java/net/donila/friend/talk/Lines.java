@@ -175,6 +175,15 @@ public final class Lines {
     public static final ResourceLocation SLEEP_GUARD_GO = McFriend.id("sleep_guard_go");
     public static final ResourceLocation SLEEP_GUARD_DONE = McFriend.id("sleep_guard_done");
     public static final ResourceLocation SLEEP_GUARD_CANNOT = McFriend.id("sleep_guard_cannot");
+    // Затоптанную грядку нечем вскопать (task/Farming, GardenRepair).
+    public static final ResourceLocation GARDEN_REPAIR_HOE = McFriend.id("garden_repair_hoe");
+    // Колесо «Засыпь эту яму» (task/PitFill): взялся, не яма, слишком большая, слишком глубокая, нечем, готово.
+    public static final ResourceLocation PIT_ACCEPT = McFriend.id("pit_accept");
+    public static final ResourceLocation PIT_REFUSE = McFriend.id("pit_refuse");
+    public static final ResourceLocation PIT_TOO_BIG = McFriend.id("pit_too_big");
+    public static final ResourceLocation PIT_TOO_DEEP = McFriend.id("pit_too_deep");
+    public static final ResourceLocation PIT_NEED_BLOCKS = McFriend.id("pit_need_blocks");
+    public static final ResourceLocation PIT_DONE = McFriend.id("pit_done");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1288,7 +1297,14 @@ public final class Lines {
         GO_TO_BLOCK_FAIL,
         SLEEP_GUARD_GO,
         SLEEP_GUARD_DONE,
-        SLEEP_GUARD_CANNOT
+        SLEEP_GUARD_CANNOT,
+        GARDEN_REPAIR_HOE,
+        PIT_ACCEPT,
+        PIT_REFUSE,
+        PIT_TOO_BIG,
+        PIT_TOO_DEEP,
+        PIT_NEED_BLOCKS,
+        PIT_DONE
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

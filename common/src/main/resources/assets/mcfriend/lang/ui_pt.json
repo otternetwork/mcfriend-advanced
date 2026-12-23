@@ -877,5 +877,9 @@
   "У меня уже есть дневник. Держи обратно.": "Eu já tenho um diário. Pega de volta.",
   "Тут уже всё исписано. Держи обратно.": "Este já está todo escrito. Pega de volta.",
   "Я ещё ничего не написал. Держи обратно.": "Ainda não escrevi nada. Pega de volta.",
-  "Дневник кончился. Держи, читай. Только не смейся.": "O diário acabou. Toma, lê. Só não ria."
+  "Дневник кончился. Держи, читай. Только не смейся.": "O diário acabou. Toma, lê. Só não ria.",
+  "Засыпь эту яму": "Tapa este buraco",
+  "Хватит засыпать": "Para de tapar",
+  "Посмотри на дно ямы": "Olha para o fundo do buraco",
+  "Выключено правило mobGriefing": "A regra mobGriefing está desligada"
 }

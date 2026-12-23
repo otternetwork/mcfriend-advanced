@@ -52,6 +52,7 @@ public final class Tasks {
                 new LeadHome(),
                 new MinePrep(),
                 building,
+                new PitFill(),
                 new Unload(),
                 new RecoveryTask(),
                 new WalkHome(),

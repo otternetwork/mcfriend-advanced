@@ -34,6 +34,7 @@ import net.donila.friend.task.GoToBlock;
 import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.diary.DiaryBook;
+import net.donila.friend.task.PitFill;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
 import net.donila.friend.task.LeadHome;
@@ -275,6 +276,7 @@ public final class Wheel {
         Jewellery.wheel(player, borya, answer, wait);
         DungeonLoot.wheel(player, borya, answer, wait);
         DiaryBook.wheel(player, borya, answer, wait);
+        PitFill.wheel(player, borya, answer, wait);
 
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
@@ -822,6 +824,7 @@ public final class Wheel {
             }
         } else {
             BlockPos bed = bed(player, requestWord.look());
+            PitFill.opened(player, requestWord.look());
             // Не кровать, а хранилище под прицелом - его место едет в том же поле (PawWheel).
             BlockPos box = bed == null ? PawWheel.looked(player, requestWord.look()) : null;
             List<WheelShow.Answer> answer = answer(player, borya, bed);
@@ -866,6 +869,7 @@ public final class Wheel {
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
             if (DungeonLoot.LOOT.equals(answer.id())) return DungeonLoot.asked(borya, player);
             if (DiaryBook.GIVE_BACK.equals(answer.id())) return DiaryBook.giveBack(borya, player);
+            if (PitFill.isChoice(answer.id())) return PitFill.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {

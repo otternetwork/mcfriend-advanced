@@ -877,5 +877,9 @@
   "У меня уже есть дневник. Держи обратно.": "Ich hab schon ein Tagebuch. Nimm das zurück.",
   "Тут уже всё исписано. Держи обратно.": "Das ist schon vollgeschrieben. Nimm es zurück.",
   "Я ещё ничего не написал. Держи обратно.": "Ich hab noch nichts geschrieben. Nimm es zurück.",
-  "Дневник кончился. Держи, читай. Только не смейся.": "Das Tagebuch ist voll. Hier, lies. Aber nicht lachen."
+  "Дневник кончился. Держи, читай. Только не смейся.": "Das Tagebuch ist voll. Hier, lies. Aber nicht lachen.",
+  "Засыпь эту яму": "Schütte diese Grube zu",
+  "Хватит засыпать": "Hör auf zuzuschütten",
+  "Посмотри на дно ямы": "Schau auf den Boden der Grube",
+  "Выключено правило mobGriefing": "Die Regel mobGriefing ist aus"
 }
