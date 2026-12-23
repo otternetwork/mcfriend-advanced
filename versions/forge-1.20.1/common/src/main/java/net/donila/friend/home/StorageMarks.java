@@ -88,6 +88,16 @@ public final class StorageMarks extends SavedData {
         return this.marks.toLongArray();
     }
 
+    // Блок на этом месте сменился (сломали, заменили, взорвали): отметка была у старого хранилища, новое на том же
+    // месте - не Борино. Зовётся из mixin ChunkBlockChange сразу, а не ждёт секундной проверки forgetGone: иначе
+    // сундук, поставленный на место сломанного за секунду, оставался с лапкой.
+    public static void blockChanged(ServerLevel level, BlockPos where) {
+        StorageMarks data = of(level);
+        if (!data.marks.isEmpty() && data.marks.remove(where.asLong())) {
+            data.setDirty();
+        }
+    }
+
     // Снять отметки там, где хранилища больше нет. Только в загруженных кусках: незагруженный не грузим.
     void forgetGone(ServerLevel level) {
         LongArrayList gone = new LongArrayList();
