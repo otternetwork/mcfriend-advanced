@@ -27,7 +27,8 @@
 		"ServerLevelToWindow",
 		"SpawnNearBorya",
 		"DespawnNearBorya",
-		"FarmlandLanding"
+		"FarmlandLanding",
+		"ExplosionHomeRepair"
 	],
 	"injectors": {
 		"defaultRequire": 1
