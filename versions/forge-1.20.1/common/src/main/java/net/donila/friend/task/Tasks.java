@@ -45,6 +45,7 @@ public final class Tasks {
                 new Foe(),
                 new WalledIn(),
                 new GoToBlock(),
+                new SleepGuard(),
                 new LeadHome(),
                 new MinePrep(),
                 building,
