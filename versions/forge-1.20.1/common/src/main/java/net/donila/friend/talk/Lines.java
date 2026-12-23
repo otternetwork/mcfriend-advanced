@@ -357,6 +357,8 @@ public final class Lines {
     public static final ResourceLocation FARMING_NO = McFriend.id("farm_need");
     // 1.20.1: рыбалка (Fishing) - садится ловить.
     public static final ResourceLocation FISHING_GO = McFriend.id("fishing_go");
+    // 1.20.1: готовка (Cooking) - ждёт у печки, пока жарится еда.
+    public static final ResourceLocation COOK_WAIT = McFriend.id("cook_wait");
     public static final ResourceLocation HUSBANDRY = McFriend.id("breed_help");
     public static final ResourceLocation HUSBANDRY_NO = McFriend.id("breed_need");
     public static final ResourceLocation GARDEN_OPENS = McFriend.id("garden_unlock");
@@ -1105,6 +1107,7 @@ public final class Lines {
         FARMING,
         FARMING_NO,
         FISHING_GO,
+        COOK_WAIT,
         HUSBANDRY,
         HUSBANDRY_NO,
         GARDEN_OPENS,
