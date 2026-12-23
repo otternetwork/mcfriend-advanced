@@ -12,6 +12,7 @@ import net.donila.friend.task.CraftOrder;
 import net.donila.friend.task.CraftPlanner;
 import net.donila.friend.task.OrderAsk;
 import net.donila.friend.task.OrderState;
+import net.donila.friend.task.Orders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -24,9 +25,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Окно заказа: вещи, у которых есть рецепт верстака или печи, поиск по имени и id, сетка вещей, число, «Поручить»
- * (серая с причиной от сервера) и ход заказа, который идёт, с «Отменить» для любого игрока. Состояние присылает
- * сервер, пока окно открыто. В 1.20.1 есть ещё вкладка «Добыть» (заказ добычи); в 1.21.1 его пока нет.
+ * Окно заказа: вкладки «Сделать» (вещи, у которых есть рецепт верстака или печи) и «Добыть» (природные блоки и
+ * руда), поиск по имени и id, сетка вещей, число, «Поручить» (серая с причиной от сервера) и ход заказа, который
+ * идёт, с «Отменить» для любого игрока. Состояние присылает сервер, пока окно открыто.
  *
  * <p>По мотивам MrGlany/myfriend-Borya-reborn {@code client/RequestScreen}, {@code RequestQuantity} (без проверки
  * владельца) и Velcheor137/borya_ai (серые причины с сервера); исходный код DoNila.
@@ -39,10 +40,13 @@ public final class OrderScreen extends Screen {
     static final int ROWS = 5;
     static final int CELL = 18;
     private static OrderState last = new OrderState(false, 0, "", "", "", "", "", 0, 0, 0, "", "", 0, "");
+    private int mode;
     private EditBox search;
     private EditBox count;
     private Button order;
     private Button cancel;
+    private Button craftTab;
+    private Button mineTab;
     private List<ItemStack> catalog = List.of();
     private List<ItemStack> shown = List.of();
     private int scroll;
@@ -50,8 +54,9 @@ public final class OrderScreen extends Screen {
     private int left;
     private int top;
 
-    private OrderScreen() {
+    private OrderScreen(int mode) {
         super(Component.literal(Language.tr("Заказ для Бори")));
+        this.mode = mode;
     }
 
     public static void register() {
@@ -61,7 +66,7 @@ public final class OrderScreen extends Screen {
     private static void accepted(Minecraft client, OrderState state) {
         last = state;
         if (state.open() && (client.screen == null || client.screen instanceof WheelScreen)) {
-            client.setScreen(new OrderScreen());
+            client.setScreen(new OrderScreen(state.mode()));
         } else if (client.screen instanceof OrderScreen screen) {
             screen.refresh();
         }
@@ -73,6 +78,12 @@ public final class OrderScreen extends Screen {
         this.top = (this.height - HEIGHT) / 2;
         String searched = this.search == null ? "" : this.search.getValue();
         String counted = this.count == null ? "1" : this.count.getValue();
+        this.craftTab = this.addRenderableWidget(
+            Button.builder(Component.literal(Language.tr("Сделать")), button -> this.mode(0)).bounds(this.left + 8, this.top + 20, 70, 18).build()
+        );
+        this.mineTab = this.addRenderableWidget(
+            Button.builder(Component.literal(Language.tr("Добыть")), button -> this.mode(1)).bounds(this.left + 80, this.top + 20, 70, 18).build()
+        );
         this.search = new EditBox(this.font, this.left + 8, this.top + 42, COLUMNS * CELL, 16, Component.literal(Language.tr("Поиск")));
         this.search.setValue(searched);
         this.search.setHint(Component.literal(Language.tr("Поиск")));
@@ -105,17 +116,35 @@ public final class OrderScreen extends Screen {
                 .bounds(this.left + WIDTH - 88, this.top + HEIGHT - 26, 80, 18)
                 .build()
         );
-        this.catalog = catalog();
+        this.catalog = this.catalogFor(this.mode);
         this.filter();
         this.ask(OrderAsk.WATCH, "", 0);
     }
 
-    private static List<ItemStack> catalog() {
+    private void mode(int mode) {
+        if (this.mode != mode) {
+            this.mode = mode;
+            this.selected = ItemStack.EMPTY;
+            this.scroll = 0;
+            this.catalog = this.catalogFor(mode);
+            this.filter();
+        }
+    }
+
+    private List<ItemStack> catalogFor(int mode) {
         Minecraft client = Minecraft.getInstance();
         List<ItemStack> items = new ArrayList<>();
-        if (client.level != null) {
-            for (Item item : CraftPlanner.index(client.level.getRecipeManager(), client.level.registryAccess()).keySet()) {
-                items.add(new ItemStack(item));
+        if (mode == 0) {
+            if (client.level != null) {
+                for (Item item : CraftPlanner.index(client.level.getRecipeManager(), client.level.registryAccess()).keySet()) {
+                    items.add(new ItemStack(item));
+                }
+            }
+        } else {
+            for (Item item : BuiltInRegistries.ITEM) {
+                if (Orders.mineable(item)) {
+                    items.add(new ItemStack(item));
+                }
             }
         }
 
@@ -165,7 +194,7 @@ public final class OrderScreen extends Screen {
             return;
         }
 
-        String why = last.why();
+        String why = this.mode == 0 ? last.why() : last.mineWhy();
         if (why.isEmpty() && this.selected.isEmpty()) {
             why = "Выбери вещь";
         }
@@ -173,11 +202,13 @@ public final class OrderScreen extends Screen {
         this.order.active = why.isEmpty();
         this.order.setTooltip(why.isEmpty() ? null : Tooltip.create(Component.literal(Language.tr(why))));
         this.cancel.active = !last.kind().isEmpty();
+        this.craftTab.active = this.mode != 0;
+        this.mineTab.active = this.mode != 1;
     }
 
     private void send() {
         if (!this.selected.isEmpty()) {
-            this.ask(OrderAsk.CRAFT, BuiltInRegistries.ITEM.getKey(this.selected.getItem()).toString(), this.countValue());
+            this.ask(this.mode == 0 ? OrderAsk.CRAFT : OrderAsk.MINE, BuiltInRegistries.ITEM.getKey(this.selected.getItem()).toString(), this.countValue());
         }
     }
 

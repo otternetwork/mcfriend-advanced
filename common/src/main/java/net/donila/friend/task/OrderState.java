@@ -10,7 +10,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * 1 - добыть блок). why/mineWhy - почему сейчас нельзя заказать (серая кнопка, по-русски, клиент переводит), refusal
  * - чем сервер ответил на последнюю попытку. kind - что идёт: "", "craft" или "mine"; item/count/made/delivered -
  * что, сколько надо, сделано (добыто), отдано; phase - чем занят (по-русски); waitItem/waitCount - чего ждёт.
- * Поля те же, что в 1.20.1; вкладки «Добыть» и вида "mine" в 1.21.1 пока нет (заказ добычи не перенесён).
  */
 public record OrderState(
     boolean open,

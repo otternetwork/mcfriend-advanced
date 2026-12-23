@@ -525,12 +525,10 @@ public final class CraftPlanner {
     private record Saved(Map<Item, Integer> initial, Map<Item, Integer> produced, Map<Item, Integer> taken, Map<Item, Integer> missing, int steps) {
     }
 
-    /**
-     * Откуда брать вещь, которой нет: дерево, поход в шахту или только попросить. В 1.20.1 есть ещё добыча (камень,
-     * песок, земля, глина - заказом добычи); в 1.21.1 заказа добычи пока нет, такие вещи он просит у игроков.
-     */
+    /** Откуда брать вещь, которой нет: дерево, добыча, поход в шахту или только попросить. */
     public enum Source {
         WOOD,
+        MINE,
         TRIP,
         ASK
     }
@@ -539,6 +537,8 @@ public final class CraftPlanner {
         ItemStack probe = new ItemStack(item);
         if (probe.is(ItemTags.LOGS)) {
             return Source.WOOD;
+        } else if (CraftSupply.mineBlock(item) != null) {
+            return Source.MINE;
         } else if (CraftSupply.tripGoal(item) != null) {
             return Source.TRIP;
         } else {

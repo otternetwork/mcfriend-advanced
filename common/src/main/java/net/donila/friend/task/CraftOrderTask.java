@@ -31,6 +31,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -134,6 +135,11 @@ public final class CraftOrderTask implements Task {
             }
 
             McFriend.LOGGER.info("Боря: заказ — подзаказ «{}» кончился, прикидываю заново", order.sub());
+            if (CraftOrder.SUB_MINE.equals(order.sub()) && who.mineOrder().forCraft()) {
+                // Ждёт кирку: такой заказ добычи заказу на вещь не поможет, решаем сами.
+                who.mineOrder().cancel();
+            }
+
             order.sub("");
             this.replans = 0;
         }
@@ -149,6 +155,7 @@ public final class CraftOrderTask implements Task {
     private static String subPhase(String sub) {
         return switch (sub) {
             case CraftOrder.SUB_WOOD -> "Рубит дерево для заказа";
+            case CraftOrder.SUB_MINE -> "Добывает для заказа";
             case CraftOrder.SUB_TRIP -> "Ходит в шахту для заказа";
             default -> "";
         };
@@ -345,6 +352,29 @@ public final class CraftOrderTask implements Task {
                 }
 
                 this.supplied(order, item, CraftOrder.SUB_WOOD);
+                return null;
+            }
+            case MINE -> {
+                Block block = CraftSupply.mineBlock(item);
+                String cannot = CraftSupply.mineCannot(who, block);
+                if ("Боре нечем добыть такой блок".equals(cannot)
+                    && !this.prereq
+                    && Pickaxe.can()
+                    && this.supplyTries.getOrDefault(Items.WOODEN_PICKAXE, 0) == 0) {
+                    // Нечем копать: сначала сделать себе кирку (один раз за заказ), потом в добычу.
+                    this.supplyTries.put(Items.WOODEN_PICKAXE, 1);
+                    this.prereq = true;
+                    this.goal = Items.WOODEN_PICKAXE;
+                    this.replans = 0;
+                    McFriend.LOGGER.info("Боря: заказ — копать нечем: сначала деревянная кирка");
+                    return null;
+                }
+
+                if (!cannot.isEmpty() || !CraftSupply.mine(who, block, CraftSupply.blocksFor(item, howMany))) {
+                    return cannot;
+                }
+
+                this.supplied(order, item, CraftOrder.SUB_MINE);
                 return null;
             }
             case TRIP -> {

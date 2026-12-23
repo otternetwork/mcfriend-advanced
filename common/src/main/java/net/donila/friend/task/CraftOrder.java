@@ -13,8 +13,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Заказ «сделай N штук вещи»: что, сколько, сколько уже сделано и отдано, кто попросил, чего ждёт, что лежит в печке
- * и какой подзаказ (дерево, шахта; в 1.20.1 ещё добыча - "mine") идёт ради него. Только состояние; работу делает
- * {@link CraftOrderTask}.
+ * и какой подзаказ (дерево, добыча, шахта) идёт ради него. Только состояние; работу делает {@link CraftOrderTask}.
  * Заказ общий, как и сам Боря: видеть и отменить его может любой игрок, попросивший только получает результат.
  * Всё, что заказ использует или делает, лежит в настоящем мешке, сундуке или печке, а не в NBT заказа: перезапуск,
  * падение сервера или смерть Бори ничего не дублируют и не теряют.
@@ -26,6 +25,7 @@ public final class CraftOrder {
     public static final String SAVED = "CraftOrder";
     public static final int MOST = 64;
     public static final String SUB_WOOD = "wood";
+    public static final String SUB_MINE = "mine";
     public static final String SUB_TRIP = "trip";
     private Item item = Items.AIR;
     private int count;
