@@ -1,8 +1,10 @@
 package net.donila.friend.forge;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Function;
 import net.donila.friend.platform.Client;
+import net.donila.friend.platform.CurioSlot;
 import net.donila.friend.platform.Events;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
@@ -11,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
@@ -115,6 +118,21 @@ public final class ForgePlatform implements Platform {
     @Override
     public boolean canPerformAction(ItemStack stack, String action) {
         return stack.canPerformAction(ToolAction.get(action));
+    }
+
+    @Override
+    public List<CurioSlot> curios(LivingEntity who) {
+        return CuriosAccess.slots(who);
+    }
+
+    @Override
+    public boolean curioFits(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        return CuriosAccess.fits(who, slot, stack);
+    }
+
+    @Override
+    public void setCurio(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        CuriosAccess.set(who, slot, stack);
     }
 
     /**

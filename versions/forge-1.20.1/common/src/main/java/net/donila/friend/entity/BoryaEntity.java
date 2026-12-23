@@ -2651,6 +2651,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.fish.pickedUp(this, taken);
         this.gear.tool().pickedUp(this, taken);
         this.valuable.pickedUp(this, taken);
+        net.donila.friend.task.Jewellery.pickedUp(this, taken);
     }
 
     public boolean pull(ItemEntity lying) {

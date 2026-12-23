@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "occultism:familiar_ring", "required": false },
+    { "id": "irons_spellbooks:teleportation_amulet", "required": false }
+  ]
+}
