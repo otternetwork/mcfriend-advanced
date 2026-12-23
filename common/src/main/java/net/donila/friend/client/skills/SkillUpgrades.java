@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
+import net.donila.friend.skills.SkillSync;
 import net.donila.friend.skills.SkillTiers;
 
 @ClientOnly
@@ -37,6 +38,7 @@ final class SkillUpgrades {
             int st = SkillTiers.tier(id);
             if (st > SkillTiers.show2(id)) {
                 SkillTiers.show2(id, st);
+                SkillSync.showTier(id, st);
             }
             h.tookOffPromotion();
         }
@@ -63,6 +65,7 @@ final class SkillUpgrades {
 
                     if (h.playedOut(now)) {
                         SkillTiers.show2(id, h.pov.in);
+                        SkillSync.showTier(id, h.pov.in);
                         h.pov = null;
                     } else {
                         go2 = h;

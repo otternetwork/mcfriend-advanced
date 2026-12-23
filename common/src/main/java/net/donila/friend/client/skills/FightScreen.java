@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.skills.FightProgress;
+import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillSync;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
@@ -454,6 +456,7 @@ public class FightScreen extends Screen {
 
     private void rememberShow() {
         FightProgress.show2(new ArrayList<>(this.showWall), new ArrayList<>(this.showNode));
+        SkillSync.showTree(OpenSkills.FIGHT, FightProgress.showWall(), FightProgress.showNode());
     }
 
     static double heldDown(double x, double a, double b) {
@@ -752,6 +755,7 @@ public class FightScreen extends Screen {
             if (!FightProgress.take2(n.id())) {
                 z2((SoundEvent)SoundEvents.NOTE_BLOCK_BASS.value(), 0.35, 0.7);
             } else {
+                SkillSync.buy(OpenSkills.FIGHT, n.id());
                 this.take = new FightScreen.Taking(n, Util.getMillis());
             }
         }

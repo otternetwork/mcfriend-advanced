@@ -20,6 +20,7 @@ import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.BranchPoints;
 import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillSync;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -141,6 +142,9 @@ public class BranchScreen extends Screen {
                 : this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id()) : BranchPoints.own2(this.branch.id())
                 ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
                 : BoryaProgress.take2(this.under.id());
+            if (take && BoryaSkills.homeSkillIndex(this.under.id()) < 0 && !this.recovery(this.under)) {
+                SkillSync.buy(BranchPoints.own2(this.branch.id()) ? this.branch.id() : OpenSkills.BORYA, this.under.id());
+            }
             if (take) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 SkillSounds.sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.22, 1.1);

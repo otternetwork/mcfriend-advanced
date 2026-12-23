@@ -135,11 +135,15 @@ public final class FightProgress {
         return WorldSkills.get().lockFearBroke;
     }
 
-    public static synchronized void lockBroke(boolean broke) {
+    /** @return true, если флаг поменялся. */
+    public static synchronized boolean lockBroke(boolean broke) {
         WorldSkills n2 = WorldSkills.get();
         if (n2.lockFearBroke != broke) {
             n2.lockFearBroke = broke;
             n2.changed();
+            return true;
         }
+
+        return false;
     }
 }

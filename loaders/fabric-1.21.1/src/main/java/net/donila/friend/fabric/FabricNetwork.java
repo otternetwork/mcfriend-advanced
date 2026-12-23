@@ -11,7 +11,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Fabric implementation of the networking services used by the shared code. */
+/**
+ * Fabric implementation of the networking services used by the shared code.
+ *
+ * <p>Fabric has no channel protocol version: each payload id is negotiated on its own, so a changed payload
+ * format gets a new id instead (protocol 2 on Forge/NeoForge = {@code skills_snapshot_v2} here).
+ */
 public final class FabricNetwork implements Network {
 
     @Override

@@ -7,6 +7,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.item.FormerOwnerPickaxe;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.MineWindow;
+import net.donila.friend.skills.SkillSync;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 
@@ -200,6 +201,7 @@ public final class LearnsToDig implements Task {
 
     static void sentOffWindow(Player you) {
         if (you instanceof ServerPlayer player && Platform.get().canSend(player, MineWindow.TYPE)) {
+            SkillSync.sendNow(player);
             Platform.get().sendToPlayer(player, new MineWindow());
             McFriend.LOGGER.info("Боря: учёба кирке — окно шахты у тебя");
         }

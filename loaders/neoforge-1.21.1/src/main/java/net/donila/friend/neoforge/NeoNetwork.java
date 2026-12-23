@@ -28,7 +28,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  */
 public final class NeoNetwork implements Network {
 
-    private static final String PROTOCOL_VERSION = "1";
+    /** 2: навыки решает сервер (skill_buy / skill_show_* / skill_notice, skills_snapshot_v2). */
+    private static final String PROTOCOL_VERSION = "2";
 
     private final Map<CustomPacketPayload.Type<?>, StreamCodec<? super RegistryFriendlyByteBuf, ?>> clientbound = new LinkedHashMap<>();
     private final Map<CustomPacketPayload.Type<?>, StreamCodec<? super RegistryFriendlyByteBuf, ?>> serverbound = new LinkedHashMap<>();

@@ -107,6 +107,17 @@ public final class BoryaProgress {
         return points() > 0 && existsWhatTake();
     }
 
+    /** Узел основной ветки, который вообще можно купить за очки Бори. */
+    static boolean known(String id) {
+        for (String with : BEHIND_POINTS) {
+            if (with.equals(id)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static boolean reachable(String id) {
         if (BoryaSkills.BAG_III.equals(id) && !BoryaSkills.learned(BoryaSkills.BAG_II)) return false;
         if (BuildingProgress.upgrade(id)) return false;
