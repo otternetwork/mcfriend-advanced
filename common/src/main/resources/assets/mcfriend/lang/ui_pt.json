@@ -932,5 +932,8 @@
   "Засыпь эту яму": "Tapa este buraco",
   "Хватит засыпать": "Para de tapar",
   "Посмотри на дно ямы": "Olha para o fundo do buraco",
+  "Тут не закрытая яма": "Isto não é um buraco fechado",
+  "Яма слишком большая": "O buraco é grande demais",
+  "Яма слишком глубокая": "O buraco é fundo demais",
   "Выключено правило mobGriefing": "A regra mobGriefing está desligada"
 }

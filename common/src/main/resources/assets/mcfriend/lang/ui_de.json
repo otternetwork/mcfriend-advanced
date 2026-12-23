@@ -932,5 +932,8 @@
   "Засыпь эту яму": "Schütte diese Grube zu",
   "Хватит засыпать": "Hör auf zuzuschütten",
   "Посмотри на дно ямы": "Schau auf den Boden der Grube",
+  "Тут не закрытая яма": "Das ist keine geschlossene Grube",
+  "Яма слишком большая": "Die Grube ist zu groß",
+  "Яма слишком глубокая": "Die Grube ist zu tief",
   "Выключено правило mobGriefing": "Die Regel mobGriefing ist aus"
 }

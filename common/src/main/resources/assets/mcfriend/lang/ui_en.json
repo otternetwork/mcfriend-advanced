@@ -942,5 +942,8 @@
   "Засыпь эту яму": "Fill this pit",
   "Хватит засыпать": "Stop filling",
   "Посмотри на дно ямы": "Look at the bottom of the pit",
+  "Тут не закрытая яма": "This is not a closed pit",
+  "Яма слишком большая": "The pit is too big",
+  "Яма слишком глубокая": "The pit is too deep",
   "Выключено правило mobGriefing": "The mobGriefing rule is off"
 }

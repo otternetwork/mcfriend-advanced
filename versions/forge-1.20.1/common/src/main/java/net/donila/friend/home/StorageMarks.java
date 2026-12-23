@@ -14,7 +14,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 // Хранилища, которые игроки отметили как Борины (колесо, глядя на сундук). Это подсказка, а не запрет: своё Боря
 // кладёт сначала сюда, а когда тут полно - в другие хранилища дома; еду тоже берёт сначала отсюда. Отметка не чья-то:
-// Боря один на всех, снять её может любой игрок. Двойной сундук отмечается обеими половинами.
+// Боря один на всех, снять её может любой игрок. Двойной сундук отмечается обеими половинами, и тогда, когда к
+// отмеченному сундуку приставили второй (joinHalves).
 // Хранится по миру (измерению) в mcfriend_storage_marks; блок сломали или заменили не хранилищем - отметка
 // снимается, когда кусок загружен (StoragePawSync).
 public final class StorageMarks extends SavedData {
@@ -110,6 +111,31 @@ public final class StorageMarks extends SavedData {
 
         if (!gone.isEmpty()) {
             this.marks.removeAll(gone);
+            this.setDirty();
+        }
+    }
+
+    // Отмеченный одинарный сундук стал половиной двойного (рядом поставили сундук): отмечаю и вторую половину, как
+    // set делает с двойным. Иначе в файле оставалась одна половина: marked считал Бориным весь двойной сундук, а лапка
+    // (она рисуется на левой половине) пропадала, если отмечена была правая. Только в загруженных кусках.
+    void joinHalves(ServerLevel level) {
+        LongArrayList joined = new LongArrayList();
+        for (long packed : this.marks) {
+            BlockPos where = BlockPos.of(packed);
+            BlockPos other = otherHalf(level, where);
+            if (other != null && !this.marks.contains(other.asLong()) && where.equals(otherHalf(level, other))) {
+                joined.add(other.asLong());
+            }
+        }
+
+        boolean changed = false;
+        for (long packed : joined) {
+            if (this.marks.size() < MOST) {
+                changed |= this.marks.add(packed);
+            }
+        }
+
+        if (changed) {
             this.setDirty();
         }
     }

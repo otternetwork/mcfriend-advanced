@@ -38,6 +38,7 @@ public final class StoragePawSync {
 
             StorageMarks data = StorageMarks.of(world3);
             data.forgetGone(world3);
+            data.joinHalves(world3);
             long[] all = data.all();
             ResourceLocation dimension = world3.dimension().location();
             for (ServerPlayer player : players) {

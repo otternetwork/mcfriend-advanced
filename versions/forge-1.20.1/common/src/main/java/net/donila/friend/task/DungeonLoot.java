@@ -2,7 +2,9 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
@@ -18,6 +20,7 @@ import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +50,12 @@ import net.minecraft.world.phys.Vec3;
  * {@code LootTable}): в открытый кто-то мог уже положить свои вещи, такой не трогаем никогда. Ищет в
  * {@link #AROUND} блоках от игрока только в загруженных чанках.
  *
- * <p>Что ещё нести, помнит только в памяти: после перезапуска взятое просто лежит в мешке как обычное лишнее.
+ * <p>Мешок полон - остальное лежит в сундуке. Такой сундук он открыл сам, и что в нём осталось из той добычи, он
+ * помнит ({@link #leftovers}): пункт колеса предлагает этот сундук снова, и из него он берёт только оставшееся тогда
+ * (что игрок положил туда потом, не трогает).
+ *
+ * <p>Что ещё нести и что осталось в сундуках, помнит только в памяти: после перезапуска взятое просто лежит в мешке
+ * как обычное лишнее, а начатый сундук больше не предлагается.
  * Только 1.20.1. По мотивам Serj-Kir/mcfriend-remake {@code task/ЛутаетДанж} (там лут несли игроку).
  */
 public final class DungeonLoot implements Task {
@@ -91,8 +99,17 @@ public final class DungeonLoot implements Task {
         "Всё, лут дома.",
         "Разложил добычу по сундукам."
     };
+    // Столько начатых сундуков он помнит; старше - забывает.
+    static final int LEFTOVERS_MOST = 16;
     private final TowardTheChest trip = new TowardTheChest(64.0);
     private final List<ItemStack> loot = new ArrayList<>();
+    // Половины сундуков, которые он развернул сам и не вынес целиком: что в каждой осталось из той добычи.
+    private final Map<GlobalPos, List<ItemStack>> leftovers = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<GlobalPos, List<ItemStack>> eldest) {
+            return this.size() > LEFTOVERS_MOST;
+        }
+    };
     private BlockPos chest;
     private UUID asked;
     private long orderedAt;
@@ -266,7 +283,8 @@ public final class DungeonLoot implements Task {
 
     private void lootChest(BoryaEntity who, ServerLevel world3) {
         // Перепроверка прямо перед тем, как брать: сундук мог стать чьим-то, пока Боря шёл.
-        if (!free(world3, who, this.chest)) {
+        boolean resumed = !free(world3, who, this.chest);
+        if (resumed && !this.unfinished(world3, who, this.chest)) {
             who.bubble().say2(NOT_FREE[who.getRandom().nextInt(NOT_FREE.length)]);
             McFriend.LOGGER.info("Боря: «Залутай сундук» {} — уже не ничей, не трогаю", this.chest.toShortString());
             return;
@@ -275,15 +293,32 @@ public final class DungeonLoot implements Task {
         Player player = this.asked == null ? null : world3.getPlayerByUUID(this.asked);
         int took = 0;
         boolean left = false;
-        for (BlockPos half : halves(world3, who, this.chest)) {
+        for (BlockPos half : this.halves(world3, who, this.chest)) {
             if (world3.getBlockEntity(half) instanceof RandomizableContainerBlockEntity box) {
-                box.unpackLootTable(player);
-                took += this.take(who, box);
-                left |= !box.isEmpty();
+                GlobalPos key = GlobalPos.of(world3.dimension(), half);
+                List<ItemStack> allowed;
+                if (free(world3, who, half)) {
+                    // Нетронутый: разворачиваю добычу, и вся она - его.
+                    box.unpackLootTable(player);
+                    allowed = contents(box);
+                } else {
+                    // Начатый им раньше: только то, что тогда осталось.
+                    allowed = this.leftovers.getOrDefault(key, new ArrayList<>());
+                }
+
+                took += this.take(who, box, allowed);
+                allowed.removeIf(ItemStack::isEmpty);
+                if (!stillThere(box, allowed)) {
+                    this.leftovers.remove(key);
+                } else {
+                    this.leftovers.put(key, allowed);
+                    left = true;
+                }
             }
         }
 
-        McFriend.LOGGER.info("Боря: «Залутай сундук» {} — взял {} шт.{}", this.chest.toShortString(), took, left ? ", остальное не влезло" : "");
+        McFriend.LOGGER.info("Боря: «Залутай сундук» {}{} — взял {} шт.{}", this.chest.toShortString(), resumed ? " (начатый, остаток)" : "", took,
+            left ? ", остальное не влезло, запомнил" : "");
         if (took > 0) {
             who.bubble().say2(TOOK[who.getRandom().nextInt(TOOK.length)]);
             this.homeTries = 0;
@@ -298,9 +333,9 @@ public final class DungeonLoot implements Task {
         }
     }
 
-    // Из сундука в мешок, только в открытые ячейки мешка (не в ячейки инструментов): сначала считается, сколько
-    // влезет, потом столько же снимается с сундука.
-    private int take(BoryaEntity who, Container from) {
+    // Из сундука в мешок, только в открытые ячейки мешка (не в ячейки инструментов) и только то, что есть в allowed
+    // (взятое оттуда вычитается): сначала считается, сколько влезет, потом столько же снимается с сундука.
+    private int take(BoryaEntity who, Container from, List<ItemStack> allowed) {
         Container bag = who.bag();
         int slots = BoryaSkills.bagSlots();
         int took = 0;
@@ -310,7 +345,13 @@ public final class DungeonLoot implements Task {
                 continue;
             }
 
-            int room = room(bag, slots, stack);
+            ItemStack allowance = matching(allowed, stack);
+            if (allowance == null) {
+                continue;
+            }
+
+            ItemStack wanted = stack.copyWithCount(Math.min(stack.getCount(), allowance.getCount()));
+            int room = room(bag, slots, wanted);
             if (room <= 0) {
                 continue;
             }
@@ -320,6 +361,7 @@ public final class DungeonLoot implements Task {
                 this.remember(stack.copyWithCount(went));
                 stack.shrink(went);
                 from.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                allowance.shrink(went);
                 took += went;
             }
         }
@@ -330,6 +372,42 @@ public final class DungeonLoot implements Task {
         }
 
         return took;
+    }
+
+    // Первая непустая запись allowed с тем же предметом, что stack, или null.
+    private static ItemStack matching(List<ItemStack> allowed, ItemStack stack) {
+        for (ItemStack allowance : allowed) {
+            if (!allowance.isEmpty() && ItemStack.isSameItemSameTags(allowance, stack)) {
+                return allowance;
+            }
+        }
+
+        return null;
+    }
+
+    // Лежит ли в сундуке хоть что-то из allowed.
+    private static boolean stillThere(Container box, List<ItemStack> allowed) {
+        for (int slot = 0; slot < box.getContainerSize(); slot++) {
+            ItemStack stack = box.getItem(slot);
+            if (!stack.isEmpty() && matching(allowed, stack) != null) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Копия того, что лежит в сундуке.
+    private static List<ItemStack> contents(Container box) {
+        List<ItemStack> all = new ArrayList<>();
+        for (int slot = 0; slot < box.getContainerSize(); slot++) {
+            ItemStack stack = box.getItem(slot);
+            if (!stack.isEmpty()) {
+                all.add(stack.copy());
+            }
+        }
+
+        return all;
     }
 
     private static int room(Container bag, int slots, ItemStack stack) {
@@ -490,8 +568,9 @@ public final class DungeonLoot implements Task {
         return best;
     }
 
-    /** Ближайший к center ничей сундук в загруженных чанках, или null. */
+    /** Ближайший к center ничей или начатый им самим сундук в загруженных чанках, или null. */
     static BlockPos nearest(ServerLevel world3, BoryaEntity who, BlockPos center) {
+        DungeonLoot task = who.tasks().dungeonLoot();
         BlockPos best = null;
         double nearest = (double)AROUND * AROUND;
         for (int cx = center.getX() - AROUND >> 4; cx <= center.getX() + AROUND >> 4; cx++) {
@@ -505,7 +584,7 @@ public final class DungeonLoot implements Task {
                     BlockPos p = box.getBlockPos();
                     double distance = p.distSqr(center);
                     if (Math.abs(p.getY() - center.getY()) <= HIGHER_LOWER && distance <= nearest && vanilla(box)
-                        && who.mine().mayThereTo(who, p) && free(world3, who, p)) {
+                        && who.mine().mayThereTo(who, p) && (free(world3, who, p) || task.unfinished(world3, who, p))) {
                         best = p.immutable();
                         nearest = distance;
                     }
@@ -522,15 +601,32 @@ public final class DungeonLoot implements Task {
     }
 
     static boolean free(ServerLevel world3, BoryaEntity who, BlockPos p) {
-        if (!world3.isLoaded(p) || !(world3.getBlockEntity(p) instanceof RandomizableContainerBlockEntity box) || !vanilla(box)
-            || Box.trapped(world3, p) || Placed.of(world3).exists(p) || homeZone(who, p)) {
+        RandomizableContainerBlockEntity box = nobodys(world3, who, p);
+        if (box == null) {
             return false;
         }
 
         // Сохранение сундука лут не разворачивает (в отличие от getItem/isEmpty), а LootTable у него - пока его никто
-        // не открыл. Открытый не берём вовсе: в него игрок мог положить своё. Замок (Lock) - чей-то.
-        CompoundTag saved = box.saveWithoutMetadata();
-        return saved.getString("Lock").isEmpty() && saved.contains(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, Tag.TAG_STRING);
+        // не открыл. Открытый не берём (кроме начатого им самим, unfinished): в него игрок мог положить своё.
+        return box.saveWithoutMetadata().contains(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, Tag.TAG_STRING);
+    }
+
+    // Сундук, который он сам развернул и не вынес целиком (leftovers), и в нём ещё лежит что-то из того остатка.
+    boolean unfinished(ServerLevel world3, BoryaEntity who, BlockPos p) {
+        List<ItemStack> left = this.leftovers.get(GlobalPos.of(world3.dimension(), p));
+        RandomizableContainerBlockEntity box = left == null ? null : nobodys(world3, who, p);
+        return box != null && !box.saveWithoutMetadata().contains(RandomizableContainerBlockEntity.LOOT_TABLE_TAG, Tag.TAG_STRING)
+            && stillThere(box, left);
+    }
+
+    // Ванильный сундук или бочка не в доме, не поставленный игроком, не ловушка и без замка (Lock - чей-то), или null.
+    private static RandomizableContainerBlockEntity nobodys(ServerLevel world3, BoryaEntity who, BlockPos p) {
+        if (!world3.isLoaded(p) || !(world3.getBlockEntity(p) instanceof RandomizableContainerBlockEntity box) || !vanilla(box)
+            || Box.trapped(world3, p) || Placed.of(world3).exists(p) || homeZone(who, p)) {
+            return null;
+        }
+
+        return box.saveWithoutMetadata().getString("Lock").isEmpty() ? box : null;
     }
 
     private static boolean homeZone(BoryaEntity who, BlockPos p) {
@@ -550,14 +646,14 @@ public final class DungeonLoot implements Task {
         return false;
     }
 
-    // Двойной сундук: вторая половина - отдельный сундук, берётся, только если и она ничья.
-    private static List<BlockPos> halves(ServerLevel world3, BoryaEntity who, BlockPos p) {
+    // Двойной сундук: вторая половина - отдельный сундук, берётся, только если и она ничья или начата им самим.
+    private List<BlockPos> halves(ServerLevel world3, BoryaEntity who, BlockPos p) {
         List<BlockPos> halves = new ArrayList<>(List.of(p));
         BlockState state = world3.getBlockState(p);
         if (state.getBlock() instanceof ChestBlock && state.getValue(BlockStateProperties.CHEST_TYPE) != ChestType.SINGLE) {
             Direction other = ChestBlock.getConnectedDirection(state);
             BlockPos half = p.relative(other);
-            if (free(world3, who, half)) {
+            if (free(world3, who, half) || this.unfinished(world3, who, half)) {
                 halves.add(half);
             }
         }
