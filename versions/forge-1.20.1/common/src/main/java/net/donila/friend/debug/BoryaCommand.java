@@ -50,7 +50,14 @@ public final class BoryaCommand {
 
     public static void register() {
         Platform.get().events().registerCommands(
-                (dispatcher, registry, environment) -> dispatcher.register(
+                (dispatcher, registry, environment) -> {
+                    // Our build only: keep the old Russian name of /borya wakeup that players already know.
+                    dispatcher.register(
+                        Commands.literal("боря")
+                            .requires(who2 -> FOR_KIDS || who2.hasPermission(2))
+                            .then(Commands.literal("очнись").executes(c -> wakeUp(c.getSource())))
+                    );
+                    dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
                                 .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
                             .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
@@ -68,7 +75,8 @@ public final class BoryaCommand {
                                         .then(place2(Commands.argument("blocks", IntegerArgumentType.integer(1, 64)), true))
                                 )
                         )
-                )
+                    );
+                }
             );
     }
 
