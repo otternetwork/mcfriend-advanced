@@ -30,7 +30,6 @@ import net.donila.friend.home.PlacedMarks;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.MineWindow;
 import net.donila.friend.skills.SkillSync;
-import net.donila.friend.skills.SkillSnapshot;
 import net.donila.friend.task.CraftingTableShow;
 import net.donila.friend.talk.Language;
 import net.donila.friend.wheel.WheelAsk;
@@ -77,6 +76,7 @@ public class McFriendClient {
         openMark = Platform.get().client().registerKeyBinding(new KeyMapping("key.mcfriend.mark", Type.KEYSYM, 66, "category.mcfriend"));
         BoryaWindowClient.register();
         net.donila.friend.skills.HomeSkillNetwork.registerClient();
+        SkillSync.registerClient();
         Platform.get().network().onClient(MineWindow.TYPE, (payload, context) -> context.client().execute(() -> SkillsScreen.mineAtOnceNow = true));
         Platform.get().network().onClient(WheelShow.TYPE, (payload, context) -> context.client().execute(() -> {
             if (context.client().screen == null) {
@@ -120,13 +120,7 @@ public class McFriendClient {
                 client.player.setSprinting(payload.sprint());
             }
         });
-        Platform.get().network().onClient(SkillSnapshot.TYPE, (payload, context) -> context.client().execute(() -> {
-            if (context.client().getConnection() != null) {
-                SkillSync.accepted2(payload.data(), context.client().getConnection().registryAccess());
-            }
-        }));
         Platform.get().client().playDisconnect((handler, client) -> {
-            SkillSync.forgets();
             PathDebugRenderer.forget();
             RouteDebugRenderer.forget();
             BoxRenderer.forget();
@@ -142,11 +136,6 @@ public class McFriendClient {
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
-        Platform.get().client().tickEnd(client -> {
-            if (client.getConnection() != null && SkillSync.shouldSend()) {
-                SkillSync.sendSnapshot(client.getConnection().registryAccess());
-            }
-        });
         Platform.get().client().hud((canvas, share2) -> {
             BubbleHud.draw(canvas);
             PointerHud.render(canvas, share2.getGameTimeDeltaPartialTick(false));
@@ -164,8 +153,8 @@ public class McFriendClient {
                         }
                     }
 
-                    if (client.screen == null && client.player != null) {
-                        MineProgress.inGame();
+                    if (client.screen == null && client.player != null && MineProgress.inGame()) {
+                        SkillSync.notice(SkillSync.MINE_BACK_IN_GAME);
                     }
 
                     if (SkillsScreen.mineAtOnceNow && client.player != null) {

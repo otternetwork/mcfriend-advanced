@@ -203,19 +203,27 @@ public final class MineProgress {
         }
     }
 
-    public static void inGame() {
+    /** @return true, если это первое возвращение в игру после окна шахты. */
+    public static boolean inGame() {
         WorldSkills n2 = WorldSkills.get();
         if (n2 != null && n2.firstDigWait && n2.windowMineOpensMs > 0L && !n2.returnWiggle) {
             n2.returnWiggle = true;
+            return true;
         }
+
+        return false;
     }
 
-    public static synchronized void showPickaxe() {
+    /** @return true, если флаг поменялся. */
+    public static synchronized boolean showPickaxe() {
         WorldSkills n2 = WorldSkills.get();
         if (!n2.pickaxeMineShow) {
             n2.pickaxeMineShow = true;
             n2.changed();
+            return true;
         }
+
+        return false;
     }
 
     public static long inPlaceInMine() {

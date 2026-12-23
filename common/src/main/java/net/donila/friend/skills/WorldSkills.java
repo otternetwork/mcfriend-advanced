@@ -107,9 +107,6 @@ public final class WorldSkills extends SavedData {
 
     void changed() {
         this.setDirty();
-        if (remoteClient() && this == now2) {
-            SkillSync.clientChanged();
-        }
     }
 
     static WorldSkills load(CompoundTag TAG, Provider registries) {

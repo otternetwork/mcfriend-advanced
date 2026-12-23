@@ -39,6 +39,7 @@ import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.HomeSkillNetwork;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.skills.SkillSync;
 import net.donila.friend.skills.SkillTiers;
 import net.minecraft.Util;
 import net.minecraft.client.KeyMapping;
@@ -1221,12 +1222,15 @@ public class SkillsScreen extends Screen {
         SkillHover h = this.aim.get("fight");
         if (h != null) {
             if (!OpenSkills.fight()) {
-                FightProgress.lockBroke(false);
+                if (FightProgress.lockBroke(false)) {
+                    SkillSync.notice(SkillSync.FIGHT_LOCK_CLOSED);
+                }
                 h.lock = SkillHover.Lock.LOCKED;
                 h.broke = Long.MIN_VALUE;
             } else {
                 if (h.broke != Long.MIN_VALUE && !FightProgress.lockBroke()) {
                     FightProgress.lockBroke(true);
+                    SkillSync.notice(SkillSync.FIGHT_LOCK_BROKE);
                 }
 
                 if (FightProgress.lockBroke()) {
