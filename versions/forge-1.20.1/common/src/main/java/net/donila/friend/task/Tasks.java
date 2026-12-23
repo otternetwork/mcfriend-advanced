@@ -88,6 +88,7 @@ public final class Tasks {
                 new Tell(),
                 new Hide(),
                 new Wood(),
+                new MineOrderTask(),
                 new HimselfIntoMine(),
                 new Afar(),
                 new Dismantle(),

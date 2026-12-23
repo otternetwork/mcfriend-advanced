@@ -144,6 +144,19 @@ public final class Inventory {
         }
     }
 
+    // Заказ добычи: дроп следующего блока некуда положить. Лишнее - в сундук дома, если до него дойти; ради заказа
+    // ничего не выкидываем. false - сундука с местом нет.
+    boolean roomForOrder(BoryaEntity who, ServerLevel world3, long now2) {
+        BlockPos chest = this.chest(who, world3, 64.0);
+        if (chest == null) {
+            return false;
+        }
+
+        this.request = new Inventory.Request(null, now2, 64.0, false);
+        McFriend.LOGGER.info("Боря: заказ добычи — мешок забит, схожу разгрузиться в сундук {}", chest.toShortString());
+        return true;
+    }
+
     // Голодный Боря у сундука с едой, а мешок забит: еду некуда взять. Место делаем как для невлезающей вещи:
     // лишнее в сундук дома, если до него дойти, иначе выкинуть самое дешёвое. false - места не сделать.
     boolean roomForFood(BoryaEntity who, ServerLevel world3, long now2) {
