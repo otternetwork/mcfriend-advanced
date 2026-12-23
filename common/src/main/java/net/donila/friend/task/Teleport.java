@@ -47,6 +47,10 @@ public final class Teleport {
     private static final Map<UUID, String> REFUSAL = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> REFUSAL_IN = new ConcurrentHashMap<>();
     static final long REFUSAL_TIME_N_IN = 200L;
+    // Почему обычный перенос к тебе не вышел. Проверка идёт раз в секунду, и раньше одна и та же причина
+    // («занят делом», «живёт у дома без тебя») писалась в лог каждые 10 с, пока длится. Теперь - один раз на
+    // новую причину; забываю её, когда перенос больше не нужен или удался.
+    private static final Map<UUID, String> FAR_REFUSAL = new ConcurrentHashMap<>();
     private static final Map<UUID, ArrayDeque<Teleport.WasThere>> YOU_WAS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> ON_PREP_RUN_IN = new ConcurrentHashMap<>();
     static final double BEHIND_BACK_N_NOT_NEAREST = 1.5;
@@ -93,13 +97,13 @@ public final class Teleport {
                     && onPrepRunMay(who, world3, you, task2 instanceof Follow);
                 if (you != null && (!(who.distanceTo(you) <= 60.0) || notWillReach || onPrepRun)) {
                     if (task2 != null && !(task2 instanceof NothingToDo) && !(task2 instanceof Follow)) {
-                        refusal(who, world3, "занят делом «" + task2.name() + "»");
+                        farRefusal(who, "занят делом «" + task2.name() + "»");
                     } else if (who.byHome()) {
-                        refusal(who, world3, "живёт у дома без тебя");
+                        farRefusal(who, "живёт у дома без тебя");
                     } else if (who.ownMine().inTrip()) {
-                        refusal(who, world3, "в походе в свою шахту");
+                        farRefusal(who, "в походе в свою шахту");
                     } else if (who.mine().cannotBehindByYou()) {
-                        refusal(who, world3, "ты в шахте, ему туда нельзя — ждёт, пока выйдешь");
+                        farRefusal(who, "ты в шахте, ему туда нельзя — ждёт, пока выйдешь");
                     } else if (who.onFootAfterDeaths()) {
                         if (notWillReach && !who.existsPickaxe() && Where.underGround(world3, who.blockPosition())) {
                             int x = who.getBlockX();
@@ -110,21 +114,21 @@ public final class Teleport {
                                 who.tasks().interrupted(who, "наверх после твоей смерти");
                                 McFriend.LOGGER.info("Боря: после твоей смерти под землёй дороги нет, кирки нет — наверх над собой, дальше пешком");
                             } else {
-                                refusal(who, world3, "после смерти под землёй без кирки — наверху над ним места не нашлось");
+                                farRefusal(who, "после смерти под землёй без кирки — наверху над ним места не нашлось");
                             }
                         } else {
-                            refusal(who, world3, "после твоей смерти — пешком, пока не ближе 60");
+                            farRefusal(who, "после твоей смерти — пешком, пока не ближе 60");
                         }
                     } else if (who.weather().inSheltered()) {
-                        refusal(who, world3, "в укрытии от дождя");
+                        farRefusal(who, "в укрытии от дождя");
                     } else if (!who.wasNearby() && !who.mine().mayJump(who)) {
-                        refusal(who, world3, "рядом с тобой не был — сперва дойдёт сам");
+                        farRefusal(who, "рядом с тобой не был — сперва дойдёт сам");
                     } else if (saw(you, who.position(), who.getBbHeight())) {
-                        refusal(who, world3, "ты смотришь в его сторону");
+                        farRefusal(who, "ты смотришь в его сторону");
                     } else {
                         boolean youUnderGround = Cramped.underGround(world3, you.blockPosition());
                         if (youUnderGround && !OpenSkills.mine()) {
-                            refusal(who, world3, "ты под землёй, а навыка «Шахта» нет");
+                            farRefusal(who, "ты под землёй, а навыка «Шахта» нет");
                         } else {
                             BlockPos whereTo = notWillReach ? towardYouDat(world3, who, you) : whereTo(world3, who, you);
                             if (whereTo == null && !notWillReach && youUnderGround) {
@@ -132,7 +136,7 @@ public final class Teleport {
                             }
 
                             if (whereTo == null) {
-                                refusal(who, world3, "места рядом с тобой, где ты не видишь, не нашлось");
+                                farRefusal(who, "места рядом с тобой, где ты не видишь, не нашлось");
                             } else {
                                 double was = who.distanceTo(you);
                                 who.tasks().interrupted(who, "телепорт к тебе");
@@ -143,6 +147,8 @@ public final class Teleport {
                                 if (onPrepRun) {
                                     ON_PREP_RUN_IN.put(who.getUUID(), world3.getGameTime());
                                 }
+
+                                FAR_REFUSAL.remove(who.getUUID());
 
                                 McFriend.LOGGER
                                     .info(
@@ -157,6 +163,8 @@ public final class Teleport {
                             }
                         }
                     }
+                } else {
+                    FAR_REFUSAL.remove(who.getUUID());
                 }
             }
         }
@@ -338,6 +346,14 @@ public final class Teleport {
         return run2Self && wasThere != null && world3.getGameTime() - wasThere < 60L
             ? false
             : !Where.underGround(world3, you.blockPosition()) && !Where.underGround(world3, who.blockPosition());
+    }
+
+    private static void farRefusal(BoryaEntity who, String whySo) {
+        String was = FAR_REFUSAL.get(who.getUUID());
+        if (!whySo.equals(was)) {
+            FAR_REFUSAL.put(who.getUUID(), whySo);
+            McFriend.LOGGER.info("Боря: перенос к тебе не вышел — {}", whySo);
+        }
     }
 
     static void refusal(BoryaEntity who, ServerLevel world3, String whySo) {
