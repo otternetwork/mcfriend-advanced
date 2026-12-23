@@ -105,6 +105,14 @@ public final class OreIntoChest implements Task {
         exists.replaceAll((what, n) -> n - who.underGround().your(what));
         exists.values().removeIf(n -> n <= 0);
         IronThings.leftBehindOneself(who, exists);
+        // Находки из шахты (MiningFinds) несёт в сундук вместе с рудой, но только те, что сам выкопал.
+        for (Item find : MiningFinds.ITEMS) {
+            int mined = who.pickaxe().own2(who, find);
+            if (mined > 0) {
+                exists.put(find, mined);
+            }
+        }
+
         return exists;
     }
 
