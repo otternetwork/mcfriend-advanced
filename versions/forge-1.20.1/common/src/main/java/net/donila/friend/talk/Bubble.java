@@ -552,7 +552,9 @@ public final class Bubble {
     }
 
     private void placed2(String text, Map<String, String> textTranslations) {
-        this.who.getEntityData().set(this.KEY, stackUp(text, textTranslations, this.mood, this.number));
+        CompoundTag bundle = stackUp(text, textTranslations, this.mood, this.number);
+        if (this.whose == BoryaChat.class) bundle.putBoolean("chatReply", true);
+        this.who.getEntityData().set(this.KEY, bundle);
     }
 
     static int hang(String piece3) {
@@ -658,6 +660,10 @@ public final class Bubble {
     /** Русский текст сейчас: по нему решает игровая логика на сервере, язык игрока тут не причём. */
     public String text() {
         return this.text;
+    }
+
+    public boolean chatReplyForClient() {
+        return this.who.getEntityData().get(this.KEY).getBoolean("chatReply");
     }
 
     /**

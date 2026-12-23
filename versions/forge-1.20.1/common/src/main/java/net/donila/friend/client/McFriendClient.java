@@ -14,6 +14,7 @@ import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.PathReport;
 import net.donila.friend.debug.RouteReport;
@@ -90,6 +91,7 @@ public class McFriendClient {
         Platform.get().network().onClient(RouteReport.class, (payload, context) -> RouteDebugRenderer.accept(payload));
         Platform.get().network().onClient(ChiselMode.class, (payload, context) -> context.client().execute(() -> ChiselRenderer.showing(payload.on())));
         Platform.get().network().onClient(CarrySpeech.class, (payload, context) -> context.client().execute(() -> BubbleHud.showCarrySpeech(payload)));
+        Platform.get().network().onClient(ChatReply.class, (payload, context) -> context.client().execute(() -> BubbleHud.showChatReply(payload)));
         Platform.get().network().onClient(
             TraceMode.class, (payload, context) -> context.client().execute(() -> Tracer.set(context.client(), payload.on()))
         );

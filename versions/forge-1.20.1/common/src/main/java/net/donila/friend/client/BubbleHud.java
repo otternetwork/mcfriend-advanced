@@ -8,6 +8,7 @@ import net.donila.friend.client.mixin.GuiTexts;
 import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.talk.Bubble;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.talk.Sounds;
 import java.lang.ref.WeakReference;
 import net.donila.friend.talk.Speaks;
@@ -55,6 +56,13 @@ public final class BubbleHud {
         Sounds.meow(player, speech.mood());
     }
 
+    public static void showChatReply(ChatReply reply) {
+        Minecraft game = Minecraft.getInstance();
+        if (game.player != null && (where == Where.CHAT || where == Where.AND_THERE_AND_THERE)) {
+            game.gui.getChat().addMessage(Component.literal(reply.speaker() + ": " + reply.text()));
+        }
+    }
+
     private static String visibleText(Player player, boolean inViewfinder) {
         if (listener.get() == player && player.tickCount < carryUntil) return carryText;
         Entity speaker = found(player, inViewfinder);
@@ -74,7 +82,7 @@ public final class BubbleHud {
     }
 
     public static boolean aboveHead() {
-        return where != BubbleHud.Where.ABOVE_INVENTORY
+        return where != BubbleHud.Where.ABOVE_INVENTORY && where != BubbleHud.Where.CHAT
                 && (Minecraft.getInstance().options.hideGui || !ExposurePose.isLookingThrough());
     }
 
@@ -156,7 +164,7 @@ public final class BubbleHud {
             if (nearby instanceof Speaks say && nearby instanceof LivingEntity) {
                 Bubble cloud = say.bubble();
                 String text = cloud.textForClient();
-                if (text != null && !text.isEmpty()
+                if (text != null && !text.isEmpty() && (where != Where.CHAT || !cloud.chatReplyForClient())
                         && (inViewfinder || where != BubbleHud.Where.ABOVE_HEAD || !look3(player, nearby))) {
                     double far = player.distanceToSqr(nearby);
                     if (far < nearest) {
@@ -187,6 +195,7 @@ public final class BubbleHud {
     public enum Where {
         ABOVE_HEAD,
         ABOVE_INVENTORY,
-        AND_THERE_AND_THERE;
+        AND_THERE_AND_THERE,
+        CHAT;
     }
 }
