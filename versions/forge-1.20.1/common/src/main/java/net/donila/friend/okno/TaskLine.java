@@ -109,6 +109,7 @@ public final class TaskLine {
         Map.entry("учится копать", withoutIcon("Учится копать")),
         Map.entry("рвёт ягоды", withoutIcon("Рвёт ягоды")),
         Map.entry("помогает на грядках", thing2("Помогает на грядках", Items.IRON_HOE)),
+        Map.entry("ловит рыбу", thing2("Ловит рыбу", Items.FISHING_ROD)),
         Map.entry("помогает разводить зверей", thing2("Помогает разводить зверей", Items.WHEAT))
     );
     private static final TaskLine.Manner COMMAND_ORDER = thing2("Выполняет приказ", Items.MAP);
