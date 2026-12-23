@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import net.donila.friend.box.Storage;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.minecraft.core.BlockPos;
@@ -7,10 +8,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
-import net.minecraft.world.level.block.entity.BarrelBlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 public final class Butchercraft implements FriendModule {
     private static final String ID = "butchercraft";
@@ -65,12 +65,13 @@ public final class Butchercraft implements FriendModule {
         return key.getNamespace().equals(ID) ? key.getPath() : "";
     }
 
+    // Мясной склад - любое хранилище Бори (сундук, бочка, железный сундук) с этим именем, но не двойной сундук.
+    // TYPE есть не у каждого блока с сундуком внутри: без hasProperty getValue бросит исключение.
     static boolean meatStock(Level level, BlockPos pos) {
         if (!option("meatStock")) return false;
-        if (!(level.getBlockEntity(pos) instanceof BaseContainerBlockEntity container)
-            || !(container instanceof ChestBlockEntity || container instanceof BarrelBlockEntity)) return false;
-        if (container instanceof ChestBlockEntity
-            && level.getBlockState(pos).getValue(ChestBlock.TYPE) != ChestType.SINGLE) return false;
+        if (!Storage.is(level, pos) || !(level.getBlockEntity(pos) instanceof BaseContainerBlockEntity container)) return false;
+        BlockState state = level.getBlockState(pos);
+        if (state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) return false;
         return container.hasCustomName() && MEAT_STOCK.equals(container.getName().getString());
     }
 }
