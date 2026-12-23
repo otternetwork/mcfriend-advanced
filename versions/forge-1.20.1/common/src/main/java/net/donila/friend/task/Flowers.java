@@ -11,6 +11,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -48,6 +49,11 @@ public final class Flowers {
 
     public void special3(String name, int howMany) {
         this.special.put(Lines.flower(name), howMany);
+    }
+
+    /** Пауза между фразами про подаренные цветы. «Щедрый» - вдвое короче. */
+    static long pause() {
+        return BoryaSkills.generous() ? PAUSE / 2L : PAUSE;
     }
 
     public void withoutPause() {
@@ -124,11 +130,11 @@ public final class Flowers {
             if (trouble(who)) {
                 who.met().met(kind);
                 McFriend.LOGGER.info("Боря: цветок {} молча, беда: {}", name(kind), task2 == null ? "-" : task2.name());
-            } else if (task2 instanceof Follow && !free(who) && now2 - this.phraseIn >= 1200L && !this.ended(kind)) {
+            } else if (task2 instanceof Follow && !free(who) && now2 - this.phraseIn >= pause() && !this.ended(kind)) {
                 who.eyes().antic(faceSkin(kind), 1.5F);
                 this.wait.add(new Flowers.Gift(take.what().copyWithCount(1), kind, now2 - take.age(), now2, take.from(), now2 + 200L));
                 McFriend.LOGGER.info("Боря: цветок {} на ходу: улыбка, встанете за 10 с — фраза", name(kind));
-            } else if (now2 - this.phraseIn < 1200L || this.ended(kind) || !free(who) && !(task2 instanceof Grumble) && !(task2 instanceof GivesWay)) {
+            } else if (now2 - this.phraseIn < pause() || this.ended(kind) || !free(who) && !(task2 instanceof Grumble) && !(task2 instanceof GivesWay)) {
                 who.met().met(kind);
                 who.eyes().antic(faceSkin(kind), 1.5F);
                 McFriend.LOGGER.info("Боря: цветок {} молча, лицом: {}", name(kind), task2 == null ? "-" : task2.name());

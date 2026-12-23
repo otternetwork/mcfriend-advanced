@@ -37,6 +37,7 @@ import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Placed;
 import net.donila.friend.item.FormerOwnerPickaxe;
+import net.donila.friend.meter.Growth;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.meter.Meters;
 import net.donila.friend.meter.Tiredness;
@@ -233,6 +234,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public static final int NOT_TO_TALK = 60;
     private final Meters meters = Meters.forBorya(Settings.get().satietyPerMinute(), Settings.get().attentionPerMinute(), Settings.get().energyPerMinute());
     private final Tiredness tired = new Tiredness();
+    private final Growth growth = new Growth();
     private final TiredTalk aboutTired = new TiredTalk();
     private boolean faintSaved;
     private List<BlockPos> burrowOpens = List.of();
@@ -1139,6 +1141,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public Tiredness tired() {
         return this.tired;
+    }
+
+    public Growth growth() {
+        return this.growth;
     }
 
     public TiredTalk aboutTired() {
@@ -2335,7 +2341,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         // A machine's fake player hurts like any other trap; only real players can't wound him.
         if (!(source.getEntity() instanceof Player player) || FakePlayers.fake(player)) {
             float was = this.getHealth();
-            super.actuallyHurt(source, amount);
+            super.actuallyHurt(source, ThickFur.damage(source, amount));
             if (this.getHealth() < was) {
                 this.sufferedIn = this.level().getGameTime();
             }
@@ -3138,6 +3144,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         this.tired.tick(this);
+        this.growth.tick(this);
         if (this.ordered && Tiredness.withoutStrength(this)) {
             McFriend.LOGGER.info("Боря: сил нет — приказ бросаю");
             this.stop();
@@ -3970,6 +3977,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.fish.load(nbt);
         this.meters.load(nbt);
         this.tired.load(nbt);
+        this.growth.load(nbt);
+        this.growth.applyHealth(this);
         this.faintSaved = nbt.getBoolean("Обморок");
         this.entityData.set(FALLEN_STATE, nbt.getBoolean("Погиб"));
         int conduct = nbt.getInt("Проводы");
@@ -4067,6 +4076,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.fish.save(nbt);
         this.meters.save(nbt);
         this.tired.save(nbt);
+        this.growth.save(nbt);
         nbt.putBoolean("Обморок", this.inFaint() || this.faintSaved);
         nbt.putBoolean("Погиб", this.perished());
         if (this.foundFood != null) {
