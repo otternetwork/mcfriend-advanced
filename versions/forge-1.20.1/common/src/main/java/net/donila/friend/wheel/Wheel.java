@@ -29,6 +29,7 @@ import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.BoryaTeleport;
 import net.donila.friend.task.Foe;
+import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
 import net.donila.friend.task.LeadHome;
@@ -266,6 +267,8 @@ public final class Wheel {
                 )
             );
         }
+
+        Jewellery.wheel(player, borya, answer, wait);
 
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
@@ -831,6 +834,7 @@ public final class Wheel {
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.choice())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
+            if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {

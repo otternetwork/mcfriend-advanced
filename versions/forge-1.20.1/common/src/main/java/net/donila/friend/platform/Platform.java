@@ -1,10 +1,12 @@
 package net.donila.friend.platform;
 
 import java.nio.file.Path;
+import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,6 +82,26 @@ public interface Platform {
      */
     default boolean canPerformAction(ItemStack stack, String action) {
         return false;
+    }
+
+    /**
+     * Curios slots of this entity in Curios' own order, with what lies in them. Empty without the
+     * Curios mod or when the entity has no slots.
+     */
+    default List<CurioSlot> curios(LivingEntity who) {
+        return List.of();
+    }
+
+    /**
+     * True when Curios lets this item into that slot: slot tags and validators, the item's own
+     * {@code canEquip} and {@code CurioEquipEvent} - the same check as a player's Curios screen.
+     */
+    default boolean curioFits(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        return false;
+    }
+
+    /** Puts the item into that slot; an empty stack takes off what lies there. */
+    default void setCurio(LivingEntity who, CurioSlot slot, ItemStack stack) {
     }
 
     static Platform get() {
