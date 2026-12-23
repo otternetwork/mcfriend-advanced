@@ -31,6 +31,7 @@ public final class McFriendForge {
 
         ForgeRegistry.init(modBus);
         ForgeEvents.init();
+        ForgeItemSlots.install();
 
         boolean client = FMLEnvironment.dist == Dist.CLIENT;
         if (client) {

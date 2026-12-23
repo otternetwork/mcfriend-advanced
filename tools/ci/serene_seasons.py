@@ -238,6 +238,8 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
         if probe:
             server.send("mcfriend_inventory_test gift")
             server.await_log("CI_INVENTORY_GIFT_KEEPS_STACKS", 15)
+            server.send("mcfriend_item_handler_test")
+            server.await_log("CI_ITEM_HANDLER_OK", 15)
             server.send("mcfriend_inventory_test prepare")
             server.await_log("CI_INVENTORY_PREPARED", 15)
 

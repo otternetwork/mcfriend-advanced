@@ -2,7 +2,9 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -183,13 +185,18 @@ public final class Excess {
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 if (!candidate.test(p)) continue;
-                if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p) || Box.trapped(world3, p)) continue;
+                // Ловушки отсекает сам Storage (storage() ниже); Box.trapped здесь отсёк бы и ящики Storage Drawers:
+                // с улучшением «редстоун» они всегда источник сигнала.
+                if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p)) continue;
                 boolean meatStock = Butchercraft.meatStock(world3, p);
                 if (storage(who, world3, p, meatStock)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
                         Container boxN = Box.at(world3, p);
-                        if (boxN != null && placeExists(boxN, excess, meatStock)) {
+                        SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
+                        if (boxN != null
+                            ? placeExists(boxN, excess, meatStock)
+                            : store != null && placeExists(store, excess)) {
                             best2 = p.immutable();
                             nearest = d;
                         }
@@ -237,6 +244,17 @@ public final class Excess {
         return false;
     }
 
+    // Хранилище мода - не мясной склад (тот - сундук с именем), и кладётся только то, что SlotStore примет.
+    static boolean placeExists(SlotStore store, List<ItemStack> what) {
+        for (ItemStack s : what) {
+            if (accepts(s, false) && store.room(s) > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static boolean accepts(ItemStack stack, boolean meatStock) {
         return !Butchercraft.option("meatStock") || meatStock == Butchercraft.meat(stack);
     }
@@ -250,6 +268,18 @@ public final class Excess {
     }
 
     static int placed2(BoryaEntity who, Container boxN, boolean meatStock) {
+        int placed = placed2(who, meatStock, parts2 -> inBoxN(boxN, parts2));
+        boxN.setChanged();
+        return placed;
+    }
+
+    // В хранилище мода: каждая часть - через SlotStore.put, что не легло, остаётся в мешке.
+    static int placed2(BoryaEntity who, SlotStore store) {
+        return placed2(who, false, store::put);
+    }
+
+    // Лишнее из мешка в хранилище: into кладёт часть и возвращает то, что не легло.
+    private static int placed2(BoryaEntity who, boolean meatStock, UnaryOperator<ItemStack> into) {
         Container sack = who.bag();
         int[] own = own(who);
         int placed = 0;
@@ -261,7 +291,7 @@ public final class Excess {
             int excess = s.getCount() - (overflow ? 0 : own[i]);
             if (excess > 0 && !who.tasks().reservesCarcass(s) && accepts(s, meatStock)) {
                 ItemStack parts2 = s.copyWithCount(excess);
-                int lay = excess - inBoxN(boxN, parts2).getCount();
+                int lay = excess - into.apply(parts2).getCount();
                 if (lay > 0) {
                     s.shrink(lay);
                     placed += lay;
@@ -273,7 +303,6 @@ public final class Excess {
         }
 
         sack.setChanged();
-        boxN.setChanged();
         return placed;
     }
 
@@ -300,15 +329,16 @@ public final class Excess {
         return s;
     }
 
-    // Куда можно разгрузиться: хранилище (Storage: сундук, железный сундук...), мясной склад Butchercraft или бочка,
-    // но бочка - только когда мешок не переполнен. chest() выбирает, а whole() проверяет выбранное по этому одному
-    // правилу: раньше whole() бочку не пускал, «идёт разгрузиться» кончалось сразу и бралось снова, а Боря с полным
-    // мешком не брал еду.
+    // Куда можно разгрузиться: хранилище (Storage: сундук, железный сундук, ящик мода...), мясной склад Butchercraft
+    // или бочка, но бочка - только когда мешок не переполнен. chest() выбирает, а whole() проверяет выбранное по этому
+    // одному правилу: раньше whole() бочку не пускал, «идёт разгрузиться» кончалось сразу и бралось снова, а Боря с
+    // полным мешком не брал еду.
     static boolean storage(BoryaEntity who, ServerLevel world3, BlockPos p, boolean meatStock) {
         Storage.Kind kind = Storage.kind(world3, p);
         return meatStock
             || kind == Storage.Kind.CHEST
             || kind == Storage.Kind.CONTAINER
+            || kind == Storage.Kind.HANDLER
             || !who.hasBagOverflow() && kind == Storage.Kind.BARREL;
     }
 

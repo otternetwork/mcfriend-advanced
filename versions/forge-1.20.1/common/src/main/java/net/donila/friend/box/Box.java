@@ -190,7 +190,28 @@ public final class Box {
         }
     }
 
-    private static int fit(Container into, ItemStack stack) {
+    // Сколько из stack положит fit, ничего не меняя: те же слоты, те же пределы (SlotStore берёт из хранилища мода
+    // ровно столько, сколько влезет в мешок).
+    public static int room(Container into, ItemStack stack) {
+        int room = 0;
+
+        for (int slot = 0; slot < into.getContainerSize() && room < stack.getCount(); slot++) {
+            ItemStack there = into.getItem(slot);
+            if (!there.isEmpty() && ItemStack.isSameItemSameTags(there, stack)) {
+                room += Math.max(0, Math.min(there.getMaxStackSize(), into.getMaxStackSize()) - there.getCount());
+            }
+        }
+
+        for (int slot = 0; slot < into.getContainerSize() && room < stack.getCount(); slot++) {
+            if (into.getItem(slot).isEmpty() && into.canPlaceItem(slot, stack.copyWithCount(1))) {
+                room += Math.min(stack.getMaxStackSize(), into.getMaxStackSize());
+            }
+        }
+
+        return Math.min(room, stack.getCount());
+    }
+
+    static int fit(Container into, ItemStack stack) {
         int left = stack.getCount();
 
         for (int slot = 0; slot < into.getContainerSize() && left > 0; slot++) {

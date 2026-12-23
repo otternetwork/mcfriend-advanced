@@ -32,11 +32,13 @@ import net.minecraftforge.fml.common.Mod;
 public final class CarryOnTest {
     public CarryOnTest() {
         MinecraftForge.EVENT_BUS.addListener(this::register);
+        ItemHandlerTest.attach();
     }
 
     private void register(RegisterCommandsEvent event) {
         SeasonsTest.register(event);
         InventoryTest.register(event);
+        ItemHandlerTest.register(event);
         ToolGiftTest.register(event);
         ButchercraftTest.register(event);
         Ae2Test.register(event);
