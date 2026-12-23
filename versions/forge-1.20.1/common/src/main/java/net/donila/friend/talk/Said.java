@@ -59,6 +59,16 @@ public final class Said {
                 return 600L;
             }
 
+            // Мирится раз за обиду - пауза не нужна.
+            if (Lines.MADE_UP.equals(kind)) {
+                return 20L;
+            }
+
+            // Приветствие на приседания (SneakGreeting): не чаще раза в 30 с, на всех игроков.
+            if (Lines.SNEAK_HELLO.equals(kind)) {
+                return 600L;
+            }
+
             if (Lines.FOOD.contains(kind)) {
                 return 20L;
             }

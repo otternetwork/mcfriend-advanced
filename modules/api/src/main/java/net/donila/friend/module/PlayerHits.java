@@ -24,6 +24,14 @@ public final class PlayerHits {
         return entry != null && now < entry.refusesUntil;
     }
 
+    /** Halves what is left of this player's refusal; false when there is no refusal for this player now. */
+    public boolean halveRefusal(UUID player, long now) {
+        Entry entry = players.get(player);
+        if (entry == null || entry.refusesUntil <= now) return false;
+        entry.refusesUntil = now + (entry.refusesUntil - now) / 2;
+        return true;
+    }
+
     public Map<UUID, Long> activeRefusals(long now) {
         Map<UUID, Long> active = new HashMap<>();
         players.forEach((player, entry) -> {

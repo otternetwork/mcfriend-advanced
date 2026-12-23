@@ -27,6 +27,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
@@ -198,7 +199,7 @@ public final class Shelter {
             List<BlockPos> place2 = new ArrayList<>();
 
             for (BlockPos m : HomeGuess.place2(world3, zones, who.getBbHeight())) {
-                if (dry(world3, m)) {
+                if (dry(world3, m) && !doorway(world3, m)) {
                     place2.add(m);
                 }
             }
@@ -357,7 +358,7 @@ public final class Shelter {
 
         for (int y = Math.min(top, fromWhere.getY() + 24); y >= lower; y--) {
             where.set(x, y, z);
-            if (world3.getFluidState(where).isEmpty() && Terrain.standable(world3, where, growth) && dry(world3, where)) {
+            if (world3.getFluidState(where).isEmpty() && Terrain.standable(world3, where, growth) && dry(world3, where) && !doorway(world3, where)) {
                 return where.immutable();
             }
         }
@@ -374,7 +375,7 @@ public final class Shelter {
             for (int dz = -2; dz <= 2; dz++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     BlockPos that = cell.offset(dx, dy, dz);
-                    if (!that.equals(cell) && world3.getFluidState(that).isEmpty() && Terrain.standable(world3, that, growth) && dry(world3, that)) {
+                    if (!that.equals(cell) && world3.getFluidState(that).isEmpty() && Terrain.standable(world3, that, growth) && dry(world3, that) && !doorway(world3, that)) {
                         int dry = dryAround(world3, that, growth);
                         double far = Math.sqrt(that.distSqr(cell));
                         if (dry > more || dry == more && far < nearest) {
@@ -411,12 +412,18 @@ public final class Shelter {
             && (underRoof(world3, feet) || world3.isRaining());
     }
 
+    // В клетке двери от дождя не прячется: дверь сама его там запирает (застревал в двойной двери).
+    // По мотивам Velcheor137/borya_ai Shelter.doorway().
+    private static boolean doorway(ServerLevel world3, BlockPos feet) {
+        return world3.getBlockState(feet).getBlock() instanceof DoorBlock;
+    }
+
     static boolean underRoof(ServerLevel world3, BlockPos feet) {
         return world3.getHeightmapPos(Types.MOTION_BLOCKING, feet).getY() > feet.getY() + 1;
     }
 
     private static boolean dryThere(BoryaEntity who) {
-        return who.level() instanceof ServerLevel world3 && dry(world3, who.blockPosition());
+        return who.level() instanceof ServerLevel world3 && dry(world3, who.blockPosition()) && !doorway(world3, who.blockPosition());
     }
 
     private static boolean underLeaf(ServerLevel world3, BlockPos feet) {

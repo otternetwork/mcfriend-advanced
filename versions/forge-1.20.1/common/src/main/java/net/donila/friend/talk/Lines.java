@@ -157,6 +157,10 @@ public final class Lines {
     // A player felled a whole tree at once next to him; a player's spell moved him (talk/Spectator).
     public static final ResourceLocation TREE_FELLED = McFriend.id("tree_felled");
     public static final ResourceLocation SPELL_MOVED = McFriend.id("spell_moved");
+    // The player he sulks at gave him food or a flower: the grudge is halved (BoryaEntity.acceptApology).
+    public static final ResourceLocation MADE_UP = McFriend.id("pout_made_up");
+    // A player crouched three times quickly while looking at him (task/SneakGreeting).
+    public static final ResourceLocation SNEAK_HELLO = McFriend.id("idle_shift_hello");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1228,7 +1232,9 @@ public final class Lines {
         TPA_ARRIVED,
         CALLED_OVER,
         TREE_FELLED,
-        SPELL_MOVED
+        SPELL_MOVED,
+        MADE_UP,
+        SNEAK_HELLO
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;
