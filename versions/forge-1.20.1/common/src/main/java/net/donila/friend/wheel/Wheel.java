@@ -561,7 +561,8 @@ public final class Wheel {
                 McFriend.LOGGER.info("Боря: колесо — иду к сундуку {} за факелами перед шахтой", chest.toShortString());
                 return true;
             }
-            if (player.distanceTo(borya) <= 24.0) {
+            // Немного факелов при нём есть (меньше половины от OwnMine.TORCHES) - идёт с ними, не выпрашивает
+            if (OwnMine.carriedTorchCount(borya) < OwnMine.TORCHES_FEW && player.distanceTo(borya) <= 24.0) {
                 borya.ownMine().requestTorches(borya, player, goals2);
                 return true;
             }

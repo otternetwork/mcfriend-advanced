@@ -3046,8 +3046,10 @@ public final class HimselfIntoMine implements Task {
             return;
         }
         // В Minecraft 1.18+ враждебные мобы спавнятся только при block light == 0.
-        // Ставим факел при block light <= 1 (раз в ~12-13 блоков в тоннеле), освещая и вход от ночного спавна.
-        if (world3.getBrightness(LightLayer.BLOCK, there) > 1 || world3.getBrightness(LightLayer.SKY, there) >= 14) {
+        // Ставим факел только там, где block light уже 0: в прямом тоннеле раз в 14 блоков, на лестнице (факел на стене
+        // на уровне головы, свет падает на 2 за ступень) раз в 7 ступеней. Было <= 1: раз в 13 блоков и 6 ступеней -
+        // чаще, чем ставит игрок. Между факелами свет до 0 не падает, мобы там не появятся.
+        if (world3.getBrightness(LightLayer.BLOCK, there) > 0 || world3.getBrightness(LightLayer.SKY, there) >= 14) {
             return;
         }
         // Не ставим на месте, где моб не может заспавниться (например, низкий потолок < 2 блоков)
@@ -3101,7 +3103,7 @@ public final class HimselfIntoMine implements Task {
         this.torchAt = who.tickCount;
         McFriend.LOGGER
             .info(
-                "Боря: своя шахта — поставил факел в {} {} (свет был <= 1)",
+                "Боря: своя шахта — поставил факел в {} {} (свет был 0)",
                 torchWhere.toShortString(),
                 torch.is(Blocks.WALL_TORCH) ? "на стену" : "на пол"
             );
