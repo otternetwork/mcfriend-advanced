@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -864,13 +865,19 @@ public class NothingToDo implements Task {
     }
 
     private static boolean wasHeard(BoryaEntity who, Ears.Sound z2) {
-        return z2.who2() != who && !(z2.where().distanceTo(who.getEyePosition()) > 12.0)
-            ? z2.thisName(GameEvent.BLOCK_DESTROY)
-                || z2.thisName(GameEvent.BLOCK_PLACE)
-                || z2.thisName(GameEvent.CONTAINER_OPEN)
-                || z2.thisName(GameEvent.BLOCK_OPEN)
-                || z2.thisName(GameEvent.EAT)
-            : false;
+        if (z2.who2() == who || z2.where().distanceTo(who.getEyePosition()) > 12.0) {
+            return false;
+        }
+
+        if (z2.thisName(GameEvent.BLOCK_PLACE) && who.level().getBlockState(BlockPos.containing(z2.where())).is(Blocks.TNT)) {
+            return false;
+        }
+
+        return z2.thisName(GameEvent.BLOCK_DESTROY)
+            || z2.thisName(GameEvent.BLOCK_PLACE)
+            || z2.thisName(GameEvent.CONTAINER_OPEN)
+            || z2.thisName(GameEvent.BLOCK_OPEN)
+            || z2.thisName(GameEvent.EAT);
     }
 
     private void thereToSame(BoryaEntity who, boolean onPrepMe) {

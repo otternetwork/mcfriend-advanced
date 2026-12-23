@@ -4331,6 +4331,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         Diary.category2("сказал про грохот", Diary.Category.DANGER);
         Diary.category2("вздрогнул", Diary.Category.DANGER);
         Diary.category2("игрок поджёг динамит", Diary.Category.YOU_AND_HE);
+        Diary.category2("заметил динамит", Diary.Category.DANGER);
         Diary.category2("без сознания", Diary.Category.DANGER);
     }
 

@@ -111,6 +111,7 @@ public final class Lines {
     public static final ResourceLocation BED = McFriend.id("lightning_bed");
     public static final ResourceLocation FUSE = McFriend.id("fuse");
     public static final ResourceLocation AFTER_FUSE = McFriend.id("fuse_after");
+    public static final ResourceLocation TNT_PLACED = McFriend.id("tnt_placed");
     public static final ResourceLocation BEFORE_WATER = McFriend.id("water_before");
     public static final ResourceLocation SPLASH_IN = McFriend.id("water_in");
     public static final ResourceLocation CLIMBED_OUT = McFriend.id("water_out");
@@ -944,6 +945,7 @@ public final class Lines {
         BED,
         FUSE,
         AFTER_FUSE,
+        TNT_PLACED,
         BEFORE_WATER,
         SPLASH_IN,
         CLIMBED_OUT,
@@ -1568,7 +1570,13 @@ public final class Lines {
     }
 
     public static boolean thunder(ResourceLocation kind) {
-        return BLAST.equals(kind) || LIGHTNING.equals(kind) || HID2.equals(kind) || BED.equals(kind) || FUSE.equals(kind) || AFTER_FUSE.equals(kind);
+        return BLAST.equals(kind)
+            || LIGHTNING.equals(kind)
+            || HID2.equals(kind)
+            || BED.equals(kind)
+            || FUSE.equals(kind)
+            || AFTER_FUSE.equals(kind)
+            || TNT_PLACED.equals(kind);
     }
 
     public static boolean water(ResourceLocation kind) {
