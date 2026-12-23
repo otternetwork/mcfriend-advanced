@@ -9,6 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -26,6 +28,11 @@ public final class ModdedRock {
     /** Руда, с которой Боря собирает выпавшее: forge:ores и модовая руда без этого тега (минералы tomCraft). */
     private static final TagKey<Block> FORGE_ORE_BLOCKS = block("forge", "ores");
     private static final TagKey<Block> MODDED_ORE_BLOCKS = block(MCFRIEND, "modded_ores");
+    private static final TagKey<Item> FORGE_ORES = item("forge", "ores");
+    private static final TagKey<Item> FORGE_RAW_MATERIALS = item("forge", "raw_materials");
+    private static final TagKey<Item> FORGE_GEMS = item("forge", "gems");
+    /** Что выпадает из модовой руды без тегов Forge: осколки и янтарь tomCraft, руны Forbidden & Arcanus. */
+    private static final TagKey<Item> MODDED_ORE_DROPS = item(MCFRIEND, "modded_ore_drops");
     /** Твёрже - уже не порода: глубинносланцевая руда 4.5, обсидиан 50. */
     private static final float HARDEST = 10.0F;
 
@@ -58,11 +65,22 @@ public final class ModdedRock {
         return (s.is(FORGE_ORE_BLOCKS) || s.is(MODDED_ORE_BLOCKS)) && !vanilla(s.getBlock()) && !s.is(NEVER_DIG) && on();
     }
 
+    /** Модовая руда, сырьё или самоцвет - несёт домой в сундук с рудой, как ванильную. */
+    static boolean ore(ItemStack s) {
+        return (s.is(FORGE_ORES) || s.is(FORGE_RAW_MATERIALS) || s.is(FORGE_GEMS) || s.is(MODDED_ORE_DROPS))
+            && !"minecraft".equals(BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace())
+            && on();
+    }
+
     private static boolean vanilla(Block what) {
         return "minecraft".equals(BuiltInRegistries.BLOCK.getKey(what).getNamespace());
     }
 
     private static TagKey<Block> block(String namespace, String path) {
         return TagKey.create(Registries.BLOCK, new ResourceLocation(namespace, path));
+    }
+
+    private static TagKey<Item> item(String namespace, String path) {
+        return TagKey.create(Registries.ITEM, new ResourceLocation(namespace, path));
     }
 }
