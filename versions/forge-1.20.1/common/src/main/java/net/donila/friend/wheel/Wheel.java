@@ -540,42 +540,51 @@ public final class Wheel {
     }
 
     private static boolean inMineBegan(ServerPlayer player, BoryaEntity borya, OwnMine.Goal goals2) {
-        ServerLevel world3 = player.serverLevel();
+        setOff(borya, player.getUUID(), player, goals2);
+        return true;
+    }
+
+    // Кирка, дождь и факелы, потом дорога - одинаково после колеса, после дождя и после новой кирки.
+    // player - с кем говорить, null, если того, кто просил, рядом нет.
+    // По мотивам Velcheor137/borya_ai 1177f1a (Wheel.setOff, код DoNila).
+    public static void setOff(BoryaEntity borya, UUID whose, ServerPlayer player, OwnMine.Goal goals2) {
+        ServerLevel world3 = (ServerLevel)borya.level();
         if (goals2 == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
             if (OwnMine.canCraftIronPickaxe(borya)) {
                 borya.flip("ходить за мной", false);
-                borya.ownMine().waitForPickaxe(player.getUUID(), world3.getGameTime(), goals2);
+                borya.ownMine().waitForPickaxe(whose, world3.getGameTime(), goals2);
                 borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
-                McFriend.LOGGER.info("Боря: колесо — «За алмазами» без железной кирки, но дома/в сумке есть слитки: скрафчу и пойду");
-                return true;
+                McFriend.LOGGER.info("Боря: в шахту — «За алмазами» без железной кирки, но дома/в сумке есть слитки: скрафчу и пойду");
+                return;
             }
             borya.bubble().say2("Для алмазов нужна железная кирка или хотя бы 3 слитка железа дома.");
-            return true;
+            return;
         }
         if (Wood.rain(world3, borya)) {
-            borya.ownMine().afterRain(player.getUUID(), world3.getGameTime(), goals2);
-            borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
-            McFriend.LOGGER.info("Боря: колесо — «Сходи в шахту» в дождь: подожду и пойду сам, когда кончится");
-            return true;
-        } else if (!OwnMine.prepareTorchesFromBag(borya)) {
+            borya.ownMine().afterRain(whose, world3.getGameTime(), goals2);
+            if (player != null) {
+                borya.answer2(Lines.SELF_IN_MINE_AFTER_RAIN, player);
+            }
+            McFriend.LOGGER.info("Боря: в шахту в дождь не иду: подожду и пойду сам, когда кончится");
+            return;
+        }
+        if (!OwnMine.prepareTorchesFromBag(borya)) {
             BlockPos chest = OwnMine.findTorchChest(borya);
             if (chest != null) {
-                borya.ownMine().fetchTorches(player.getUUID(), world3.getGameTime(), chest, goals2);
+                borya.ownMine().fetchTorches(whose, world3.getGameTime(), chest, goals2);
                 borya.bubble().say2("Сейчас возьму факелы из сундука и пойду в шахту!");
-                McFriend.LOGGER.info("Боря: колесо — иду к сундуку {} за факелами перед шахтой", chest.toShortString());
-                return true;
+                McFriend.LOGGER.info("Боря: в шахту — иду к сундуку {} за факелами", chest.toShortString());
+                return;
             }
-            if (player.distanceTo(borya) <= 24.0) {
+            // Немного факелов при нём есть (меньше половины от OwnMine.TORCHES) - идёт с ними, не выпрашивает
+            if (OwnMine.carriedTorchCount(borya) < OwnMine.TORCHES_FEW && player != null && player.distanceTo(borya) <= 24.0) {
                 borya.ownMine().requestTorches(borya, player, goals2);
-                return true;
+                return;
             }
-            inMineIWillGo(borya, player.getUUID(), world3.getGameTime(), goals2);
+        }
+        inMineIWillGo(borya, whose, world3.getGameTime(), goals2);
+        if (player != null) {
             borya.answer2(Lines.SELF_IN_MINE_GO, player);
-            return true;
-        } else {
-            inMineIWillGo(borya, player.getUUID(), world3.getGameTime(), goals2);
-            borya.answer2(Lines.SELF_IN_MINE_GO, player);
-            return true;
         }
     }
 

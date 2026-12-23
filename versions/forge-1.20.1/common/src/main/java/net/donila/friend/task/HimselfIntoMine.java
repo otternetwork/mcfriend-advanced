@@ -2337,8 +2337,10 @@ public final class HimselfIntoMine implements Task {
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, middle.x, middle.y, middle.z, 14, 0.45, 0.45, 0.45, 0.0);
             }
 
+            MiningFinds.Find find = MiningFinds.maybe(who, world3, b);
             world3.destroyBlock(b, true, who);
             who.underBack(b);
+            MiningFinds.picked(who, find);
             if (pickaxe.isDamageableItem()) {
                 pickaxe.hurtAndBreak(1, who, e -> {});
             }
@@ -2923,7 +2925,13 @@ public final class HimselfIntoMine implements Task {
         }
 
         this.carryWith = -1L;
+        // Ждал встречи с рудой (AT_MET) - строку об итоге уже показал
+        boolean told = p.step2 == OwnMine.Step.AT_MET;
         if (you != null) {
+            if (!told) {
+                JobReport.trip(who, world3, p, ore ? you : null, "");
+            }
+
             if (ore) {
                 OreForYou.pressed(who, you);
             }
@@ -2949,11 +2957,12 @@ public final class HimselfIntoMine implements Task {
             sh.ended(false);
             this.ended = true;
         } else if (who.home().home() == null && ore) {
-            if (p.step2 != OwnMine.Step.AT_MET) {
+            if (!told) {
                 McFriend.LOGGER
                     .info(
                         "Боря: своя шахта — поход кончен ({}), ни тебя, ни дома: ношу руду с собой, отдам при встрече", p.throwName.isEmpty() ? "норма" : p.throwName
                     );
+                JobReport.trip(who, world3, p, null, "носит с собой, отдаст при встрече");
             }
 
             p.step2 = OwnMine.Step.AT_MET;
@@ -2974,6 +2983,10 @@ public final class HimselfIntoMine implements Task {
                         (world3.getGameTime() - p.began) / 20L
                     }
                 );
+            if (!told) {
+                JobReport.trip(who, world3, p, null, ore ? "несёт в сундук" : "");
+            }
+
             sh.ended(p.behindMe);
             this.ended = true;
         }
@@ -3044,8 +3057,10 @@ public final class HimselfIntoMine implements Task {
             return;
         }
         // В Minecraft 1.18+ враждебные мобы спавнятся только при block light == 0.
-        // Ставим факел при block light <= 1 (раз в ~12-13 блоков в тоннеле), освещая и вход от ночного спавна.
-        if (world3.getBrightness(LightLayer.BLOCK, there) > 1 || world3.getBrightness(LightLayer.SKY, there) >= 14) {
+        // Ставим факел только там, где block light уже 0: в прямом тоннеле раз в 14 блоков, на лестнице (факел на стене
+        // на уровне головы, свет падает на 2 за ступень) раз в 7 ступеней. Было <= 1: раз в 13 блоков и 6 ступеней -
+        // чаще, чем ставит игрок. Между факелами свет до 0 не падает, мобы там не появятся.
+        if (world3.getBrightness(LightLayer.BLOCK, there) > 0 || world3.getBrightness(LightLayer.SKY, there) >= 14) {
             return;
         }
         // Не ставим на месте, где моб не может заспавниться (например, низкий потолок < 2 блоков)
@@ -3099,7 +3114,7 @@ public final class HimselfIntoMine implements Task {
         this.torchAt = who.tickCount;
         McFriend.LOGGER
             .info(
-                "Боря: своя шахта — поставил факел в {} {} (свет был <= 1)",
+                "Боря: своя шахта — поставил факел в {} {} (свет был 0)",
                 torchWhere.toShortString(),
                 torch.is(Blocks.WALL_TORCH) ? "на стену" : "на пол"
             );

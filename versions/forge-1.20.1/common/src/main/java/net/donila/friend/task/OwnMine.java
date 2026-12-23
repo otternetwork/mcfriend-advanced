@@ -68,6 +68,13 @@ public final class OwnMine {
     private boolean returnButton;
     public static final double FAR = 200.0;
     private static final long WAIT_RAIN = 24000L;
+    // Сколько факелов берёт в поход: факел освещает ступеней семь, а одна лестница до дна - это больше сотни ступеней.
+    // По мотивам Velcheor137/borya_ai 1177f1a (OwnMine.TORCHES).
+    static final int TORCHES = 32;
+    // Столько при нём - в сундуки за факелами не идёт
+    static final int TORCHES_ENOUGH = TORCHES / 2;
+    // Меньше этого - просит факелы у игрока, если ни при нём, ни дома не набралось
+    public static final int TORCHES_FEW = 4;
     private UUID afterRainWhose;
     private long afterRainWith = -1L;
     private OwnMine.Goal afterRainGoal = OwnMine.Goal.ALL;
@@ -556,13 +563,18 @@ public final class OwnMine {
                 this.cancelAfterRain();
             } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
                 UUID whose = this.afterRainWhose;
+                OwnMine.Goal goals2 = this.afterRainGoal;
+                // Ожидание снимаем до setOff: тот может снова отложить поход (сундук с факелами, кирка).
+                this.cancelAfterRain();
                 McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
-                Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
-                if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                    who.answer2(Lines.SELF_IN_MINE_GO, player);
-                }
+                Wheel.setOff(who, whose, near(who, world3, whose), goals2);
             }
         }
+    }
+
+    // Тот, кто просил, если он рядом и с ним можно говорить
+    private static ServerPlayer near(BoryaEntity who, ServerLevel world3, UUID whose) {
+        return world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0 ? player : null;
     }
 
     public static boolean hasDiamondMiningPick(BoryaEntity who) {
@@ -642,10 +654,8 @@ public final class OwnMine {
             OwnMine.Goal goals2 = this.pickaxeWaitTarget;
             this.pickaxeRequester = null;
             McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
-            Wheel.inMineIWillGo(who, whose, now2, goals2);
-            if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                who.bubble().say2("Кирка готова! Пошёл за алмазами.");
-            }
+            // Пока делал кирку, мог начаться дождь, а факелы - кончиться: те же проверки, что из колеса
+            Wheel.setOff(who, whose, near(who, world3, whose), goals2);
         }
     }
 
@@ -661,29 +671,25 @@ public final class OwnMine {
     }
 
     public static boolean prepareTorches(BoryaEntity who) {
-        if (carriedTorchCount(who) >= 8) {
-            return true;
-        }
-        // 1. Пробуем скрафтить из своей сумки (до 16 факелов)
-        craftTorchesFromBag(who, 16);
-        if (carriedTorchCount(who) >= 8) {
+        // 1. Пробуем скрафтить из своей сумки (до TORCHES факелов)
+        if (prepareTorchesFromBag(who)) {
             return true;
         }
         // 2. Ищем готовые факелы или ресурсы для них в сундуках/бочках дома
         if (who.level() instanceof ServerLevel world3) {
             net.donila.friend.home.HomeMemory.Home home = who.home().home();
             if (home != null && who.bag() instanceof BoryaSack sack) {
-                collectFromHome(world3, home, sack, stack -> stack.is(Items.TORCH), 16 - carriedTorchCount(who));
-                if (carriedTorchCount(who) < 8) {
+                collectFromHome(world3, home, sack, stack -> stack.is(Items.TORCH), TORCHES - carriedTorchCount(who));
+                if (carriedTorchCount(who) < TORCHES_ENOUGH) {
                     // Пробуем взять немного угля и палок из сундуков дома и скрафтить факелы
-                    collectFromHome(world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), 4);
-                    collectFromHome(world3, home, sack, s -> s.is(Items.STICK), 4);
-                    craftTorchesFromBag(who, 16);
+                    collectFromHome(world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), TORCHES / 4);
+                    collectFromHome(world3, home, sack, s -> s.is(Items.STICK), TORCHES / 4);
+                    craftTorchesFromBag(who, TORCHES);
                 }
             }
         }
         int became = carriedTorchCount(who);
-        if (became >= 4) {
+        if (became >= TORCHES_FEW) {
             McFriend.LOGGER.info("Боря: своя шахта — подготовил {} факелов перед походом", became);
             return true;
         }
@@ -862,12 +868,12 @@ public final class OwnMine {
         this.torchChestTarget = goals2 == null ? OwnMine.Goal.ALL : goals2;
     }
 
+    // Половины факелов хватает, чтобы не заглядывать в сундуки
     public static boolean prepareTorchesFromBag(BoryaEntity who) {
-        if (carriedTorchCount(who) >= 8) {
-            return true;
+        if (carriedTorchCount(who) < TORCHES_ENOUGH) {
+            craftTorchesFromBag(who, TORCHES);
         }
-        craftTorchesFromBag(who, 16);
-        return carriedTorchCount(who) >= 4;
+        return carriedTorchCount(who) >= TORCHES_ENOUGH;
     }
 
     public static BlockPos findTorchChest(BoryaEntity who) {
