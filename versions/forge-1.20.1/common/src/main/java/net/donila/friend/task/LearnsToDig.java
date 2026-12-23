@@ -25,7 +25,6 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -102,7 +101,7 @@ public final class LearnsToDig implements Task {
             return who.getMainHandItem();
         }
 
-        if (who.getMainHandItem().getItem() instanceof PickaxeItem) {
+        if (ToolKind.pickaxe(who.getMainHandItem()) && !ToolKind.broken(who.getMainHandItem())) {
             any = who.getMainHandItem();
         }
 
@@ -112,7 +111,7 @@ public final class LearnsToDig implements Task {
                 return s;
             }
 
-            if (any.isEmpty() && s.getItem() instanceof PickaxeItem) {
+            if (any.isEmpty() && ToolKind.pickaxe(s) && !ToolKind.broken(s)) {
                 any = s;
             }
         }

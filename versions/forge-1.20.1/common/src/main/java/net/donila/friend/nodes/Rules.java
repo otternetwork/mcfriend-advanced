@@ -1,6 +1,7 @@
 package net.donila.friend.nodes;
 
 import net.donila.friend.food.Food;
+import net.donila.friend.task.ToolKind;
 import java.util.function.Predicate;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -50,7 +51,8 @@ final class Rules {
     }
 
     private static boolean tool(ItemStack stack) {
-        return stack.getItem() instanceof DiggerItem || stack.getItem() instanceof SwordItem || stack.getItem() instanceof ShearsItem;
+        return stack.getItem() instanceof DiggerItem || stack.getItem() instanceof SwordItem || stack.getItem() instanceof ShearsItem
+            || ToolKind.tool(stack);
     }
 
     private static boolean mine(ItemStack stack) {

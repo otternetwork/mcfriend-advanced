@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -63,6 +64,16 @@ public interface Platform {
 
     /** Client side: true when the server accepts this message id. */
     boolean canSendToServer(ResourceLocation id);
+
+    /**
+     * True when the item can do this tool action ({@code "pickaxe_dig"}, {@code "axe_dig"}, ...).
+     *
+     * <p>Forge asks the item itself, so tools of other mods that are neither vanilla classes nor
+     * in the vanilla tool tags are recognised too. Without such a loader hook nothing is known.
+     */
+    default boolean canPerformAction(ItemStack stack, String action) {
+        return false;
+    }
 
     static Platform get() {
         Platform platform = Holder.INSTANCE;
