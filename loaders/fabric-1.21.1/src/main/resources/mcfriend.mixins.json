@@ -26,7 +26,8 @@
 		"ItemAgeAccess",
 		"ServerLevelToWindow",
 		"SpawnNearBorya",
-		"DespawnNearBorya"
+		"DespawnNearBorya",
+		"FarmlandLanding"
 	],
 	"injectors": {
 		"defaultRequire": 1
