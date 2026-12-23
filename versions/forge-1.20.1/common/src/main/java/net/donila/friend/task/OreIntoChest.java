@@ -263,10 +263,8 @@ public final class OreIntoChest implements Task {
                     if (this.step2 == 1) {
                         Container boxN = Storage.container(world3, this.chest);
                         SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
-                        Map<Item, Integer> carried = carry(who);
                         int n = boxN != null ? placed2(who, boxN) : store != null ? placed2(who, store) : 0;
                         this.placed += n;
-                        JobReport.chest(who, carried, carry(who));
                         McFriend.LOGGER.info("Боря: дома — положил руду в сундук {}: {} шт.", this.chest.toShortString(), n);
                         who.swing(InteractionHand.MAIN_HAND);
                         this.step2 = 2;

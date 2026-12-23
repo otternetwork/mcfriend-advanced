@@ -164,7 +164,6 @@ public final class PlantsGrove implements Task {
                     }
 
                     McFriend.LOGGER.info("Боря: роща — посадил {}, саженцев с собой {}", this.planter.planted(), Grove.inSack(who));
-                    JobReport.planted(who, this.planter.planted());
                     var6.plantMore(false);
                     if (Grove.inSack(who) > 0) {
                         this.back();

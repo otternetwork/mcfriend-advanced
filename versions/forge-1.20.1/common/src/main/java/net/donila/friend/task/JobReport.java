@@ -1,7 +1,6 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -13,7 +12,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 
-// Итоги дел Бори одной строкой в чат (talk/Notice): поход в шахту, дрова, сбор саженцев, сундук, посадка.
+// Итоги дел Бори одной строкой в чат (talk/Notice) - только о делах, которые просил игрок (колесо, просьба): поход
+// в шахту и дрова; куда ушла руда (в руки, в сундук), сказано в строке похода. Свои дела Бори (сбор и посадка
+// саженцев, руда и лишнее в сундук сами по себе) строки не получают - только лог: на общем сервере это был бы спам.
 // По мотивам Velcheor137/borya_ai 1177f1a (HimselfIntoMine.tellTrip, Wood.tellWood, код DoNila).
 final class JobReport {
     private JobReport() {
@@ -24,7 +25,8 @@ final class JobReport {
     static void trip(BoryaEntity who, ServerLevel world3, OwnMine.Expedition p, Player givesTo, String where) {
         Map<Item, Integer> ore = who.pickaxe().own2(who);
         String whySo = whySoHome(p.throwName);
-        if (ore.isEmpty() && whySo.isEmpty()) {
+        // Поход без просившего - его собственный, о нём только лог
+        if (p.whose == null || ore.isEmpty() && whySo.isEmpty()) {
             return;
         }
 
@@ -73,43 +75,10 @@ final class JobReport {
         };
     }
 
-    // Дрова, которые просил игрок: свои мелкие дела Бори строки не стоят
+    // Дрова, которые просил игрок: свои дрова Бори (oneself) и помощь, о которой не просили (help), строки не стоят
     static void wood(BoryaEntity who, Request r2, int logs, String where) {
-        if (logs > 0 && !r2.oneself && r2.whose != null) {
+        if (logs > 0 && !r2.oneself && !r2.help && r2.whose != null) {
             Notice.send(who, r2.whose, Notice.Kind.WOOD, reader -> List.of(Notice.part(reader, "брёвна ×%s", logs), Notice.part(reader, where)));
-        }
-    }
-
-    // Собрал саженцы у срубленных деревьев
-    static void gathered(BoryaEntity who, int saplings) {
-        if (saplings > 0) {
-            Notice.send(who, null, Notice.Kind.GATHER, reader -> List.of(Notice.part(reader, "собрал саженцев: %s", saplings)));
-        }
-    }
-
-    // Посадил саженцы в роще или у срубленного дерева
-    static void planted(BoryaEntity who, int saplings) {
-        if (saplings > 0) {
-            Notice.send(who, null, Notice.Kind.PLANT, reader -> List.of(Notice.part(reader, "посадил саженцев: %s", saplings)));
-        }
-    }
-
-    // Положил руду и находки в сундук дома: before и after - что нёс до сундука и после (OreIntoChest.carry)
-    static void chest(BoryaEntity who, Map<Item, Integer> before, Map<Item, Integer> after) {
-        Map<Item, Integer> put = new LinkedHashMap<>();
-        for (Map.Entry<Item, Integer> carried : before.entrySet()) {
-            int laid = carried.getValue() - after.getOrDefault(carried.getKey(), 0);
-            if (laid > 0) {
-                put.put(carried.getKey(), laid);
-            }
-        }
-
-        if (!put.isEmpty()) {
-            Notice.send(who, null, Notice.Kind.CHEST, reader -> {
-                List<Component> parts = new ArrayList<>(Notice.things(put));
-                parts.add(Notice.part(reader, "положил в сундук"));
-                return parts;
-            });
         }
     }
 }
