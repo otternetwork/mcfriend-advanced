@@ -698,6 +698,7 @@ public final class Mines implements Task {
                         int howMany = e.getValue() - was.getOrDefault(e.getKey(), 0);
                         if (howMany > 0) {
                             toward.mines(e.getKey(), howMany);
+                            who.diaryBook().mined(e.getKey(), howMany);
                             arrived.add(e.getKey());
                         }
                     }

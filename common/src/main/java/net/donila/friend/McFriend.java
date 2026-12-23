@@ -110,6 +110,7 @@ public class McFriend {
             net.donila.friend.task.Butchercraft.register();
             net.donila.friend.task.Ae2Module.register();
             net.donila.friend.task.TaczCombat.register();
+            net.donila.friend.diary.DiaryBook.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
@@ -207,6 +208,7 @@ public class McFriend {
         Platform.get().events().serverTickStart(TickMeter::begin);
         TalkCommand.register();
         Fight.register();
+        net.donila.friend.diary.DiaryBook.registerEvents();
         WorldSkills.register();
         Appearance.register();
         Departure.register();
