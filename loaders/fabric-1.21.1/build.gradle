@@ -154,6 +154,35 @@ tasks.register('checkCommonPurity') {
 
 check.dependsOn 'checkCommonPurity'
 
+// 1.21.1 reads tags only from singular folders (tags/item, tags/block, tags/entity_type, tags/fluid). A plural folder
+// carried over from 1.20.1 is silently ignored, so its tag would quietly stop working.
+tasks.register('checkTagFolders') {
+    group = 'verification'
+    description = 'Fails if a plural tag folder (tags/items, tags/blocks, ...) exists in the 1.21.1 resources.'
+    def roots = [layout.projectDirectory.dir('../../common/src/main/resources').asFile,
+                 layout.projectDirectory.dir('src/main/resources').asFile]
+    doLast {
+        def plural = ['items', 'blocks', 'entity_types', 'fluids'] as Set
+        def offenders = []
+        roots.findAll { it.isDirectory() }.each { root ->
+            root.eachDirRecurse { dir ->
+                if (plural.contains(dir.name) && dir.parentFile.name == 'tags') {
+                    offenders << dir
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException('1.21.1 tag folders are singular (tags/item, tags/block, tags/entity_type, '
+                + 'tags/fluid), plural ones are ignored by the game:\n' + offenders.join('\n'))
+        }
+        println 'tag folders are singular'
+    }
+}
+
+tasks.named('processResources') {
+    dependsOn 'checkTagFolders'
+}
+
 if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
     sourceSets.main.java.srcDir '../../tools/ci/world-upgrade/fabric-modern'
 }

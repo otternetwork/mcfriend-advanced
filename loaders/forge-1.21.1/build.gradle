@@ -114,3 +114,31 @@ tasks.register('checkCommonPurity') {
 tasks.named('compileJava') {
     dependsOn 'checkCommonPurity'
 }
+
+// Same guard as the Fabric project: 1.21.1 tag folders are singular, a plural one is silently ignored.
+tasks.register('checkTagFolders') {
+    group = 'verification'
+    description = 'Fails if a plural tag folder (tags/items, tags/blocks, ...) exists in the 1.21.1 resources.'
+    def roots = [layout.projectDirectory.dir('../../common/src/main/resources').asFile,
+                 layout.projectDirectory.dir('src/main/resources').asFile]
+    doLast {
+        def plural = ['items', 'blocks', 'entity_types', 'fluids'] as Set
+        def offenders = []
+        roots.findAll { it.isDirectory() }.each { root ->
+            root.eachDirRecurse { dir ->
+                if (plural.contains(dir.name) && dir.parentFile.name == 'tags') {
+                    offenders << dir
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException('1.21.1 tag folders are singular (tags/item, tags/block, tags/entity_type, '
+                + 'tags/fluid), plural ones are ignored by the game:\n' + offenders.join('\n'))
+        }
+        println 'tag folders are singular'
+    }
+}
+
+tasks.named('processResources') {
+    dependsOn 'checkTagFolders'
+}
