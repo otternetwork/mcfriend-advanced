@@ -7,6 +7,7 @@ import net.donila.friend.item.Enchantments;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.Gear;
+import net.donila.friend.task.ToolKind;
 import net.donila.friend.wood.Axes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -89,17 +90,18 @@ public final class BoryaSack extends SimpleContainer {
     }
 
     public static int own2(ItemStack s) {
+        ToolKind.Kind kind = ToolKind.kind(s);
         if (s.isEmpty()) {
             return -1;
-        } else if (s.is(ItemTags.PICKAXES)) {
+        } else if (kind == ToolKind.Kind.PICKAXE) {
             return 27;
-        } else if (s.is(ItemTags.AXES)) {
+        } else if (kind == ToolKind.Kind.AXE) {
             return 28;
-        } else if (s.is(ItemTags.SHOVELS)) {
+        } else if (kind == ToolKind.Kind.SHOVEL) {
             return shovelNotAlongStrength(s) ? -1 : 29;
-        } else if (s.is(ItemTags.HOES)) {
+        } else if (kind == ToolKind.Kind.HOE) {
             return 30;
-        } else if (s.is(ItemTags.SWORDS)) {
+        } else if (kind == ToolKind.Kind.SWORD) {
             return 31;
         } else if (s.is(Items.BOW)) {
             return 32;
@@ -117,19 +119,24 @@ public final class BoryaSack extends SimpleContainer {
     }
 
     public static boolean shovelNotAlongStrength(ItemStack s) {
-        return s.is(ItemTags.SHOVELS) && !alongStrength(s);
+        return ToolKind.shovel(s) && !alongStrength(s);
     }
 
     public static boolean alongStrength(ItemStack s) {
-        if (s.is(ItemTags.AXES) || s.is(ItemTags.SHOVELS) || s.is(ItemTags.HOES)) {
+        ToolKind.Kind kind = ToolKind.kind(s);
+        if (kind == ToolKind.Kind.AXE || kind == ToolKind.Kind.SHOVEL || kind == ToolKind.Kind.HOE) {
             return tier(s) <= OpenSkills.tool();
         } else {
-            return s.is(ItemTags.PICKAXES) ? tier(s) <= Pickaxe.tierPickaxe() : true;
+            return kind == ToolKind.Kind.PICKAXE ? tier(s) <= Pickaxe.tierPickaxe() : true;
         }
     }
 
     public static int weightTool(ItemStack s) {
-        if (s.is(ItemTags.SHOVELS)) {
+        if (ToolKind.shovel(s)) {
+            if (ToolKind.broken(s)) {
+                return 1;
+            }
+
             int with = tier(s);
             return (with > 0 && with <= OpenSkills.tool() ? 10000 : 1000) + rank(s, 29);
         } else {
@@ -452,6 +459,11 @@ public final class BoryaSack extends SimpleContainer {
             return 0;
         }
 
+        if (ToolKind.broken(s)) {
+            // Сломанный модовый инструмент лежит в своём слоте, но любой целый лучше
+            return 1;
+        }
+
         if (cellN == 31) {
             int with = Gear.tierSword(s);
             boolean can = with > 0 && (Gear.canOnPrepWall >= with || OpenSkills.opens("fight", "м" + with));
@@ -505,15 +517,16 @@ public final class BoryaSack extends SimpleContainer {
     }
 
     static int tier(ItemStack s) {
-        if (s.getItem() instanceof TieredItem t) {
-            if (t.getTier() == Tiers.WOOD) {
+        Tiers t = ToolKind.likeTiers(s);
+        if (t != null) {
+            if (t == Tiers.WOOD) {
                 return 1;
-            } else if (t.getTier() == Tiers.STONE || t.getTier() == Tiers.GOLD) {
+            } else if (t == Tiers.STONE || t == Tiers.GOLD) {
                 return 2;
-            } else if (t.getTier() == Tiers.IRON) {
+            } else if (t == Tiers.IRON) {
                 return 3;
             } else {
-                return t.getTier() == Tiers.DIAMOND ? 4 : 5;
+                return t == Tiers.DIAMOND ? 4 : 5;
             }
         } else {
             return 0;

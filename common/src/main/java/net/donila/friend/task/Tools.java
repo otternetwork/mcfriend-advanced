@@ -56,15 +56,16 @@ public final class Tools {
     public static volatile String lastHintText;
 
     public static Tools.Genus genus(ItemStack s) {
+        ToolKind.Kind kind = ToolKind.kind(s);
         if (s.isEmpty()) {
             return null;
-        } else if (s.is(ItemTags.PICKAXES)) {
+        } else if (kind == ToolKind.Kind.PICKAXE) {
             return Tools.Genus.PICKAXE;
-        } else if (s.is(ItemTags.AXES)) {
+        } else if (kind == ToolKind.Kind.AXE) {
             return Tools.Genus.AXE;
-        } else if (s.is(ItemTags.SHOVELS)) {
+        } else if (kind == ToolKind.Kind.SHOVEL) {
             return Tools.Genus.SHOVEL;
-        } else if (s.is(ItemTags.HOES)) {
+        } else if (kind == ToolKind.Kind.HOE) {
             return Tools.Genus.HOE;
         } else {
             return s.is(Items.FISHING_ROD) ? Tools.Genus.ROD_N : null;
@@ -443,20 +444,21 @@ public final class Tools {
     }
 
     private static Set<String> mark2(Tools.Genus genus, Tools.Result result, ItemStack what) {
-        if (result == Tools.Result.NOT_ALONG_STRENGTH && what.getItem() instanceof TieredItem t) {
+        Tiers t = result == Tools.Result.NOT_ALONG_STRENGTH ? ToolKind.likeTiers(what) : null;
+        if (t != null) {
             boolean he = genus == Tools.Genus.AXE;
-            String material = t.getTier() == Tiers.WOOD
+            String material = t == Tiers.WOOD
                 ? (he ? "деревянный" : "деревянная")
                 : (
-                    t.getTier() == Tiers.STONE
+                    t == Tiers.STONE
                         ? (he ? "каменный" : "каменная")
                         : (
-                            t.getTier() == Tiers.IRON
+                            t == Tiers.IRON
                                 ? (he ? "железный" : "железная")
                                 : (
-                                    t.getTier() == Tiers.GOLD
+                                    t == Tiers.GOLD
                                         ? (he ? "золотой" : "золотая")
-                                        : (t.getTier() == Tiers.DIAMOND ? (he ? "алмазный" : "алмазная") : (he ? "незеритовый" : "незеритовая"))
+                                        : (t == Tiers.DIAMOND ? (he ? "алмазный" : "алмазная") : (he ? "незеритовый" : "незеритовая"))
                                 )
                         )
                 );

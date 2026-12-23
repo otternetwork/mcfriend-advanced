@@ -39,6 +39,7 @@ import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Pickaxe;
+import net.donila.friend.task.ToolKind;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
@@ -55,7 +56,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -849,7 +849,9 @@ public class WalkerEntity extends PathfinderMob {
             ? false
             : BoryaSack.shovelNotAlongStrength(s)
                 || FormerOwnerPickaxe.hid(s)
-                || s.is(ItemTags.PICKAXES) && (!BoryaSack.alongStrength(s) || !FormerOwnerPickaxe.she(s) && Pickaxe.masterNInDoes(borya));
+                || ToolKind.broken(s)
+                || ToolKind.gavel(s)
+                || ToolKind.pickaxe(s) && (!BoryaSack.alongStrength(s) || !FormerOwnerPickaxe.she(s) && Pickaxe.masterNInDoes(borya));
     }
 
     private void takeBestFor(BlockState state) {

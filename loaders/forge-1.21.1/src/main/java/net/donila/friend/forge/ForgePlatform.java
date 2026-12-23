@@ -8,6 +8,8 @@ import net.donila.friend.platform.Platform;
 import net.donila.friend.platform.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -102,5 +104,10 @@ public final class ForgePlatform implements Platform {
     @Override
     public boolean canSendToServer(CustomPacketPayload.Type<?> type) {
         return network.canSendToServer();
+    }
+
+    @Override
+    public boolean canPerformAction(ItemStack stack, String action) {
+        return stack.canPerformAction(ToolAction.get(action));
     }
 }

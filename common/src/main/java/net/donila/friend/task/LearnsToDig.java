@@ -102,7 +102,7 @@ public final class LearnsToDig implements Task {
             return who.getMainHandItem();
         }
 
-        if (who.getMainHandItem().getItem() instanceof PickaxeItem) {
+        if (ToolKind.pickaxe(who.getMainHandItem()) && !ToolKind.broken(who.getMainHandItem())) {
             any = who.getMainHandItem();
         }
 
@@ -112,7 +112,7 @@ public final class LearnsToDig implements Task {
                 return s;
             }
 
-            if (any.isEmpty() && s.getItem() instanceof PickaxeItem) {
+            if (any.isEmpty() && ToolKind.pickaxe(s) && !ToolKind.broken(s)) {
                 any = s;
             }
         }

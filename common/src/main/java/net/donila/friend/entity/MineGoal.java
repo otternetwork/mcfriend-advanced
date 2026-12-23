@@ -2,13 +2,13 @@ package net.donila.friend.entity;
 
 import java.util.EnumSet;
 import net.donila.friend.perception.Eyes;
+import net.donila.friend.task.ToolKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -165,6 +165,6 @@ public class MineGoal extends Goal {
     }
 
     public static boolean isPickaxe(ItemStack stack) {
-        return stack.is(ItemTags.PICKAXES);
+        return ToolKind.pickaxe(stack) && !ToolKind.broken(stack);
     }
 }

@@ -374,7 +374,7 @@ public final class Pickaxe {
     }
 
     private static boolean fit(ItemStack toward, BlockState s) {
-        return toward.getItem() instanceof PickaxeItem && !FormerOwnerPickaxe.hid(toward) && BoryaSack.alongStrength(toward) && toward.isCorrectToolForDrops(s);
+        return ToolKind.pickaxe(toward) && !ToolKind.broken(toward) && !FormerOwnerPickaxe.hid(toward) && BoryaSack.alongStrength(toward) && toward.isCorrectToolForDrops(s);
     }
 
     static String whichNeed(BlockState s) {
@@ -1240,7 +1240,7 @@ public final class Pickaxe {
     }
 
     public void broke(BoryaEntity who, Item what) {
-        if (what instanceof PickaxeItem && who.level() instanceof ServerLevel world3) {
+        if (ToolKind.pickaxe(new ItemStack(what)) && who.level() instanceof ServerLevel world3) {
             boolean owners = this.wasMasterN && !existsMasterN(who);
             this.wasMasterN = existsMasterN(who);
             this.brokeIn = world3.getGameTime();

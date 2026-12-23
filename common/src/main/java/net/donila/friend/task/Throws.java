@@ -133,12 +133,12 @@ public final class Throws {
         if (!s.has(DataComponents.FOOD)
             || !(who.tasks().current() instanceof Eat eat && (eat.asked3() || eat.searchOneself(who) && Eat.mayFromHand(s)))
                 && !who.hunger().pieceWait(now2)) {
-            if (s.is(ItemTags.AXES) && Tools.waitAxe(who)) {
+            if (ToolKind.axe(s) && Tools.waitAxe(who)) {
                 return true;
             } else if (who.stockTree().asked3(who, s) || who.stockIron().asked3(who, s)) {
                 return true;
             } else {
-                return !who.gear().wait2() || (who.gear().waitArmor() ? !(s.getItem() instanceof ArmorItem) : !s.is(ItemTags.SWORDS))
+                return !who.gear().wait2() || (who.gear().waitArmor() ? !(s.getItem() instanceof ArmorItem) : !ToolKind.sword(s))
                     ? Fish.fish(s) && who.fish().wait2(now2)
                     : true;
             }

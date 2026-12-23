@@ -3,6 +3,7 @@ package net.donila.friend.platform;
 import java.nio.file.Path;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Everything the shared code needs from the mod loader.
@@ -52,6 +53,16 @@ public interface Platform {
 
     /** Client side: true when the server accepts this payload type. */
     boolean canSendToServer(CustomPacketPayload.Type<?> type);
+
+    /**
+     * True when the item says it can do this tool action ({@code "pickaxe_dig"}, {@code "axe_dig"},
+     * {@code "shovel_dig"}, {@code "hoe_dig"}, {@code "sword_sweep"}).
+     *
+     * <p>Forge asks the item for a {@code ToolAction}, NeoForge for an {@code ItemAbility}, so tools of
+     * other mods that are neither vanilla classes nor in the tool tags are recognised too. Fabric has no
+     * such API and answers false: there the tool tags are the only source.
+     */
+    boolean canPerformAction(ItemStack stack, String action);
 
     static Platform get() {
         Platform platform = Holder.INSTANCE;

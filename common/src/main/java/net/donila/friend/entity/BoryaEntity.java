@@ -95,6 +95,7 @@ import net.donila.friend.task.Inventory;
 import net.donila.friend.task.HomeBuilding;
 import net.donila.friend.task.HomeRepair;
 import net.donila.friend.task.Pickaxe;
+import net.donila.friend.task.ToolKind;
 import net.donila.friend.task.Underground;
 import net.donila.friend.task.Eat;
 import net.donila.friend.task.ShowsOre;
@@ -176,7 +177,6 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -3750,7 +3750,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private static boolean pickaxe(ItemStack s) {
-        return s.getItem() instanceof PickaxeItem && !FormerOwnerPickaxe.hid(s) && BoryaSack.alongStrength(s);
+        return ToolKind.pickaxe(s) && !ToolKind.broken(s) && !FormerOwnerPickaxe.hid(s) && BoryaSack.alongStrength(s);
     }
 
     @Override

@@ -150,7 +150,8 @@ public final class Ae2Module implements FriendModule {
     private static boolean requestedItem(ItemStack stack) {
         return !stack.isEmpty() && (stack.has(net.minecraft.core.component.DataComponents.FOOD)
             || stack.getItem() instanceof PickaxeItem || stack.getItem() instanceof AxeItem
-            || stack.getItem() instanceof ShovelItem || stack.getItem() instanceof HoeItem || stack.getItem() instanceof ShearsItem);
+            || stack.getItem() instanceof ShovelItem || stack.getItem() instanceof HoeItem || stack.getItem() instanceof ShearsItem
+            || ToolKind.tool(stack) && !ToolKind.sword(stack));
     }
 
     private static boolean accessible(BoryaEntity who, Player player, ServerLevel level, HomeMemory.Home home, BlockPos pos) {
