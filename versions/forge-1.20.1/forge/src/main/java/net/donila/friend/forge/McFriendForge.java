@@ -44,6 +44,7 @@ public final class McFriendForge {
         McFriend.init(() -> {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();
+            WaystonesTravel.register();
         });
         net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
