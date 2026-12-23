@@ -30,6 +30,28 @@ final class Branches {
         {Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE}
     };
     static final Branches.Branch BORYA;
+    /** Вторая страница ветки «Боря»: на первой нет мест. Тот же id, те же очки Бори. */
+    static final Branches.Branch BORYA_MORE = new Branches.Branch(
+        "borya",
+        "Боря: умения",
+        McFriend.id("textures/gui/skills/branch_borya.png"),
+        List.of(
+            more(BoryaSkills.THICK_FUR, 0, 2, new ItemStack(Items.WHITE_WOOL), List.of(), "Толстая шерсть",
+                "Боря получает на 20% меньше урона: густая шерсть смягчает удары."),
+            more(BoryaSkills.SLEEP_GUARD, 0, 4, new ItemStack(Items.RED_BED), List.of(), "Охрана сна",
+                "Ночью Боря прогоняет мобов, из-за которых нельзя лечь спать."),
+            more(BoryaSkills.FISHING, 1, 3, new ItemStack(Items.FISHING_ROD), List.of(), "Рыбалка",
+                "Боря ловит рыбу у воды и приносит её тебе."),
+            more(BoryaSkills.RICH_CATCH, 1, 4, new ItemStack(Items.COD), List.of(new Branches.Fan(new ItemStack(Items.SALMON), 38.0F)),
+                "Богатый улов", "За один вылов Боря приносит две рыбы."),
+            more(BoryaSkills.GO_TO_BLOCK, 2, 3, new ItemStack(Items.COMPASS), List.of(), "Иди к этому блоку",
+                "В колесе появляется «Иди к этому блоку»: Боря подходит к блоку под прицелом и ничего не ломает."),
+            more(BoryaSkills.GENEROUS, 3, 3, new ItemStack(Items.POPPY), List.of(), "Щедрый",
+                "Боря дарит подарки и цветы вдвое чаще.")
+        ),
+        List.of("Защита", "Рыбалка", "Просьбы", "Щедрость"),
+        Set.of(0)
+    );
     static final Branches.Branch BUILDING;
     static final Branches.Branch TACZ;
 
@@ -192,6 +214,10 @@ final class Branches {
     private static Node taczNode(String id, int column, Item icon) {
         return new Node(id, 1, column, Kind.MAY, new ItemStack(icon), -1.0F, -2.0F, -11.0F,
             13.0F, List.of(), true, Sign.NOTHING, "mcfriend.tacz.skill." + id, "mcfriend.tacz.skill." + id + ".desc");
+    }
+
+    private static Node more(String id, int row, int column, ItemStack icon, List<Fan> fan, String name, String what) {
+        return new Node(id, row, column, Kind.MAY, icon, -1.0F, -2.0F, -11.0F, 13.0F, fan, true, Sign.NOTHING, name, what);
     }
 
     private static Node recoveryNode(String id, int column, Item icon) {

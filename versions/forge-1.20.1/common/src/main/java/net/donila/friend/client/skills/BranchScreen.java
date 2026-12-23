@@ -81,11 +81,20 @@ public class BranchScreen extends Screen {
                     this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
                 }).bounds(this.width - 132, 4, 128, 20).build());
         }
+        if (this.branch == Branches.BORYA) {
+            int y = HomeSkillNetwork.taczAvailable() ? 26 : 4;
+            this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.literal(Language.tr("Ещё умения") + " ›"),
+                button -> {
+                    this.back = true;
+                    this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BORYA_MORE));
+                }).bounds(this.width - 132, y, 128, 20).build());
+        }
     }
 
     public void onClose() {
         this.back = true;
-        this.minecraft.setScreen(this.branch == Branches.TACZ ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
+        boolean subpage = this.branch == Branches.TACZ || this.branch == Branches.BORYA_MORE;
+        this.minecraft.setScreen(subpage ? new BranchScreen(this.parent, Branches.BORYA) : this.parent);
     }
 
     public void removed() {

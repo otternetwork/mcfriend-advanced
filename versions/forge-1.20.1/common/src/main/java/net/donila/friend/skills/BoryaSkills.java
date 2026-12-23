@@ -44,6 +44,45 @@ public final class BoryaSkills {
     public static final String FIRST_AID = "first_aid";
     public static final String RETURN_ITEMS = "return_items";
 
+    // Вторая страница ветки «Боря» (Branches.BORYA_MORE). Покупаются за очки Бори, как «и1» или «бой».
+    public static final String THICK_FUR = "thick_fur";
+    public static final String GENEROUS = "generous";
+    public static final String FISHING = "fishing";
+    /** Только после {@link #FISHING}: проверка в {@link BoryaProgress#reachable}. */
+    public static final String RICH_CATCH = "rich_catch";
+    public static final String GO_TO_BLOCK = "go_to_block";
+    public static final String SLEEP_GUARD = "sleep_guard";
+
+    /** Толстая шерсть: Боря получает меньше урона. */
+    public static boolean thickFur() {
+        return learned(THICK_FUR);
+    }
+
+    /** Щедрый: подарки и цветы вдвое чаще. */
+    public static boolean generous() {
+        return learned(GENEROUS);
+    }
+
+    /** Рыбалка: Боря ловит рыбу у воды. */
+    public static boolean fishing() {
+        return learned(FISHING);
+    }
+
+    /** Богатый улов: за один вылов две рыбы. Без рыбалки не действует. */
+    public static boolean richCatch() {
+        return learned(FISHING) && learned(RICH_CATCH);
+    }
+
+    /** «Иди к этому блоку» в колесе. */
+    public static boolean goToBlock() {
+        return learned(GO_TO_BLOCK);
+    }
+
+    /** Охрана сна: Боря разгоняет мобов, из-за которых игрокам нельзя лечь спать. */
+    public static boolean sleepGuard() {
+        return learned(SLEEP_GUARD);
+    }
+
     public static int bit(String id) {
         return switch (id) {
             case FIRST_AID -> 1;
