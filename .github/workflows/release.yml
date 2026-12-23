@@ -10,7 +10,7 @@ name: release
 #
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties;
-#   2. сборка семи целей с -Pmod_version=<версия тега>;
+#   2. сборка пяти целей с -Pmod_version=<версия тега> (otter: без 1.16.5);
 #   3. build provenance attestation для всех jar;
 #   4. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
 #   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
@@ -115,10 +115,6 @@ jobs:
             dir: versions/forge-1.20.1/forge
             java: "21"
             asset_suffix: 1.20.1-forge
-          - target: fabric-1.16.5
-            dir: versions/1.16.5/fabric
-            java: "21"
-            asset_suffix: 1.16.5-fabric
           - target: neoforge-1.20.1
             dir: versions/forge-1.20.1/forge
             java: "21"
@@ -174,49 +170,12 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  forge-legacy:
-    name: forge-1.16.5
-    needs: verify-version
-    if: github.event_name == 'push'
-    env:
-      VER: ${{ needs.verify-version.outputs.version }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: |
-            8
-            21
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Build Forge 1.16.5
-        run: |
-          set -euo pipefail
-          for attempt in 1 2 3; do
-            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
-              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$VER" \
-              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
-              break
-            fi
-            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
-              exit 1
-            fi
-            sleep "$((attempt * 15))"
-          done
-
-          mkdir -p dist
-          cp versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-forge-1.16.5
-          path: dist/*.jar
-          if-no-files-found: error
-          retention-days: 7
+  # otter: no 1.16.5 jars in our releases (its own code copy has none of our features; see README).
+  # The 1.16.5 code is still built by live.yml, so merges from Sollarix stay checked.
 
   publish:
     name: publish
-    needs: [verify-version, build, forge-legacy]
+    needs: [verify-version, build]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: release
@@ -255,8 +214,6 @@ jobs:
             "mcfriend-${VER}-1.21.1-neoforge.jar"
             "mcfriend-${VER}-1.20.1-forge.jar"
             "mcfriend-${VER}-1.20.1-neoforge.jar"
-            "mcfriend-${VER}-1.16.5-fabric.jar"
-            "mcfriend-${VER}-1.16.5-forge.jar"
           )
 
           echo "Ассеты в dist/:"
