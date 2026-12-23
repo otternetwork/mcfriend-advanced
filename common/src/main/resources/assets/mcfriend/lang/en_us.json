@@ -208,5 +208,6 @@
   "mcfriend.build.changed": "Borya can no longer build this proposal.",
   "mcfriend.build.materials": "Borya needs %s × %s.",
   "mcfriend.bag.capacity": "Borya’s bag (%s slots)",
+  "config.jade.plugin_mcfriend.borya": "Borya: task, satiety, mood",
   "mcfriend.settings.integration.toughasnails": "Tough As Nails"
 }
