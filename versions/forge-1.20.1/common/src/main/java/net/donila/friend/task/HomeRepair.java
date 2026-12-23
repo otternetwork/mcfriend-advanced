@@ -61,6 +61,8 @@ public final class HomeRepair implements Task {
     static final int CRATER_DEPTH = 4;
     static final long OFFER_DURATION = 20 * 20L;
     static final long RETRY_DELAY = 20 * 30L;
+    static final long OFFER_REPEAT = 20 * 120L;
+    static final long PENDING_DURATION = 20 * 60 * 10L;
     static final long CHEST_SEARCH_PERIOD = 20L;
     static final long NO_CHEST_DELAY = 20 * 10L;
     static final long CELL_RETRY = 40L;
@@ -80,6 +82,7 @@ public final class HomeRepair implements Task {
     private boolean paused;
     private boolean ci;
     private long reviewUntil;
+    private long pendingUntil;
     private long nextOffer;
     private long nextPlacement;
     private long nextChestSearch;
@@ -100,13 +103,19 @@ public final class HomeRepair implements Task {
                 && eligible(who, other)) player = other;
             if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
             if (!ci && (!eligible(who, player) || (!paused && now >= reviewUntil))) {
-                if (!paused) discard(now);
+                if (!paused) withdrawOffer(now);
                 return;
             }
             if (now % 10 == 0) mark(world, player);
             return;
         }
         if (home == null || now < nextOffer || now % 10 != 0 || remaining() == 0) return;
+        // Damage found with nobody around waits for a player for a while, then Borya lets it go.
+        if (!ci && now >= pendingUntil) {
+            McFriend.LOGGER.info("Боря: ремонт — никто не пришёл, забыл повреждение, блоков {}", remaining());
+            discard(now);
+            return;
+        }
         Player nearby = HouseholdChests.playerNearby(who, 12);
         if (!(nearby instanceof ServerPlayer player) || !eligible(who, player)) return;
         if (!who.answer2(McFriend.id("repair_offer"), player)) return;
@@ -144,7 +153,9 @@ public final class HomeRepair implements Task {
         }
         if (accepted) return true;
         if (now >= reviewUntil || !eligible(who, player) || remaining() == 0) {
-            discard(now);
+            // Borya busy or the offer late: the damage stays pending for the next offer.
+            if (remaining() == 0) discard(now);
+            else withdrawOffer(now);
             player.displayClientMessage(Component.translatable("mcfriend.repair.changed"), true);
         } else {
             requester = player.getUUID();
@@ -164,6 +175,7 @@ public final class HomeRepair implements Task {
         repair.putBoolean("Paused", paused);
         repair.putBoolean("Ci", ci);
         repair.putLong("ReviewUntil", reviewUntil);
+        repair.putLong("PendingUntil", pendingUntil);
         repair.putInt("Spent", spent);
         repair.putIntArray("Bounds", new int[]{minX, minY, minZ, maxX, maxY, maxZ});
         if (requester != null) repair.putUUID("Who", requester);
@@ -186,6 +198,7 @@ public final class HomeRepair implements Task {
         paused = repair.getBoolean("Paused");
         ci = repair.getBoolean("Ci");
         reviewUntil = repair.getLong("ReviewUntil");
+        pendingUntil = repair.getLong("PendingUntil");
         spent = repair.getInt("Spent");
         int[] bounds = repair.getIntArray("Bounds");
         if (bounds.length == 6) {
@@ -257,6 +270,8 @@ public final class HomeRepair implements Task {
             + " spent=" + spent
             + " accepted=" + accepted
             + " paused=" + paused
+            + " offered=" + offered
+            + " pendingUntil=" + pendingUntil
             + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
     }
 
@@ -602,6 +617,13 @@ public final class HomeRepair implements Task {
         reviewUntil = now + OFFER_DURATION;
     }
 
+    /** Nobody answered the offer, or the player left: the damage stays pending, Borya asks again later. */
+    private void withdrawOffer(long now) {
+        offered = false;
+        requester = null;
+        nextOffer = now + OFFER_REPEAT;
+    }
+
     private void discard(long now) {
         offered = false;
         accepted = false;
@@ -677,6 +699,7 @@ public final class HomeRepair implements Task {
         for (Map.Entry<BlockPos, BlockState> entry : lost.entrySet()) addCell(home, entry.getKey(), entry.getValue());
         crater.sort(BOTTOM_UP);
         structure.sort(BOTTOM_UP);
+        pendingUntil = who.level().getGameTime() + PENDING_DURATION;
         McFriend.LOGGER.info("Боря: ремонт — запомнил повреждение дома от взрыва, блоков {}", remaining());
     }
 
