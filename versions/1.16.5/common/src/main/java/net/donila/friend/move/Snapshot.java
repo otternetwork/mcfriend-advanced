@@ -61,9 +61,8 @@ implements BlockView {
         HashMap<Long, WorldChunk> taken = new HashMap<Long, WorldChunk>();
         for (int x = fromX; x <= toX; ++x) {
             for (int z = fromZ; z <= toZ; ++z) {
-                WorldChunk chunk = level.getChunkManager().getWorldChunk(x, z, false);
-                if (!(chunk instanceof WorldChunk)) continue;
-                WorldChunk full = chunk;
+                WorldChunk full = level.getChunkManager().getWorldChunk(x, z);
+                if (full == null) continue;
                 taken.put(Snapshot.key(x, z), full);
             }
         }

@@ -7,9 +7,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Direction.Plane;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
@@ -684,8 +687,17 @@ public final class Terrain {
             || litCampfire(state)
             || state.is(Blocks.END_PORTAL)
             || state.is(Blocks.NETHER_PORTAL)
+            // Порталы из модов (Сумеречный лес, варп-портал Ars Nouveau) тоже в этом теге.
+            || state.is(BlockTags.PORTALS)
             || state.is(Blocks.BUBBLE_COLUMN)
-            || state.is(Blocks.POINTED_DRIPSTONE);
+            || state.is(Blocks.POINTED_DRIPSTONE)
+            || ModdedHazards.PUNJI_TRAP != null && state.is(ModdedHazards.PUNJI_TRAP);
+    }
+
+    /** Hazards of other mods, looked up by id on first use (after registration), so the mods stay optional. */
+    private static final class ModdedHazards {
+        // tomCraft: every step on it deals damage to any living entity.
+        static final Block PUNJI_TRAP = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation("tomcraftmod", "punji_trap")).orElse(null);
     }
 
     public static boolean wounded(BlockGetter level, BlockPos cell) {

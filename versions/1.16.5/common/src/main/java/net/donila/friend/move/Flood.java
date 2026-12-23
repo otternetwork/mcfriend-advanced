@@ -83,9 +83,8 @@ implements Hazard {
         int toZ = centre.getZ() + 8 >> 4;
         for (int sx = fromX; sx <= toX; ++sx) {
             for (int sz = fromZ; sz <= toZ; ++sz) {
-                WorldChunk chunk = level.getChunkManager().getWorldChunk(sx, sz, false);
-                if (!(chunk instanceof WorldChunk)) continue;
-                WorldChunk full = chunk;
+                WorldChunk full = level.getChunkManager().getWorldChunk(sx, sz);
+                if (full == null) continue;
                 for (int sy = fromY; sy <= toY; ++sy) {
                     ChunkSection section;
                     int index = sy;

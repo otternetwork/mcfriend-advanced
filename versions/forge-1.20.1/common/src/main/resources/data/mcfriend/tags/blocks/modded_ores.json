@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "tomcraftmod:mineral_rich_air_block", "required": false },
+    { "id": "tomcraftmod:mineral_rich_water_block", "required": false },
+    { "id": "tomcraftmod:mineral_rich_fire_block", "required": false },
+    { "id": "tomcraftmod:mineral_rich_earth_block", "required": false },
+    { "id": "tomcraftmod:mineral_rich_order_block", "required": false },
+    { "id": "tomcraftmod:mineral_rich_decay_block", "required": false },
+    { "id": "tomcraftmod:mineral_amber_block", "required": false },
+    { "id": "tomcraftmod:ore_cinnamon_block", "required": false },
+    { "id": "tomcraftmod:ore_cinnamon_deepslate_block", "required": false },
+    { "id": "tomcraftmod:ore_sapphire_block", "required": false },
+    { "id": "tomcraftmod:ore_sapphire_deepslate_block", "required": false },
+    { "id": "#forbidden_arcanus:arcane_crystal_ores", "required": false },
+    { "id": "#forbidden_arcanus:runic_stones", "required": false }
+  ]
+}

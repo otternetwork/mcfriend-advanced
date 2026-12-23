@@ -21,7 +21,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
@@ -63,8 +62,8 @@ public final class Heat implements Hazard {
     }
 
     private static LevelChunkSection section(Level level, int sectionX, int sectionY, int sectionZ) {
-        ChunkAccess chunk = level.getChunkSource().getChunk(sectionX, sectionZ, false);
-        if (!(chunk instanceof LevelChunk full)) {
+        LevelChunk full = level.getChunkSource().getChunkNow(sectionX, sectionZ);
+        if (full == null) {
             return null;
         } else {
             LevelChunkSection[] all = full.getSections();

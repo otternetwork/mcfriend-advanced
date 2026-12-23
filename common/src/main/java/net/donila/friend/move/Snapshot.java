@@ -8,7 +8,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
@@ -61,8 +60,9 @@ public final class Snapshot implements BlockGetter {
 
         for (int x = fromX; x <= toX; x++) {
             for (int z = fromZ; z <= toZ; z++) {
-                ChunkAccess chunk = level.getChunkSource().getChunk(x, z, false);
-                if (chunk instanceof LevelChunk full) {
+                // getChunkNow не ждёт загрузку и не ставит генерацию: снимок берёт только уже готовые куски.
+                LevelChunk full = level.getChunkSource().getChunkNow(x, z);
+                if (full != null) {
                     taken.put(key(x, z), full);
                 }
             }

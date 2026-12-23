@@ -68,11 +68,10 @@ implements Hazard {
     }
 
     private static ChunkSection section(World level, int sectionX, int sectionY, int sectionZ) {
-        WorldChunk chunk = level.getChunkManager().getWorldChunk(sectionX, sectionZ, false);
-        if (!(chunk instanceof WorldChunk)) {
+        WorldChunk full = level.getChunkManager().getWorldChunk(sectionX, sectionZ);
+        if (full == null) {
             return null;
         }
-        WorldChunk full = chunk;
         ChunkSection[] all = full.getSectionArray();
         int index = sectionY;
         if (index < 0 || index >= all.length) {

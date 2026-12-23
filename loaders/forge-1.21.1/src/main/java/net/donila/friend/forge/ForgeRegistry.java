@@ -20,7 +20,6 @@ import net.minecraftforge.common.Tags;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.registries.RegisterEvent;
 
 /**
@@ -34,7 +33,6 @@ public final class ForgeRegistry implements Registry {
     private static final Map<EntityType<? extends LivingEntity>, java.util.function.Supplier<AttributeSupplier.Builder>> ATTRIBUTES = new LinkedHashMap<>();
     private static final Map<ResourceKey<CreativeModeTab>, TabEntries> TABS = new LinkedHashMap<>();
     private static final List<Pending<?>> PENDING = new ArrayList<>();
-    private static final Map<ResourceKey<?>, MappedRegistry<?>> OPENED = new LinkedHashMap<>();
 
     private record Pending<T>(net.minecraft.core.Registry<T> registry, ResourceLocation id, T value) {
 
@@ -49,16 +47,10 @@ public final class ForgeRegistry implements Registry {
     }
 
     static void init(IEventBus modBus) {
-        modBus.addListener((RegisterEvent event) -> {
-            PENDING.forEach(pending -> pending.apply(event));
-
-            // Entries are in place by now, so a registry opened for eager construction can be
-            // closed again without leaving unregistered holders behind.
-            MappedRegistry<?> opened = OPENED.remove(event.getRegistryKey());
-            if (opened != null) {
-                opened.freeze();
-            }
-        });
+        // Forge dispatches each registry event to every mod bus before freezing its registries.
+        // Replaying on our bus must leave the registry writable for mods that load after us.
+        modBus.addListener((RegisterEvent event) ->
+                PENDING.forEach(pending -> pending.apply(event)));
 
         modBus.addListener((EntityAttributeCreationEvent event) ->
                 ATTRIBUTES.forEach((type, attributes) -> event.put(type, attributes.get().build())));
@@ -69,20 +61,13 @@ public final class ForgeRegistry implements Registry {
                 callback.modify(entry -> event.accept(() -> entry));
             }
         });
-
-        // Safety net: every registry opened for eager construction has to end up frozen again,
-        // even if Forge never fired its own register event for that registry.
-        modBus.addListener((FMLLoadCompleteEvent event) -> {
-            OPENED.values().forEach(MappedRegistry::freeze);
-            OPENED.clear();
-        });
     }
 
     /**
      * Forge freezes the vanilla registries before mods are constructed, but several vanilla
      * constructors ({@code EntityType}, {@code Item}) attach an intrusive holder to their registry,
      * and the shared code builds those objects eagerly. The affected registries are therefore
-     * opened for the length of the shared init and closed once the entries have been replayed.
+     * opened before shared init. Forge freezes them at its normal lifecycle stage.
      */
     static void openRegistries() {
         open(BuiltInRegistries.ENTITY_TYPE);
@@ -95,7 +80,6 @@ public final class ForgeRegistry implements Registry {
     private static void open(net.minecraft.core.Registry<?> registry) {
         if (registry instanceof MappedRegistry<?> mapped) {
             mapped.unfreeze();
-            OPENED.put(mapped.key(), mapped);
         }
     }
 

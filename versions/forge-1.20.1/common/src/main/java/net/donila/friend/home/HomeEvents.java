@@ -20,6 +20,7 @@ import net.donila.friend.box.Storage;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.task.OtherWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -172,7 +173,15 @@ public final class HomeEvents {
     }
 
     public void check(BoryaEntity who, ServerPlayer player, List<HomeGuess.Score> nearby) {
+        if (who == null || player == null || nearby == null || who.diary() == null) {
+            return;
+        }
+
         ServerLevel world3 = player.serverLevel();
+        if (world3 == null || who.level() != world3 || !OtherWorld.top(world3)) {
+            return;
+        }
+
         long now2 = world3.getGameTime();
         List<double[]> past = new ArrayList<>(this.higher);
         List<double[]> wereHome = new ArrayList<>(this.home);
@@ -180,6 +189,10 @@ public final class HomeEvents {
         this.home.clear();
 
         for (HomeGuess.Score o : nearby) {
+            if (!usable(o)) {
+                continue;
+            }
+
             if (o.chance() >= 0.65) {
                 this.higher.add(middle(o));
             }
@@ -219,7 +232,7 @@ public final class HomeEvents {
         while (true) {
             if (!var7.hasNext()) {
                 for (HomeGuess.Score objectValue : nearby) {
-                    if (this.place3(objectValue) == null && !otherHome(who, objectValue)) {
+                    if (usable(objectValue) && this.place3(objectValue) == null && !otherHome(who, objectValue)) {
                         int fresh2 = 0;
 
                         for (BlockPos p : fresh) {
@@ -299,7 +312,7 @@ public final class HomeEvents {
 
     private void entrySecond(BoryaEntity who, ServerLevel world3, List<HomeGuess.Score> nearby, List<double[]> past, long now2) {
         for (HomeGuess.Score o : nearby) {
-            if (!(o.chance() < 0.65) && hold(past, o) && !otherHome(who, o)) {
+            if (usable(o) && !(o.chance() < 0.65) && hold(past, o) && !otherHome(who, o)) {
                 HomeEvents.Place m = this.place3(o);
                 if (m == null) {
                     if (now2 - this.last < 12000L) {
@@ -336,7 +349,7 @@ public final class HomeEvents {
 
     private void entryThird(BoryaEntity who, ServerLevel world3, List<HomeGuess.Score> nearby, List<double[]> wereHome, long now2) {
         for (HomeGuess.Score o : nearby) {
-            if (hold(this.home, o) && hold(wereHome, o) && !otherHome(who, o)) {
+            if (usable(o) && hold(this.home, o) && hold(wereHome, o) && !otherHome(who, o)) {
                 HomeEvents.Place m = this.place3(o);
                 if (m == null) {
                     if (now2 - this.last < 12000L) {
@@ -438,6 +451,10 @@ public final class HomeEvents {
         boolean thereYou = false;
 
         for (HomeGuess.Score o : nearby) {
+            if (!usable(o)) {
+                continue;
+            }
+
             HomeEvents.Place m = this.place3(o);
             HomeEvents.Entry p = m == null ? null : m.next(now2);
             if (p != null) {
@@ -771,7 +788,7 @@ public final class HomeEvents {
 
     private static HomeGuess.Score zones(List<HomeGuess.Score> nearby, BlockPos p) {
         for (HomeGuess.Score o : nearby) {
-            if (inside(o, p)) {
+            if (usable(o) && inside(o, p)) {
                 return o;
             }
         }
@@ -781,6 +798,17 @@ public final class HomeEvents {
 
     private static boolean inside(HomeGuess.Score o, BlockPos p) {
         return p.getY() >= o.zones().lower() && p.getY() < o.zones().top() && HomeGuess.inside(o.zones(), p.getX() + 0.5, p.getZ() + 0.5);
+    }
+
+    private static boolean usable(HomeGuess.Score o) {
+        return o != null
+            && o.zones() != null
+            && o.features() != null
+            && o.tier() != null
+            && o.zones().x() != null
+            && o.zones().z() != null
+            && o.zones().x().length > 0
+            && o.zones().x().length == o.zones().z().length;
     }
 
     private static double[] middle(HomeGuess.Score o) {
