@@ -1140,7 +1140,7 @@ public final class Buildings {
             boolean home = who.home().home() != null;
             boolean willSay = edge
                 ? Remark.say2(who, Lines.MINE_PORTAL_EDGE, this, home ? Set.of("дом") : Set.of())
-                : Remark.say2(who, Lines.MINE_PORTAL_HELL, this);
+                : Remark.say2(who, who.switched("ходить за мной") ? Lines.NETHER_PORTAL_READY : Lines.MINE_PORTAL_HELL, this);
             McFriend.LOGGER
                 .info("Боря: портал {} открылся у {} — {}", new Object[]{edge ? "в Край" : "в ад", where.toShortString(), willSay ? "сказал" : "не сказал"});
         }
