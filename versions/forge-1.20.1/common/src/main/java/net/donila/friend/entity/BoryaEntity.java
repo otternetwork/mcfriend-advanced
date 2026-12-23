@@ -333,6 +333,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Buildings building22 = new Buildings();
     private final OtherWorld otherWorld = new OtherWorld();
     private boolean fromWritten;
+    // Истинно только на время его собственного переноса домой из другого мира (notInOwnWorld).
+    private boolean ownWorldMove;
     private final Inventory inventory = new Inventory();
     private final BlockStock stockBlock = new BlockStock();
     private final WoodStock stockTree = new WoodStock();
@@ -1990,8 +1992,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return false;
     }
 
+    // Порталы (свои и из модов: Сумеречный лес, Ars, Iron's) спрашивают это перед переносом. Сам Боря
+    // меняет мир только в notInOwnWorld; там же и разрешает. Перенос двумя аргументами (Forge) мимо этого
+    // флага не проходит: загрузчик отменяет его, пока флаг ложный.
     public boolean canChangeDimensions() {
-        return true;
+        return this.ownWorldMove;
     }
 
     public Entity changeDimension(ServerLevel newName) {
@@ -2021,14 +2026,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             top.getChunk(whereTo);
             int y = top.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, whereTo.getX(), whereTo.getZ());
             McFriend.LOGGER.info("Боря: я в {} — назад в обычный мир, {}", world3.dimension().location().getPath(), whereTo.toShortString());
-            Platform.get()
-                .moveToDimension(
-                    this,
-                    top,
-                    new Vec3(whereTo.getX() + 0.5, home != null ? whereTo.getY() : y, whereTo.getZ() + 0.5),
-                    this.getYRot(),
-                    this.getXRot()
-                );
+            this.ownWorldMove = true;
+            try {
+                Platform.get()
+                    .moveToDimension(
+                        this,
+                        top,
+                        new Vec3(whereTo.getX() + 0.5, home != null ? whereTo.getY() : y, whereTo.getZ() + 0.5),
+                        this.getYRot(),
+                        this.getXRot()
+                    );
+            } finally {
+                this.ownWorldMove = false;
+            }
             return true;
         }
     }
