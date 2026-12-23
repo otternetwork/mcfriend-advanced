@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 
 public final class OtherWorld {
     static final double CAUGHT_UP = 10.0;
@@ -32,6 +32,8 @@ public final class OtherWorld {
     private final Set<Long> hold3 = new HashSet<>();
     private boolean dragonVictory;
     public static boolean YOU_OUTSIDE_FOR_WALL;
+    // Попавшие в чужой мир за этот тик сервера; живёт до конца тика.
+    private static final Set<BoryaEntity> STRANDED = new HashSet<>();
 
     public boolean homeOnFoot() {
         return this.homeOnFoot;
@@ -74,13 +76,30 @@ public final class OtherWorld {
                     }
                 }
             );
+        // В чужой мир его переносят только мимо changeDimension (/tp и перенос копией у Waystones: новый Боря
+        // в том мире). Игроков там может не быть, а мир без игроков и без закреплённых кусков через 300 тиков
+        // перестаёт тикать сущности (emptyTime в ServerLevel.tick), так что своего тика он бы там не дождался.
+        // Домой его отправляет следующий тик сервера.
+        Platform.get().events().entityLoad((who2, world3) -> {
+            if (who2 instanceof BoryaEntity borya && !top(world3)) {
+                STRANDED.add(borya);
+            }
+        });
+        Platform.get().events().serverTickEnd(server -> {
+            for (BoryaEntity borya : List.copyOf(STRANDED)) {
+                STRANDED.remove(borya);
+                if (!borya.isRemoved()) {
+                    borya.backFromOtherWorld();
+                }
+            }
+        });
     }
 
     public void youCrossed(BoryaEntity who, OtherWorld.World fromWhere, OtherWorld.World whereTo) {
         if (whereTo == OtherWorld.World.TOP) {
             if (this.homeOnFoot && fromWhere != OtherWorld.World.TOP) {
                 this.youReturn = true;
-                McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere == OtherWorld.World.HELL ? "ада" : "Края");
+                McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere.from2());
             }
         } else if (fromWhere == OtherWorld.World.TOP) {
             boolean button = who.switched("ходить за мной");
@@ -99,7 +118,7 @@ public final class OtherWorld {
                 this.holdAtOnceNow(who);
             } else {
                 if (!button && !inPlaceInMine && !sawOff) {
-                    McFriend.LOGGER.info("Боря: ты ушёл в ад — живу, как жил");
+                    McFriend.LOGGER.info("Боря: ты ушёл {} — живу, как жил", whereTo.into2());
                 } else {
                     this.homeOnFoot = true;
                     this.whereTo = home2;
@@ -108,8 +127,9 @@ public final class OtherWorld {
                     who.stop();
                     McFriend.LOGGER
                         .info(
-                            "Боря: ты ушёл в ад ({}) — иду {} пешком, {}",
+                            "Боря: ты ушёл {} ({}) — иду {} пешком, {}",
                             new Object[]{
+                                whereTo.into2(),
                                 button ? "с кнопкой" : (inPlaceInMine ? "шахта вместе" : "проводы"),
                                 who.home().home() != null ? "домой" : "к точке появления",
                                 home2.toShortString()
@@ -273,12 +293,28 @@ public final class OtherWorld {
     public enum World {
         TOP,
         HELL,
-        EDGE;
+        EDGE,
+        // Миры из модов: Сумеречный лес, данж Blood Magic, карманный мир Iron's. Для Бори это как ад.
+        FOREIGN;
 
+        // По ключу мира, а не по типу: у миров из модов свои типы (или тип обычного мира), а свой мир
+        // у Бори только сам обычный мир. По типу Сумеречный лес раньше считался обычным миром.
         public static OtherWorld.World which2(Level world3) {
-            return world3.dimensionTypeRegistration().is(BuiltinDimensionTypes.NETHER)
-                ? HELL
-                : (world3.dimensionTypeRegistration().is(BuiltinDimensionTypes.END) ? EDGE : TOP);
+            if (world3.dimension() == Level.OVERWORLD) {
+                return TOP;
+            } else if (world3.dimension() == Level.NETHER) {
+                return HELL;
+            } else {
+                return world3.dimension() == Level.END ? EDGE : FOREIGN;
+            }
+        }
+
+        String from2() {
+            return this == HELL ? "ада" : (this == EDGE ? "Края" : "чужого мира");
+        }
+
+        String into2() {
+            return this == HELL ? "в ад" : "в чужой мир";
         }
     }
 }
