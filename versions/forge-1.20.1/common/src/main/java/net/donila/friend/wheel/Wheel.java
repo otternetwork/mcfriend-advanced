@@ -804,8 +804,13 @@ public final class Wheel {
             }
         } else {
             BlockPos bed = bed(player, requestWord.look());
+            // Не кровать, а хранилище под прицелом - его место едет в том же поле (PawWheel).
+            BlockPos box = bed == null ? PawWheel.looked(player, requestWord.look()) : null;
+            List<WheelShow.Answer> answer = answer(player, borya, bed);
+            PawWheel.answers(player, borya, box, answer);
+            BlockPos look = bed != null ? bed : box;
             Platform.get().sendToPlayer(
-                player, new WheelShow(borya.getName().getString(), answer(player, borya, bed), bed == null ? Long.MIN_VALUE : bed.asLong())
+                player, new WheelShow(borya.getName().getString(), answer, look == null ? Long.MIN_VALUE : look.asLong())
             );
         }
     }
@@ -828,6 +833,10 @@ public final class Wheel {
         BoryaEntity borya = nearest2(player);
         if (borya == null) {
             return false;
+        }
+
+        if (PawWheel.isChoice(id)) {
+            return PawWheel.choice(player, borya, PawWheel.looked(player, choice.bed()), id);
         }
 
         BlockPos bed = choice.bed() == Long.MIN_VALUE ? null : bed(player, choice.bed());

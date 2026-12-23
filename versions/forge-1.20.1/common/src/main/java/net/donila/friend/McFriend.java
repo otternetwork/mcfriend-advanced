@@ -38,6 +38,8 @@ import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.glow.TrackPayload;
 import net.donila.friend.home.BoryaBedSync;
 import net.donila.friend.home.BoryaBeds;
+import net.donila.friend.home.StoragePawSync;
+import net.donila.friend.home.StoragePaws;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeOnMapSync;
 import net.donila.friend.home.HomeZones;
@@ -248,6 +250,10 @@ public class McFriend {
         SkillSync.register();
         // Forge 1.20.1 numbers messages in declaration order: new ones go last, so the old ones keep their index.
         Platform.get().network().s2c(TrackPayload.TYPE);
+        // Лапки на Бориных хранилищах - тоже в конец, после TrackPayload.
+        Platform.get().network().s2c(new Network.Type<>(StoragePaws.class, StoragePaws.ID, StoragePaws::read));
+        Platform.get().events().serverTickEnd(StoragePawSync::tick);
+        Platform.get().events().playerDisconnect((handler, server) -> StoragePawSync.forgets(handler));
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);
