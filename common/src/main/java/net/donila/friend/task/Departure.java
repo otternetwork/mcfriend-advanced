@@ -59,6 +59,16 @@ public final class Departure extends SavedData {
         by.setDirty();
     }
 
+    /** Борю вернули колокольчиком или {@code /borya return}: мир снова его принимает. */
+    public static void cameBack(MinecraftServer server) {
+        Departure by = of(server);
+        if (by.leave2) {
+            by.leave2 = false;
+            by.setDirty();
+            McFriend.LOGGER.info("Боря: уход забыт — его вернули");
+        }
+    }
+
     public static void register() {
         Platform.get().events().entityLoad((entity, world3) -> {
             if (entity instanceof BoryaEntity && leave2(world3)) {

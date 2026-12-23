@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": ["minecraft:bell"]}]}
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "mcfriend:borya_bell"}
+    }
+  },
+  "requirements": [["has_bell", "has_the_recipe"]],
+  "rewards": {"recipes": ["mcfriend:borya_bell"]}
+}

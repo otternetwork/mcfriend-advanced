@@ -47,6 +47,11 @@ public final class BoryaCommand {
     private static final double NOT_CLOSE = 1.5;
     private static final boolean FOR_KIDS = BoryaCommand.class.getClassLoader().getResource("mcfriend-dlya-rebyat.txt") != null;
 
+    /** Кто видит корень {@code /borya}: другие команды под ним (BringBack) спрашивают то же, чтобы узел не сузился. */
+    public static boolean rootAllowed(CommandSourceStack who2) {
+        return FOR_KIDS || who2.hasPermission(2);
+    }
+
     private BoryaCommand() {
     }
 
