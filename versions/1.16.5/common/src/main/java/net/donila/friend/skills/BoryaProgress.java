@@ -29,14 +29,34 @@ public final class BoryaProgress {
         p.changed();
     }
 
+    /** /time add: время, которое явно промотали командой, Боря прожил. Засчитывается на ближайшем тике. */
+    public static void timeAdded(int ticks) {
+        if (ticks > 0) {
+            WorldSkills.get().timeAdded += ticks;
+        }
+    }
+
     static void tick(ServerWorld world3) {
         WorldSkills p = WorldSkills.get();
+        long added = p.timeAdded;
+        p.timeAdded = 0L;
         if (p.livedThrough < 0L) {
             return;
         }
         long clock = world3.getTimeOfDay();
         long pastTense = clock - p.clockWas;
         p.clockWas = clock;
+        long gameClock = world3.getTime();
+        long ticksPassed = p.gameClockWas >= 0L ? gameClock - p.gameClockWas : 0L;
+        p.gameClockWas = gameClock;
+        // Ночь, пропущенная сном, и время, промотанное /time add, прожиты. Прочий скачок часов дня (/time set)
+        // Боря не прожил: засчитываем не больше тиков, чем прошло по времени мира, которое команды не двигают.
+        boolean nightSlept = p.sleptWas && pastTense <= 24000L;
+        boolean timeAdd = added > 0L && pastTense >= added && pastTense - added <= ticksPassed;
+        p.sleptWas = world3.getPlayers().stream().anyMatch(player -> player.isSleeping());
+        if (!nightSlept && !timeAdd) {
+            pastTense = Math.min(pastTense, ticksPassed);
+        }
         if (pastTense > 0L) {
             p.livedThrough += pastTense;
             p.changed();
