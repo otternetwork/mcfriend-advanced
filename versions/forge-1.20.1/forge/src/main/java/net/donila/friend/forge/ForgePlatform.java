@@ -7,6 +7,7 @@ import net.donila.friend.platform.Events;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.platform.Registry;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -108,6 +109,11 @@ public final class ForgePlatform implements Platform {
     @Override
     public boolean canSendToServer(ResourceLocation id) {
         return network.canSendToServer(id);
+    }
+
+    @Override
+    public CompoundTag persistentData(Entity who) {
+        return who.getPersistentData();
     }
 
     /**

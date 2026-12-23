@@ -1,6 +1,7 @@
 package net.donila.friend.platform;
 
 import java.nio.file.Path;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -63,6 +64,12 @@ public interface Platform {
 
     /** Client side: true when the server accepts this message id. */
     boolean canSendToServer(ResourceLocation id);
+
+    /**
+     * The loader's free-form data on an entity (Forge {@code getPersistentData}), where other mods
+     * keep their own keys. Read-only for us: we never write into another mod's keys.
+     */
+    CompoundTag persistentData(Entity who);
 
     static Platform get() {
         Platform platform = Holder.INSTANCE;

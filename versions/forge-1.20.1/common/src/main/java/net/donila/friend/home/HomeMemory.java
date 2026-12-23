@@ -318,6 +318,16 @@ public final class HomeMemory {
                     return this.howHome(o, player, now2);
                 }
             }
+
+            // Чья-то точка /sethome (TeleportCraft) - почти как кровать, но только пока дома нет.
+            List<BlockPos> setHomes = SetHomes.of(player.serverLevel());
+            for (HomeGuess.Score o : nearby) {
+                if (o.exists(HomeGuess.Clue.BOX)
+                    && o.tier().ordinal() >= HomeGuess.Tier.SHACK.ordinal()
+                    && SetHomes.near(o, setHomes)) {
+                    return this.howHome(o, player, now2);
+                }
+            }
         }
 
         boolean saw22 = this.home != null && this.saw22(this.home, player);
