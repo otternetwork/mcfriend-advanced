@@ -20,7 +20,6 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 
 public final class OtherWorld {
     static final double CAUGHT_UP = 10.0;
@@ -80,7 +79,7 @@ public final class OtherWorld {
         if (whereTo == OtherWorld.World.TOP) {
             if (this.homeOnFoot && fromWhere != OtherWorld.World.TOP) {
                 this.youReturn = true;
-                McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere == OtherWorld.World.HELL ? "ада" : "Края");
+                McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere.from2());
             }
         } else if (fromWhere == OtherWorld.World.TOP) {
             boolean button = who.switched("ходить за мной");
@@ -99,7 +98,7 @@ public final class OtherWorld {
                 this.holdAtOnceNow(who);
             } else {
                 if (!button && !inPlaceInMine && !sawOff) {
-                    McFriend.LOGGER.info("Боря: ты ушёл в ад — живу, как жил");
+                    McFriend.LOGGER.info("Боря: ты ушёл {} — живу, как жил", whereTo.into2());
                 } else {
                     this.homeOnFoot = true;
                     this.whereTo = home2;
@@ -108,8 +107,9 @@ public final class OtherWorld {
                     who.stop();
                     McFriend.LOGGER
                         .info(
-                            "Боря: ты ушёл в ад ({}) — иду {} пешком, {}",
+                            "Боря: ты ушёл {} ({}) — иду {} пешком, {}",
                             new Object[]{
+                                whereTo.into2(),
                                 button ? "с кнопкой" : (inPlaceInMine ? "шахта вместе" : "проводы"),
                                 who.home().home() != null ? "домой" : "к точке появления",
                                 home2.toShortString()
@@ -273,12 +273,28 @@ public final class OtherWorld {
     public enum World {
         TOP,
         HELL,
-        EDGE;
+        EDGE,
+        // Миры из модов: Сумеречный лес, данж Blood Magic, карманный мир Iron's. Для Бори это как ад.
+        FOREIGN;
 
+        // По ключу мира, а не по типу: у миров из модов свои типы (или тип обычного мира), а свой мир
+        // у Бори только сам обычный мир. По типу Сумеречный лес раньше считался обычным миром.
         public static OtherWorld.World which2(Level world3) {
-            return world3.dimensionTypeRegistration().is(BuiltinDimensionTypes.NETHER)
-                ? HELL
-                : (world3.dimensionTypeRegistration().is(BuiltinDimensionTypes.END) ? EDGE : TOP);
+            if (world3.dimension() == Level.OVERWORLD) {
+                return TOP;
+            } else if (world3.dimension() == Level.NETHER) {
+                return HELL;
+            } else {
+                return world3.dimension() == Level.END ? EDGE : FOREIGN;
+            }
+        }
+
+        String from2() {
+            return this == HELL ? "ада" : (this == EDGE ? "Края" : "чужого мира");
+        }
+
+        String into2() {
+            return this == HELL ? "в ад" : "в чужой мир";
         }
     }
 }
