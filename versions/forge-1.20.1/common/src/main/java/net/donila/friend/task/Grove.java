@@ -17,11 +17,14 @@ import net.donila.friend.wood.Trees;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -64,6 +67,9 @@ public final class Grove {
     static final long HOLD = 60L;
     public static boolean onPrepWall = Boolean.getBoolean("mcfriend.grove.stand");
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
+    // Саженцы, которые Боря никогда не сажает и не носит в рощу (волшебные деревья Сумеречного леса); админ может
+    // дополнить тег датапаком.
+    static final TagKey<Item> NEVER_PLANT = TagKey.create(Registries.ITEM, new ResourceLocation(McFriend.MOD_ID, "never_plant"));
     private BlockPos corner2;
     private int[] top;
     private boolean planted2;
@@ -280,7 +286,9 @@ public final class Grove {
     }
 
     static boolean sapling(ItemStack s) {
-        return !s.isEmpty() && (DynamicTreesModule.seed(s.getItem()) || Trees.saplingItem(s) && s.getItem() instanceof BlockItem);
+        return !s.isEmpty()
+            && !s.is(NEVER_PLANT)
+            && (DynamicTreesModule.seed(s.getItem()) || Trees.saplingItem(s) && s.getItem() instanceof BlockItem);
     }
 
     static int inChest(ServerLevel world3, HomeMemory.Home home) {
