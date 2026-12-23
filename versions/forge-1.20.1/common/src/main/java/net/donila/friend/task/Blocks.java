@@ -476,8 +476,10 @@ public final class Blocks implements Task {
     private static ItemStack inBoxN(Container boxN, ItemStack s) {
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
             ItemStack there2 = boxN.getItem(i);
-            if (!there2.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(there2.getMaxStackSize() - there2.getCount(), s.getCount());
+            // Предел стопки - и предмета, и самого хранилища: setItem сверх него обрезает стопку, и остаток пропал бы.
+            int most = Math.min(there2.getMaxStackSize(), boxN.getMaxStackSize());
+            if (!there2.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < most && boxN.canPlaceItem(i, s)) {
+                int n = Math.min(most - there2.getCount(), s.getCount());
                 there2.grow(n);
                 s.shrink(n);
             }
@@ -485,8 +487,9 @@ public final class Blocks implements Task {
 
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
             if (boxN.getItem(i).isEmpty() && boxN.canPlaceItem(i, s)) {
-                boxN.setItem(i, s.copy());
-                s.setCount(0);
+                int n = Math.min(s.getCount(), Math.min(s.getMaxStackSize(), boxN.getMaxStackSize()));
+                boxN.setItem(i, s.copyWithCount(n));
+                s.shrink(n);
             }
         }
 
