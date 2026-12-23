@@ -27,6 +27,7 @@ import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.BoryaTeleport;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
@@ -795,6 +796,7 @@ public final class Wheel {
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
+                BoryaTeleport.wheel(player, far, answer);
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }
         } else {
@@ -813,6 +815,10 @@ public final class Wheel {
         }
         if ("актив".equals(id)) {
             ActiveSearch.toggle(player);
+            return true;
+        }
+        // Far-wheel items: Borya is not near, so before the lookup below.
+        if (BoryaTeleport.wheelChoice(player, id)) {
             return true;
         }
 
