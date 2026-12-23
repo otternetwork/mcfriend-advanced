@@ -151,6 +151,9 @@ public final class Lines {
     public static final ResourceLocation BED_OCCUPIED = McFriend.id("bed_taken");
     public static final ResourceLocation YIELDS = McFriend.id("bed_yield");
     public static final ResourceLocation GO_BEHIND_BY_YOU = McFriend.id("follow_me");
+    // A player teleported to him; he was called over from afar (task/BoryaTeleport).
+    public static final ResourceLocation TPA_ARRIVED = McFriend.id("tpa_arrived");
+    public static final ResourceLocation CALLED_OVER = McFriend.id("come_called");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1218,7 +1221,9 @@ public final class Lines {
         DREAM_YOU_SET_DOWN,
         DREAM_ONE_FAR,
         DREAM_YOU_NOT_FAR,
-        DREAM_YOU_THERE
+        DREAM_YOU_THERE,
+        TPA_ARRIVED,
+        CALLED_OVER
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

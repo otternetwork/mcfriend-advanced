@@ -13,6 +13,7 @@ import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.BoryaTeleport;
 import net.donila.friend.task.Burrow;
 import net.donila.friend.task.Spots;
 import net.minecraft.commands.CommandSourceStack;
@@ -59,8 +60,8 @@ public final class BoryaCommand {
                     );
                     dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
-                                .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
-                            .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
+                                .requires(BoryaCommand::rootAllowed))
+                            .then(Commands.literal("wakeup").requires(who2 -> FOR_KIDS || who2.hasPermission(2)).executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
                         .then(
                             ((LiteralArgumentBuilder)Commands.literal("mob").requires(who2 -> who2.hasPermission(2)))
                                 .then(
@@ -78,6 +79,15 @@ public final class BoryaCommand {
                     );
                 }
             );
+    }
+
+    /**
+     * Brigadier checks the root before its children and keeps the requirement of the root registered first, so the op
+     * check is on each child too. The root is open while players have {@code /borya tp} and {@code /borya come}
+     * ({@link BoryaTeleport}); a non-op then sees only those two.
+     */
+    public static boolean rootAllowed(CommandSourceStack who2) {
+        return FOR_KIDS || who2.hasPermission(2) || BoryaTeleport.commands();
     }
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T place2(T node, boolean withNumber) {
