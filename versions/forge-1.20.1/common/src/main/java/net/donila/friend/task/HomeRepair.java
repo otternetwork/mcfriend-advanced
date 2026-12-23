@@ -1,0 +1,971 @@
+package net.donila.friend.task;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.home.BoryaBed;
+import net.donila.friend.home.HomeMemory;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.StemBlock;
+import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.particles.ParticleTypes;
+
+/** Restores a confirmed blast site: the spots the explosion itself blew up, with their states before the blast. */
+public final class HomeRepair implements Task {
+    static final int SNAPSHOT_LIMIT = 512;
+    static final int BLAST_LIMIT = 1024;
+    static final int JOB_LIMIT = 2048;
+    static final int BORYA_SEARCH = 64;
+    static final int BLAST_RADIUS = 8;
+    static final int CRATER_DEPTH = 4;
+    static final long OFFER_DURATION = 20 * 20L;
+    static final long RETRY_DELAY = 20 * 30L;
+    static final long OFFER_REPEAT = 20 * 120L;
+    static final long PENDING_DURATION = 20 * 60 * 10L;
+    static final long CHEST_SEARCH_PERIOD = 20L;
+    static final long NO_CHEST_DELAY = 20 * 10L;
+    static final long CELL_RETRY = 40L;
+    static final int CELL_TRIES = 8;
+    static final long DROP_SCAN_PERIOD = 20L;
+    /** Lower cells first, so a block resting on another one is placed after its support. */
+    private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
+    private final TowardTheChest walk = new TowardTheChest(16.0);
+    private final Map<Item, Long> noChestUntil = new HashMap<>();
+    /** Only for the acceptance commands: the live game takes the damage from the explosion itself, not a snapshot. */
+    private final Map<Long, CompoundTag> snapshot = new LinkedHashMap<>();
+    private final List<Cell> crater = new ArrayList<>();
+    private final List<Cell> structure = new ArrayList<>();
+    private UUID requester;
+    private boolean offered;
+    private boolean accepted;
+    private boolean paused;
+    private boolean ci;
+    private long reviewUntil;
+    private long pendingUntil;
+    private long nextOffer;
+    private long nextPlacement;
+    private long nextChestSearch;
+    private long nextDropScan;
+    private int minX, minY, minZ, maxX, maxY, maxZ;
+    private int spent;
+    private BlockPos chestTarget;
+    private ItemEntity dropTarget;
+
+    public void offer(BoryaEntity who) {
+        if (!(who.level() instanceof ServerLevel world)) return;
+        long now = world.getGameTime();
+        HomeMemory.Home home = who.home().home();
+        if (accepted && !paused) return;
+        if (offered || paused) {
+            ServerPlayer player = requester(world);
+            if (paused && !eligible(who, player) && HouseholdChests.playerNearby(who, 12) instanceof ServerPlayer other
+                && eligible(who, other)) player = other;
+            if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
+            if (!ci && (!eligible(who, player) || (!paused && now >= reviewUntil))) {
+                if (!paused) withdrawOffer(now);
+                return;
+            }
+            if (now % 10 == 0) mark(world, player);
+            return;
+        }
+        if (home == null || now < nextOffer || now % 10 != 0 || remaining() == 0) return;
+        // Damage found with nobody around waits for a player for a while, then Borya lets it go.
+        if (!ci && now >= pendingUntil) {
+            McFriend.LOGGER.info("Боря: ремонт — никто не пришёл, забыл повреждение, блоков {}", remaining());
+            discard(now);
+            return;
+        }
+        Player nearby = HouseholdChests.playerNearby(who, 12);
+        if (!(nearby instanceof ServerPlayer player) || !eligible(who, player)) return;
+        if (!who.answer2(McFriend.id("repair_offer"), player)) return;
+        beginOffer(player.getUUID(), now);
+        player.displayClientMessage(Component.translatable("mcfriend.repair.offer", remaining()), false);
+    }
+
+    /** Borya is shared: any player next to him answers the offer, stops, resumes or cancels the job. */
+    public boolean interact(BoryaEntity who, Player player) {
+        if ((!offered && !paused && !accepted) || !nearby(who, player)) return false;
+        ServerLevel world = (ServerLevel) who.level();
+        long now = world.getGameTime();
+        if (player.isShiftKeyDown()) {
+            if (accepted) {
+                paused = true;
+                accepted = false;
+                player.displayClientMessage(Component.translatable("mcfriend.repair.stopped", remaining()), true);
+            } else if (paused) {
+                discard(now);
+                player.displayClientMessage(Component.translatable("mcfriend.repair.cancelled"), true);
+            } else {
+                discard(now);
+                player.displayClientMessage(Component.translatable("mcfriend.repair.declined"), true);
+            }
+            return true;
+        }
+        if (paused) {
+            if (!eligible(who, player)) return true;
+            requester = player.getUUID();
+            paused = false;
+            accepted = true;
+            reviewUntil = now + 20 * 180L;
+            player.displayClientMessage(Component.translatable("mcfriend.repair.resumed", remaining()), true);
+            return true;
+        }
+        if (accepted) return true;
+        if (now >= reviewUntil || !eligible(who, player) || remaining() == 0) {
+            // Borya busy or the offer late: the damage stays pending for the next offer.
+            if (remaining() == 0) discard(now);
+            else withdrawOffer(now);
+            player.displayClientMessage(Component.translatable("mcfriend.repair.changed"), true);
+        } else {
+            requester = player.getUUID();
+            accepted = true;
+            offered = false;
+            reviewUntil = now + 20 * 180L;
+            spent = 0;
+        }
+        return true;
+    }
+
+    public void save(CompoundTag tag) {
+        if (remaining() == 0) return;
+        CompoundTag repair = new CompoundTag();
+        repair.putBoolean("Offered", offered);
+        repair.putBoolean("Accepted", accepted);
+        repair.putBoolean("Paused", paused);
+        repair.putBoolean("Ci", ci);
+        repair.putLong("ReviewUntil", reviewUntil);
+        repair.putLong("PendingUntil", pendingUntil);
+        repair.putInt("Spent", spent);
+        repair.putIntArray("Bounds", new int[]{minX, minY, minZ, maxX, maxY, maxZ});
+        if (requester != null) repair.putUUID("Who", requester);
+        repair.put("Crater", writeCells(crater));
+        repair.put("Structure", writeCells(structure));
+        tag.put("HomeRepair", repair);
+    }
+
+    public void load(CompoundTag tag) {
+        snapshot.clear();
+        crater.clear();
+        structure.clear();
+        offered = accepted = paused = ci = false;
+        requester = null;
+        spent = 0;
+        if (!tag.contains("HomeRepair")) return;
+        CompoundTag repair = tag.getCompound("HomeRepair");
+        offered = repair.getBoolean("Offered");
+        accepted = repair.getBoolean("Accepted");
+        paused = repair.getBoolean("Paused");
+        ci = repair.getBoolean("Ci");
+        reviewUntil = repair.getLong("ReviewUntil");
+        pendingUntil = repair.getLong("PendingUntil");
+        spent = repair.getInt("Spent");
+        int[] bounds = repair.getIntArray("Bounds");
+        if (bounds.length == 6) {
+            minX = bounds[0]; minY = bounds[1]; minZ = bounds[2];
+            maxX = bounds[3]; maxY = bounds[4]; maxZ = bounds[5];
+        }
+        if (repair.hasUUID("Who")) requester = repair.getUUID("Who");
+        // Saves of the snapshot version may still carry "Snapshot" and "Frozen": the damage is now taken from the blast.
+        readCells(repair.getList("Crater", 10), crater);
+        readCells(repair.getList("Structure", 10), structure);
+        if (accepted && reviewUntil <= 0L) {
+            accepted = false;
+            paused = remaining() > 0;
+        } else if (accepted) {
+            paused = false;
+        }
+    }
+
+    public boolean captureCi(BoryaEntity who) {
+        if (!(who.level() instanceof ServerLevel world)) return false;
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return false;
+        ci = true;
+        capture(world, home);
+        return !snapshot.isEmpty();
+    }
+
+    public boolean prepareCi(BoryaEntity who, ServerPlayer player) {
+        if (!(who.level() instanceof ServerLevel world)) return false;
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return false;
+        ci = true;
+        if (snapshot.isEmpty()) capture(world, home);
+        if (!detect(world, home, player)) return false;
+        beginOffer(player == null ? who.getUUID() : player.getUUID(), world.getGameTime());
+        return true;
+    }
+
+    public boolean acceptCi(BoryaEntity who) {
+        if (remaining() == 0) return false;
+        ci = true;
+        accepted = true;
+        offered = false;
+        paused = false;
+        reviewUntil = who.level().getGameTime() + 20 * 180L;
+        spent = 0;
+        return true;
+    }
+
+    public void pauseCi() {
+        if (accepted || offered) {
+            paused = true;
+            accepted = false;
+        }
+    }
+
+    public boolean resumeCi(BoryaEntity who) {
+        if (!paused || remaining() == 0) return false;
+        paused = false;
+        accepted = true;
+        reviewUntil = who.level().getGameTime() + 20 * 180L;
+        return true;
+    }
+
+    public String status() {
+        return "remaining=" + remaining()
+            + " crater=" + open(crater)
+            + " structure=" + open(structure)
+            + " spent=" + spent
+            + " accepted=" + accepted
+            + " paused=" + paused
+            + " offered=" + offered
+            + " pendingUntil=" + pendingUntil
+            + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
+    }
+
+    public int remaining() {
+        return open(crater) + open(structure);
+    }
+
+    public int spent() {
+        return spent;
+    }
+
+    public int[] bounds() {
+        return new int[]{minX, minY, minZ, maxX, maxY, maxZ};
+    }
+
+    @Override public String name() { return "чинит дом"; }
+    @Override public int rank() { return 14; }
+    @Override public boolean claims(BoryaEntity who) { return accepted && !paused && remaining() > 0; }
+
+    @Override
+    public void begin(BoryaEntity who) {
+        long now = who.level().getGameTime();
+        walk.anew(now);
+        nextPlacement = now;
+        nextChestSearch = now;
+        noChestUntil.clear();
+        chestTarget = null;
+        dropTarget = null;
+        nextDropScan = now;
+    }
+
+    @Override
+    public void tick(BoryaEntity who) {
+        ServerLevel world = (ServerLevel) who.level();
+        long now = world.getGameTime();
+        HomeMemory.Home home = who.home().home();
+        Player player = ci ? null : requester(world);
+        if (accepted && reviewUntil <= 0L) reviewUntil = now + 20 * 180L;
+        if (home == null || (!ci && !eligible(who, player)) || now >= reviewUntil) {
+            if (!ci) {
+                accepted = false;
+                paused = remaining() > 0;
+            }
+            return;
+        }
+        prune(world);
+        if (remaining() == 0) {
+            finish(who, player);
+            return;
+        }
+        if (chestTarget != null) {
+            fetch(who, world, now);
+            return;
+        }
+        if (collectDrop(who, world, now)) return;
+        Cell next = pick(world, structure, now);
+        boolean craterPass = false;
+        if (next == null) {
+            next = pick(world, crater, now);
+            craterPass = next != null;
+        }
+        if (next == null) {
+            if (waiting(structure, now) || waiting(crater, now)) return;
+            if (needsChest(who, world)) return;
+            reportMissing(player, now);
+            return;
+        }
+        if (!walk.alongWillReach(who, next.pos, 1.8)) {
+            if (walk.notLeftPlace(now)) {
+                next.skip = true;
+            }
+            return;
+        }
+        walk.stop(who);
+        if (now < nextPlacement) return;
+        if (!world.getEntities(who, new AABB(next.pos), entity -> entity instanceof LivingEntity).isEmpty()) {
+            next.waitUntil = now + CELL_RETRY;
+            return;
+        }
+        place(who, world, player, next, craterPass);
+    }
+
+    @Override public boolean done(BoryaEntity who) { return !accepted || paused; }
+
+    @Override
+    public void end(BoryaEntity who) {
+        walk.stop(who);
+        chestTarget = null;
+        dropTarget = null;
+    }
+
+    private void capture(ServerLevel world, HomeMemory.Home home) {
+        snapshot.clear();
+        int[] box = homeBox(home);
+        for (BlockPos pos : BlockPos.betweenClosed(box[0], box[1], box[2], box[3], box[4], box[5])) {
+            if (snapshot.size() >= SNAPSHOT_LIMIT) break;
+            if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
+            BlockState state = world.getBlockState(pos);
+            if (!allowed(world, pos, state)) continue;
+            snapshot.put(pos.asLong(), NbtUtils.writeBlockState(state));
+        }
+    }
+
+    private boolean detect(ServerLevel world, HomeMemory.Home home, Player player) {
+        crater.clear();
+        structure.clear();
+        resetBounds();
+        for (Map.Entry<Long, CompoundTag> entry : snapshot.entrySet()) {
+            BlockPos pos = BlockPos.of(entry.getKey());
+            if (!insideZone(world, home, pos, player)) continue;
+            if (!world.getBlockState(pos).isAir()) continue;
+            BlockState saved = readState(world, entry.getValue());
+            Block block = saved.getBlock();
+            if (block == null || block == Blocks.AIR || itemOf(block) == null || secondPart(saved)) continue;
+            Cell cell = new Cell(pos.immutable(), entry.getValue());
+            if (craterCell(block, pos, home)) crater.add(cell);
+            else structure.add(cell);
+            include(pos);
+        }
+        crater.sort(BOTTOM_UP);
+        structure.sort(BOTTOM_UP);
+        return remaining() > 0;
+    }
+
+    private void prune(ServerLevel world) {
+        pruneList(world, crater);
+        pruneList(world, structure);
+    }
+
+    /** A cell that is no longer air (a player's block, water, snow, fire) is left as it is. */
+    private void pruneList(ServerLevel world, List<Cell> cells) {
+        for (Cell cell : cells) {
+            if (cell.done || !world.isLoaded(cell.pos)) continue;
+            if (!inBounds(cell.pos) || !world.getBlockState(cell.pos).isAir()) cell.done = true;
+        }
+    }
+
+    private Cell pick(ServerLevel world, List<Cell> cells, long now) {
+        for (Cell cell : cells) {
+            if (cell.done || cell.skip || cell.waitUntil > now || !world.isLoaded(cell.pos)) continue;
+            if (!world.getBlockState(cell.pos).isAir()) {
+                cell.done = true;
+                continue;
+            }
+            return cell;
+        }
+        for (Cell cell : cells) cell.skip = false;
+        return null;
+    }
+
+    private static boolean waiting(List<Cell> cells, long now) {
+        for (Cell cell : cells) if (!cell.done && cell.waitUntil > now) return true;
+        return false;
+    }
+
+    /** Someone stands in the cell or its block can't stand yet: try other cells first, give up after a few tries. */
+    private static void retryLater(Cell cell, long now) {
+        cell.waitUntil = now + CELL_RETRY;
+        if (++cell.failures >= CELL_TRIES) cell.done = true;
+    }
+
+    private void place(BoryaEntity who, ServerLevel world, Player player, Cell cell, boolean craterPass) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null || !insideZone(world, home, cell.pos, player) || !inBounds(cell.pos)) {
+            cell.done = true;
+            return;
+        }
+        if (!world.getBlockState(cell.pos).isAir()) {
+            cell.done = true;
+            return;
+        }
+        BlockState state = readState(world, cell.state);
+        Block block = state.getBlock();
+        if (block == null || block == Blocks.AIR) {
+            cell.done = true;
+            return;
+        }
+        Item item = itemOf(block);
+        if (item == null || secondPart(state)) {
+            cell.done = true;
+            return;
+        }
+        int have = HouseholdChests.howManyInSack(who, stack -> stack.is(item));
+        if (have <= 0) {
+            if (!needsChest(who, world)) cell.skip = true;
+            return;
+        }
+        long now = world.getGameTime();
+        // A double slab or four candles take as many items as they hold; with fewer items he puts back fewer.
+        state = withUnits(state, Math.min(have, units(state)));
+        int cost = units(state);
+        BlockPos otherPos = otherPart(cell.pos, state);
+        if (otherPos != null && (!world.getBlockState(otherPos).isAir()
+            || !world.getEntities(who, new AABB(otherPos), entity -> entity instanceof LivingEntity).isEmpty())) {
+            retryLater(cell, now);
+            return;
+        }
+        if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
+            retryLater(cell, now);
+            return;
+        }
+        // A door or a bed is one item: both halves go in together.
+        if (otherPos != null) world.setBlock(otherPos, otherState(state), Block.UPDATE_ALL);
+        spend(who, item, cost);
+        who.swing(InteractionHand.MAIN_HAND);
+        cell.done = true;
+        spent++;
+        nextPlacement = world.getGameTime() + 12;
+        walk.anew(world.getGameTime());
+        McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", id(state), cell.pos.toShortString(), craterPass ? "воронка" : "стена");
+        if (remaining() == 0) finish(who, player);
+    }
+
+    /** Looks for missing materials in the home's chests at most once a second; an item no chest had waits longer. */
+    private boolean needsChest(BoryaEntity who, ServerLevel world) {
+        long now = world.getGameTime();
+        if (now < nextChestSearch) return false;
+        nextChestSearch = now + CHEST_SEARCH_PERIOD;
+        Set<Item> wanted = new HashSet<>();
+        collectMissing(who, structure, now, wanted);
+        collectMissing(who, crater, now, wanted);
+        if (wanted.isEmpty()) return false;
+        for (BlockPos pos : homeChests(who, world)) {
+            Container box = Box.at(world, pos);
+            if (box != null && Box.has(box, stack -> wanted.contains(stack.getItem()))) {
+                chestTarget = pos;
+                return true;
+            }
+        }
+        for (Item item : wanted) noChestUntil.put(item, now + NO_CHEST_DELAY);
+        return false;
+    }
+
+    private void collectMissing(BoryaEntity who, List<Cell> cells, long now, Set<Item> wanted) {
+        for (Cell cell : cells) {
+            if (cell.done) continue;
+            Item item = itemOf(blockOf(cell.state));
+            if (item == null || wanted.contains(item) || noChestUntil.getOrDefault(item, 0L) > now) continue;
+            if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) continue;
+            wanted.add(item);
+        }
+    }
+
+    /** Chests and barrels of the home, from the loaded chunks' block entities instead of a block-by-block scan. */
+    private static List<BlockPos> homeChests(BoryaEntity who, ServerLevel world) {
+        List<BlockPos> chests = new ArrayList<>();
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return chests;
+        int[] box = homeBox(home);
+        for (int chunkX = SectionPos.blockToSectionCoord(box[0]); chunkX <= SectionPos.blockToSectionCoord(box[3]); chunkX++) {
+            for (int chunkZ = SectionPos.blockToSectionCoord(box[2]); chunkZ <= SectionPos.blockToSectionCoord(box[5]); chunkZ++) {
+                LevelChunk chunk = world.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) continue;
+                for (BlockEntity entity : chunk.getBlockEntities().values()) {
+                    BlockPos pos = entity.getBlockPos();
+                    if ((entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)
+                        && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos)) chests.add(pos.immutable());
+                }
+            }
+        }
+        chests.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(who.position())));
+        return chests;
+    }
+
+    private void fetch(BoryaEntity who, ServerLevel world, long now) {
+        if (!walk.alongWillReach(who, chestTarget, 1.8)) {
+            if (walk.notLeftPlace(now)) chestTarget = null;
+            return;
+        }
+        walk.stop(who);
+        Container box = Box.at(world, chestTarget);
+        if (box != null) {
+            HouseholdChests.takeFromBoxN(who, box, stack -> needed(stack.getItem()), 16);
+        }
+        chestTarget = null;
+        walk.anew(now);
+    }
+
+    /** What the blast knocked out lies in the damaged area: he picks up the drops he can put back first. */
+    private boolean collectDrop(BoryaEntity who, ServerLevel world, long now) {
+        if (dropTarget == null || !dropTarget.isAlive()) {
+            dropTarget = null;
+            if (now < nextDropScan) return false;
+            nextDropScan = now + DROP_SCAN_PERIOD;
+            AABB area = new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
+            double nearest = Double.MAX_VALUE;
+            for (ItemEntity drop : world.getEntitiesOfClass(ItemEntity.class, area, this::wantedDrop)) {
+                double distance = who.distanceToSqr(drop);
+                if (distance < nearest) {
+                    nearest = distance;
+                    dropTarget = drop;
+                }
+            }
+            if (dropTarget == null) return false;
+            walk.anew(now);
+        }
+        if (!walk.alongWillReach(who, dropTarget.blockPosition(), 1.5)) {
+            if (walk.notLeftPlace(now)) giveUpDrop(now);
+            return true;
+        }
+        walk.stop(who);
+        if (!dropTarget.hasPickUpDelay() && !who.pull(dropTarget)) giveUpDrop(now);
+        else if (!dropTarget.isAlive()) dropTarget = null;
+        return true;
+    }
+
+    private boolean wantedDrop(ItemEntity drop) {
+        return drop.isAlive() && !(drop.getOwner() instanceof Player) && needed(drop.getItem().getItem());
+    }
+
+    private void giveUpDrop(long now) {
+        dropTarget = null;
+        nextDropScan = now + DROP_SCAN_PERIOD * 5;
+        walk.anew(now);
+    }
+
+    private boolean needed(Item item) {
+        for (Cell cell : structure) if (!cell.done && itemOf(blockOf(cell.state)) == item) return true;
+        for (Cell cell : crater) if (!cell.done && itemOf(blockOf(cell.state)) == item) return true;
+        return false;
+    }
+
+    private void reportMissing(Player player, long now) {
+        if (player != null && now % 80 == 0) {
+            player.displayClientMessage(Component.translatable("mcfriend.repair.remaining", remaining()), true);
+        }
+    }
+
+    private void finish(BoryaEntity who, Player player) {
+        accepted = false;
+        offered = false;
+        paused = false;
+        nextOffer = who.level().getGameTime() + RETRY_DELAY;
+        if (player != null) player.displayClientMessage(Component.translatable("mcfriend.repair.done", spent), true);
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}", spent);
+    }
+
+    private void beginOffer(UUID who, long now) {
+        requester = who;
+        offered = true;
+        accepted = false;
+        paused = false;
+        reviewUntil = now + OFFER_DURATION;
+    }
+
+    /** Nobody answered the offer, or the player left: the damage stays pending, Borya asks again later. */
+    private void withdrawOffer(long now) {
+        offered = false;
+        requester = null;
+        nextOffer = now + OFFER_REPEAT;
+    }
+
+    private void discard(long now) {
+        offered = false;
+        accepted = false;
+        paused = false;
+        crater.clear();
+        structure.clear();
+        requester = null;
+        nextOffer = now + RETRY_DELAY;
+    }
+
+    /**
+     * Explosion hook, before the blast removes its blocks: for every Borya whose home is near, the states of the
+     * blown spots inside his repair zone. Only the explosion's own block list counts, so blocks a player mined are
+     * never "restored".
+     */
+    public static List<Blast> beforeBlast(ServerLevel world, Vec3 center, List<BlockPos> blown) {
+        if (blown.isEmpty()) return null;
+        List<Blast> homes = null;
+        AABB around = new AABB(BlockPos.containing(center)).inflate(BORYA_SEARCH);
+        for (BoryaEntity who : world.getEntitiesOfClass(BoryaEntity.class, around, BoryaEntity::isAlive)) {
+            HomeMemory.Home home = who.home().home();
+            if (home == null || !nearHome(home, center)) continue;
+            Map<BlockPos, BlockState> before = new LinkedHashMap<>();
+            for (BlockPos pos : blown) {
+                if (before.size() >= BLAST_LIMIT) break;
+                if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
+                BlockState state = world.getBlockState(pos);
+                if (!allowed(world, pos, state)) continue;
+                if (secondPart(state)) {
+                    // The door's lower half or the bed's foot falls with it even when the blast didn't reach it.
+                    BlockPos first = firstPartPos(pos, state);
+                    BlockState firstState = world.getBlockState(first);
+                    if (firstState.is(state.getBlock()) && !secondPart(firstState) && inRepairZone(home, first)) {
+                        before.putIfAbsent(first.immutable(), firstState);
+                    }
+                    continue;
+                }
+                before.put(pos.immutable(), state);
+            }
+            if (before.isEmpty()) continue;
+            if (homes == null) homes = new ArrayList<>();
+            homes.add(new Blast(who, before));
+        }
+        return homes;
+    }
+
+    /** Explosion hook, after the blast: the remembered spots it turned to air become repair cells. */
+    public static void afterBlast(ServerLevel world, List<Blast> homes) {
+        for (Blast blast : homes) {
+            Map<BlockPos, BlockState> lost = new LinkedHashMap<>();
+            blast.before().forEach((pos, state) -> {
+                if (world.getBlockState(pos).isAir()) lost.put(pos, state);
+            });
+            if (!lost.isEmpty() && blast.who().isAlive()) blast.who().homeRepair().recordBlast(blast.who(), lost);
+        }
+    }
+
+    private static boolean nearHome(HomeMemory.Home home, Vec3 at) {
+        return BoryaBed.inHome(home, BlockPos.containing(at)) || BlockStock.offFromEdgeHome(home, at.x, at.z) <= BLAST_RADIUS;
+    }
+
+    void recordBlast(BoryaEntity who, Map<BlockPos, BlockState> lost) {
+        HomeMemory.Home home = who.home().home();
+        if (home == null) return;
+        boolean merge = offered || accepted || paused || remaining() > 0;
+        if (merge) {
+            // A second blast joins the open job; a spot blown again keeps its newest state.
+            crater.removeIf(cell -> lost.containsKey(cell.pos));
+            structure.removeIf(cell -> lost.containsKey(cell.pos));
+        } else {
+            ci = false;
+            crater.clear();
+            structure.clear();
+            resetBounds();
+        }
+        for (Map.Entry<BlockPos, BlockState> entry : lost.entrySet()) {
+            if (crater.size() + structure.size() >= JOB_LIMIT) break;
+            addCell(home, entry.getKey(), entry.getValue());
+        }
+        crater.sort(BOTTOM_UP);
+        structure.sort(BOTTOM_UP);
+        if (!accepted && !paused) pendingUntil = who.level().getGameTime() + PENDING_DURATION;
+        McFriend.LOGGER.info("Боря: ремонт — {} повреждение дома от взрыва, осталось блоков {}", merge ? "добавил" : "запомнил", remaining());
+    }
+
+    private void addCell(HomeMemory.Home home, BlockPos pos, BlockState state) {
+        Block block = state.getBlock();
+        if (itemOf(block) == null) return;
+        Cell cell = new Cell(pos.immutable(), NbtUtils.writeBlockState(state));
+        if (craterCell(block, pos, home)) crater.add(cell);
+        else structure.add(cell);
+        include(pos);
+    }
+
+    /** The damage one blast did to one Borya's home: blown spots with their states before the blast. */
+    public record Blast(BoryaEntity who, Map<BlockPos, BlockState> before) {
+    }
+
+    private void mark(ServerLevel world, ServerPlayer player) {
+        if (player == null) return;
+        for (Cell cell : structure) show(world, player, cell);
+        for (Cell cell : crater) show(world, player, cell);
+        world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, minX, minY + 0.2, minZ, 3, 0.1, 0.1, 0.1, 0);
+        world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, maxX + 1, maxY + 0.2, maxZ + 1, 3, 0.1, 0.1, 0.1, 0);
+    }
+
+    private static void show(ServerLevel world, ServerPlayer player, Cell cell) {
+        if (cell.done) return;
+        world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false,
+            cell.pos.getX() + 0.5, cell.pos.getY() + 0.65, cell.pos.getZ() + 0.5, 4, 0.2, 0.22, 0.2, 0);
+    }
+
+    private ServerPlayer requester(ServerLevel world) {
+        if (requester == null) return null;
+        Player player = world.getPlayerByUUID(requester);
+        return player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+    }
+
+    private static boolean nearby(BoryaEntity who, Player player) {
+        return player != null && player.isAlive() && !player.isSpectator() && !who.refusesHelp(player)
+            && who.distanceToSqr(player) <= 144;
+    }
+
+    private static boolean eligible(BoryaEntity who, Player player) {
+        return nearby(who, player) && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
+            && who.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
+    static boolean allowed(ServerLevel world, BlockPos pos, BlockState state) {
+        if (state.isAir() || !state.getFluidState().isEmpty()) return false;
+        // A bed's block entity holds nothing but its colour, so a bed is restored like any other block.
+        if (!(state.getBlock() instanceof BedBlock) && (state.hasBlockEntity() || world.getBlockEntity(pos) != null)) return false;
+        if (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock) return false;
+        if (state.is(Blocks.FARMLAND) || state.is(Blocks.CHEST) || state.is(Blocks.BARREL) || state.is(Blocks.TRAPPED_CHEST)) return false;
+        // TNT the blast set off is gone on purpose; putting it back would arm the next blast.
+        if (state.getBlock() instanceof TntBlock) return false;
+        return !state.getCollisionShape(world, pos).isEmpty() || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
+    }
+
+    static boolean craterCell(Block block, BlockPos pos, HomeMemory.Home home) {
+        return terrain(block) && pos.getY() < home.lower();
+    }
+
+    static boolean terrain(Block block) {
+        return block == Blocks.DIRT || block == Blocks.GRASS_BLOCK || block == Blocks.COARSE_DIRT || block == Blocks.PODZOL
+            || block == Blocks.ROOTED_DIRT || block == Blocks.MUD || block == Blocks.CLAY || block == Blocks.SAND
+            || block == Blocks.RED_SAND || block == Blocks.GRAVEL || block == Blocks.STONE || block == Blocks.DEEPSLATE
+            || block == Blocks.ANDESITE || block == Blocks.DIORITE || block == Blocks.GRANITE || block == Blocks.TUFF;
+    }
+
+    private static boolean insideZone(ServerLevel world, HomeMemory.Home home, BlockPos pos, Player player) {
+        if (!world.isLoaded(pos) || !world.getWorldBorder().isWithinBounds(pos) || !inRepairZone(home, pos)) return false;
+        return player == null || world.mayInteract(player, pos);
+    }
+
+    private boolean inBounds(BlockPos pos) {
+        return pos.getX() >= minX && pos.getX() <= maxX && pos.getY() >= minY && pos.getY() <= maxY
+            && pos.getZ() >= minZ && pos.getZ() <= maxZ;
+    }
+
+    private void resetBounds() {
+        minX = minY = minZ = Integer.MAX_VALUE;
+        maxX = maxY = maxZ = Integer.MIN_VALUE;
+    }
+
+    private void include(BlockPos pos) {
+        minX = Math.min(minX, pos.getX());
+        minY = Math.min(minY, pos.getY());
+        minZ = Math.min(minZ, pos.getZ());
+        maxX = Math.max(maxX, pos.getX());
+        maxY = Math.max(maxY, pos.getY());
+        maxZ = Math.max(maxZ, pos.getZ());
+    }
+
+    private static int[] homeBox(HomeMemory.Home home) {
+        float[] xs = home.cornerX();
+        float[] zs = home.cornerZ();
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
+        for (int i = 0; i < xs.length; i++) {
+            minX = Math.min(minX, (int) Math.floor(xs[i]));
+            maxX = Math.max(maxX, (int) Math.ceil(xs[i]));
+            minZ = Math.min(minZ, (int) Math.floor(zs[i]));
+            maxZ = Math.max(maxZ, (int) Math.ceil(zs[i]));
+        }
+        if (xs.length < 3) {
+            minX = (int) Math.floor(home.x()) - 8;
+            maxX = (int) Math.ceil(home.x()) + 8;
+            minZ = (int) Math.floor(home.z()) - 8;
+            maxZ = (int) Math.ceil(home.z()) + 8;
+        }
+        return new int[]{minX, home.lower() - CRATER_DEPTH, minZ, maxX, home.top(), maxZ};
+    }
+
+    private static int open(List<Cell> cells) {
+        int n = 0;
+        for (Cell cell : cells) if (!cell.done) n++;
+        return n;
+    }
+
+    private static void spend(BoryaEntity who, Item item, int count) {
+        Container bag = who.bag();
+        for (int slot = 0; slot < bag.getContainerSize() && count > 0; slot++) {
+            ItemStack stack = bag.getItem(slot);
+            if (!stack.is(item)) continue;
+            int taken = Math.min(count, stack.getCount());
+            bag.removeItem(slot, taken);
+            count -= taken;
+        }
+    }
+
+    /** How many items the state stands for: two for a double slab, the count of candles, pickles, eggs or snow layers. */
+    static int units(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.SLAB_TYPE)) return state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE ? 2 : 1;
+        if (state.hasProperty(BlockStateProperties.CANDLES)) return state.getValue(BlockStateProperties.CANDLES);
+        if (state.hasProperty(BlockStateProperties.PICKLES)) return state.getValue(BlockStateProperties.PICKLES);
+        if (state.hasProperty(BlockStateProperties.EGGS)) return state.getValue(BlockStateProperties.EGGS);
+        if (state.is(Blocks.SNOW) && state.hasProperty(BlockStateProperties.LAYERS)) return state.getValue(BlockStateProperties.LAYERS);
+        return 1;
+    }
+
+    static BlockState withUnits(BlockState state, int count) {
+        if (count >= units(state)) return state;
+        if (state.hasProperty(BlockStateProperties.SLAB_TYPE)) return state.setValue(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM);
+        if (state.hasProperty(BlockStateProperties.CANDLES)) return state.setValue(BlockStateProperties.CANDLES, count);
+        if (state.hasProperty(BlockStateProperties.PICKLES)) return state.setValue(BlockStateProperties.PICKLES, count);
+        if (state.hasProperty(BlockStateProperties.EGGS)) return state.setValue(BlockStateProperties.EGGS, count);
+        if (state.is(Blocks.SNOW) && state.hasProperty(BlockStateProperties.LAYERS)) return state.setValue(BlockStateProperties.LAYERS, count);
+        return state;
+    }
+
+    /** The upper half of a door or the head of a bed: placed together with its first part. */
+    static boolean secondPart(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            return state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
+        }
+        return state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.HEAD;
+    }
+
+    /** Where the first part of a two-block state is, seen from its second part. */
+    static BlockPos firstPartPos(BlockPos pos, BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return pos.below();
+        return pos.relative(state.getValue(BedBlock.FACING).getOpposite());
+    }
+
+    static BlockPos otherPart(BlockPos pos, BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return pos.above();
+        if (state.getBlock() instanceof BedBlock) return pos.relative(state.getValue(BedBlock.FACING));
+        return null;
+    }
+
+    static BlockState otherState(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            return state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER);
+        }
+        return state.setValue(BedBlock.PART, BedPart.HEAD);
+    }
+
+    private static Item itemOf(Block block) {
+        if (block == null) return null;
+        Item item = block.asItem();
+        if (item == null || (item == Blocks.AIR.asItem() && block != Blocks.AIR)) return null;
+        return item;
+    }
+
+    static boolean inRepairZone(HomeMemory.Home home, BlockPos p) {
+        if (p.getY() < home.lower() - CRATER_DEPTH || p.getY() > home.top()) return false;
+        float[] x = home.cornerX();
+        float[] z = home.cornerZ();
+        int n = x.length;
+        double px = p.getX() + 0.5;
+        double pz = p.getZ() + 0.5;
+        if (n < 3) return false;
+        for (int i = 0; i < n; i++) {
+            int j = (i + 1) % n;
+            if ((x[j] - x[i]) * (pz - z[i]) - (z[j] - z[i]) * (px - x[i]) < -1.0E-9) return false;
+        }
+        return true;
+    }
+
+    private static String id(BlockState state) {
+        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return key == null ? "minecraft:air" : key.toString();
+    }
+
+    private static Block blockOf(CompoundTag state) {
+        if (state == null) return null;
+        String name = state.getString("Name");
+        if (name.isEmpty()) name = state.getString("B");
+        ResourceLocation key = ResourceLocation.tryParse(name);
+        return key == null ? null : BuiltInRegistries.BLOCK.get(key);
+    }
+
+    private static BlockState readState(ServerLevel world, CompoundTag state) {
+        if (state != null && state.contains("Name")) {
+            BlockState restored = NbtUtils.readBlockState(world.holderLookup(Registries.BLOCK), state);
+            if (!restored.isAir()) return restored;
+        }
+        Block block = blockOf(state);
+        return block == null ? Blocks.AIR.defaultBlockState() : block.defaultBlockState();
+    }
+
+    private static CompoundTag readStateTag(CompoundTag cell) {
+        if (cell.contains("S")) return cell.getCompound("S");
+        CompoundTag state = new CompoundTag();
+        state.putString("Name", cell.getString("B"));
+        return state;
+    }
+
+    private static ListTag writeCells(List<Cell> cells) {
+        ListTag list = new ListTag();
+        for (Cell cell : cells) {
+            CompoundTag tag = new CompoundTag();
+            tag.putLong("P", cell.pos.asLong());
+            tag.put("S", cell.state);
+            tag.putBoolean("D", cell.done);
+            list.add(tag);
+        }
+        return list;
+    }
+
+    private static void readCells(ListTag list, List<Cell> cells) {
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag tag = list.getCompound(i);
+            Cell cell = new Cell(BlockPos.of(tag.getLong("P")), readStateTag(tag));
+            cell.done = tag.getBoolean("D");
+            cells.add(cell);
+        }
+    }
+
+    private static final class Cell {
+        final BlockPos pos;
+        final CompoundTag state;
+        boolean done;
+        boolean skip;
+        long waitUntil;
+        int failures;
+
+        Cell(BlockPos pos, CompoundTag state) {
+            this.pos = pos;
+            this.state = state;
+        }
+    }
+}

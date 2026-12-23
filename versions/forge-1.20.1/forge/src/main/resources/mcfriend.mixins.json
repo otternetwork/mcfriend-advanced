@@ -30,7 +30,8 @@
 		"SpawnNearBorya",
 		"DespawnNearBorya",
 		"ContainerLockAccess",
-		"FarmlandLanding"
+		"FarmlandLanding",
+		"ExplosionHomeRepair"
 	],
 	"injectors": {
 		"defaultRequire": 1

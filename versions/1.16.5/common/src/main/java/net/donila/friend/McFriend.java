@@ -13,6 +13,7 @@ import net.donila.friend.talk.CarrySpeech;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
+import net.donila.friend.debug.HomeRepairCommand;
 import net.donila.friend.debug.JumpTest;
 import net.donila.friend.debug.Panel;
 import net.donila.friend.debug.PathReport;
@@ -112,6 +113,7 @@ public class McFriend {
         VillagerInBed.register();
         SkillsCommand.register();
         BoryaCommand.register();
+        HomeRepairCommand.register();
         Lines.load();
         Platform.get().network().s2c(PathReport.TYPE, PathReport.CODEC);
         Platform.get().network().s2c(RouteReport.TYPE, RouteReport.CODEC);

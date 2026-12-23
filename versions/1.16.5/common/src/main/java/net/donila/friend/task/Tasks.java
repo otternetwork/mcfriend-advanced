@@ -89,8 +89,9 @@ public final class Tasks {
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
-    public static Tasks forBorya(HomeBuilding building) {
+    public static Tasks forBorya(HomeBuilding building, HomeRepair repair) {
         List<Task> tasks = new ArrayList<>(TaskRegistry.all());
+        tasks.add(repair);
         tasks.add(building);
         return new Tasks(tasks);
     }

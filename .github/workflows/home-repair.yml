@@ -1,0 +1,51 @@
+name: home-repair
+
+# Живые проверки поручения чинить дом после взрыва. Только Fabric 1.21.1:
+# эталон, на котором задача принимается.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: home-repair-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fabric:
+    name: home-repair-1.21.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Build Fabric 1.21.1
+        working-directory: loaders/fabric-1.21.1
+        run: |
+          set -euo pipefail
+          chmod +x gradlew "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh"
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain
+      - name: Repair scenarios
+        run: |
+          set -euo pipefail
+          jar="$(find loaders/fabric-1.21.1/build/libs -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -print -quit)"
+          test -n "$jar"
+          PYTHONPATH=tools/ci python3 -u tools/ci/home_repair.py "$jar" "$RUNNER_TEMP/home-repair"
+      - name: Upload repair logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: home-repair-1.21.1
+          if-no-files-found: ignore
+          path: ${{ runner.temp }}/home-repair/**/*.log

@@ -100,6 +100,7 @@ import net.donila.friend.task.WoodStock;
 import net.donila.friend.task.IronStock;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.task.HomeBuilding;
+import net.donila.friend.task.HomeRepair;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.ToolKind;
 import net.donila.friend.task.Underground;
@@ -429,6 +430,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private BlockPos behindMePlace;
     private long behindMeWith;
     private final HomeBuilding homeBuilding = new HomeBuilding();
+    private final HomeRepair homeRepair = new HomeRepair();
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
@@ -483,7 +485,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.switches.put("ходить за мной", false);
         this.switches.put("брать из моих сундуков", false);
         this.switches.put("говорить через ЛЛМ", false);
-        this.tasks = Tasks.forBorya(this.homeBuilding);
+        this.tasks = Tasks.forBorya(this.homeBuilding, this.homeRepair);
         this.aimedWhen = -1L;
         this.brokeWhen = -1L;
         this.standsOnPrepSoundTo = -1073741824;
@@ -2539,6 +2541,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.home;
     }
 
+    public HomeRepair homeRepair() {
+        return this.homeRepair;
+    }
+
     public BoryaBed bed() {
         return this.bed;
     }
@@ -2701,7 +2707,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }
         if (!this.level().isClientSide && hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty()
-                && this.homeBuilding.interact(this, player)) return InteractionResult.CONSUME;
+                && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return InteractionResult.CONSUME;
         return InteractionResult.PASS;
     }
 
@@ -3176,6 +3182,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.notes.tidy(this.level().getGameTime());
         this.waitedDrops.tick(this, !this.wants.isEmpty(), this::wantsLifts);
         this.gather();
+        this.homeRepair.offer(this);
         this.homeBuilding.offer(this);
 
         for (Panel.Flip flip : Panel.flips(this.getId())) {
@@ -4161,6 +4168,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.fromWritten = true;
         this.hunger.load(nbt, this.level().getGameTime());
         this.building2.load(nbt);
+        this.homeRepair.load(nbt);
         java.util.Map<UUID, Long> hitRefusals = new java.util.HashMap<>();
         ListTag refusals = nbt.getList("PlayerHitRefusals", 10);
         for (int i = 0; i < refusals.size(); i++) {
@@ -4267,6 +4275,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.otherWorld.save(nbt);
         this.hunger.save(nbt);
         this.building2.save(nbt);
+        this.homeRepair.save(nbt);
         ListTag hitRefusals = new ListTag();
         this.playerHits.activeRefusals(this.level().getGameTime()).forEach((player, until) -> {
             CompoundTag entry = new CompoundTag();

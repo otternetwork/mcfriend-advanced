@@ -503,6 +503,7 @@ public final class Lines {
         McFriend.id("player_hit_refuse"),
         McFriend.id("inventory_overflow"),
         McFriend.id("build_offer"),
+        McFriend.id("repair_offer"),
         McFriend.id("tan_player_thirst"),
         McFriend.id("tan_player_hot"),
         McFriend.id("tan_player_cold"),

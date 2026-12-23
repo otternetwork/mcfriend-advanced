@@ -104,6 +104,7 @@ import net.donila.friend.task.WoodStock;
 import net.donila.friend.task.IronStock;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.task.HomeBuilding;
+import net.donila.friend.task.HomeRepair;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.Underground;
 import net.donila.friend.task.Eat;
@@ -416,6 +417,7 @@ Speaks {
     private BlockPos behindMePlace;
     private long behindMeWith;
     private final HomeBuilding homeBuilding = new HomeBuilding();
+    private final HomeRepair homeRepair = new HomeRepair();
     private final Tasks tasks;
     private boolean ordered;
     private int trip;
@@ -470,7 +472,7 @@ Speaks {
         this.switches.put(BEHIND_ME, false);
         this.switches.put(FROM_CHEST, false);
         this.switches.put(LLM, false);
-        this.tasks = Tasks.forBorya(this.homeBuilding);
+        this.tasks = Tasks.forBorya(this.homeBuilding, this.homeRepair);
         this.aimedWhen = -1L;
         this.brokeWhen = -1L;
         this.standsOnPrepSoundTo = -1073741824;
@@ -2170,6 +2172,10 @@ Speaks {
         return this.home;
     }
 
+    public HomeRepair homeRepair() {
+        return this.homeRepair;
+    }
+
     public BoryaBed bed() {
         return this.bed;
     }
@@ -2312,7 +2318,7 @@ Speaks {
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!this.getEntityWorld().isClient && hand == Hand.MAIN_HAND && player.getStackInHand(hand).isEmpty()
-                && this.homeBuilding.interact(this, player)) return ActionResult.SUCCESS;
+                && (this.homeRepair.interact(this, player) || this.homeBuilding.interact(this, player))) return ActionResult.SUCCESS;
         return ActionResult.PASS;
     }
 
@@ -2713,6 +2719,7 @@ Speaks {
         }
         this.notes.tidy(this.getEntityWorld().getTime());
         this.gather();
+        this.homeRepair.offer(this);
         this.homeBuilding.offer(this);
         for (Panel.Flip flip : Panel.flips(this.getEntityId())) {
             this.flip(flip.name(), flip.on());
@@ -3453,6 +3460,7 @@ Speaks {
         this.fromWritten = true;
         this.hunger.load(nbt, this.getEntityWorld().getTime());
         this.building2.load(nbt);
+        this.homeRepair.load(nbt);
         java.util.Map<UUID, Long> hitRefusals = new java.util.HashMap<>();
         NbtList refusals = nbt.getList("PlayerHitRefusals", 10);
         for (int i = 0; i < refusals.size(); i++) {
@@ -3545,6 +3553,7 @@ Speaks {
         this.otherWorld.save(nbt);
         this.hunger.save(nbt);
         this.building2.save(nbt);
+        this.homeRepair.save(nbt);
         NbtList hitRefusals = new NbtList();
         this.playerHits.activeRefusals(this.getEntityWorld().getTime()).forEach((player, until) -> {
             NbtCompound entry = new NbtCompound();
