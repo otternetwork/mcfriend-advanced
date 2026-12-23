@@ -13,6 +13,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Appearance;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.move.Heat;
+import net.donila.friend.move.Roof;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.okno.BoryaWindow;
 import net.donila.friend.skills.OpenSkills;
@@ -394,8 +395,9 @@ public final class Teleport {
                     int x = near.getX() + (int)Math.round(Math.cos(corner2) * r);
                     int z = near.getZ() + (int)Math.round(Math.sin(corner2) * r);
                     world3.getChunk(x >> 4, z >> 4);
-                    BlockPos feet = new BlockPos(x, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-                    if (Terrain.standable(world3, feet, who.getBbHeight())
+                    BlockPos feet = Roof.ground(world3, x, z, near.getY(), who.getBbHeight());
+                    if (feet != null
+                        && Terrain.standable(world3, feet, who.getBbHeight())
                         && world3.getFluidState(feet).isEmpty()
                         && world3.getFluidState(feet.below()).isEmpty()
                         && withoutDangerous(world3, feet, heat)) {
@@ -465,8 +467,9 @@ public final class Teleport {
                     int tx = Mth.floor(who.getX() + (dx * c - dz * s) / to * r);
                     int tz = Mth.floor(who.getZ() + (dx * s + dz * c) / to * r);
                     world3.getChunk(tx >> 4, tz >> 4);
-                    BlockPos feet = new BlockPos(tx, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, tx, tz), tz);
-                    if (Terrain.standable(world3, feet, who.getBbHeight())
+                    BlockPos feet = Roof.ground(world3, tx, tz, who.getBlockY(), who.getBbHeight());
+                    if (feet != null
+                        && Terrain.standable(world3, feet, who.getBbHeight())
                         && world3.getFluidState(feet).isEmpty()
                         && world3.getFluidState(feet.below()).isEmpty()
                         && withoutDangerous(world3, feet, heat)
@@ -532,6 +535,7 @@ public final class Teleport {
             near,
             growth,
             place3 -> withoutDangerous(world3, place3, heat)
+                && !Roof.onOrAbove(world3, place3)
                 && (you == null || !NOT_ON_PREP_EYE || !saw(you, new Vec3(place3.getX() + 0.5, Terrain.footHeight(world3, place3), place3.getZ() + 0.5), growth))
         );
         if (whereTo == null) {
@@ -560,7 +564,7 @@ public final class Teleport {
                 int alongTop = world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 if (Math.abs(alongTop - you.getBlockY()) <= 4) {
                     BlockPos feet = Spots.ground(world3, x, z, alongTop, 0, 0, who.getBbHeight());
-                    if (feet != null && withoutDangerous(world3, feet, heat) && !saw(you, new Vec3(x + 0.5, Terrain.footHeight(world3, feet), z + 0.5), who.getBbHeight())) {
+                    if (feet != null && !Roof.onOrAbove(world3, feet) && withoutDangerous(world3, feet, heat) && !saw(you, new Vec3(x + 0.5, Terrain.footHeight(world3, feet), z + 0.5), who.getBbHeight())) {
                         return feet;
                     }
                 }
@@ -590,7 +594,10 @@ public final class Teleport {
             false,
             cell -> Math.hypot(cell.getX() + 0.5 - you.getX(), cell.getZ() + 0.5 - you.getZ()) <= 16.0,
             thereTo -> {
-                if (!Terrain.climbable(world3, thereTo) && !Terrain.door(world3, thereTo) && withoutDangerous(world3, thereTo, heat)) {
+                if (!Terrain.climbable(world3, thereTo)
+                    && !Terrain.door(world3, thereTo)
+                    && !Roof.onOrAbove(world3, thereTo)
+                    && withoutDangerous(world3, thereTo, heat)) {
                     place2.add(new Teleport.Place(thereTo, lower ? priceDown(who, you, thereTo, lot) : price(who, you, thereTo, lot)));
                 }
 

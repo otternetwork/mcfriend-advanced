@@ -30,6 +30,7 @@ import net.donila.friend.move.Hazard;
 import net.donila.friend.move.Heat;
 import net.donila.friend.move.Move;
 import net.donila.friend.move.Moves;
+import net.donila.friend.move.Roof;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Router;
 import net.donila.friend.move.Snapshot;
@@ -567,6 +568,11 @@ public class WalkerEntity extends PathfinderMob {
     public boolean choiceUp() {
         BlockPos there = this.blockPosition();
         Level level = this.level();
+        if (Roof.has(level)) {
+            // В аду «наверх» - это крыша из бедрока (карта высот кончается на ней): туда не лезу.
+            return false;
+        }
+
         BlockPos top = new BlockPos(there.getX(), level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, there.getX(), there.getZ()), there.getZ());
         this.upOrder = true;
 
@@ -1204,6 +1210,12 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     public static boolean underGround(Level level, BlockPos feet) {
+        if (Roof.has(level)) {
+            // Под крышей ада по карте высот «под землёй» было бы всё, а выход наверх - на крышу. Наверх тут
+            // не выбираются (как в Where.underGround).
+            return false;
+        }
+
         int top = level.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
 
         for (int y = feet.getY() + 2; y < top; y++) {
