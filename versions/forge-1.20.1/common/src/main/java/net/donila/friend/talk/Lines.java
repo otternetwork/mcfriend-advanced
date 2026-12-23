@@ -157,6 +157,8 @@ public final class Lines {
     // A player felled a whole tree at once next to him; a player's spell moved him (talk/Spectator).
     public static final ResourceLocation TREE_FELLED = McFriend.id("tree_felled");
     public static final ResourceLocation SPELL_MOVED = McFriend.id("spell_moved");
+    // Затоптанную грядку нечем вскопать (task/Farming, GardenRepair).
+    public static final ResourceLocation GARDEN_REPAIR_HOE = McFriend.id("garden_repair_hoe");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1228,7 +1230,8 @@ public final class Lines {
         TPA_ARRIVED,
         CALLED_OVER,
         TREE_FELLED,
-        SPELL_MOVED
+        SPELL_MOVED,
+        GARDEN_REPAIR_HOE
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

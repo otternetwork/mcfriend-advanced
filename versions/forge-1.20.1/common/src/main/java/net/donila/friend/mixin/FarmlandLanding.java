@@ -1,6 +1,7 @@
 package net.donila.friend.mixin;
 
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.task.GardenRepair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -12,7 +13,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Боря не затаптывает пашню, когда приземляется после прыжка или в бою. Отменяется только превращение в
- * землю: урон от падения, другие существа и высыхание пашни остаются как в ванили.
+ * землю: урон от падения, другие существа и высыхание пашни остаются как в ванили. Грядку, затоптанную кем-то
+ * другим, запоминает {@link GardenRepair}, чтобы Боря её потом вскопал и засадил тем же.
  */
 @Mixin(FarmBlock.class)
 public abstract class FarmlandLanding {
@@ -24,6 +26,7 @@ public abstract class FarmlandLanding {
         if (entity instanceof BoryaEntity) {
             return;
         }
+        GardenRepair.trampled(level, pos);
         FarmBlock.turnToDirt(entity, state, level, pos);
     }
 }

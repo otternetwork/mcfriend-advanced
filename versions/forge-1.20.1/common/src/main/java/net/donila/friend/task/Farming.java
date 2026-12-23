@@ -38,7 +38,7 @@ public final class Farming implements Task {
     static final int RANK = 2;
     private static final double TOOK_OUT = 6.25;
 
-    private static final Map<Item, Block> SOWING = Map.of(
+    static final Map<Item, Block> SOWING = Map.of(
         Items.WHEAT_SEEDS, Blocks.WHEAT,
         Items.CARROT, Blocks.CARROTS,
         Items.POTATO, Blocks.POTATOES,
@@ -253,7 +253,9 @@ public final class Farming implements Task {
         int r = 5 + SkillTiers.tier(OpenSkills.GARDEN);
         boolean existsSeeds = HouseholdChests.existsInSack(who, THIS_SEEDS);
         boolean canDig2 = BranchPerks.exists(OpenSkills.GARDEN, BranchPerks.HOE_STONE);
-        boolean existsHOE = canDig2 && HouseholdChests.existsInSack(who, THIS_HOE);
+        // Починка грядок (GardenRepair) вскапывает и без навыка «вскапывает землю»: только то, что уже было пашней.
+        boolean existsHOE = HouseholdChests.existsInSack(who, THIS_HOE);
+        GardenRepair.forgetResolved(world3);
 
         Goal delight = null;
         double delightDistance = Double.MAX_VALUE;
@@ -262,12 +264,14 @@ public final class Farming implements Task {
         BlockPos REEDS = null;
         BlockPos empty = null;
         BlockPos underHoe = null;
+        BlockPos toRepair = null;
 
         double dRipe = Double.MAX_VALUE;
         double dFruit = Double.MAX_VALUE;
         double dReeds = Double.MAX_VALUE;
         double dEmpty = Double.MAX_VALUE;
         double dHOE = Double.MAX_VALUE;
+        double dRepair = Double.MAX_VALUE;
 
         for (BlockPos toward : BlockPos.betweenClosed(
             center.getX() - r, center.getY() - 3, center.getZ() - r,
@@ -310,8 +314,13 @@ public final class Farming implements Task {
                     dReeds = dv;
                     REEDS = top;
                 }
-            } else if (canDig2 && (st.is(Blocks.DIRT) || st.is(Blocks.GRASS_BLOCK)) && world3.getBlockState(toward.above()).isAir()) {
-                if (moistenedAndProper(world3, toward, ask) && d < dHOE) {
+            } else if ((st.is(Blocks.DIRT) || st.is(Blocks.GRASS_BLOCK)) && world3.getBlockState(toward.above()).isAir()) {
+                if (GardenRepair.restores(world3, toward)) {
+                    if (d < dRepair) {
+                        dRepair = d;
+                        toRepair = toward.immutable();
+                    }
+                } else if (canDig2 && moistenedAndProper(world3, toward, ask) && d < dHOE) {
                     dHOE = d;
                     underHoe = toward.immutable();
                 }
@@ -343,17 +352,31 @@ public final class Farming implements Task {
                 this.sayNotGrip(who, world3);
             }
         }
+        if (toRepair != null) {
+            Goal repair = this.tillOrHoe(world3, who, toRepair, existsHOE);
+            if (repair != null) {
+                return repair;
+            }
+            if (!existsHOE && HouseholdChests.playerNearby(who, 12.0) != null) {
+                Remark.say2(who, Lines.GARDEN_REPAIR_HOE, this);
+            }
+        }
         if (underHoe != null) {
-            if (existsHOE) {
-                return new Goal(underHoe, Task.TILL);
+            return this.tillOrHoe(world3, who, underHoe, existsHOE);
+        }
+        return null;
+    }
+
+    private Goal tillOrHoe(ServerLevel world3, BoryaEntity who, BlockPos underHoe, boolean existsHOE) {
+        if (existsHOE) {
+            return new Goal(underHoe, Task.TILL);
+        }
+        if (world3.getGameTime() >= this.noChestTo) {
+            BlockPos chest = HouseholdChests.foundChest(who, world3, THIS_HOE);
+            if (chest != null) {
+                return new Goal(chest, Task.HOE_FROM_CHEST);
             }
-            if (world3.getGameTime() >= this.noChestTo) {
-                BlockPos chest = HouseholdChests.foundChest(who, world3, THIS_HOE);
-                if (chest != null) {
-                    return new Goal(chest, Task.HOE_FROM_CHEST);
-                }
-                this.noChestTo = world3.getGameTime() + 400L;
-            }
+            this.noChestTo = world3.getGameTime() + 400L;
         }
         return null;
     }
@@ -392,12 +415,17 @@ public final class Farming implements Task {
                     return;
                 }
                 world3.setBlock(p, culture.defaultBlockState(), 3);
+                GardenRepair.planted(world3, p.below());
                 world3.playSound(null, p, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 1.0F);
                 world3.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.2, p.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.02);
             }
             case TILL -> {
                 if (!HouseholdChests.existsInSack(who, THIS_HOE)) {
                     return;
+                }
+                if (GardenRepair.restores(world3, p)) {
+                    GardenRepair.tilled(world3, p);
+                    McFriend.LOGGER.info("Боря: восстановил грядку {}", p.toShortString());
                 }
                 world3.setBlock(p, Blocks.FARMLAND.defaultBlockState(), 3);
                 HouseholdChests.wearTool(who, THIS_HOE);
@@ -409,6 +437,15 @@ public final class Farming implements Task {
     }
 
     private static ItemStack plantableSeed(BoryaEntity who, ServerLevel level, BlockPos pos) {
+        // На починенную грядку - то, что на ней росло (или растёт у соседей), если такие семена есть.
+        Block before = GardenRepair.crop(level, pos.below());
+        if (before != null) {
+            ItemStack same = HouseholdChests.firstInSack(who,
+                stack -> !stack.isEmpty() && SOWING.get(stack.getItem()) == before && SeasonalWork.canPlant(level, pos, before));
+            if (!same.isEmpty()) {
+                return same;
+            }
+        }
         return HouseholdChests.firstInSack(who, stack -> {
             if (stack.isEmpty()) return false;
             Block crop = SOWING.get(stack.getItem());
