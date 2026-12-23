@@ -52,6 +52,7 @@ public final class McFriendForge {
                 type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept), "forge", net.minecraft.world.item.ItemStack::getTag);
         DelightInteraction.register();
         BackpackCaptureGuard.register();
+        OwnedMobsTruce.register();
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {

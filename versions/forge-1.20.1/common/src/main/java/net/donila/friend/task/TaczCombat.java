@@ -186,7 +186,7 @@ public final class TaczCombat implements FriendModule {
         AABB corridor = new AABB(from, beyond).inflate(3D);
         for (LivingEntity entity : who.level().getEntitiesOfClass(LivingEntity.class, corridor,
             entity -> entity != who && entity != target && entity.isAlive() && !entity.isSpectator()
-                && (!(entity instanceof Enemy) || entity.isAlliedTo(who)))) {
+                && (!(entity instanceof Enemy) || entity.isAlliedTo(who) || OwnedMobs.byPlayer(entity)))) {
             AABB bounds = entity.getBoundingBox().inflate(2);
             if (bounds.contains(from) || bounds.clip(from, beyond).isPresent()) return false;
         }

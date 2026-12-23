@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.FakePlayers;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
@@ -1242,7 +1243,7 @@ public final class Sleep implements Task {
         who.bubble().breakOff(GO_SLEEP_WHOSE);
         if (this.layDown && who.hurtTime > 0) {
             long now2 = who.level().getGameTime();
-            if (who.getLastHurtByMob() instanceof Player you && who.hitInSleep(now2) >= 3) {
+            if (who.getLastHurtByMob() instanceof Player you && !FakePlayers.fake(you) && who.hitInSleep(now2) >= 3) {
                 who.hitInSleepForgets();
                 who.hurtTo(now2 + 1200L);
                 who.grumbling2(Lines.GAVE_CHANGE_DUE, Set.of(), you);
