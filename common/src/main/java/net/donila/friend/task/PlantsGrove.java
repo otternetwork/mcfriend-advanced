@@ -116,7 +116,11 @@ public final class PlantsGrove implements Task {
             Grove var6 = who.grove();
             switch (this.step2) {
                 case TAKE:
-                    ToTheChest.Result result = this.chest.tick(world3, who, boxN -> Grove.take2(who, boxN, var6.must(world3) - Grove.cellInSack(who)));
+                    ToTheChest.Result result = this.chest.tick(
+                        world3, who,
+                        boxN -> Grove.take2(who, boxN, var6.must(world3) - Grove.cellInSack(who)),
+                        store -> Grove.take2(who, store, var6.must(world3) - Grove.cellInSack(who))
+                    );
                     if (result == ToTheChest.Result.GO) {
                         return;
                     }
@@ -183,7 +187,12 @@ public final class PlantsGrove implements Task {
                         this.backBegan = true;
                     }
 
-                    if (this.chest.tick(world3, who, boxN -> Box.move(who.bag(), boxN, Grove::sapling, Integer.MAX_VALUE)) != ToTheChest.Result.GO) {
+                    ToTheChest.Result returned = this.chest.tick(
+                        world3, who,
+                        boxN -> Box.move(who.bag(), boxN, Grove::sapling, Integer.MAX_VALUE),
+                        store -> store.putFrom(who.bag(), Grove::sapling, Integer.MAX_VALUE)
+                    );
+                    if (returned != ToTheChest.Result.GO) {
                         McFriend.LOGGER.info("Боря: роща — остаток в сундук, с собой {}", Grove.inSack(who));
                         this.ended = true;
                     }

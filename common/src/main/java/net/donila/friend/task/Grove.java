@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -278,7 +279,8 @@ public final class Grove {
                 if (net.donila.friend.box.Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)
                     && (!s.hasProperty(ChestBlock.TYPE) || s.getValue(ChestBlock.TYPE) != ChestType.LEFT)
-                    && net.donila.friend.box.Box.at(world3, p) != null) {
+                    && (net.donila.friend.box.Box.at(world3, p) != null
+                        || net.donila.friend.box.Storage.handler(world3, p) != null)) {
                     all.add(p.immutable());
                 }
             }
@@ -297,7 +299,7 @@ public final class Grove {
         int n = 0;
 
         for (BlockPos p : chest2(world3, home)) {
-            n += net.donila.friend.box.Box.count(net.donila.friend.box.Box.at(world3, p), Grove::sapling);
+            n += net.donila.friend.box.Storage.count(world3, p, Grove::sapling);
         }
 
         return n;
@@ -322,13 +324,32 @@ public final class Grove {
         return false;
     }
 
+    // Хранилище мода: место смотрит сам мод (SlotStore.room) - для тех саженцев, что у Бори в мешке.
+    static boolean placeExists(BoryaEntity who, SlotStore store) {
+        if (store == null) {
+            return false;
+        }
+
+        Container sack = who.bag();
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (sapling(s) && store.room(s) > 0) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     static BlockPos chestWithPlace(ServerLevel world3, BoryaEntity who, HomeMemory.Home home) {
         BlockPos nearest = null;
         double far = Double.MAX_VALUE;
 
         for (BlockPos p : chest2(world3, home)) {
             double d = who.distanceToSqr(Vec3.atCenterOf(p));
-            if (d < far && placeExists(net.donila.friend.box.Box.at(world3, p))) {
+            if (d < far
+                && (placeExists(net.donila.friend.box.Box.at(world3, p))
+                    || placeExists(who, net.donila.friend.box.Storage.handler(world3, p)))) {
                 nearest = p;
                 far = d;
             }
@@ -342,7 +363,7 @@ public final class Grove {
         int more = 0;
 
         for (BlockPos p : chest2(world3, home)) {
-            int n = net.donila.friend.box.Box.count(net.donila.friend.box.Box.at(world3, p), Grove::sapling);
+            int n = net.donila.friend.box.Storage.count(world3, p, Grove::sapling);
             if (n > more) {
                 better = p;
                 more = n;
@@ -371,6 +392,29 @@ public final class Grove {
 
         boxN.setChanged();
         who.bag().setChanged();
+        return take;
+    }
+
+    // То же из хранилища мода: брать - через SlotStore.take, тёмный дуб - по четыре.
+    static int take2(BoryaEntity who, SlotStore store, int cell2) {
+        int take = 0;
+        int remained = cell2;
+
+        for (int i = 0; i < store.size() && remained > 0; i++) {
+            ItemStack s = store.look(i);
+            if (sapling(s)) {
+                Item what = s.getItem();
+                int must = what == Items.DARK_OAK_SAPLING
+                    ? Math.min(s.getCount() / 4, remained) * 4
+                    : Math.min(s.getCount(), remained);
+                if (must > 0) {
+                    int n = store.take(x -> x.is(what), must, who.bag());
+                    take += n;
+                    remained -= what == Items.DARK_OAK_SAPLING ? n / 4 : n;
+                }
+            }
+        }
+
         return take;
     }
 

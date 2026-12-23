@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -3285,10 +3286,15 @@ public final class Wood implements Task {
                     }
                 } else if (this.chestStep == 1) {
                     Container boxN = Storage.container(world3, this.chestWhereTo);
+                    SlotStore store = boxN == null ? Storage.handler(world3, this.chestWhereTo) : null;
                     List<ItemStack> own = deferredOwn(who, r2);
-                    int log = boxN == null ? 0 : Box.move(who.bag(), boxN, WoodenThings::log, Integer.MAX_VALUE);
+                    int log = 0;
                     if (boxN != null) {
+                        log = Box.move(who.bag(), boxN, WoodenThings::log, Integer.MAX_VALUE);
                         Box.move(who.bag(), boxN, Wood::fallenWithTree, Integer.MAX_VALUE);
+                    } else if (store != null) {
+                        log = store.putFrom(who.bag(), WoodenThings::log, Integer.MAX_VALUE);
+                        store.putFrom(who.bag(), Wood::fallenWithTree, Integer.MAX_VALUE);
                     }
 
                     returnOwn(who, own);
@@ -3329,7 +3335,8 @@ public final class Wood implements Task {
                     out++;
                 } else {
                     Container boxN = Box.at(world3, p);
-                    if (boxN != null && existsPlace(boxN, who.bag())) {
+                    SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
+                    if (boxN != null ? existsPlace(boxN, who.bag()) : store != null && existsPlace(store, who.bag())) {
                         double d = p.distSqr(who.blockPosition());
                         if (d < nearest) {
                             best2 = p.immutable();
@@ -3349,6 +3356,18 @@ public final class Wood implements Task {
         }
 
         return best2;
+    }
+
+    // Хранилище мода: место для брёвен из мешка смотрит сам мод (SlotStore.room).
+    static boolean existsPlace(SlotStore store, Container sack) {
+        for (int j = 0; j < sack.getContainerSize(); j++) {
+            ItemStack log = sack.getItem(j);
+            if (!log.isEmpty() && WoodenThings.log(log) && store.room(log) > 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     static boolean existsPlace(Container boxN, Container sack) {
@@ -3417,7 +3436,9 @@ public final class Wood implements Task {
     private static int logIntoChest(ServerLevel world3, Request r2) {
         Container boxN = r2.chest == null ? null : Storage.container(world3, r2.chest);
         if (boxN == null) {
-            return -1;
+            // Хранилище мода (ящик для брёвен): считает SlotStore.
+            SlotStore store = r2.chest == null ? null : Storage.handler(world3, r2.chest);
+            return store == null ? -1 : store.count(WoodenThings::log);
         }
 
         int all2 = 0;
@@ -3443,7 +3464,8 @@ public final class Wood implements Task {
     private void glanceIn(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
         switch (this.glanceIn) {
             case 1:
-                if (r2.chest == null || Storage.container(world3, r2.chest) == null) {
+                if (r2.chest == null
+                    || Storage.container(world3, r2.chest) == null && Storage.handler(world3, r2.chest) == null) {
                     this.glanceIn = 0;
                     return;
                 }
@@ -3525,7 +3547,10 @@ public final class Wood implements Task {
                 }
             } else if (this.chestStep == 11) {
                 Container boxN = Storage.container(world3, r2.chest);
-                int take = boxN == null ? 0 : Box.move(boxN, who.bag(), WoodenThings::log, r2.inChest);
+                SlotStore store = boxN == null ? Storage.handler(world3, r2.chest) : null;
+                int take = boxN != null
+                    ? Box.move(boxN, who.bag(), WoodenThings::log, r2.inChest)
+                    : store != null ? store.take(WoodenThings::log, r2.inChest, who.bag()) : 0;
                 who.swing(InteractionHand.MAIN_HAND);
                 McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", take);
                 if (take == 0) {
