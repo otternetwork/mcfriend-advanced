@@ -252,6 +252,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private long nextHitRemark;
     private UUID poutsOnPrep;
     private long poutsTo = -1L;
+    private boolean madeUp;
     private long hurtBehindWallTo = -1L;
     private long hurtBehindMinesTo = -1L;
     private long hurtBehindWaterTo = -1L;
@@ -362,6 +363,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final DynamicGameEventListener<Ears> ears = new DynamicGameEventListener(new Ears(this));
     private final Enemies enemy = new Enemies();
     private final Watched watched = new Watched();
+    private final net.donila.friend.task.SneakGreeting sneakGreeting = new net.donila.friend.task.SneakGreeting();
     private final HomeMemory home = new HomeMemory();
     private final BoryaBed bed = new BoryaBed();
     private final HomeEvents eventHome = new HomeEvents();
@@ -1291,6 +1293,37 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void pouts(Player onPrep, long to) {
         this.poutsOnPrep = onPrep.getUUID();
         this.poutsTo = to;
+        this.madeUp = false;
+    }
+
+    // Еда или цветок от того, на кого дуется: остаток обиды вдвое короче, один раз за обиду.
+    // По мотивам Sovai-0/mcfriend f79dfc1 (принятьИзвинение).
+    private void acceptApology(ItemStack what, Player from) {
+        if (this.level().isClientSide || this.madeUp || !this.poutsOnPrep(from)) return;
+        if (!what.has(net.minecraft.core.component.DataComponents.FOOD) && Flowers.kind(what) == null) return;
+
+        long now = this.level().getGameTime();
+        long was = this.poutsTo;
+        this.poutsTo = now + (was - now) / 2;
+        this.madeUp = true;
+        // Злость с той же обиды кончается вместе с ней: причину узнаём по совпавшему сроку, другую злость не трогаем.
+        if (this.hurtTo == was) {
+            if (this.hurtBehindWallTo == was) this.hurtBehindWallTo = this.poutsTo;
+            if (this.hurtBehindMinesTo == was) this.hurtBehindMinesTo = this.poutsTo;
+            if (this.hurtBehindWaterTo == was) this.hurtBehindWaterTo = this.poutsTo;
+            if (this.hurtBehindFurnaceTo == was) this.hurtBehindFurnaceTo = this.poutsTo;
+            this.hurtTo = this.poutsTo;
+        }
+        // Обида за удары: и отказ слушаться этого игрока короче вдвое.
+        boolean refusal = this.playerHits.halveRefusal(from.getUUID(), now);
+        McFriend.LOGGER.info("Боря: {} мирится ({}) — дуюсь ещё {} с{}", from.getName().getString(), what.getHoverName().getString(),
+            (this.poutsTo - now) / 20L, refusal ? ", отказ за удары тоже короче" : "");
+        // Злой Боря молчит всё, кроме ворчания (angrySilent): тогда отвечает на подарок так же.
+        if (this.angry()) {
+            this.grumbling2(Lines.MADE_UP, Set.of(), from);
+        } else {
+            this.answer2(Lines.MADE_UP, from);
+        }
     }
 
     public boolean poutsOnPrep(Entity who2) {
@@ -2990,6 +3023,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void noteGift(ItemStack what, Player from) {
         if (from != null && !what.isEmpty()) {
+            this.acceptApology(what, from);
             Task now = this.tasks.current();
             this.diary
                 .write(
@@ -3097,6 +3131,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.ears().sky(this);
         this.ears().blast(this);
         this.watched.tick(this);
+        this.sneakGreeting.tick(this);
         this.weather.tick(this);
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
@@ -3971,6 +4006,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.playerHits.restore(hitRefusals, this.level().getGameTime());
         this.poutsOnPrep = nbt.hasUUID("ДуетсяНа") ? nbt.getUUID("ДуетсяНа") : null;
         this.poutsTo = nbt.contains("ДуетсяДо") ? Math.min(nbt.getLong("ДуетсяДо"), this.level().getGameTime() + 1200L) : -1L;
+        this.madeUp = nbt.getBoolean("ПринялИзвинение");
         this.firewoodRefusal = nbt.getString("ДроваОтказ");
         if (nbt.contains("Выключатели")) {
             CompoundTag mine = nbt.getCompound("Выключатели");
@@ -4074,6 +4110,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (this.poutsOnPrep != null) {
             nbt.putUUID("ДуетсяНа", this.poutsOnPrep);
             nbt.putLong("ДуетсяДо", this.poutsTo);
+            nbt.putBoolean("ПринялИзвинение", this.madeUp);
         }
 
         nbt.putString("ДроваОтказ", this.firewoodRefusal);
