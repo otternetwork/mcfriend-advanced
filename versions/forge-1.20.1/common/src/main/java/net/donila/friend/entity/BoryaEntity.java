@@ -2012,6 +2012,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    // Тот же уход домой, что и в tick, но без тика: для мира, где сущности сейчас не тикают (OtherWorld.underKey).
+    public void backFromOtherWorld() {
+        this.notInOwnWorld();
+    }
+
     private boolean notInOwnWorld() {
         if (!(this.level() instanceof ServerLevel world3 && !OtherWorld.top(world3))) {
             return false;

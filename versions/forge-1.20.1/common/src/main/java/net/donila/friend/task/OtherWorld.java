@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
@@ -31,6 +32,8 @@ public final class OtherWorld {
     private final Set<Long> hold3 = new HashSet<>();
     private boolean dragonVictory;
     public static boolean YOU_OUTSIDE_FOR_WALL;
+    // Попавшие в чужой мир за этот тик сервера; живёт до конца тика.
+    private static final Set<BoryaEntity> STRANDED = new HashSet<>();
 
     public boolean homeOnFoot() {
         return this.homeOnFoot;
@@ -51,6 +54,22 @@ public final class OtherWorld {
                     for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive())) {
                         borya.otherWorld().youCrossed(borya, OtherWorld.World.which2(fromWhere), OtherWorld.World.which2(whereTo));
                     }
+                }
+            }
+        });
+        // В чужой мир его переносят только мимо него (/tp, перенос копией у Waystones). Игроков там может не быть,
+        // а мир без игроков и без закреплённых кусков через 300 тиков перестаёт тикать сущности (emptyTime в
+        // ServerLevel.tick), так что своего тика он бы там не дождался. Домой его отправляет следующий тик сервера.
+        Platform.get().events().entityLoad((who2, world3) -> {
+            if (who2 instanceof BoryaEntity borya && !top(world3)) {
+                STRANDED.add(borya);
+            }
+        });
+        Platform.get().events().serverTickEnd(server -> {
+            for (BoryaEntity borya : List.copyOf(STRANDED)) {
+                STRANDED.remove(borya);
+                if (!borya.isRemoved()) {
+                    borya.backFromOtherWorld();
                 }
             }
         });
