@@ -19,6 +19,7 @@ public final class Tasks {
     static final Set<String> OFF = Set.of("Поесть");
     private final List<Task> all;
     private final DeliverCarcass carcasses = new DeliverCarcass();
+    private final DungeonLoot dungeonLoot = new DungeonLoot();
     private Task current;
     private Task pushesOut;
     private int broken;
@@ -28,6 +29,7 @@ public final class Tasks {
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<>(tasks);
         this.all.add(0, this.carcasses);
+        this.all.add(this.dungeonLoot);
         this.all.sort(Comparator.comparingInt(Task::rank).reversed());
     }
 
@@ -148,6 +150,10 @@ public final class Tasks {
 
     public void loadCarcasses(net.minecraft.nbt.CompoundTag tag) {
         this.carcasses.load(tag);
+    }
+
+    public DungeonLoot dungeonLoot() {
+        return this.dungeonLoot;
     }
 
     public Player boatCompanion() {

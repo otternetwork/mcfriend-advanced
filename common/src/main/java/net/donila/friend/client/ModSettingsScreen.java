@@ -169,7 +169,7 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initAppearance() {
-        place(3 * row, true);
+        place(4 * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -184,6 +184,10 @@ public final class ModSettingsScreen extends Screen {
         addPress(Component.translatable("mcfriend.settings.glow"), button -> {
             if (this.minecraft != null) this.minecraft.setScreen(new GlowConfigScreen(this));
         }, x, y, w);
+        y += row;
+        // This computer's own switch, so it is on the page that is shown on someone else's server too.
+        toggle(x, y, w, "mcfriend.settings.lowgraphics", "mcfriend.settings.lowgraphics.hint",
+            LowGraphics::on, LowGraphics::toggle);
         nav(true, onboarding, false);
     }
 

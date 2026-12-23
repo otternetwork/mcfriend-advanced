@@ -1,5 +1,6 @@
 package net.donila.friend.client.skills;
 
+import net.donila.friend.client.LowGraphics;
 import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -990,7 +991,7 @@ public class FightScreen extends Screen {
         RenderSystem.depthMask(true);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderTarget world3 = this.minecraft.getMainRenderTarget();
-        boolean melt = af < 1.0;
+        boolean melt = af < 1.0 && !LowGraphics.on();
         if (melt) {
             if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
                 if (this.sharp != null) {
@@ -1013,7 +1014,9 @@ public class FightScreen extends Screen {
             this.sharp = null;
         }
 
-        this.minecraft.gameRenderer.processBlurEffect(partialTick);
+        if (!LowGraphics.on()) {
+            this.minecraft.gameRenderer.processBlurEffect(partialTick);
+        }
         world3.bindWrite(false);
         picture2(g, DIMMING, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
         if (melt) {
