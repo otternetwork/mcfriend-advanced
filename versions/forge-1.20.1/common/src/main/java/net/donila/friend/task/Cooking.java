@@ -111,6 +111,17 @@ public final class Cooking implements Task {
         return BlockPos.containing(home.x(), home.lower(), home.z());
     }
 
+    /**
+     * Стоит у дома - там же, где ищется печка (FAR от центра дома, 24 по высоте). Так готовка начинается и при игроке
+     * рядом, когда byHome выключен; дела важнее (ранг выше) планировщик ей и так не уступит.
+     */
+    private static boolean nearHome(BoryaEntity who, HomeMemory.Home home) {
+        BlockPos center = center(home);
+        double dx = who.getX() - (center.getX() + 0.5);
+        double dz = who.getZ() - (center.getZ() + 0.5);
+        return dx * dx + dz * dz <= (double)FAR * FAR && Math.abs(who.getY() - center.getY()) <= 24.0;
+    }
+
     private static Item mostRaw(Container bag) {
         Map<Item, Integer> tally = new HashMap<>();
 
@@ -126,13 +137,13 @@ public final class Cooking implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (!(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.enemy().alert() || !who.byHome()) {
+        if (!(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.enemy().alert()) {
             return false;
         }
 
         HomeMemory.Home home = who.home().home();
         long now2 = world3.getGameTime();
-        if (home == null || now2 < this.lookTo) {
+        if (home == null || now2 < this.lookTo || !who.byHome() && !nearHome(who, home)) {
             return false;
         }
 
