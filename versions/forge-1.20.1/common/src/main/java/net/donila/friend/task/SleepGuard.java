@@ -1,8 +1,10 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
@@ -72,7 +74,8 @@ public final class SleepGuard implements Task {
     private BlockPos pausedBed;
     private long pausedUntil;
     private final Set<UUID> offered = new HashSet<>();
-    private int fought;
+    /** Монстры коробки, что были за эту охрану: в конце - с кем он дрался, и через крючок, и в обычной драке. */
+    private final Map<UUID, Monster> seen = new HashMap<>();
     private double nearest;
     private int lastProgress;
     private final Parcel parcel = new Parcel();
@@ -186,7 +189,8 @@ public final class SleepGuard implements Task {
         this.box = box(bed);
         this.until = now + LASTS;
         this.offered.clear();
-        this.fought = 0;
+        this.seen.clear();
+        this.see(monsters);
         McFriend.LOGGER.info("Боря: охрана сна — {} {} у кровати {}, монстров {} ({}), иду разгонять",
             player.getName().getString(), why, bed.toShortString(), monsters.size(), names(monsters));
         say(who, GO);
@@ -221,10 +225,28 @@ public final class SleepGuard implements Task {
                 best = monster;
             }
         }
-        if (best != null && job.offered.add(best.getUUID())) {
-            job.fought++;
+        if (best != null) {
+            job.offered.add(best.getUUID());
         }
         return best;
+    }
+
+    private void see(List<Monster> monsters) {
+        for (Monster monster : monsters) {
+            this.seen.putIfAbsent(monster.getUUID(), monster);
+        }
+    }
+
+    // Драку часто берёт обычный Fight раньше крючка (монстр сам напал на него или на игрока): такие тоже в счёт -
+    // по тому, что последним бил монстра он.
+    private int foughtWith(BoryaEntity who) {
+        int fought = 0;
+        for (Monster monster : this.seen.values()) {
+            if (this.offered.contains(monster.getUUID()) || monster.getLastHurtByMob() == who) {
+                fought++;
+            }
+        }
+        return fought;
     }
 
     /** Монстр, за которым Боря пошёл ради охраны сна, ушёл из коробки: дальше за ним не гнаться. */
@@ -288,8 +310,9 @@ public final class SleepGuard implements Task {
             return;
         }
         List<Monster> monsters = monsters(this.level, this.bed, sleeper);
+        this.see(monsters);
         if (monsters.isEmpty()) {
-            McFriend.LOGGER.info("Боря: охрана сна у {} — монстров не осталось, дрался с {}", this.bed.toShortString(), this.fought);
+            McFriend.LOGGER.info("Боря: охрана сна у {} — монстров не осталось, дрался с {}", this.bed.toShortString(), this.foughtWith(who));
             say(who, DONE);
             this.clear(PAUSE_DONE);
             return;
@@ -348,5 +371,6 @@ public final class SleepGuard implements Task {
         this.pausedUntil = this.level == null ? 0L : this.level.getGameTime() + pause;
         this.bed = null;
         this.sleeper = null;
+        this.seen.clear();
     }
 }
