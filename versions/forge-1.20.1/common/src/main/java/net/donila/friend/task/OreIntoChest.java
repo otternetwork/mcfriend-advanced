@@ -121,6 +121,13 @@ public final class OreIntoChest implements Task {
             BlockPos best2 = null;
             int bestGenus = Integer.MAX_VALUE;
             double nearest = 4096.0;
+            boolean marksInHome = StockOrder.marksInHome(world3, who);
+            ItemStack sample = ItemStack.EMPTY;
+            for (int i = 0; i < who.bag().getContainerSize() && sample.isEmpty(); i++) {
+                if (ore.containsKey(who.bag().getItem(i).getItem())) {
+                    sample = who.bag().getItem(i);
+                }
+            }
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 // Ловушки отсекает storage() (Storage), а Box.trapped отсёк бы и ящики модов, дающие сигнал.
@@ -131,6 +138,14 @@ public final class OreIntoChest implements Task {
                         SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
                         if (boxN != null ? placeExists(boxN, ore) : store != null && placeExists(who, store, ore)) {
                             int genus = boxN != null ? genus(boxN, ore) : genus(store, ore);
+                            // Без руды - по роду содержимого (StockOrder: слитки - тот же род, потом пустое, потом
+                            // с чужим); Борины (с лапкой) - первыми.
+                            if (genus == 2) {
+                                StockOrder.Contents contents = boxN != null ? StockOrder.contents(boxN) : StockOrder.contents(store);
+                                genus = Math.max(2, StockOrder.fit(contents, sample));
+                            }
+
+                            genus += StockOrder.notHis(world3, p, marksInHome);
                             if (genus < bestGenus || genus == bestGenus && d < nearest) {
                                 best2 = p.immutable();
                                 bestGenus = genus;

@@ -2,8 +2,8 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
-import net.donila.friend.box.Box;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.ItemsInside;
@@ -11,12 +11,9 @@ import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.food.Food;
-import net.donila.friend.home.BoryaBed;
-import net.donila.friend.home.HomeMemory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ArmorItem;
@@ -173,44 +170,10 @@ public final class Excess {
         return chest(who, world3, far, pos -> true);
     }
 
+    // Раньше - ближайшее хранилище дома с местом; теперь лучшее по StockOrder (взятое - на место, Борины с лапкой -
+    // первыми, по роду содержимого, пустые - после подходящих), из тех же хранилищ.
     static BlockPos chest(BoryaEntity who, ServerLevel world3, double far, java.util.function.Predicate<BlockPos> candidate) {
-        HomeMemory.Home home = who.home().home();
-        if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24.0)) {
-            List<ItemStack> excess = excess(who);
-            if (excess.isEmpty()) {
-                return null;
-            }
-
-            int cx = Mth.floor(home.x());
-            int cz = Mth.floor(home.z());
-            BlockPos best2 = null;
-            double nearest = far * far;
-
-            for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-                if (!candidate.test(p)) continue;
-                // Ловушки отсекает сам Storage (storage() ниже); Box.trapped здесь отсёк бы и ящики Storage Drawers:
-                // с улучшением «редстоун» они всегда источник сигнала.
-                if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p)) continue;
-                boolean meatStock = Butchercraft.meatStock(world3, p);
-                if (storage(who, world3, p, meatStock)) {
-                    double d = who.distanceToSqr(Vec3.atCenterOf(p));
-                    if (!(d > nearest)) {
-                        Container boxN = Box.at(world3, p);
-                        SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
-                        if (boxN != null
-                            ? placeExists(boxN, excess, meatStock)
-                            : store != null && placeExists(store, excess)) {
-                            best2 = p.immutable();
-                            nearest = d;
-                        }
-                    }
-                }
-            }
-
-            return best2;
-        } else {
-            return null;
-        }
+        return StockOrder.chest(who, world3, far, candidate);
     }
 
     static List<ItemStack> excess(BoryaEntity who) {
@@ -271,18 +234,27 @@ public final class Excess {
     }
 
     static int placed2(BoryaEntity who, Container boxN, boolean meatStock) {
-        int placed = placed2(who, meatStock, parts2 -> inBoxN(boxN, parts2));
+        return placed2(who, boxN, meatStock, s -> true);
+    }
+
+    // here - что из лишнего класть сюда (StockOrder.belongsHere); остальное остаётся в мешке до другого хранилища.
+    static int placed2(BoryaEntity who, Container boxN, boolean meatStock, Predicate<ItemStack> here) {
+        int placed = placed2(who, meatStock, here, parts2 -> inBoxN(boxN, parts2));
         boxN.setChanged();
         return placed;
     }
 
     // В хранилище мода: каждая часть - через SlotStore.put, что не легло, остаётся в мешке.
     static int placed2(BoryaEntity who, SlotStore store) {
-        return placed2(who, false, store::put);
+        return placed2(who, store, s -> true);
+    }
+
+    static int placed2(BoryaEntity who, SlotStore store, Predicate<ItemStack> here) {
+        return placed2(who, false, here, store::put);
     }
 
     // Лишнее из мешка в хранилище: into кладёт часть и возвращает то, что не легло.
-    private static int placed2(BoryaEntity who, boolean meatStock, UnaryOperator<ItemStack> into) {
+    private static int placed2(BoryaEntity who, boolean meatStock, Predicate<ItemStack> here, UnaryOperator<ItemStack> into) {
         Container sack = who.bag();
         int[] own = own(who);
         int placed = 0;
@@ -292,7 +264,7 @@ public final class Excess {
         for (int i = overflow ? slots : 0; i < (overflow ? 27 : slots); i++) {
             ItemStack s = sack.getItem(i);
             int excess = s.getCount() - (overflow ? 0 : own[i]);
-            if (excess > 0 && !who.tasks().reservesCarcass(s) && accepts(s, meatStock)) {
+            if (excess > 0 && !who.tasks().reservesCarcass(s) && accepts(s, meatStock) && here.test(s)) {
                 ItemStack parts2 = s.copyWithCount(excess);
                 int lay = excess - into.apply(parts2).getCount();
                 if (lay > 0) {
