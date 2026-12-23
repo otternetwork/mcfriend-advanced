@@ -4071,6 +4071,20 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         nbt.put("Выключатели", mine);
     }
 
+    /**
+     * Every player is his ally, whatever the scoreboard says. Magic mods ask the target: Ars Nouveau damage glyphs
+     * and Iron's spell projectiles then pass him by, Iron's healing circles and buffs reach him. Vanilla only asks
+     * this of an attacker in combat targeting, and Borya never targets players; a player's own melee and arrows ask
+     * nothing, so a punch still lands.
+     */
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        if (entity instanceof Player player && !player.isSpectator()) {
+            return true;
+        }
+        return super.isAlliedTo(entity);
+    }
+
     @Override
     public int getTeamColor() {
         if (this.level().isClientSide && this.isCurrentlyGlowing()) {
