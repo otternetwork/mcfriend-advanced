@@ -41,6 +41,8 @@ public final class LeadHome implements Task {
     // Запасной путь — ходок сам ищет выход наверх; столько тиков без сдвига на 2 бл — и бросаем
     private static final int WALKER_UP_TICKS = 600;
     private static final int WALKER_UP_TRIES = 3;
+    // Настоящая земля бывает выше высоты рельефа по генератору (почва, дюны); выше этого запаса лестницу не тянем
+    private static final int GROUND_ABOVE_TERRAIN = 4;
 
     private static final String[] START_ABOVE = new String[]{
         "Пошли, я знаю дорогу к дому! Держись за мной.",
@@ -93,6 +95,8 @@ public final class LeadHome implements Task {
     private int stairTicks;
     private int stairWalkTicks;
     private final Set<Direction> stairBanned = EnumSet.noneOf(Direction.class);
+    // Колонки (x, z), где он копал выход: их земля открыта им самим, по ним уровень земли не судим
+    private final Set<BlockPos> dugColumns = new HashSet<>();
     private boolean walkerUp;
     private int walkerUpTries;
 
@@ -294,6 +298,7 @@ public final class LeadHome implements Task {
 
             if (Pickaxe.can() && who.existsPickaxe()) {
                 this.diggingExit = true;
+                this.dugColumns.clear();
                 this.resetStairs();
                 this.stationaryTicks = 0;
                 this.progressTicks = 0;
@@ -401,8 +406,30 @@ public final class LeadHome implements Task {
     // колодец 1x1) игрок без своих блоков не вылезет. Поэтому прокопанную лестницу ведём до уровня земли.
     private boolean underGround(Level level, BoryaEntity who) {
         BlockPos feet = who.blockPosition();
-        return !WalkerEntity.choice(level, feet)
-            || this.diggingExit && level instanceof ServerLevel world3 && Where.lowerTerrain(world3, feet) > 1;
+        if (!WalkerEntity.choice(level, feet)) {
+            return true;
+        }
+        if (!this.diggingExit || !(level instanceof ServerLevel world3)) {
+            return false;
+        }
+
+        // Уровень земли — по генератору, а если настоящая земля вокруг выше (почва, дюны) — по ней, но не выше запаса:
+        // стройка игрока или ствол дерева рядом не должны тянуть лестницу без конца
+        int terrain = Where.terrain(world3, feet.getX(), feet.getZ(), Types.OCEAN_FLOOR_WG);
+        int ground = Math.min(Math.max(terrain, this.groundAround(world3, feet)), terrain + GROUND_ABOVE_TERRAIN);
+        return ground - feet.getY() > 1;
+    }
+
+    // Где стоять на соседних колонках: самая низкая из тех, что он не копал (своя лестница позади открыта небу)
+    private int groundAround(ServerLevel world3, BlockPos feet) {
+        int lowest = Integer.MAX_VALUE;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos next = feet.relative(side);
+            if (!this.dugColumns.contains(new BlockPos(next.getX(), 0, next.getZ()))) {
+                lowest = Math.min(lowest, world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, next.getX(), next.getZ()));
+            }
+        }
+        return lowest == Integer.MAX_VALUE ? Integer.MIN_VALUE : lowest;
     }
 
     // Выход наверх для игрока: прямая лестница в камне, ступень на 1 бл выше и на 1 бл вбок.
@@ -458,6 +485,7 @@ public final class LeadHome implements Task {
                 }
 
                 this.standStill(who);
+                this.dugColumns.add(new BlockPos(cell.getX(), 0, cell.getZ()));
                 Burrow.diggingOut(who, world3, cell, this);
                 return;
             }
