@@ -11,6 +11,10 @@
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#цели-сборки)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 
+> **Один Боря на сервер, и так и останется.** Этот форк обещает сохранить одного общего Борю на весь сервер: один
+> дом, один мешок, одно дерево навыков, и взаимодействовать с ним может любой игрок. Так лучше всего играть
+> компании друзей, которая живёт одним домом. Если нужен свой Боря у каждого игрока, это уже умеют другие моды про Борю.
+
 Это форк otternetwork от **mcfriend-advanced** команды [Sollarix Software](https://github.com/Sollarix-Software) —
 развития мода **«Боря»** (mcfriend) для Minecraft. Один общий код мода и обёртки
 под Fabric, Forge и NeoForge для 1.21.1, а также ветки для 1.20.1 и 1.16.5.

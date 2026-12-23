@@ -11,6 +11,10 @@
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 
+> **One Borya per server, and it stays that way.** This fork promises to keep a single shared Borya for the whole
+> server: one home, one bag, one skill tree, and every player can interact with him. That works best for friends
+> playing as a single household. If you want a personal Borya for each player, other Borya mods already do that.
+
 This is otternetwork's fork of **mcfriend-advanced** by [Sollarix Software](https://github.com/Sollarix-Software),
 a continuation of the **“Borya”** (mcfriend) mod for Minecraft. One shared mod codebase with thin wrappers
 for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.
