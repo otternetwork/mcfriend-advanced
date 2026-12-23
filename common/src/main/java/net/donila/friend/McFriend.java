@@ -109,6 +109,7 @@ public class McFriend {
             CombatIntegrations.register();
             net.donila.friend.task.Butchercraft.register();
             net.donila.friend.box.Storage.register();
+            net.donila.friend.box.StorageDrawersModule.register();
             net.donila.friend.task.Ae2Module.register();
             net.donila.friend.task.TaczCombat.register();
             optionalModules.run();

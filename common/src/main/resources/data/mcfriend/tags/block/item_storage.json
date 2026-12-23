@@ -3,7 +3,7 @@
   "values": [
     {"id": "#storagedrawers:drawers", "required": false},
     {"id": "storagedrawers:controller", "required": false},
-    {"id": "storagedrawers:controller_slave", "required": false},
+    {"id": "storagedrawers:controller_io", "required": false},
     {"id": "occultism:storage_controller", "required": false},
     {"id": "occultism:stable_wormhole", "required": false},
     {"id": "sophisticatedbackpacks:backpack", "required": false},
