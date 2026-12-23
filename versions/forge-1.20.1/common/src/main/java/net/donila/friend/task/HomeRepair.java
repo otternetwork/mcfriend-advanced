@@ -30,7 +30,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -40,6 +42,10 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -388,7 +394,7 @@ public final class HomeRepair implements Task {
             if (!world.getBlockState(pos).isAir()) continue;
             BlockState saved = readState(world, entry.getValue());
             Block block = saved.getBlock();
-            if (block == null || block == Blocks.AIR) continue;
+            if (block == null || block == Blocks.AIR || itemOf(block) == null || secondPart(saved)) continue;
             Cell cell = new Cell(pos.immutable(), entry.getValue());
             if (craterCell(block, pos, home)) crater.add(cell);
             else structure.add(cell);
@@ -453,17 +459,32 @@ public final class HomeRepair implements Task {
             return;
         }
         Item item = itemOf(block);
-        int slot = materialSlot(who, item);
-        if (slot < 0) {
+        if (item == null || secondPart(state)) {
+            cell.done = true;
+            return;
+        }
+        int have = HouseholdChests.howManyInSack(who, stack -> stack.is(item));
+        if (have <= 0) {
             if (!needsChest(who, world)) cell.skip = true;
             return;
         }
         long now = world.getGameTime();
-        if (!state.canSurvive(world, cell.pos) || !world.setBlockAndUpdate(cell.pos, state)) {
+        // A double slab or four candles take as many items as they hold; with fewer items he puts back fewer.
+        state = withUnits(state, Math.min(have, units(state)));
+        int cost = units(state);
+        BlockPos otherPos = otherPart(cell.pos, state);
+        if (otherPos != null && (!world.getBlockState(otherPos).isAir()
+            || !world.getEntities(who, new AABB(otherPos), entity -> entity instanceof LivingEntity).isEmpty())) {
             retryLater(cell, now);
             return;
         }
-        who.bag().removeItem(slot, 1);
+        if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
+            retryLater(cell, now);
+            return;
+        }
+        // A door or a bed is one item: both halves go in together.
+        if (otherPos != null) world.setBlock(otherPos, otherState(state), Block.UPDATE_ALL);
+        spend(who, item, cost);
         who.swing(InteractionHand.MAIN_HAND);
         cell.done = true;
         spent++;
@@ -621,7 +642,8 @@ public final class HomeRepair implements Task {
 
     static boolean allowed(ServerLevel world, BlockPos pos, BlockState state) {
         if (state.isAir() || !state.getFluidState().isEmpty()) return false;
-        if (state.hasBlockEntity() || world.getBlockEntity(pos) != null) return false;
+        // A bed's block entity holds nothing but its colour, so a bed is restored like any other block.
+        if (!(state.getBlock() instanceof BedBlock) && (state.hasBlockEntity() || world.getBlockEntity(pos) != null)) return false;
         if (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof CropBlock || state.getBlock() instanceof StemBlock) return false;
         if (state.is(Blocks.FARMLAND) || state.is(Blocks.CHEST) || state.is(Blocks.BARREL) || state.is(Blocks.TRAPPED_CHEST)) return false;
         return !state.getCollisionShape(world, pos).isEmpty() || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
@@ -682,12 +704,56 @@ public final class HomeRepair implements Task {
         return n;
     }
 
-    private static int materialSlot(BoryaEntity who, Item item) {
-        if (item == null) return -1;
-        for (int slot = 0; slot < who.bag().getContainerSize(); slot++) {
-            if (who.bag().getItem(slot).is(item)) return slot;
+    private static void spend(BoryaEntity who, Item item, int count) {
+        Container bag = who.bag();
+        for (int slot = 0; slot < bag.getContainerSize() && count > 0; slot++) {
+            ItemStack stack = bag.getItem(slot);
+            if (!stack.is(item)) continue;
+            int taken = Math.min(count, stack.getCount());
+            bag.removeItem(slot, taken);
+            count -= taken;
         }
-        return -1;
+    }
+
+    /** How many items the state stands for: two for a double slab, the count of candles, pickles, eggs or snow layers. */
+    static int units(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.SLAB_TYPE)) return state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE ? 2 : 1;
+        if (state.hasProperty(BlockStateProperties.CANDLES)) return state.getValue(BlockStateProperties.CANDLES);
+        if (state.hasProperty(BlockStateProperties.PICKLES)) return state.getValue(BlockStateProperties.PICKLES);
+        if (state.hasProperty(BlockStateProperties.EGGS)) return state.getValue(BlockStateProperties.EGGS);
+        if (state.is(Blocks.SNOW) && state.hasProperty(BlockStateProperties.LAYERS)) return state.getValue(BlockStateProperties.LAYERS);
+        return 1;
+    }
+
+    static BlockState withUnits(BlockState state, int count) {
+        if (count >= units(state)) return state;
+        if (state.hasProperty(BlockStateProperties.SLAB_TYPE)) return state.setValue(BlockStateProperties.SLAB_TYPE, SlabType.BOTTOM);
+        if (state.hasProperty(BlockStateProperties.CANDLES)) return state.setValue(BlockStateProperties.CANDLES, count);
+        if (state.hasProperty(BlockStateProperties.PICKLES)) return state.setValue(BlockStateProperties.PICKLES, count);
+        if (state.hasProperty(BlockStateProperties.EGGS)) return state.setValue(BlockStateProperties.EGGS, count);
+        if (state.is(Blocks.SNOW) && state.hasProperty(BlockStateProperties.LAYERS)) return state.setValue(BlockStateProperties.LAYERS, count);
+        return state;
+    }
+
+    /** The upper half of a door or the head of a bed: placed together with its first part. */
+    static boolean secondPart(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            return state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER;
+        }
+        return state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.HEAD;
+    }
+
+    static BlockPos otherPart(BlockPos pos, BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return pos.above();
+        if (state.getBlock() instanceof BedBlock) return pos.relative(state.getValue(BedBlock.FACING));
+        return null;
+    }
+
+    static BlockState otherState(BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            return state.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER);
+        }
+        return state.setValue(BedBlock.PART, BedPart.HEAD);
     }
 
     private static Item itemOf(Block block) {
