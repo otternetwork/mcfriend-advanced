@@ -103,11 +103,13 @@ public final class Tasks {
                 new ForSaplings(),
                 new PlantsGrove(),
                 new SaplingsIntoChest(),
+                new Cooking(),
                 new Farming(),
                 new Husbandry(),
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
+                new Fishing(),
                 new HomeIdle(),
                 new AtEntrance(),
                 new NothingToDo()
