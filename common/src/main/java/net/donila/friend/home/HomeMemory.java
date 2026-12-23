@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import net.donila.friend.box.Storage;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.OtherWorld;
@@ -16,11 +17,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
-import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class HomeMemory {
@@ -685,19 +684,17 @@ public final class HomeMemory {
         return this.inOldHome(cx, cz);
     }
 
-    private static boolean baseBlock(BlockState state) {
+    private static boolean baseBlock(ServerLevel world3, BlockPos p, BlockState state) {
         Block b = state.getBlock();
         return b == Blocks.CRAFTING_TABLE
-            || b instanceof ChestBlock
-            || b instanceof BarrelBlock
+            || Storage.looks(world3, p, state)
             || b instanceof AbstractFurnaceBlock
             || b instanceof BedBlock;
     }
 
-    private static boolean anchorBlock(BlockState state) {
+    private static boolean anchorBlock(ServerLevel world3, BlockPos p, BlockState state) {
         Block b = state.getBlock();
-        return b instanceof ChestBlock
-            || b instanceof BarrelBlock
+        return Storage.looks(world3, p, state)
             || b instanceof BedBlock;
     }
 
@@ -715,7 +712,7 @@ public final class HomeMemory {
             center.getX() - 24, center.getY() - 6, center.getZ() - 24,
             center.getX() + 24, center.getY() + 8, center.getZ() + 24
         )) {
-            if (world3.isLoaded(p) && baseBlock(world3.getBlockState(p))) {
+            if (world3.isLoaded(p) && baseBlock(world3, p, world3.getBlockState(p))) {
                 if (p.getX() < minX) minX = p.getX();
                 if (p.getX() > maxX) maxX = p.getX();
                 if (p.getY() < minY) minY = p.getY();
@@ -794,7 +791,7 @@ public final class HomeMemory {
             int cz = (int)Math.floor(this.temporaryHome.z());
             boolean liveState = false;
             for (BlockPos p : BlockPos.betweenClosed(cx - 14, this.temporaryHome.lower(), cz - 14, cx + 14, this.temporaryHome.top(), cz + 14)) {
-                if (world3.isLoaded(p) && baseBlock(world3.getBlockState(p))) {
+                if (world3.isLoaded(p) && baseBlock(world3, p, world3.getBlockState(p))) {
                     liveState = true;
                     break;
                 }
@@ -857,7 +854,7 @@ public final class HomeMemory {
             craftingTable.getX() - 10, craftingTable.getY() - 3, craftingTable.getZ() - 10,
             craftingTable.getX() + 10, craftingTable.getY() + 4, craftingTable.getZ() + 10
         )) {
-            if (world3.isLoaded(p) && setDown.exists(p) && anchorBlock(world3.getBlockState(p))) {
+            if (world3.isLoaded(p) && setDown.exists(p) && anchorBlock(world3, p, world3.getBlockState(p))) {
                 hasAnchor = true;
                 break;
             }

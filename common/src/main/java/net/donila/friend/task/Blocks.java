@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
@@ -21,7 +22,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
@@ -350,7 +350,7 @@ public final class Blocks implements Task {
         double nearest = Double.MAX_VALUE;
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-            if (world3.isLoaded(p) && world3.getBlockState(p).getBlock() instanceof ChestBlock && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+            if (world3.isLoaded(p) && Storage.is(world3, p) && BoryaBed.inHome(home, p)) {
                 double d = who.distanceToSqr(Vec3.atCenterOf(p));
                 if (!(d >= nearest)) {
                     Container boxN = Box.at(world3, p);
@@ -377,13 +377,13 @@ public final class Blocks implements Task {
     }
 
     private void byChest(BoryaEntity who, ServerLevel world3, long now2) {
-        if (this.chest == null || !(world3.getBlockState(this.chest).getBlock() instanceof ChestBlock)) {
+        if (this.chest == null || !Storage.is(world3, this.chest)) {
             this.ended = true;
         } else if (this.byChest) {
             Gaze.eye3(who, Vec3.atCenterOf(this.chest));
             if (now2 >= this.pauseTo) {
                 if (!this.movedOver) {
-                    Container boxN = Box.at(world3, this.chest);
+                    Container boxN = Storage.container(world3, this.chest);
                     if (boxN != null && who.bag() instanceof BoryaSack sack) {
                         int howMany = this.step2 == Blocks.Step.TAKE
                             ? take2(boxN, sack, 128 - BlockStock.all2(who))

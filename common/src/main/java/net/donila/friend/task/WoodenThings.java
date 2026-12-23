@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -31,7 +32,6 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -453,13 +453,14 @@ public final class WoodenThings {
                 if (piece3 != null) {
                     for (BlockEntity be : piece3.getBlockEntities().values()) {
                         BlockPos p = be.getBlockPos();
-                        if (be instanceof ChestBlockEntity
+                        // Каждая половина двойного сундука - свой BlockEntity, обе в списке, как и раньше.
+                        if (be instanceof Container
                             && Math.abs(p.getX() - cx) <= 24
                             && Math.abs(p.getZ() - cz) <= 24
                             && p.getY() >= home.lower() - 1
                             && p.getY() <= home.top() + 1
                             && BoryaBed.inHome(home, p)
-                            && !Box.trapped(world3, p)) {
+                            && Storage.is(world3, p)) {
                             chest2.add(p.immutable());
                         }
                     }

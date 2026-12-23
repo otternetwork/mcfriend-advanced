@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -59,8 +60,6 @@ import net.minecraft.world.food.FoodProperties.PossibleEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -1083,7 +1082,8 @@ public final class Eat implements Task {
         }
     }
 
-    // Еда дома - в сундуке или в бочке: разгружается Боря и в бочки (Excess.storage), значит и еду там ищет.
+    // Еда дома - в любом его хранилище (Storage): разгружается Боря и в бочки, и в железные сундуки, значит и еду
+    // там ищет.
     static BlockPos chestGreyHaired(BoryaEntity who, ServerLevel world3, int far) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24)) {
@@ -1094,8 +1094,7 @@ public final class Eat implements Task {
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 if (world3.isLoaded(p)
-                    && (world3.getBlockState(p).getBlock() instanceof ChestBlock || world3.getBlockState(p).getBlock() instanceof BarrelBlock)
-                    && !Box.trapped(world3, p)
+                    && Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > nearest)) {
@@ -1160,7 +1159,7 @@ public final class Eat implements Task {
     }
 
     private void takeRides(BoryaEntity who, ServerLevel world3) {
-        Container boxN = Box.at(world3, this.chest);
+        Container boxN = Storage.container(world3, this.chest);
         if (boxN != null) {
             double exists = stock(who);
             List<Integer> place2 = new ArrayList<>();

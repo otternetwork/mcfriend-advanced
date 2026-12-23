@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
@@ -59,8 +60,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -3285,7 +3284,7 @@ public final class Wood implements Task {
                         this.pauseTo = world3.getGameTime() + 10L;
                     }
                 } else if (this.chestStep == 1) {
-                    Container boxN = Box.at(world3, this.chestWhereTo);
+                    Container boxN = Storage.container(world3, this.chestWhereTo);
                     List<ItemStack> own = deferredOwn(who, r2);
                     int log = boxN == null ? 0 : Box.move(who.bag(), boxN, WoodenThings::log, Integer.MAX_VALUE);
                     if (boxN != null) {
@@ -3324,8 +3323,7 @@ public final class Wood implements Task {
         int out = 0;
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-            BlockState s = world3.getBlockState(p);
-            if ((s.getBlock() instanceof ChestBlock || s.getBlock() instanceof BarrelBlock) && !Box.trapped(world3, p)) {
+            if (Storage.is(world3, p)) {
                 saw++;
                 if (!BoryaBed.inHome(home, p)) {
                     out++;
@@ -3417,7 +3415,7 @@ public final class Wood implements Task {
     }
 
     private static int logIntoChest(ServerLevel world3, Request r2) {
-        Container boxN = r2.chest == null ? null : Box.at(world3, r2.chest);
+        Container boxN = r2.chest == null ? null : Storage.container(world3, r2.chest);
         if (boxN == null) {
             return -1;
         }
@@ -3445,7 +3443,7 @@ public final class Wood implements Task {
     private void glanceIn(BoryaEntity who, ServerLevel world3, Request r2, ServerPlayer you) {
         switch (this.glanceIn) {
             case 1:
-                if (r2.chest == null || Box.at(world3, r2.chest) == null) {
+                if (r2.chest == null || Storage.container(world3, r2.chest) == null) {
                     this.glanceIn = 0;
                     return;
                 }
@@ -3526,7 +3524,7 @@ public final class Wood implements Task {
                     this.pauseTo = world3.getGameTime() + 10L;
                 }
             } else if (this.chestStep == 11) {
-                Container boxN = Box.at(world3, r2.chest);
+                Container boxN = Storage.container(world3, r2.chest);
                 int take = boxN == null ? 0 : Box.move(boxN, who.bag(), WoodenThings::log, r2.inChest);
                 who.swing(InteractionHand.MAIN_HAND);
                 McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", take);

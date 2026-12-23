@@ -2,13 +2,12 @@ package net.donila.friend.task;
 
 import java.util.function.Consumer;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.phys.Vec3;
 
 final class ToTheChest {
@@ -42,9 +41,9 @@ final class ToTheChest {
             double dz = who.getZ() - (this.chest.getZ() + 0.5);
             if (Math.hypot(dx, dz) <= 1.8 && Math.abs(who.getY() - this.chest.getY()) < 2.5) {
                 this.stop(who);
-                // Бочку тоже: HouseholdChests.foundChest (семена, мотыга, корм, ножницы) выбирает и сундук, и бочку.
-                if ((world3.getBlockState(this.chest).getBlock() instanceof ChestBlock || world3.getBlockState(this.chest).getBlock() instanceof BarrelBlock)
-                    && Box.at(world3, this.chest) != null) {
+                // Любое хранилище (Storage): HouseholdChests.foundChest (семена, мотыга, корм, ножницы) и Grove
+                // (саженцы) выбирают по тому же правилу.
+                if (Storage.container(world3, this.chest) != null) {
                     Box.open(world3, this.chest);
                     Gaze.eye3(who, Vec3.atCenterOf(this.chest));
                     this.step2 = 1;
@@ -69,7 +68,7 @@ final class ToTheChest {
             }
 
             if (this.step2 == 1) {
-                Container boxN = Box.at(world3, this.chest);
+                Container boxN = Storage.container(world3, this.chest);
                 if (boxN != null) {
                     task2.accept(boxN);
                     boxN.setChanged();

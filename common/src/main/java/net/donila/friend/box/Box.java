@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.TrappedChestBlock;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -41,7 +42,13 @@ public final class Box {
     }
 
     public static boolean trapped(Level level, BlockPos where) {
-        return level.getBlockState(where).getBlock() instanceof TrappedChestBlock;
+        return trapped(level.getBlockState(where));
+    }
+
+    // Сундук-ловушка даёт сигнал, когда его открывают. Ловушки модов (ironchest) - не TrappedChestBlock, но сигнал
+    // дают так же.
+    public static boolean trapped(BlockState state) {
+        return state.getBlock() instanceof TrappedChestBlock || state.isSignalSource();
     }
 
     public static boolean visible(Level level, Vec3 eyes, BlockPos where) {
@@ -100,6 +107,10 @@ public final class Box {
                 }
 
                 sound(level, where, open ? SoundEvents.BARREL_OPEN : SoundEvents.BARREL_CLOSE);
+            } else if (level.getBlockEntity(where) instanceof LidBlockEntity) {
+                // Крышка как у сундука (железные сундуки): тот же blockEvent 1 с числом открывших и тот же звук.
+                level.blockEvent(where, state.getBlock(), 1, open ? 1 : 0);
+                sound(level, where, open ? SoundEvents.CHEST_OPEN : SoundEvents.CHEST_CLOSE);
             }
         }
     }

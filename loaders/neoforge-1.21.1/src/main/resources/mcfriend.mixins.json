@@ -27,7 +27,8 @@
 		"ItemAgeAccess",
 		"ServerLevelToWindow",
 		"SpawnNearBorya",
-		"DespawnNearBorya"
+		"DespawnNearBorya",
+		"ContainerLockAccess"
 	],
 	"injectors": {
 		"defaultRequire": 1

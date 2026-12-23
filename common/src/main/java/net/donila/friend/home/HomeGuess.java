@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import net.donila.friend.box.Storage;
 import net.donila.friend.move.Terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
@@ -225,7 +226,7 @@ public final class HomeGuess {
                         clue |= HomeGuess.Clue.DOOR.bit();
                     } else if (block instanceof BedBlock) {
                         clue |= HomeGuess.Clue.BED.bit();
-                    } else if (block instanceof ChestBlock || block instanceof BarrelBlock) {
+                    } else if (Storage.looks(piece3, pos, state)) {
                         clue |= HomeGuess.Clue.CHEST.bit();
                         if (piece3.getBlockEntity(pos) instanceof Container boxN && !boxN.isEmpty()) {
                             clue |= HomeGuess.Clue.THING.bit();
