@@ -33,6 +33,10 @@ public final class OptionalMixins implements IMixinConfigPlugin {
                 && present("net.donila.friend.mixin.PingWheelReceiver")) {
             mixins.add("PingWheelReceiver");
         }
+        if (present("net.nicguzzo.wands.wand.Wand")
+                && present("net.donila.friend.mixin.WandPlacing")) {
+            mixins.add("WandPlacing");
+        }
         if (present("de.maxhenkel.gravestone.tileentity.GraveStoneTileEntity")
                 && present("net.donila.friend.mixin.RecoveryGravePlaced")) {
             mixins.add("RecoveryGravePlaced");
