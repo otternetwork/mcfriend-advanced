@@ -12,8 +12,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ToolAction;
 import net.minecraftforge.common.util.ITeleporter;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -114,6 +116,11 @@ public final class ForgePlatform implements Platform {
     @Override
     public CompoundTag persistentData(Entity who) {
         return who.getPersistentData();
+    }
+
+    @Override
+    public boolean canPerformAction(ItemStack stack, String action) {
+        return stack.canPerformAction(ToolAction.get(action));
     }
 
     /**

@@ -116,6 +116,7 @@ public class McFriend {
             net.donila.friend.task.BoryaTeleport.register();
             net.donila.friend.box.PlacedBackpackModule.register();
             net.donila.friend.drop.WaitedDrops.register();
+            net.donila.friend.task.ToolKind.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);

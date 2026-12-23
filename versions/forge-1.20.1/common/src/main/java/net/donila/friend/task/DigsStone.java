@@ -21,7 +21,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.InfestedBlock;
@@ -603,7 +602,7 @@ public final class DigsStone implements Task {
                             this.stoneDiggingOut++;
                         }
 
-                        if (was.is(BlockTags.MINEABLE_WITH_PICKAXE) && hand == who.getMainHandItem() && hand.getItem() instanceof PickaxeItem) {
+                        if (was.is(BlockTags.MINEABLE_WITH_PICKAXE) && hand == who.getMainHandItem() && ToolKind.pickaxe(hand)) {
                             hand.hurtAndBreak(1, who, e -> {});
                         }
                     }

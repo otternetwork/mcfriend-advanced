@@ -98,6 +98,7 @@ import net.donila.friend.task.IronStock;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.task.HomeBuilding;
 import net.donila.friend.task.Pickaxe;
+import net.donila.friend.task.ToolKind;
 import net.donila.friend.task.Underground;
 import net.donila.friend.task.Eat;
 import net.donila.friend.task.ShowsOre;
@@ -176,7 +177,6 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -2119,9 +2119,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private ItemStack[] was = null;
     private Item[] wasItem = null;
     private int[] wasDamage = null;
+    private boolean[] wasBroken = null;
 
     // hurtAndBreak ломает предмет на месте: тот же стек в слоте становится пустым, а его износ сбрасывается в 0.
     // Так поломка отличается от предмета, который просто убрали из руки в сумку (тот стек не пустеет).
+    // Инструмент и броня Tinkers не пустеют, а становятся сломанными (ToolKind.broken): тот же стек, флаг появился.
     private void noticeBreakage() {
         if (this.level().isClientSide) {
             return;
@@ -2130,10 +2132,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         ItemStack[] now2 = new ItemStack[TRACKING.length];
         Item[] nowItem = new Item[TRACKING.length];
         int[] nowDamage = new int[TRACKING.length];
+        boolean[] nowBroken = new boolean[TRACKING.length];
         for (int i = 0; i < TRACKING.length; i++) {
             now2[i] = this.getItemBySlot(TRACKING[i]);
             nowItem[i] = now2[i].isDamageableItem() ? now2[i].getItem() : null;
             nowDamage[i] = now2[i].getDamageValue();
+            nowBroken[i] = ToolKind.broken(now2[i]);
         }
 
         if (this.was != null) {
@@ -2141,6 +2145,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 ItemStack previous = this.was[i];
                 if (this.wasItem[i] != null && previous.isEmpty() && this.wasDamage[i] > 0 && previous.getDamageValue() == 0) {
                     this.broken(this.wasItem[i], TRACKING[i]);
+                } else if (now2[i] == previous && nowBroken[i] && !this.wasBroken[i]) {
+                    this.broken(previous.getItem(), TRACKING[i]);
                 }
             }
         }
@@ -2148,6 +2154,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.was = now2;
         this.wasItem = nowItem;
         this.wasDamage = nowDamage;
+        this.wasBroken = nowBroken;
     }
 
     public boolean fightHimNow() {
@@ -3780,7 +3787,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private static boolean pickaxe(ItemStack s) {
-        return s.getItem() instanceof PickaxeItem && !FormerOwnerPickaxe.hid(s) && BoryaSack.alongStrength(s);
+        return ToolKind.pickaxe(s) && !ToolKind.broken(s) && !FormerOwnerPickaxe.hid(s) && BoryaSack.alongStrength(s);
     }
 
     @Override
