@@ -377,14 +377,14 @@ GitHub Actions запускает выделенные серверы без з�
 
 ## Plasmo Voice (#41)
 
-На Fabric и NeoForge 1.21.1 Plasmo Voice использует тот же слой реакций и отдельную линию
+На Fabric и NeoForge 1.21.1 и на Forge 1.20.1 Plasmo Voice использует тот же слой реакций и отдельную линию
 громкости Бори. Боря реагирует на голос поблизости и, при наличии
 `pv-addon-whisper`, на его канал шёпота. Другие каналы голосовых аддонов не
 вызывают реакции.
 
 Если установлены оба мода, `boryaVoice.provider=auto` выбирает Simple Voice
 Chat. Значение `plasmovoice` выбирает Plasmo Voice. Приёмка запуска
-использует Plasmo Voice 2.2.1.
+использует Plasmo Voice 2.2.1 на 1.21.1 и 2.1.17 на Forge 1.20.1.
 
 ## TaCZ (#47)
 

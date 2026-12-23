@@ -67,12 +67,18 @@ repositories {
     }
     mavenCentral()
     maven {
+        url = 'https://repo.plasmoverse.com/releases'
+        content { includeGroupByRegex 'su[.]plo([.].*)?' }
+    }
+    maven {
         url = 'https://maven.maxhenkel.de/repository/public'
         content { includeGroup 'de.maxhenkel.voicechat' }
     }
 }
 
 dependencies {
+    // Plasmo Voice 2.1.x is the last line with Forge 1.20.1 builds; its API matches 2.2.1 used on 1.21.1.
+    compileOnly 'su.plo.voice.api:server:2.1.17'
     compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
     minecraft(neoForge
             ? 'net.neoforged:forge:1.20.1-47.1.106'
@@ -84,7 +90,7 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java', '../../../modules/recovery/java', '../../../modules/simplevoice/modern/java']
+            srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java', '../../../modules/recovery/java', '../../../modules/simplevoice/modern/java', '../../../modules/plasmovoice/modern/java']
         }
         java.srcDir '../../../modules/adastra/modern/java'
         java.srcDir '../../../modules/emotecraft/modern/java'

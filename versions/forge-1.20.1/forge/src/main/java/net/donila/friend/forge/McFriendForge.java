@@ -50,6 +50,9 @@ public final class McFriendForge {
             net.donila.friend.module.voice.BoryaVoice.register();
             WaystonesTravel.register();
         });
+        if (platform.isModLoaded("plasmovoice")) {
+            net.donila.friend.module.voice.McFriendPlasmoVoice.load();
+        }
         net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept));
