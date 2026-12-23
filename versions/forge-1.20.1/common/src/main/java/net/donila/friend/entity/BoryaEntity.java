@@ -360,6 +360,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final DynamicGameEventListener<Ears> ears = new DynamicGameEventListener(new Ears(this));
     private final Enemies enemy = new Enemies();
     private final Watched watched = new Watched();
+    private final net.donila.friend.task.SneakGreeting sneakGreeting = new net.donila.friend.task.SneakGreeting();
     private final HomeMemory home = new HomeMemory();
     private final BoryaBed bed = new BoryaBed();
     private final HomeEvents eventHome = new HomeEvents();
@@ -3168,6 +3169,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.ears().sky(this);
         this.ears().blast(this);
         this.watched.tick(this);
+        this.sneakGreeting.tick(this);
         this.weather.tick(this);
         this.sheltered2.tick(this);
         WeatherPanel.borya(this);
