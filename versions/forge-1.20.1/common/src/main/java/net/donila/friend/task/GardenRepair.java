@@ -16,10 +16,12 @@ import net.minecraft.world.level.block.Blocks;
  * Починка грядок для {@link Farming}: какие клетки земли вскопать заново и что на них потом посадить.
  *
  * <p>Две подсказки. Затоптанная пашня: когда кто-то (не Боря, его прыжки пашню не портят, см.
- * {@code mixin/FarmlandLanding}) затоптал грядку, клетка и культура на ней запоминаются. Пропуск в грядках: голая
- * земля, которую с трёх сторон окружает пашня, или дырка в ряду, продолжающемся с обеих сторон. Сплошная полоса
- * земли между рядами - дорожка, её не трогаем. Память короткая и не сохраняется: после перезапуска остаются только
- * пропуски, видные по самим грядкам.
+ * {@code mixin/FarmlandLanding}) затоптал грядку, клетка и культура на ней запоминаются. Пропуск в грядках: одна
+ * клетка голой земли, у которой пашня со всех четырёх сторон. Правила «пашня с трёх сторон» и «дырка в ряду» у MrGlany
+ * мы не берём: дорожка в одну клетку между рядами - это земля с пашней с двух сторон, и как только одна её клетка
+ * становилась пашней (или у края поля была третья грядка), соседняя получала третью сторону, и дорожка вскапывалась
+ * целиком. У клетки дорожки никогда нет пашни со всех сторон. Память короткая и не сохраняется: после перезапуска
+ * остаются только пропуски, видные по самим грядкам.
  */
 public final class GardenRepair {
     private static final int MAX_TILES = 64;
@@ -110,33 +112,12 @@ public final class GardenRepair {
     }
 
     private static boolean gap(ServerLevel level, BlockPos pos) {
-        int neighbours = 0;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (farmland(level, pos.relative(side))) {
-                neighbours++;
-            }
-        }
-        return neighbours >= 3
-            || rowGap(level, pos, Direction.EAST, Direction.NORTH)
-            || rowGap(level, pos, Direction.NORTH, Direction.EAST);
-    }
-
-    private static boolean between(ServerLevel level, BlockPos pos, Direction along) {
-        return farmland(level, pos.relative(along)) && farmland(level, pos.relative(along.getOpposite()));
-    }
-
-    private static boolean rowGap(ServerLevel level, BlockPos pos, Direction along, Direction across) {
-        if (!between(level, pos, along)) {
-            return false;
-        }
-        for (Direction side : new Direction[]{across, across.getOpposite()}) {
-            BlockPos next = pos.relative(side);
-            if (emptySoil(level, next) && between(level, next, along)) {
+            if (!farmland(level, pos.relative(side))) {
                 return false;
             }
         }
-        // Две грядки по краям - ещё не ряд: ряд должен продолжаться хотя бы с одной стороны.
-        return farmland(level, pos.relative(along, 2)) || farmland(level, pos.relative(along.getOpposite(), 2));
+        return true;
     }
 
     private static Block neighbourCrop(ServerLevel level, BlockPos soil) {
