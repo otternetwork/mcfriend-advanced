@@ -59,6 +59,11 @@ public final class Said {
                 return 600L;
             }
 
+            // Мирится раз за обиду - пауза не нужна.
+            if (Lines.MADE_UP.equals(kind)) {
+                return 20L;
+            }
+
             if (Lines.FOOD.contains(kind)) {
                 return 20L;
             }
