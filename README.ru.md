@@ -7,7 +7,7 @@
 [![Issues](https://img.shields.io/github/issues/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/otternetwork/mcfriend-advanced/issues)
 [![Stars](https://img.shields.io/github/stars/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/otternetwork/mcfriend-advanced/stargazers)
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#цели-сборки)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#цели-сборки)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#цели-сборки)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 
@@ -17,7 +17,7 @@
 
 Это форк otternetwork от **mcfriend-advanced** команды [Sollarix Software](https://github.com/Sollarix-Software) —
 развития мода **«Боря»** (mcfriend) для Minecraft. Один общий код мода и обёртки
-под Fabric, Forge и NeoForge для 1.21.1, а также ветки для 1.20.1 и 1.16.5.
+под Fabric, Forge и NeoForge для 1.21.1, а также ветка для 1.20.1 (Forge и NeoForge).
 
 Проект некоммерческий: по условию автора мод не монетизируется.
 
@@ -31,6 +31,10 @@
 
 Выбери файл под свою игру, например `mcfriend-…-1.20.1-forge.jar` для Minecraft 1.20.1 с Forge, и положи его в
 папку `mods`.
+
+Этот форк выпускает Minecraft 1.21.1 (Fabric, Forge, NeoForge) и 1.20.1 (Forge, NeoForge). Для 1.16.5 бери
+[релизы Sollarix](https://github.com/Sollarix-Software/mcfriend-advanced/releases): код 1.16.5 здесь - их, и
+изменений этого форка в нём нет.
 
 ## Откуда проект
 
@@ -57,8 +61,8 @@
 
 ### Интеграции с другими модами (Minecraft 1.20.1, Forge и NeoForge)
 
-Сделаны для нашей сборки модов; каждая включается сама, только если этот мод установлен. В сборках для 1.21.1 и
-1.16.5 их нет.
+Сделаны для нашей сборки модов; каждая включается сама, только если этот мод установлен. В сборках для 1.21.1 их
+пока нет.
 
 - **Хранилища:** железные сундуки (Iron Chests) и бочки - везде домашнее хранилище Бори; ещё он пользуется Storage
   Drawers (только ящиками, где уже лежит этот предмет, с учётом замков и улучшения «пустота»), пространственным
@@ -205,6 +209,8 @@
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 | Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
 | Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+
+Сборки 1.16.5 этот форк не выпускает; код 1.16.5 остаётся таким, как у Sollarix, и по-прежнему собирается в CI.
 
 У 1.20.1 **своя копия** общего кода (`versions/forge-1.20.1/common/`): API 1.20.1 и 1.21.1
 расходятся слишком сильно для одной папки. Расхождение описано

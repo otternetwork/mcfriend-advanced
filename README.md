@@ -7,7 +7,7 @@
 [![Issues](https://img.shields.io/github/issues/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/otternetwork/mcfriend-advanced/issues)
 [![Stars](https://img.shields.io/github/stars/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/otternetwork/mcfriend-advanced/stargazers)
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.16.5-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
 
@@ -17,7 +17,7 @@
 
 This is otternetwork's fork of **mcfriend-advanced** by [Sollarix Software](https://github.com/Sollarix-Software),
 a continuation of the **“Borya”** (mcfriend) mod for Minecraft. One shared mod codebase with thin wrappers
-for Fabric, Forge and NeoForge on 1.21.1, plus branches for 1.20.1 and 1.16.5.
+for Fabric, Forge and NeoForge on 1.21.1, plus a branch for 1.20.1 (Forge and NeoForge).
 
 The project is non-commercial: by the author's condition, the mod is not monetized.
 
@@ -31,6 +31,10 @@ The project is non-commercial: by the author's condition, the mod is not monetiz
 
 Pick the file for your game, for example `mcfriend-…-1.20.1-forge.jar` for Minecraft 1.20.1 with Forge, and put it
 into the `mods` folder.
+
+This fork releases Minecraft 1.21.1 (Fabric, Forge, NeoForge) and 1.20.1 (Forge, NeoForge). For 1.16.5, take
+[Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases): the 1.16.5 code here is
+theirs and gets none of this fork's changes.
 
 ## Where the project comes from
 
@@ -57,8 +61,7 @@ section. The mod integrations below are developed here.
 
 ### Integrations with other mods (Minecraft 1.20.1, Forge and NeoForge)
 
-Made for our modpack; each one switches itself on only when that mod is installed. Not in the 1.21.1 and 1.16.5
-builds.
+Made for our modpack; each one switches itself on only when that mod is installed. Not in the 1.21.1 builds yet.
 
 - **Storage:** iron chests (Iron Chests) and barrels count as his home storage everywhere; he also uses Storage
   Drawers (only drawers that already hold the item, locks and void upgrades respected), Occultism dimensional storage
@@ -205,6 +208,8 @@ a violation fails the build.
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 | Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
 | Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
+
+This fork does not release the 1.16.5 builds; the 1.16.5 code is kept as Sollarix has it and still built by CI.
 
 1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
 differ too much for one folder. The differences are described
