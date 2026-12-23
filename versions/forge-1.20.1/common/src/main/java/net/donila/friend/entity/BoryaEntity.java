@@ -2302,7 +2302,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         // A machine's fake player hurts like any other trap; only real players can't wound him.
         if (!(source.getEntity() instanceof Player player) || FakePlayers.fake(player)) {
             float was = this.getHealth();
-            super.actuallyHurt(source, amount);
+            super.actuallyHurt(source, ThickFur.damage(source, amount));
             if (this.getHealth() < was) {
                 this.sufferedIn = this.level().getGameTime();
             }
