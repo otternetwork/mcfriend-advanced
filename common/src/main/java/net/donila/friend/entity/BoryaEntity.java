@@ -1058,7 +1058,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.inShieldNow = false;
         }
 
-        if (!this.level().isClientSide && source.getEntity() instanceof Player player && !player.isSpectator()) {
+        if (!this.level().isClientSide && source.getEntity() instanceof Player player && !player.isSpectator()
+            && !FakePlayers.fake(player)) {
             this.pushed2(player);
         }
 
@@ -1102,7 +1103,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             // Удары игрока здоровье не меняют: actuallyHurt их пропускает.
             // Реакция запускается по самому попаданию, пока настройка включена.
             if (net.donila.friend.settings.HitReactions.enabled()
-                    && source.getEntity() instanceof Player hitter) {
+                    && source.getEntity() instanceof Player hitter && !FakePlayers.fake(hitter)) {
                 this.reactToPlayerHit(hitter);
             } else {
                 this.sayAboutDamage(source);
@@ -2262,7 +2263,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     protected void actuallyHurt(DamageSource source, float amount) {
-        if (!(source.getEntity() instanceof Player)) {
+        // A machine's fake player hurts like any other trap; only real players can't wound him.
+        if (!(source.getEntity() instanceof Player player) || FakePlayers.fake(player)) {
             float was = this.getHealth();
             super.actuallyHurt(source, amount);
             if (this.getHealth() < was) {
@@ -2774,7 +2776,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private boolean hitNotKnocksOffRoadHome(DamageSource fromWhere) {
-        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getEntity() instanceof Player) && this.tasks.current() instanceof HomeIdle && this.inPathHome();
+        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getEntity() instanceof Player player && !FakePlayers.fake(player))
+            && this.tasks.current() instanceof HomeIdle && this.inPathHome();
     }
 
     public boolean inPathHome() {
@@ -4072,6 +4075,20 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         nbt.put("Выключатели", mine);
+    }
+
+    /**
+     * Every player is his ally, whatever the scoreboard says. Magic mods ask the target: Ars Nouveau damage glyphs
+     * and Iron's spell projectiles then pass him by, Iron's healing circles and buffs reach him. Vanilla only asks
+     * this of an attacker in combat targeting, and Borya never targets players; a player's own melee and arrows ask
+     * nothing, so a punch still lands.
+     */
+    @Override
+    public boolean isAlliedTo(Entity entity) {
+        if (entity instanceof Player player && !player.isSpectator()) {
+            return true;
+        }
+        return super.isAlliedTo(entity);
     }
 
     @Override

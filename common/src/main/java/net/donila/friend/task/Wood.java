@@ -41,7 +41,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -1596,7 +1595,7 @@ public final class Wood implements Task {
     }
 
     static boolean fallenWithTree(ItemStack s) {
-        return DynamicTreesModule.seed(s.getItem()) || s.is(ItemTags.LOGS) || s.is(ItemTags.SAPLINGS) || s.is(Items.APPLE) || s.is(Items.STICK);
+        return DynamicTreesModule.seed(s.getItem()) || WoodenThings.log(s) || Trees.saplingItem(s) || s.is(Items.APPLE) || s.is(Items.STICK);
     }
 
     private void choppedWood(BoryaEntity who, ServerLevel world3, Request r2) {
@@ -2193,7 +2192,7 @@ public final class Wood implements Task {
         Container sack = who.bag();
         if (log2) {
             for (int i = 0; i < sack.getContainerSize(); i++) {
-                if (sack.getItem(i).is(ItemTags.LOGS)) {
+                if (WoodenThings.log(sack.getItem(i))) {
                     return sack.getItem(i);
                 }
             }
@@ -2201,7 +2200,7 @@ public final class Wood implements Task {
 
         for (int i = 0; i < sack.getContainerSize(); i++) {
             ItemStack s = sack.getItem(i);
-            if (Moves.canLayWith(s) && (log2 || !s.is(ItemTags.LOGS))) {
+            if (Moves.canLayWith(s) && (log2 || !WoodenThings.log(s))) {
                 return s;
             }
         }
@@ -2215,7 +2214,7 @@ public final class Wood implements Task {
 
         for (int i = 0; i < sack.getContainerSize(); i++) {
             ItemStack s = sack.getItem(i);
-            if (Moves.canLayWith(s) && !s.is(ItemTags.LOGS)) {
+            if (Moves.canLayWith(s) && !WoodenThings.log(s)) {
                 n += s.getCount();
             }
         }
@@ -3288,7 +3287,7 @@ public final class Wood implements Task {
                 } else if (this.chestStep == 1) {
                     Container boxN = Box.at(world3, this.chestWhereTo);
                     List<ItemStack> own = deferredOwn(who, r2);
-                    int log = boxN == null ? 0 : Box.move(who.bag(), boxN, s -> s.is(ItemTags.LOGS), Integer.MAX_VALUE);
+                    int log = boxN == null ? 0 : Box.move(who.bag(), boxN, WoodenThings::log, Integer.MAX_VALUE);
                     if (boxN != null) {
                         Box.move(who.bag(), boxN, Wood::fallenWithTree, Integer.MAX_VALUE);
                     }
@@ -3357,7 +3356,7 @@ public final class Wood implements Task {
     static boolean existsPlace(Container boxN, Container sack) {
         for (int j = 0; j < sack.getContainerSize(); j++) {
             ItemStack log = sack.getItem(j);
-            if (!log.isEmpty() && log.is(ItemTags.LOGS)) {
+            if (!log.isEmpty() && WoodenThings.log(log)) {
                 for (int i = 0; i < boxN.getContainerSize(); i++) {
                     ItemStack s = boxN.getItem(i);
                     if (s.isEmpty() || ItemStack.isSameItemSameComponents(s, log) && s.getCount() < s.getMaxStackSize()) {
@@ -3426,7 +3425,7 @@ public final class Wood implements Task {
         int all2 = 0;
 
         for (int i = 0; i < boxN.getContainerSize(); i++) {
-            if (boxN.getItem(i).is(ItemTags.LOGS)) {
+            if (WoodenThings.log(boxN.getItem(i))) {
                 all2 += boxN.getItem(i).getCount();
             }
         }
@@ -3528,7 +3527,7 @@ public final class Wood implements Task {
                 }
             } else if (this.chestStep == 11) {
                 Container boxN = Box.at(world3, r2.chest);
-                int take = boxN == null ? 0 : Box.move(boxN, who.bag(), s -> s.is(ItemTags.LOGS), r2.inChest);
+                int take = boxN == null ? 0 : Box.move(boxN, who.bag(), WoodenThings::log, r2.inChest);
                 who.swing(InteractionHand.MAIN_HAND);
                 McFriend.LOGGER.info("Боря: дрова — взял из сундука {} брёвен", take);
                 if (take == 0) {

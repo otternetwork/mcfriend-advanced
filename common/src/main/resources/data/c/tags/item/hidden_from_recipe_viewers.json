@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "mcfriend:wand",
+    "mcfriend:marker",
+    "mcfriend:gauge",
+    "mcfriend:chisel",
+    "mcfriend:frame",
+    "mcfriend:stamp",
+    "mcfriend:call",
+    "mcfriend:exit",
+    "mcfriend:recorder",
+    "mcfriend:gaze"
+  ]
+}
