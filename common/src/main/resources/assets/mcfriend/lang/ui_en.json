@@ -779,5 +779,9 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[home] Outside the zones (home: yes, temporary place: yes)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[home] Outside the zones (home: yes, temporary place: no)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[home] Outside the zones (home: no, temporary place: yes)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[home] Outside the zones (home: no, temporary place: no)",
+  "Засыпь эту яму": "Fill this pit",
+  "Хватит засыпать": "Stop filling",
+  "Посмотри на дно ямы": "Look at the bottom of the pit",
+  "Выключено правило mobGriefing": "The mobGriefing rule is off"
 }

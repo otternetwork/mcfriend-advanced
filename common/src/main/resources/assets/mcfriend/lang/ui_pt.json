@@ -769,5 +769,9 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[casa] Fora das zonas (casa: sim, lugar temporário: sim)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[casa] Fora das zonas (casa: sim, lugar temporário: não)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[casa] Fora das zonas (casa: não, lugar temporário: sim)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[casa] Fora das zonas (casa: não, lugar temporário: não)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[casa] Fora das zonas (casa: não, lugar temporário: não)",
+  "Засыпь эту яму": "Tapa este buraco",
+  "Хватит засыпать": "Para de tapar",
+  "Посмотри на дно ямы": "Olha para o fundo do buraco",
+  "Выключено правило mobGriefing": "A regra mobGriefing está desligada"
 }

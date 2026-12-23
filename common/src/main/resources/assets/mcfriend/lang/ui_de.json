@@ -769,5 +769,9 @@
   "[дом] Вне зон (дом: есть, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: ja)",
   "[дом] Вне зон (дом: есть, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: ja, vorübergehender Ort: nein)",
   "[дом] Вне зон (дом: нет, времянка: есть)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: ja)",
-  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)"
+  "[дом] Вне зон (дом: нет, времянка: нет)": "[Zuhause] Außerhalb der Zonen (Zuhause: nein, vorübergehender Ort: nein)",
+  "Засыпь эту яму": "Schütte diese Grube zu",
+  "Хватит засыпать": "Hör auf zuzuschütten",
+  "Посмотри на дно ямы": "Schau auf den Boden der Grube",
+  "Выключено правило mobGriefing": "Die Regel mobGriefing ist aus"
 }
