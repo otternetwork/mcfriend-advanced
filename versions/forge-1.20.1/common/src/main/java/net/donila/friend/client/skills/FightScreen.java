@@ -2,6 +2,7 @@ package net.donila.friend.client.skills;
 
 
 import net.donila.friend.client.Blur;
+import net.donila.friend.client.LowGraphics;
 import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -990,7 +991,7 @@ public class FightScreen extends Screen {
         this.parent.render(g, -10000, -10000, partialTick);
         g.flush();
         RenderTarget world3 = this.minecraft.getMainRenderTarget();
-        boolean melt = af < 1.0;
+        boolean melt = af < 1.0 && !LowGraphics.on();
         if (melt) {
             if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
                 if (this.sharp != null) {

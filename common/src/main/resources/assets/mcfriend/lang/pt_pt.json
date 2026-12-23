@@ -102,6 +102,8 @@
   "mcfriend.settings.glow": "Cores do brilho",
   "mcfriend.settings.journeymap": "Casa do Borya no JourneyMap",
   "mcfriend.settings.journeymap.hint": "Marca a casa do Borya no mapa de ecrã inteiro e no minimapa do JourneyMap. Os teus pontos de passagem guardados não mudam.",
+  "mcfriend.settings.lowgraphics": "Gráficos leves",
+  "mcfriend.settings.lowgraphics.hint": "Para computadores fracos: sem desfocagem de fundo nos ecrãs de habilidades, mina e luta, e a janela do Borya (H) mostra a figura dele em vez da imagem ao vivo do mundo.",
   "mcfriend.journeymap.home": "Casa do Borya",
   "mcfriend.exposure.caption.plain": "Com %s",
   "mcfriend.exposure.caption.home": "Com %s junto à casa",

@@ -24,6 +24,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.List;
+import net.donila.friend.client.LowGraphics;
 import net.donila.friend.okno.BoryaWindowState;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
@@ -119,8 +120,9 @@ public final class BoryaCamera {
     private BoryaCamera() {
     }
 
+    /** With {@link LowGraphics} on the window shows Borya's figure, as when the shader did not load. */
     static boolean may() {
-        return shader != null;
+        return shader != null && !LowGraphics.on();
     }
 
     static void take2() {

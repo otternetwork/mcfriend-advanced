@@ -112,6 +112,8 @@
   "mcfriend.settings.glow": "Подсветка",
   "mcfriend.settings.journeymap": "Дом Бори на карте JourneyMap",
   "mcfriend.settings.journeymap.hint": "Метка дома Бори на большой карте и мини-карте JourneyMap. Твои путевые точки не меняются.",
+  "mcfriend.settings.lowgraphics": "Лёгкая графика",
+  "mcfriend.settings.lowgraphics.hint": "Для слабых компьютеров: без размытия фона в окнах навыков, шахты и боя, а в окне Бори (H) вместо живой картинки мира - его фигура.",
   "mcfriend.journeymap.home": "Дом Бори",
   "mcfriend.exposure.caption.plain": "С %s",
   "mcfriend.exposure.caption.home": "С %s у дома",

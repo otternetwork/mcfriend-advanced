@@ -102,6 +102,8 @@
   "mcfriend.settings.glow": "発光色",
   "mcfriend.settings.journeymap": "JourneyMapにボリャの家",
   "mcfriend.settings.journeymap.hint": "JourneyMapの全画面マップとミニマップにボリャの家を表示します。保存済みのウェイポイントは変わりません。",
+  "mcfriend.settings.lowgraphics": "軽量グラフィック",
+  "mcfriend.settings.lowgraphics.hint": "低スペックのPC向け：スキル・採掘・戦闘の画面で背景をぼかさず、ボリャのウィンドウ（H）では動く世界の映像の代わりに彼の姿を表示します。",
   "mcfriend.journeymap.home": "ボリャの家",
   "mcfriend.exposure.caption.plain": "%sと一緒に",
   "mcfriend.exposure.caption.home": "家のそばで%sと一緒に",

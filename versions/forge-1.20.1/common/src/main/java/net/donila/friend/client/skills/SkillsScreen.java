@@ -2,6 +2,7 @@ package net.donila.friend.client.skills;
 
 
 import net.donila.friend.client.Blur;
+import net.donila.friend.client.LowGraphics;
 import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -381,7 +382,7 @@ public class SkillsScreen extends Screen {
 
     public void renderBackground(GuiGraphics context) {
         double q = this.opens == Long.MIN_VALUE ? 1.0 : SkillHover.smooth(Math.max(0.0, Math.min(1.0, (Util.getMillis() - this.opens) / 300.0)));
-        if (!(q >= 1.0) && this.minecraft.level != null) {
+        if (!(q >= 1.0) && this.minecraft.level != null && !LowGraphics.on()) {
             RenderTarget world3 = this.minecraft.getMainRenderTarget();
             if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
                 if (this.sharp != null) {
