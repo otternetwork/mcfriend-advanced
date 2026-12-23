@@ -243,7 +243,8 @@ public final class SlotStore {
 
     // Из одного слота в into не больше amount (и не больше стопки предмета). Сначала simulate - сколько отдаст мод и
     // сколько влезет в into, - потом ровно столько по-настоящему. Если into вдруг принял меньше, остаток идёт
-    // обратно в тот же слот, а если и туда нельзя - падает у хранилища: ничего не пропадает.
+    // обратно в тот же слот, потом - по правилам put в любой (хранилище Occultism после взятия может убрать
+    // опустевший слот, и всё за ним сдвигается), а если и туда нельзя - падает у хранилища: ничего не пропадает.
     public int takeSlot(int slot, int amount, Container into) {
         ItemStack there = this.slots.peek(slot);
         if (there.isEmpty() || amount <= 0 || !this.mayTake(slot, there)) {
@@ -270,6 +271,10 @@ public final class SlotStore {
         into.setChanged();
         if (left > 0) {
             ItemStack back = this.slots.insert(slot, got.copyWithCount(left), false);
+            if (!back.isEmpty()) {
+                back = this.put(back);
+            }
+
             if (!back.isEmpty()) {
                 McFriend.LOGGER.warn(
                     "Боря: хранилище {} не приняло назад {} шт. {}: оставил рядом",
