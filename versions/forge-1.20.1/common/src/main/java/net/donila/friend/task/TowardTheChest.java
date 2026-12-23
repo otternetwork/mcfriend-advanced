@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.BlockPos;
@@ -82,7 +83,10 @@ final class TowardTheChest {
                 return TowardTheChest.Result.GO;
             } else if (!this.movedOver) {
                 Container boxN = Storage.container(world3, this.chest);
-                int n = boxN == null ? 0 : Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest));
+                SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
+                int n = boxN != null
+                    ? Excess.placed2(who, boxN, Butchercraft.meatStock(world3, this.chest))
+                    : store != null ? Excess.placed2(who, store) : 0;
                 this.placed += n;
                 McFriend.LOGGER
                     .info(

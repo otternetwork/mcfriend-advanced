@@ -2,8 +2,10 @@ package net.donila.friend.task;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
@@ -121,12 +123,14 @@ public final class OreIntoChest implements Task {
             double nearest = 4096.0;
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-                if (world3.isLoaded(p) && storage(world3, p) && !Box.trapped(world3, p) && BoryaBed.inHome(home, p)) {
+                // Ловушки отсекает storage() (Storage), а Box.trapped отсёк бы и ящики модов, дающие сигнал.
+                if (world3.isLoaded(p) && storage(world3, p) && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > 4096.0)) {
                         Container boxN = Box.at(world3, p);
-                        if (boxN != null && placeExists(boxN, ore)) {
-                            int genus = genus(boxN, ore);
+                        SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
+                        if (boxN != null ? placeExists(boxN, ore) : store != null && placeExists(who, store, ore)) {
+                            int genus = boxN != null ? genus(boxN, ore) : genus(store, ore);
                             if (genus < bestGenus || genus == bestGenus && d < nearest) {
                                 best2 = p.immutable();
                                 bestGenus = genus;
@@ -167,6 +171,28 @@ public final class OreIntoChest implements Task {
         }
 
         return genus;
+    }
+
+    static int genus(SlotStore store, Map<Item, Integer> ore) {
+        if (store.has(s -> ore.containsKey(s.getItem()))) {
+            return 0;
+        }
+
+        return store.has(Underground::ore2) ? 1 : 2;
+    }
+
+    // В хранилище мода место смотрит сам мод (SlotStore.room) - для той руды, что Боря несёт.
+    static boolean placeExists(BoryaEntity who, SlotStore store, Map<Item, Integer> ore) {
+        Container sack = who.bag();
+
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (!s.isEmpty() && ore.containsKey(s.getItem()) && store.room(s) > 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     static boolean placeExists(Container boxN, Map<Item, Integer> ore) {
@@ -228,7 +254,8 @@ public final class OreIntoChest implements Task {
                 if (var9 >= this.pauseTo) {
                     if (this.step2 == 1) {
                         Container boxN = Storage.container(world3, this.chest);
-                        int n = boxN == null ? 0 : placed2(who, boxN);
+                        SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
+                        int n = boxN != null ? placed2(who, boxN) : store != null ? placed2(who, store) : 0;
                         this.placed += n;
                         McFriend.LOGGER.info("Боря: дома — положил руду в сундук {}: {} шт.", this.chest.toShortString(), n);
                         who.swing(InteractionHand.MAIN_HAND);
@@ -262,6 +289,18 @@ public final class OreIntoChest implements Task {
     }
 
     static int placed2(BoryaEntity who, Container boxN) {
+        int placed = placed2(who, put -> HopperBlockEntity.addItem(who.bag(), boxN, put, Direction.UP));
+        boxN.setChanged();
+        return placed;
+    }
+
+    // В хранилище мода: через SlotStore.put, что не легло, остаётся в мешке.
+    static int placed2(BoryaEntity who, SlotStore store) {
+        return placed2(who, store::put);
+    }
+
+    // Руда из мешка в хранилище: into кладёт часть и возвращает то, что не легло.
+    private static int placed2(BoryaEntity who, UnaryOperator<ItemStack> into) {
         Map<Item, Integer> carry = carry(who);
         Container sack = who.bag();
         int placed = 0;
@@ -272,7 +311,7 @@ public final class OreIntoChest implements Task {
             if (may != null && may > 0) {
                 int howMany = Math.min(may, s.getCount());
                 ItemStack put = s.copyWithCount(howMany);
-                ItemStack NOT = HopperBlockEntity.addItem(sack, boxN, put, Direction.UP);
+                ItemStack NOT = into.apply(put);
                 int lay = howMany - NOT.getCount();
                 if (lay > 0) {
                     s.shrink(lay);
@@ -284,7 +323,6 @@ public final class OreIntoChest implements Task {
             }
         }
 
-        boxN.setChanged();
         sack.setChanged();
         return placed;
     }

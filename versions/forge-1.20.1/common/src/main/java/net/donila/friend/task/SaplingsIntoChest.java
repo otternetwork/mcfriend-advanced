@@ -71,7 +71,11 @@ public final class SaplingsIntoChest implements Task {
     @Override
     public void tick(BoryaEntity who) {
         if (!this.ended && who.level() instanceof ServerLevel world3) {
-            ToTheChest.Result result = this.chest.tick(world3, who, boxN -> Box.move(who.bag(), boxN, Grove::sapling, Integer.MAX_VALUE));
+            ToTheChest.Result result = this.chest.tick(
+                world3, who,
+                boxN -> Box.move(who.bag(), boxN, Grove::sapling, Integer.MAX_VALUE),
+                store -> store.putFrom(who.bag(), Grove::sapling, Integer.MAX_VALUE)
+            );
             if (result != ToTheChest.Result.GO) {
                 McFriend.LOGGER
                     .info("Боря: роща — саженцы в сундук: {}, с собой осталось {}", result == ToTheChest.Result.READY ? "положил" : "не дошёл", Grove.inSack(who));

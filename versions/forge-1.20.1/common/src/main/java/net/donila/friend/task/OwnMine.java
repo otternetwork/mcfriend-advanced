@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -715,6 +716,12 @@ public final class OwnMine {
                         must -= transferToSack(cont, i, sack, must);
                     }
                 }
+            } else if (be != null) {
+                // Хранилище мода (ящики и подобные): сколько отдаст и сколько влезет, считает SlotStore.
+                SlotStore store = Storage.handler(world3, toward);
+                if (store != null) {
+                    must -= store.take(filter, must, sack);
+                }
             }
         }
     }
@@ -883,17 +890,25 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if (be instanceof Container cont && Storage.is(world3, toward)) {
+            // Хранилище мода (ящики и подобные) - через SlotStore; оттуда факелы и уголь потом возьмёт collectFromHome.
+            SlotStore store = be == null || be instanceof Container ? null : Storage.handler(world3, toward);
+            if (be instanceof Container && Storage.is(world3, toward) || store != null) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
-                for (int i = 0; i < cont.getContainerSize(); i++) {
-                    ItemStack s = cont.getItem(i);
-                    if (s.is(Items.TORCH)) {
-                        hasTorch = true;
-                        break;
-                    }
-                    if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
-                        hasCoal = true;
+                if (store != null) {
+                    hasTorch = store.has(s -> s.is(Items.TORCH));
+                    hasCoal = store.has(s -> s.is(Items.COAL) || s.is(Items.CHARCOAL));
+                } else {
+                    Container cont = (Container) be;
+                    for (int i = 0; i < cont.getContainerSize(); i++) {
+                        ItemStack s = cont.getItem(i);
+                        if (s.is(Items.TORCH)) {
+                            hasTorch = true;
+                            break;
+                        }
+                        if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
+                            hasCoal = true;
+                        }
                     }
                 }
                 double d = toward.distToCenterSqr(who.position());

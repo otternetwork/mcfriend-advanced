@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import java.util.function.Consumer;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,11 @@ final class ToTheChest {
     }
 
     ToTheChest.Result tick(ServerLevel world3, BoryaEntity who, Consumer<Container> task2) {
+        return this.tick(world3, who, task2, null);
+    }
+
+    // inStore - то же дело для хранилища мода (SlotStore); без него такое хранилище не подходит, как и раньше.
+    ToTheChest.Result tick(ServerLevel world3, BoryaEntity who, Consumer<Container> task2, Consumer<SlotStore> inStore) {
         if (this.chest == null) {
             return ToTheChest.Result.NOT_STEPPED_TO;
         }
@@ -43,7 +49,8 @@ final class ToTheChest {
                 this.stop(who);
                 // Любое хранилище (Storage): HouseholdChests.foundChest (семена, мотыга, корм, ножницы) и Grove
                 // (саженцы) выбирают по тому же правилу.
-                if (Storage.container(world3, this.chest) != null) {
+                if (Storage.container(world3, this.chest) != null
+                    || inStore != null && Storage.handler(world3, this.chest) != null) {
                     Box.open(world3, this.chest);
                     Gaze.eye3(who, Vec3.atCenterOf(this.chest));
                     this.step2 = 1;
@@ -69,9 +76,13 @@ final class ToTheChest {
 
             if (this.step2 == 1) {
                 Container boxN = Storage.container(world3, this.chest);
+                SlotStore store = boxN == null && inStore != null ? Storage.handler(world3, this.chest) : null;
                 if (boxN != null) {
                     task2.accept(boxN);
                     boxN.setChanged();
+                    who.bag().setChanged();
+                } else if (store != null) {
+                    inStore.accept(store);
                     who.bag().setChanged();
                 }
 
