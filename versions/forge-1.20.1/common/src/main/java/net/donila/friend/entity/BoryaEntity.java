@@ -380,6 +380,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private static final int GATHER_EVERY = 10;
     private int sinceGathered;
     private final Map<String, BoryaEntity.Wants> wants;
+    private final net.donila.friend.drop.WaitedDrops waitedDrops = new net.donila.friend.drop.WaitedDrops();
     private Request firewood;
     private UUID foundFood;
     private long foundFoodWith;
@@ -3039,6 +3040,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected void customServerAiStep() {
         super.customServerAiStep();
         this.notes.tidy(this.level().getGameTime());
+        this.waitedDrops.tick(this, !this.wants.isEmpty(), this::wantsLifts);
         this.gather();
         this.homeBuilding.offer(this);
 
