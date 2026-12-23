@@ -2,7 +2,11 @@ package net.donila.friend.forge;
 
 import net.donila.friend.McFriend;
 import net.donila.friend.module.emotecraft.EmotecraftBridge;
+import net.donila.friend.talk.BoryaChat;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.ServerChatEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
@@ -58,6 +62,9 @@ public final class McFriendForge {
         DimensionGuard.register();
         SpectatorEvents.register();
         SleepGuardEvents.register();
+        // "Боря, ..." in chat: any player near Borya may ask, he answers through the model.
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
+            BoryaChat.onMessage(event.getPlayer(), event.getRawText()));
         // Teleporting to Borya posts the same event as /tp, so TeleportCraft's /back remembers the spot left.
         net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
             !net.minecraftforge.event.ForgeEventFactory.onEntityTeleportCommand(player, x, y, z).isCanceled());

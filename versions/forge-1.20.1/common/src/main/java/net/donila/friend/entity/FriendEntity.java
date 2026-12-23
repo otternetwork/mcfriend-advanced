@@ -14,6 +14,7 @@ import net.donila.friend.mind.Prompt;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.perception.Descriptions;
 import net.donila.friend.perception.Eyes;
+import net.donila.friend.talk.Language;
 import net.donila.friend.talk.PlayerLanguage;
 
 import net.minecraft.core.BlockPos;
@@ -253,9 +254,15 @@ public class FriendEntity extends PathfinderMob {
                 if (Settings.get().enabled) {
                     this.known.add(fresh.block());
                     boolean bright = this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8;
-                    String situation = Prompt.noticed(fresh, bright);
-                    if (!this.mind.ask(nearby.getName().getString(), null, situation)) {
-                        this.speak(nearby, "Слушай, тут " + Descriptions.of(fresh.block()) + ". Что это?");
+                    boolean english = !Language.isRussian(PlayerLanguage.code(nearby));
+                    String situation = Prompt.noticed(fresh, bright, english);
+                    if (!this.mind.ask(nearby.getName().getString(), null, situation, english)) {
+                        this.speak(
+                            nearby,
+                            english
+                                ? "Hey, look — " + Descriptions.of(fresh.block(), true) + ". What is this?"
+                                : "Слушай, тут " + Descriptions.of(fresh.block()) + ". Что это?"
+                        );
                     }
                 }
             }

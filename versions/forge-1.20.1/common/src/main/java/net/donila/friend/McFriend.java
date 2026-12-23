@@ -10,6 +10,7 @@ import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
 import net.donila.friend.talk.CarrySpeech;
+import net.donila.friend.talk.ChatReply;
 import net.donila.friend.debug.ChiselTest;
 import net.donila.friend.debug.HoldKeys;
 import net.donila.friend.debug.HomePlots;
@@ -261,6 +262,8 @@ public class McFriend {
         Platform.get().events().playerDisconnect((handler, server) -> StoragePawSync.forgets(handler));
         // Заказы (order_ask, order_state) - тоже в конец, после TrackPayload.
         net.donila.friend.task.Orders.register();
+        // Ответ Бори на обращение в чате (chat_reply) - тоже в конец, после order_state.
+        Platform.get().network().s2c(new Network.Type<>(ChatReply.class, ChatReply.ID, ChatReply::read));
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

@@ -591,6 +591,7 @@ public final class ModSettingsScreen extends Screen {
             case ABOVE_HEAD -> "mcfriend.settings.speech.head";
             case ABOVE_INVENTORY -> "mcfriend.settings.speech.inventory";
             case AND_THERE_AND_THERE -> "mcfriend.settings.speech.both";
+            case CHAT -> "mcfriend.settings.speech.chat";
         };
         return Component.translatable(key);
     }
