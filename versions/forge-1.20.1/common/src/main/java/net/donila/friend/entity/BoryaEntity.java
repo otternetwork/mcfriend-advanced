@@ -1049,7 +1049,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.inShieldNow = false;
         }
 
-        if (!this.level().isClientSide && source.getEntity() instanceof Player player && !player.isSpectator()) {
+        if (!this.level().isClientSide && source.getEntity() instanceof Player player && !player.isSpectator()
+            && !FakePlayers.fake(player)) {
             this.pushed2(player);
         }
 
@@ -1092,7 +1093,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (painful && !this.level().isClientSide) {
             if (net.donila.friend.settings.HitReactions.enabled()
                     && (this.getHealth() < was || this.getAbsorptionAmount() < absorption)
-                    && source.getEntity() instanceof Player hitter) {
+                    && source.getEntity() instanceof Player hitter && !FakePlayers.fake(hitter)) {
                 this.reactToPlayerHit(hitter);
             } else {
                 this.sayAboutDamage(source);
@@ -2261,7 +2262,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     protected void actuallyHurt(DamageSource source, float amount) {
-        if (!(source.getEntity() instanceof Player)) {
+        // A machine's fake player hurts like any other trap; only real players can't wound him.
+        if (!(source.getEntity() instanceof Player player) || FakePlayers.fake(player)) {
             float was = this.getHealth();
             super.actuallyHurt(source, amount);
             if (this.getHealth() < was) {
@@ -2779,7 +2781,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private boolean hitNotKnocksOffRoadHome(DamageSource fromWhere) {
-        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getEntity() instanceof Player) && this.tasks.current() instanceof HomeIdle && this.inPathHome();
+        return HIT_NOT_KNOCKS_OFF_HOME && !(fromWhere.getEntity() instanceof Player player && !FakePlayers.fake(player))
+            && this.tasks.current() instanceof HomeIdle && this.inPathHome();
     }
 
     public boolean inPathHome() {
