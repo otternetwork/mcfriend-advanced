@@ -135,6 +135,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
     private int historyOffset;
     private int historyRows;
     private float k = 1.0F;
+    /** Сколько экранных пикселей в одной единице окна (окно масштабируется на целое число пикселей). */
+    private int pixelsPerUnit = 1;
     private float x0;
     private float y0;
     private boolean pulls;
@@ -240,6 +242,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         int p = (int)Math.max(1.0, Math.floor(Math.min(0.6 * window.getWidth() / 370.0, 0.75 * window.getHeight() / 244.0)));
         double gs = window.getGuiScale();
         this.k = (float)(p / gs);
+        this.pixelsPerUnit = p;
         this.x0 = (float)(Math.floor((window.getWidth() - 370 * p) / 2.0) / gs);
         this.y0 = (float)(Math.floor((window.getHeight() - 244 * p) / 2.0 + 3 * p) / gs);
     }
@@ -543,13 +546,34 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 g.drawString(this.font, word, x, y, -1, true);
             } else {
                 float smaller = (float)fits / width;
-                g.pose().pushPose();
-                g.pose().translate(x, y + (1.0F - smaller) * 9.0F / 2.0F, 0.0F);
-                g.pose().scale(smaller, smaller, 1.0F);
-                g.drawString(this.font, word, 0, 0, -1, true);
-                g.pose().popPose();
+                this.scaledWithShadow(g, word, x, y + (1.0F - smaller) * 9.0F / 2.0F, smaller, -1);
             }
         }
+    }
+
+    /**
+     * Уменьшенный текст с тенью. Ванильная тень ({@code drawString(..., true)}) сдвинута на 1 пиксель шрифта, а при
+     * дробном масштабе это дробная доля экранного пикселя: тень выбирает пиксели шрифта (nearest) с другой фазой, чем
+     * сам текст, и её тёмные пиксели проступают в буквах, где у текста выпал столбец. Поэтому тень рисуется отдельно
+     * со сдвигом на целые экранные пиксели, а начало строки прижато к сетке пикселей: тень - точная копия текста.
+     */
+    private void scaledWithShadow(GuiGraphics g, String text, int x, float y, float scale, int color) {
+        float top = (float)Math.round(y * this.pixelsPerUnit) / this.pixelsPerUnit;
+        float shadowShift = (float)Math.max(1, (int)Math.floor(this.pixelsPerUnit * scale)) / this.pixelsPerUnit;
+        // Цвет тени как у ванильного Font: каждый канал в четыре раза темнее, прозрачность та же.
+        int shadowColor = color & 0xFF000000 | (color & 0xFCFCFC) >> 2;
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        pose.translate(x + shadowShift, top + shadowShift, 0.0F);
+        pose.scale(scale, scale, 1.0F);
+        g.drawString(this.font, text, 0, 0, shadowColor, false);
+        pose.popPose();
+        pose.pushPose();
+        // Текст над тенью, как в ванильном Font (SHADOW_OFFSET по z).
+        pose.translate(x, top, 0.03F);
+        pose.scale(scale, scale, 1.0F);
+        g.drawString(this.font, text, 0, 0, color, false);
+        pose.popPose();
     }
 
     private boolean inEdge() {
