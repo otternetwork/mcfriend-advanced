@@ -64,7 +64,7 @@ public final class Talk {
         Talk.Line line = new Talk.Line(nextId++, to.getUUID(), who.getUUID(), own, wait && wantsGift, until);
         prompt(who, name, task, own, wait, line.wantsGift, line.id);
         if (llm) {
-            to.sendSystemMessage(Component.literal("[ЛЛМ ещё не подключена — говорю по-тестовому]").withStyle(ChatFormatting.DARK_GRAY));
+            to.sendSystemMessage(Component.literal(PlayerLanguage.tr(to, "[ЛЛМ ещё не подключена — говорю по-тестовому]")).withStyle(ChatFormatting.DARK_GRAY));
         }
 
         who.bubble().say2(task, "спокойно", whose);
@@ -72,30 +72,30 @@ public final class Talk {
             line.answer = "";
             return line;
         } else {
-            to.sendSystemMessage(buttons(line));
+            to.sendSystemMessage(buttons(line, to));
             open.put(line.id, line);
             return line;
         }
     }
 
-    private static Component buttons(Talk.Line line) {
+    private static Component buttons(Talk.Line line, ServerPlayer to) {
         MutableComponent row = Component.literal("  ");
 
         for (int i = 0; i < line.answers.size(); i++) {
-            row.append(button("[" + line.answers.get(i) + "]", line.id, i, ChatFormatting.YELLOW));
+            row.append(button("[" + PlayerLanguage.tr(to, line.answers.get(i)) + "]", line.id, i, ChatFormatting.YELLOW, to));
             row.append(" ");
         }
 
-        return row.append(button("[промолчать]", line.id, -1, ChatFormatting.GRAY));
+        return row.append(button("[" + PlayerLanguage.tr(to, "промолчать") + "]", line.id, -1, ChatFormatting.GRAY, to));
     }
 
-    private static Component button(String text, long id, int index, ChatFormatting colour) {
+    private static Component button(String text, long id, int index, ChatFormatting colour, ServerPlayer to) {
         return Component.literal(text)
             .withStyle(
                 style -> style.withColor(colour)
                     .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/mcfriend answer " + id + " " + index))
                     .withHoverEvent(
-                        new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(index == -1 ? "ответить молчанием" : "ответить так"))
+                        new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(PlayerLanguage.tr(to, index == -1 ? "ответить молчанием" : "ответить так")))
                     )
             );
     }
