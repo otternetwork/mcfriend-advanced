@@ -2808,7 +2808,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.homeParted = true;
             }
 
-            if (homeExists && !this.switched("ходить за мной") && (!this.homeParted || !(to <= (this.homeSteppedTo ? 60.0 : 20.0)))) {
+            if (homeExists && !this.switched("ходить за мной") && !this.guidingHome()
+                && (!this.homeParted || !(to <= (this.homeSteppedTo ? 60.0 : 20.0)))) {
                 this.byHome = true;
                 this.wasOccupied = occupied;
                 return;
@@ -2816,14 +2817,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             this.homeAlongButton = false;
             this.homeParted = false;
-            McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", !homeExists ? "дома нет" : (this.switched("ходить за мной") ? "«Иди за мной»" : "ты пришёл"));
+            McFriend.LOGGER.info("Боря: «Иди домой» — всё, {}", !homeExists ? "дома нет"
+                : (this.switched("ходить за мной") ? "«Иди за мной»" : (this.guidingHome() ? "«Выведи нас домой»" : "ты пришёл")));
         }
 
+        // Ведёт игрока домой — значит, он с игроком, а не идёт домой один: «буду у дома» тут не к месту,
+        // даже если игрок под землёй (там nearby ложно)
         if ((this.wasOccupied || watch || this.mine.timeToHome(this) || SeasonalWork.earlyHome(this))
             && !occupied
             && !nearby
             && homeExists
             && !this.switched("ходить за мной")
+            && !this.guidingHome()
             && !this.byHome
             && !died
             && !this.onFootAfterDeaths
@@ -2832,9 +2837,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             McFriend.LOGGER.info("Боря: освободился без тебя — буду у дома");
         }
 
-        if (this.byHome && (nearby || this.switched("ходить за мной") || !homeExists)) {
+        if (this.byHome && (nearby || this.switched("ходить за мной") || this.guidingHome() || !homeExists)) {
             this.byHome = false;
-            McFriend.LOGGER.info("Боря: у дома — всё, {}", nearby ? "ты пришёл" : (this.switched("ходить за мной") ? "«Иди за мной»" : "дома нет"));
+            McFriend.LOGGER.info("Боря: у дома — всё, {}", nearby ? "ты пришёл"
+                : (this.switched("ходить за мной") ? "«Иди за мной»" : (this.guidingHome() ? "«Выведи нас домой»" : "дома нет")));
         }
 
         this.wasOccupied = occupied;
