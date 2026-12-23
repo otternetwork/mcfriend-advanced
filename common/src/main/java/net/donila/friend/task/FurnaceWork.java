@@ -275,7 +275,7 @@ final class FurnaceWork {
             return 0;
         }
 
-        int fits = BagRoom.of(who.bag(), there.copyWithCount(Math.min(howMany, there.getCount())));
+        int fits = Box.room(who.bag(), there.copyWithCount(Math.min(howMany, there.getCount())));
         if (fits <= 0) {
             return 0;
         }

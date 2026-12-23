@@ -28,7 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Охрана сна (навык {@link #SKILL}): игроку нельзя лечь, потому что рядом монстры, - Боря идёт и
+ * Охрана сна (навык {@link BoryaSkills#SLEEP_GUARD}): игроку нельзя лечь, потому что рядом монстры, - Боря идёт и
  * разгоняет их, чтобы тот выспался. Любой игрок, по одной кровати за раз.
  *
  * <p>Когда: игрок лёг, а ванильная проверка откажет «Отдыхать нельзя: поблизости монстры» (событие сна в кровати,
@@ -45,9 +45,6 @@ import net.minecraft.world.phys.Vec3;
  * Монстры, которых он не возьмёт, - реплика {@link Lines#SLEEP_GUARD_CANNOT}. Ничего не сохраняется.
  */
 public final class SleepGuard implements Task {
-    // Узел ветки «Боря» sleep_guard (в 1.20.1 - BoryaSkills.SLEEP_GUARD / sleepGuard()). Сам узел в дерево навыков
-    // 1.21.1 приходит с переносом feat/skills-combat; после слияния можно звать BoryaSkills.sleepGuard().
-    static final String SKILL = "sleep_guard";
     // Выше «Иди к этому блоку» и работы, ниже драки и страха.
     static final int RANK = 14;
     // Ванильная коробка проверки (ServerPlayer.startSleepInBed).
@@ -83,10 +80,6 @@ public final class SleepGuard implements Task {
 
     // --- Когда браться ---
 
-    private static boolean learned() {
-        return BoryaSkills.learned(SKILL);
-    }
-
     /** Попытка лечь приходит от загрузчика (Events.playerSleepAttempt; в 1.20.1 - forge/SleepGuardEvents). */
     public static void register() {
         Platform.get().events().playerSleepAttempt(SleepGuard::triedToSleep);
@@ -99,7 +92,7 @@ public final class SleepGuard implements Task {
      */
     public static void triedToSleep(ServerPlayer player, BlockPos bed) {
         ServerLevel level = player.serverLevel();
-        if (!learned() || player.isCreative() || player.isSpectator() || player.isSleeping() || !player.isAlive()
+        if (!BoryaSkills.sleepGuard() || player.isCreative() || player.isSpectator() || player.isSleeping() || !player.isAlive()
                 || !level.dimensionType().natural() || level.isDay() || !reachable(player, level, bed)) {
             return;
         }
@@ -274,7 +267,7 @@ public final class SleepGuard implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (this.bed == null && learned() && who.tickCount % SCAN_EVERY == 0) {
+        if (this.bed == null && BoryaSkills.sleepGuard() && who.tickCount % SCAN_EVERY == 0) {
             this.scan(who);
         }
         return this.bed != null && who.level() == this.level && who.isAlive() && !who.perished() && !who.isSleeping()
@@ -295,7 +288,7 @@ public final class SleepGuard implements Task {
         }
         long now = this.level.getGameTime();
         Player sleeper = this.level.getPlayerByUUID(this.sleeper);
-        if (sleeper == null || now > this.until || this.level.isDay() || !learned()) {
+        if (sleeper == null || now > this.until || this.level.isDay() || !BoryaSkills.sleepGuard()) {
             McFriend.LOGGER.info("Боря: охрана сна у {} — больше не нужна (игрока нет, утро или долго)", this.bed.toShortString());
             this.clear(PAUSE_DONE);
             return;

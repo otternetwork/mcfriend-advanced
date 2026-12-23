@@ -664,7 +664,7 @@ public final class CraftOrderTask implements Task {
     // Влезут ли результаты, когда вход уже списан: проверка на копии мешка, сам мешок не трогается.
     private static boolean roomAfter(Container bag, Map<Integer, Integer> used, List<ItemStack> results) {
         if (!(bag instanceof BoryaSack)) {
-            return results.stream().allMatch(result -> BagRoom.of(bag, result) >= result.getCount());
+            return results.stream().allMatch(result -> Box.room(bag, result) >= result.getCount());
         }
 
         BoryaSack copy = new BoryaSack();

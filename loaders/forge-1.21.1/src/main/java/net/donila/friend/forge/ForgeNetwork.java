@@ -36,9 +36,9 @@ public final class ForgeNetwork implements Network {
     /**
      * 2: skills are server-authoritative (skill_buy / skill_show_* / skill_notice, skills_snapshot_v2).
      * 3: new message storage_paws (paw marks on Borya's storage).
-     * 3: new messages order_ask and order_state (craft order window).
+     * 4: new messages order_ask and order_state (craft order window).
      */
-    private static final int PROTOCOL_VERSION = 3;
+    private static final int PROTOCOL_VERSION = 4;
 
     private final List<Declaration<?>> clientbound = new ArrayList<>();
     private final List<Declaration<?>> serverbound = new ArrayList<>();

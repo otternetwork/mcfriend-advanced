@@ -23,7 +23,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Колесо «Иди к этому блоку» (навык {@link #SKILL}): игрок смотрит на блок, Боря подходит к нему,
+ * Колесо «Иди к этому блоку» (навык {@link BoryaSkills#GO_TO_BLOCK}): игрок смотрит на блок, Боря подходит к нему,
  * встаёт рядом и стоит {@link #STAY} тиков, глядя на блок. Блок он не ломает и не трогает: место, где встать, - пустая
  * клетка с опорой у той грани, на которую смотрит игрок (или у соседних граней), а путь - обычный, без копания.
  *
@@ -33,9 +33,6 @@ import net.minecraft.world.phys.Vec3;
 public final class GoToBlock implements Task {
     public static final String GO = "к_блоку";
     public static final String STOP = "к_блоку_хватит";
-    // Узел ветки «Боря» go_to_block (в 1.20.1 - BoryaSkills.GO_TO_BLOCK / goToBlock()). Сам узел в дерево навыков
-    // 1.21.1 приходит с переносом feat/skills-combat; после слияния можно звать BoryaSkills.goToBlock().
-    static final String SKILL = "go_to_block";
     static final int RANK = 13;
     private static final double LOOK = 32.0;
     private static final double BORYA_FAR = 64.0;
@@ -66,7 +63,7 @@ public final class GoToBlock implements Task {
     }
 
     public static void wheel(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
-        if (!BoryaSkills.learned(SKILL)) {
+        if (!BoryaSkills.goToBlock()) {
             return;
         }
         GoToBlock job = borya.tasks().find(GoToBlock.class);

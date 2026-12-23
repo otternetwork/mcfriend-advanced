@@ -153,7 +153,7 @@ public final class Cooking implements Task {
         int items = Math.min(BATCH, Box.count(who.bag(), s -> s.is(kind) && s.getComponentsPatch().isEmpty()));
         BlockPos chest = null;
         if (FurnaceWork.fire(furnace2) < items * FurnaceWork.PER_ITEM && !FurnaceWork.fuelInBag(who)) {
-            chest = WoodenThings.chestWith(who, world3, s -> FurnaceWork.fuel(s) && BagRoom.of(who.bag(), s.copyWithCount(1)) > 0);
+            chest = WoodenThings.chestWith(who, world3, s -> FurnaceWork.fuel(s) && Box.room(who.bag(), s.copyWithCount(1)) > 0);
             if (chest == null) {
                 this.lookTo = now2 + NOTHING_AGAIN;
                 return false;
@@ -329,7 +329,7 @@ public final class Cooking implements Task {
             this.end2("огонь погас, топить нечем");
         } else if (now2 - this.stepWith > WAIT_LONG) {
             this.end2("печка жарит слишком долго");
-        } else if (exit.is(this.cooked) && BagRoom.of(who.bag(), new ItemStack(this.cooked)) <= 0) {
+        } else if (exit.is(this.cooked) && Box.room(who.bag(), new ItemStack(this.cooked)) <= 0) {
             this.end2("готовое некуда положить, мешок полон");
         }
     }

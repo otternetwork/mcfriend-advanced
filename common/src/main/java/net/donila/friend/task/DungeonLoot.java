@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
@@ -46,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * {@link #AROUND} блоках от игрока только в загруженных чанках.
  *
  * <p>Что ещё нести, помнит только в памяти: после перезапуска взятое просто лежит в мешке как обычное лишнее.
- * В 1.21.1 домой кладёт только в хранилища-{@code Container} (сундук, бочка): хранилищ модов без него тут нет. По мотивам Serj-Kir/mcfriend-remake {@code task/ЛутаетДанж} (там лут несли игроку).
+ * Домой кладёт по общему правилу хранилищ ({@link Storage}): в {@code Container} или в {@link SlotStore} мода. По мотивам Serj-Kir/mcfriend-remake {@code task/ЛутаетДанж} (там лут несли игроку).
  */
 public final class DungeonLoot implements Task {
     public static final String LOOT = "лут_домой";
@@ -385,8 +387,9 @@ public final class DungeonLoot implements Task {
             return;
         }
 
-        Container box = Box.at(world3, this.store);
-        if (box == null) {
+        Container box = Storage.container(world3, this.store);
+        SlotStore other = box == null ? Storage.handler(world3, this.store) : null;
+        if (box == null && other == null) {
             return;
         }
 
@@ -403,7 +406,7 @@ public final class DungeonLoot implements Task {
 
                 inBag = true;
                 int part = Math.min(there.getCount(), wanted.getCount());
-                ItemStack notLaid = Excess.inBoxN(box, there.copyWithCount(part));
+                ItemStack notLaid = box != null ? Excess.inBoxN(box, there.copyWithCount(part)) : other.put(there.copyWithCount(part));
                 int laid = part - notLaid.getCount();
                 if (laid <= 0) {
                     break;
@@ -422,7 +425,9 @@ public final class DungeonLoot implements Task {
 
         if (placed > 0) {
             bag.setChanged();
-            box.setChanged();
+            if (box != null) {
+                box.setChanged();
+            }
         }
 
         McFriend.LOGGER.info("Боря: лут из сундука — положил в {}: {} шт., осталось видов {}", this.store.toShortString(), placed, this.loot.size());
@@ -474,7 +479,8 @@ public final class DungeonLoot implements Task {
             double distance = who.distanceToSqr(Vec3.atCenterOf(p));
             if (distance < nearest) {
                 Container box = Box.at(world3, p);
-                if (box != null && Excess.placeExists(box, this.loot, false)) {
+                SlotStore other = box == null ? Storage.handler(world3, p) : null;
+                if (box != null ? Excess.placeExists(box, this.loot, false) : other != null && Excess.placeExists(other, this.loot)) {
                     best = p.immutable();
                     nearest = distance;
                 }

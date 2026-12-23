@@ -71,7 +71,7 @@ public final class Excess {
         if (s.is(ItemTags.BEDS) || Ranged.crossbow(s)) {
             // У арбалета, в отличие от лука, нет своей ячейки мешка: с навыком «Арбалет» он не лишний и в сундук не уходит.
             return true;
-        } else if (Fishing.skill() && Fishing.rod(s)) {
+        } else if (net.donila.friend.skills.BoryaSkills.fishing() && Fishing.rod(s)) {
             // С навыком «Рыбалка» удочка нужна ему самому: в сундук не уходит.
             return true;
         } else if (who.firewood() != null && WoodenThings.log(s)) {

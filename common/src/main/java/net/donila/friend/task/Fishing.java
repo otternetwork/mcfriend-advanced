@@ -90,25 +90,13 @@ public final class Fishing implements Task {
         return RANK;
     }
 
-    /**
-     * Навык «Рыбалка» (узел {@code fishing} второй страницы ветки «Боря»). Ключи - те же, что у
-     * {@code BoryaSkills.FISHING}/{@code RICH_CATCH} в 1.20.1: в 1.21.1 сами узлы приходят с портом feat/skills-combat,
-     * до него навык не выучить, и Боря не рыбачит.
-     */
-    static final String FISHING = "fishing";
-    static final String RICH_CATCH = "rich_catch";
-
-    static boolean skill() {
-        return BoryaSkills.learned(FISHING);
-    }
-
     static boolean rod(ItemStack s) {
         return !s.isEmpty() && s.getItem() instanceof FishingRodItem;
     }
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (!skill() || !(who.level() instanceof ServerLevel world3)) {
+        if (!BoryaSkills.fishing() || !(who.level() instanceof ServerLevel world3)) {
             return false;
         }
 
@@ -117,7 +105,7 @@ public final class Fishing implements Task {
             return false;
         }
 
-        if (!rod(who.getMainHandItem()) && !Box.has(who.bag(), Fishing::rod) || BagRoom.of(who.bag(), new ItemStack(Items.COD)) <= 0) {
+        if (!rod(who.getMainHandItem()) && !Box.has(who.bag(), Fishing::rod) || Box.room(who.bag(), new ItemStack(Items.COD)) <= 0) {
             return false;
         }
 
@@ -374,7 +362,7 @@ public final class Fishing implements Task {
         world3.sendParticles(ParticleTypes.SPLASH, bobber.x, bobber.y, bobber.z, 6, 0.15, 0.0, 0.15, 0.0);
 
         // «Богатый улов»: иногда к пойманной рыбе ещё одна такая же (мусор не удваивается).
-        if (skill() && BoryaSkills.learned(RICH_CATCH) && who.getRandom().nextFloat() < RICH) {
+        if (BoryaSkills.richCatch() && who.getRandom().nextFloat() < RICH) {
             ItemStack fish = catch2.stream().filter(s -> s.is(ItemTags.FISHES)).findFirst().orElse(ItemStack.EMPTY);
             if (!fish.isEmpty()) {
                 McFriend.LOGGER.info("Боря: рыбалка — богатый улов, ещё 1 × {}", fish.getItem());
@@ -396,7 +384,7 @@ public final class Fishing implements Task {
             this.end2("удочка сломалась");
         } else if (this.caught >= CATCHES || now2 - this.began > SESSION || !world3.isDay()) {
             this.end2("");
-        } else if (BagRoom.of(who.bag(), new ItemStack(Items.COD)) <= 0) {
+        } else if (Box.room(who.bag(), new ItemStack(Items.COD)) <= 0) {
             this.end2("мешок полон");
         } else {
             this.step2 = Fishing.Step.CAST;
