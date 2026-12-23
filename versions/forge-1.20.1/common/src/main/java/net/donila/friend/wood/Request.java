@@ -61,6 +61,8 @@ public final class Request {
     public boolean shiftN;
     public int changesWas = -1;
     public Vec3 goFromWhere;
+    // Рубка «себе» ради заказа на вещь (task/CraftSupply): сколько рубить, решает заказ, а не пересчёт своих вещей.
+    public boolean forOrder;
     public static final String AXE = "топор";
     public static final String YOUR = "твоё";
     public static final String CHEST = "сундук";
@@ -131,6 +133,10 @@ public final class Request {
         t.putInt("selfNeed", this.oneselfMust);
         t.putInt("ownLogs", this.own);
         t.putInt("ownSticks", this.ownStick);
+        if (this.forOrder) {
+            t.putBoolean("forOrder", true);
+        }
+
         return t;
     }
 
@@ -204,6 +210,7 @@ public final class Request {
         r2.oneselfMust = t.getInt("selfNeed");
         r2.own = t.getInt("ownLogs");
         r2.ownStick = t.getInt("ownSticks");
+        r2.forOrder = t.getBoolean("forOrder");
         return r2;
     }
 

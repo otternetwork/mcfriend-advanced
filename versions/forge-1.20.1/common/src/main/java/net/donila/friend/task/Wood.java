@@ -969,6 +969,11 @@ public final class Wood implements Task {
             return false;
         }
 
+        if (r2.forOrder) {
+            // Сколько брёвен нужно заказу, считает сам заказ (CraftSupply): пересчёт своих вещей тут ни при чём.
+            return false;
+        }
+
         int changes = who.stockTree().changes();
         if (this.changesFor != r2) {
             this.changesFor = r2;
@@ -1049,6 +1054,7 @@ public final class Wood implements Task {
     public static void oneselfIntoYours(BoryaEntity who, Request r2, ServerPlayer you, int choice) {
         boolean mines2 = WoodenThings.mines2();
         r2.oneself = false;
+        r2.forOrder = false;
         r2.shiftN = true;
         r2.whose = you.getUUID();
         r2.fromWhere = you.blockPosition();
