@@ -60,6 +60,7 @@ public final class McFriendForge {
         net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
             !net.minecraftforge.event.ForgeEventFactory.onEntityTeleportCommand(player, x, y, z).isCanceled());
         JadeBorya.register(modBus);
+        BloodMagicGuard.register(modBus);
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {
