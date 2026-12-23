@@ -1529,6 +1529,9 @@ public final class Lines {
         all.add(gift2("axe", "too_good"));
         all.add(gift2("hoe", "too_good"));
         all.add(gift2("pickaxe", "too_good"));
+        // 1.20.1: удочка с навыком «Рыбалка» (Tools).
+        all.add(gift2("rod", "thanks"));
+        all.add(gift2("rod", "third"));
         all.addAll(List.of(GIFT_ROD_N, GIFT_OCCUPIED, GIFT_ALMOST, GIFT_NOWHERE, GIFT_MANY));
         return Collections.unmodifiableSet(all);
     }
