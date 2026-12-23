@@ -684,9 +684,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         super.move(type, motion);
     }
 
+    // Ведя игрока домой, он идёт и под дождь: игрок шагает следом, а дождь кончится нескоро.
     private boolean staysDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
-            && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine()
+            && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
             && !this.inRain(this.blockPosition(), Weather.head(this));
     }
 

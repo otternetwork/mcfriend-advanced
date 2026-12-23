@@ -359,7 +359,10 @@ public final class Fight implements Task {
             return onPrepBorya2;
         }
 
-        if (who.inPathHome() && who.hurtTime > 0 && who.getLastHurtByMob() instanceof Mob hit && Enemies.angry(hit) && hit.distanceTo(who) <= 16.0) {
+        // Ударили по дороге домой или пока ведёт игрока домой — отвечаем обидчику, даже если не успел его разглядеть:
+        // иначе дело после удара тут же берётся снова, а злой бьёт дальше
+        if ((who.inPathHome() || who.guidingHome())
+            && who.hurtTime > 0 && who.getLastHurtByMob() instanceof Mob hit && Enemies.angry(hit) && hit.distanceTo(who) <= 16.0) {
             return hit;
         }
 
