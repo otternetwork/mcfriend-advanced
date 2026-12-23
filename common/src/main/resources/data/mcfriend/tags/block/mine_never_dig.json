@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "forbidden_arcanus:stella_arcanum", "required": false },
+    { "id": "forbidden_arcanus:runic_chiseled_polished_darkstone", "required": false },
+    { "id": "irons_spellbooks:armor_pile", "required": false },
+    { "id": "irons_spellbooks:ice_spider_egg", "required": false },
+    { "id": "tomcraftmod:punji_trap", "required": false },
+    { "id": "tconstruct:cobalt_ore", "required": false },
+    { "id": "tconstruct:budding_earth_slime_crystal", "required": false },
+    { "id": "tconstruct:budding_sky_slime_crystal", "required": false },
+    { "id": "tconstruct:budding_ichor_slime_crystal", "required": false },
+    { "id": "tconstruct:budding_ender_slime_crystal", "required": false }
+  ]
+}

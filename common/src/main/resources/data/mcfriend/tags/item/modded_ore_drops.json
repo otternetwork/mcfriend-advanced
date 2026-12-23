@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "tomcraftmod:shard_air", "required": false },
+    { "id": "tomcraftmod:shard_water", "required": false },
+    { "id": "tomcraftmod:shard_fire", "required": false },
+    { "id": "tomcraftmod:shard_earth", "required": false },
+    { "id": "tomcraftmod:shard_order", "required": false },
+    { "id": "tomcraftmod:shard_decay", "required": false },
+    { "id": "tomcraftmod:amber", "required": false },
+    { "id": "tomcraftmod:sapphire_raw", "required": false },
+    { "id": "tomcraftmod:ore_cinnamon_block", "required": false },
+    { "id": "tomcraftmod:ore_cinnamon_deepslate_block", "required": false },
+    { "id": "forbidden_arcanus:xpetrified_orb", "required": false },
+    { "id": "forbidden_arcanus:rune", "required": false }
+  ]
+}

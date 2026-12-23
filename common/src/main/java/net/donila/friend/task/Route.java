@@ -348,7 +348,8 @@ final class Route {
                     || s.is(Blocks.COBBLESTONE)
                     || s.is(Blocks.COBBLED_DEEPSLATE)
                     || s.is(Blocks.RAW_COPPER_BLOCK)
-                    || s.is(Blocks.RAW_IRON_BLOCK);
+                    || s.is(Blocks.RAW_IRON_BLOCK)
+                    || ModdedRock.digs(world3, who, p, s);
         }
     }
 
