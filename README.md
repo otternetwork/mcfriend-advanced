@@ -45,22 +45,11 @@ into the `mods` folder.
 
 ## What it has on top of Sollarix's port
 
-Changes you get only in this fork for now. Most of them are offered to Sollarix; once Sollarix takes one, it moves
-to the next section.
+Changes you get only in this fork. Bug fixes are offered to Sollarix; once Sollarix takes one, it moves to the next
+section. The mod integrations below are developed here.
 
-- **Borya's window (`H`):** his head no longer flickers when Entity Culling is installed, and the distance text is
-  sharp at any interface scale.
-- **“Lead us home”:**
-  - the staircase out of a cave goes up to the real ground, also in rain, and never walls you in;
-  - if something shoots at him on the way, he runs to you instead of going home alone;
-  - his lines when he comes back to you are in English for English players.
-- **Full bag:** Borya stops walking back and forth for things he has no room for (a crafting table, sticks, a
-  furnace, tools, armor).
-- **Time commands:** time added with `/time add` counts as time Borya has lived; jumping the clock with `/time set`
-  does not.
-- **Wheel (`R`):** “Active search” and “Passive tracking” show whether they are on right now.
-- **Old command name:** `/боря очнись` still works next to `/borya wakeup` (only in this fork).
-- **For server owners:** a quieter log, and the log line at startup names the exact build.
+- **Old command name:** `/боря очнись` still works next to `/borya wakeup`.
+- **For server owners:** the log line at startup names the exact build.
 
 ### Integrations with other mods (Minecraft 1.20.1, Forge and NeoForge)
 
@@ -145,7 +134,16 @@ fork and taken by Sollarix.
     on the emergency stairs when his pickaxe breaks or it rains *(otternetwork)*;
   - lines that stayed silent speak again, and his speech stays above the action bar *(otternetwork)*;
   - a player with a different mod version can't join and get glitches *(otternetwork)*;
-  - the settings file can't be corrupted by a crash.
+  - the settings file can't be corrupted by a crash;
+  - Borya's window (`H`): his head no longer flickers with Entity Culling, and the distance text is sharp at any
+    interface scale *(otternetwork)*;
+  - "Lead us home": the staircase out of a cave goes up to the real ground, also in rain, and never walls you in; if
+    something shoots at him on the way he runs to you instead of going home alone *(otternetwork)*;
+  - with a full bag he stops walking back and forth for things he has no room for *(otternetwork)*;
+  - time added with `/time add` counts as time he has lived, jumping the clock with `/time set` does not
+    *(otternetwork)*;
+  - the wheel's "Active search" and "Passive tracking" show whether they are on right now *(otternetwork)*;
+  - a quieter server log *(otternetwork)*.
 
 Kenshelent's changes (from the Kenshelent fork):
 
