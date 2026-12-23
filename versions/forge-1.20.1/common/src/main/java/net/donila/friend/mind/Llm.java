@@ -128,7 +128,11 @@ public final class Llm {
     private static String tidy(String raw) {
         String text = raw.strip();
 
-        while (text.length() > 1 && (text.startsWith("\"") && text.endsWith("\"") || text.startsWith("«") && text.endsWith("»"))) {
+        while (text.length() > 1 && (
+            text.startsWith("\"") && text.endsWith("\"")
+                || text.startsWith("«") && text.endsWith("»")
+                || text.startsWith("“") && text.endsWith("”")
+        )) {
             text = text.substring(1, text.length() - 1).strip();
         }
 
