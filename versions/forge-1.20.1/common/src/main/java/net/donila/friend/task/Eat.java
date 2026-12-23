@@ -937,7 +937,8 @@ public final class Eat implements Task {
 
         for (int i = 0; i < sack.getContainerSize(); i++) {
             ItemStack s = sack.getItem(i);
-            if (maySelf(s)) {
+            // Заказанную еду (хлеб, печёное) и её вход не съедает, пока заказ идёт.
+            if (maySelf(s) && !who.craftOrder().reserves(s)) {
                 double give = Food.restores(s);
                 if (give <= place3 && give < less) {
                     best = s;

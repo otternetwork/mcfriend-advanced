@@ -157,7 +157,7 @@ public final class MineOrderTask implements Task {
 
         if (now2 - this.minedIn > WITHOUT_BLOCK) {
             McFriend.LOGGER.info("Боря: заказ добычи — {} с ни одного блока {}, бросаю ({} из {})", WITHOUT_BLOCK / 20L, order.blockId(), order.mined(), order.want());
-            Remark.say2(who, Lines.MINE_ORDER_NONE, this);
+            this.say(who, order, Lines.MINE_ORDER_NONE);
             order.cancel();
             this.ended = true;
             return;
@@ -229,7 +229,7 @@ public final class MineOrderTask implements Task {
 
                 if (order.mined(1)) {
                     McFriend.LOGGER.info("Боря: заказ добычи — готово: {} × {}", order.blockId(), order.want());
-                    Remark.say2(who, Lines.MINE_ORDER_DONE, this);
+                    this.say(who, order, Lines.MINE_ORDER_DONE);
                     order.cancel();
                     this.ended = true;
                 }
@@ -274,7 +274,7 @@ public final class MineOrderTask implements Task {
                         "Боря: заказ добычи — {} в {} бл. от {} больше не нашёл ({} из {})",
                         new Object[]{order.blockId(), MineOrder.RADIUS, order.center().toShortString(), order.mined(), order.want()}
                     );
-                Remark.say2(who, Lines.MINE_ORDER_NONE, this);
+                this.say(who, order, Lines.MINE_ORDER_NONE);
                 order.cancel();
                 this.ended = true;
             }
@@ -402,11 +402,18 @@ public final class MineOrderTask implements Task {
         this.beating = null;
     }
 
+    // Заказ ради заказа на вещь идёт молча: отчитывается сам заказ на вещь.
+    private void say(BoryaEntity who, MineOrder order, net.minecraft.resources.ResourceLocation kind) {
+        if (!order.forCraft()) {
+            Remark.say2(who, kind, this);
+        }
+    }
+
     /** Кирка сломалась или такой блок нечем взять: заказ ждёт инструмент, счёт остаётся. */
     private void waitTool(BoryaEntity who, MineOrder order) {
         order.waitingTool(true);
         McFriend.LOGGER.info("Боря: заказ добычи — нечем копать {}, жду инструмент ({} из {})", order.blockId(), order.mined(), order.want());
-        Remark.say2(who, Lines.MINE_ORDER_NO_TOOL, this);
+        this.say(who, order, Lines.MINE_ORDER_NO_TOOL);
         this.ended = true;
     }
 
@@ -435,7 +442,7 @@ public final class MineOrderTask implements Task {
             this.unloadTrips++;
         } else {
             McFriend.LOGGER.info("Боря: заказ добычи — мешок забит, сундука с местом нет, кончаю ({} из {})", order.mined(), order.want());
-            Remark.say2(who, Lines.MINE_ORDER_FULL, this);
+            this.say(who, order, Lines.MINE_ORDER_FULL);
             order.cancel();
         }
 
@@ -512,6 +519,11 @@ public final class MineOrderTask implements Task {
             return "Возьми в руку блок-образец";
         }
 
+        return cannotFor(borya, sample, wait);
+    }
+
+    /** Почему этот блок сейчас не заказать (серая кнопка колеса или окна заказа), или пустая строка. */
+    public static String cannotFor(BoryaEntity borya, Block sample, String wait) {
         String unfit = MineOrder.unfit(sample.defaultBlockState());
         if (unfit != null) {
             return unfit;
@@ -531,7 +543,7 @@ public final class MineOrderTask implements Task {
             return "Боря злится";
         } else if (Tiredness.tired(borya)) {
             return "Боря устал";
-        } else if (borya.firewood() != null && borya.firewood().go2() || borya.ownMine().inTrip() || borya.foundFood() != null) {
+        } else if (borya.firewood() != null && borya.firewood().go2() || borya.ownMine().inTrip() || borya.foundFood() != null || borya.craftOrder().active()) {
             return "Боря занят другим поручением";
         } else if (pickaxeNotLearned(sample.defaultBlockState())) {
             return "Боря ещё не умеет копать киркой";

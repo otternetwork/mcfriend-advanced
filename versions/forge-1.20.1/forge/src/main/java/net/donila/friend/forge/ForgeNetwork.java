@@ -43,8 +43,9 @@ public final class ForgeNetwork implements Network {
      * (added, removed or reordered declarations), otherwise mixed versions misread each other.
      * "2": home skill state got a short mask and the building points byte.
      * "3": new message home_on_map (Borya's home for the JourneyMap marker).
+     * "4": new messages order_ask and order_state (orders window), declared last.
      */
-    private static final String PROTOCOL_VERSION = "3";
+    private static final String PROTOCOL_VERSION = "4";
 
     /**
      * Version check for the channel.

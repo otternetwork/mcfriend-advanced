@@ -248,6 +248,8 @@ public class McFriend {
         SkillSync.register();
         // Forge 1.20.1 numbers messages in declaration order: new ones go last, so the old ones keep their index.
         Platform.get().network().s2c(TrackPayload.TYPE);
+        // Заказы (order_ask, order_state) - тоже в конец, после TrackPayload.
+        net.donila.friend.task.Orders.register();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

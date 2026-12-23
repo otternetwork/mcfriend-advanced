@@ -75,6 +75,9 @@ public final class Excess {
             return true;
         } else if (who.firewood() != null && WoodenThings.log(s)) {
             return true;
+        } else if (who.craftOrder().reserves(s)) {
+            // Нужно заказу на вещь (вход, промежуточное, топливо или сам заказ): не в сундук и не выкидывать.
+            return true;
         } else {
             return !WoodenThings.mines2() || !WoodenThings.ownTree(s) && !IronThings.own(who, s)
                 ? who.underGround().existsYour() && Underground.ore2(s)

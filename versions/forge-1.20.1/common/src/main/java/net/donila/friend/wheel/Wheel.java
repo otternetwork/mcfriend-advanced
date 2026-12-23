@@ -31,6 +31,7 @@ import net.donila.friend.task.BoryaTeleport;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.MineOrderTask;
+import net.donila.friend.task.Orders;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Wood;
 import net.donila.friend.task.LeadHome;
@@ -356,6 +357,7 @@ public final class Wheel {
 
         firewood(borya, answer, wait);
         MineOrderTask.wheel(player, borya, answer, wait);
+        Orders.wheel(player, borya, answer);
         RecoveryModule.answers(player, borya, answer);
         return answer;
     }
@@ -838,6 +840,7 @@ public final class Wheel {
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
+            if (Orders.isChoice(answer.id())) return Orders.choice(player, borya, answer.id());
             switch (answer.id()) {
                 case "иди":
                     if (borya.mine().cannotBehindByYou() && !OpenSkills.mine()) {
