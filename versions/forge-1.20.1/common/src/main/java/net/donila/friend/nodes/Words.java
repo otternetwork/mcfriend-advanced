@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.diary.Diary;
+import net.donila.friend.drop.ItemsInside;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.food.Food;
@@ -424,6 +425,9 @@ public final class Words {
             ItemStack gift = run.gift();
             if (gift.isEmpty()) {
                 McFriend.LOGGER.info("Боря: «вернуть ту вещь» — а вещи и не давали; иду дальше");
+            } else if (run.giver() == null && run.player == null && ItemsInside.holds(gift)) {
+                // Рюкзак или шалкер наземь без человека рядом пропал бы со всем, что внутри: пусть лежит в мешке.
+                McFriend.LOGGER.info("Боря: «вернуть ту вещь» — {} отдать некому, наземь не бросаю; иду дальше", gift.getHoverName().getString());
             } else {
                 ItemStack back = Toss.take(run.who.bag(), gift, gift.getCount());
                 if (back.isEmpty()) {
