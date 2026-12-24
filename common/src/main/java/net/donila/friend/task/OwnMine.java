@@ -563,13 +563,18 @@ public final class OwnMine {
                 this.cancelAfterRain();
             } else if (!Wood.rain(world3, who) && Wheel.inMineCannot(who).isEmpty()) {
                 UUID whose = this.afterRainWhose;
+                OwnMine.Goal goals2 = this.afterRainGoal;
+                // Ожидание снимаем до setOff: тот может снова отложить поход (сундук с факелами, кирка).
+                this.cancelAfterRain();
                 McFriend.LOGGER.info("Боря: своя шахта — дождь кончился: иду в шахту, как обещал");
-                Wheel.inMineIWillGo(who, whose, now2, this.afterRainGoal);
-                if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                    who.answer2(Lines.SELF_IN_MINE_GO, player);
-                }
+                Wheel.setOff(who, whose, near(who, world3, whose), goals2);
             }
         }
+    }
+
+    // Тот, кто просил, если он рядом и с ним можно говорить
+    private static ServerPlayer near(BoryaEntity who, ServerLevel world3, UUID whose) {
+        return world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0 ? player : null;
     }
 
     public static boolean hasDiamondMiningPick(BoryaEntity who) {
@@ -649,10 +654,8 @@ public final class OwnMine {
             OwnMine.Goal goals2 = this.pickaxeWaitTarget;
             this.pickaxeRequester = null;
             McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
-            Wheel.inMineIWillGo(who, whose, now2, goals2);
-            if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 24.0) {
-                who.bubble().say2("Кирка готова! Пошёл за алмазами.");
-            }
+            // Пока делал кирку, мог начаться дождь, а факелы - кончиться: те же проверки, что из колеса
+            Wheel.setOff(who, whose, near(who, world3, whose), goals2);
         }
     }
 
