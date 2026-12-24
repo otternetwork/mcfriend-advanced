@@ -63,6 +63,12 @@ public final class Rescue {
         "Вот твои вещи. Я всё сберёг.",
         "Твоё. Ничего не потерял."
     };
+    /** Отдаёт, а часть вещей пропала (сгорела, исчезла) или осталась на земле: «всё собрал» было бы неправдой. */
+    private static final String[] GIVE_SOME = new String[]{
+        "Держи, это всё, что я успел собрать.",
+        "Вот что я подобрал. Не всё, прости.",
+        "Собрал, сколько смог. Держи."
+    };
     /** Смерти этого тика: какие вещи вышли из игрока. Разбираются в конце тика сервера. */
     private static final List<Death> DEATHS = new ArrayList<>();
     /** Вещи на земле, которые он ждёт: сущность вещи - чья и до какого тика лежит. */
@@ -70,7 +76,8 @@ public final class Rescue {
     /** Собранное, по хозяину. */
     private final Map<UUID, Kept> kept = new LinkedHashMap<>();
 
-    record Death(ResourceKey<Level> world, UUID whose, String name, BlockPos where, List<UUID> items) {
+    /** count - сколько штук всего выпало (до лавы и огня). */
+    record Death(ResourceKey<Level> world, UUID whose, String name, BlockPos where, List<UUID> items, int count) {
     }
 
     record Lying(UUID whose, long until) {
@@ -84,6 +91,12 @@ public final class Rescue {
         /** Сказал, что сейчас соберёт (до перезапуска). */
         boolean going;
         long fullSaid = Long.MIN_VALUE / 2;
+        /**
+         * Сколько штук выпало и сколько он поднял (за все смерти, пока сбережённое не отдано). Поднял меньше - часть
+         * сгорела, пропала или осталась на земле, и «всё собрал» было бы неправдой.
+         */
+        int dropped;
+        int gathered;
     }
 
     public static void register() {
@@ -99,11 +112,13 @@ public final class Rescue {
         }
 
         List<UUID> items = new ArrayList<>();
+        int count = 0;
         for (ItemEntity drop : drops) {
             items.add(drop.getUUID());
+            count += drop.getItem().getCount();
         }
 
-        DEATHS.add(new Death(player.serverLevel().dimension(), player.getUUID(), player.getGameProfile().getName(), player.blockPosition(), items));
+        DEATHS.add(new Death(player.serverLevel().dimension(), player.getUUID(), player.getGameProfile().getName(), player.blockPosition(), items, count));
     }
 
     private static void deaths(MinecraftServer server) {
@@ -155,6 +170,7 @@ public final class Rescue {
         Kept his = this.kept.computeIfAbsent(death.whose(), whose -> new Kept());
         his.name = death.name();
         his.going = false;
+        his.dropped += death.count();
         McFriend.LOGGER.info("Боря: {} погиб у {} - на земле {} вещей, бегу собирать", new Object[]{death.name(), death.where().toShortString(), items.size()});
     }
 
@@ -202,6 +218,7 @@ public final class Rescue {
         item.discard();
         Kept his = this.kept.computeIfAbsent(lies.whose(), whose -> new Kept());
         his.things.add(thing);
+        his.gathered += thing.getCount();
         his.told = false;
         McFriend.LOGGER.info("Боря: поднял вещь погибшего {} - {}", his.name, thing.getHoverName().getString() + " ×" + thing.getCount());
         return true;
@@ -298,7 +315,8 @@ public final class Rescue {
         if (given > 0) {
             Gaze.at(who, owner.getEyePosition());
             who.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-            who.bubble().say2(GIVE[who.getRandom().nextInt(GIVE.length)]);
+            String[] lines = his.gathered < his.dropped ? GIVE_SOME : GIVE;
+            who.bubble().say2(lines[who.getRandom().nextInt(lines.length)]);
             owner.sendSystemMessage(Component.literal(String.format(Locale.ROOT, PlayerLanguage.tr(owner, "Боря вернул твои вещи: %s шт."), given)));
             McFriend.LOGGER.info("Боря: вернул {} вещи после смерти - {} шт., не влезло {}", new Object[]{his.name, given, left});
         }
@@ -347,6 +365,8 @@ public final class Rescue {
             CompoundTag one = new CompoundTag();
             one.putUUID("Whose", whose);
             one.putString("Name", his.name);
+            one.putInt("Dropped", his.dropped);
+            one.putInt("Gathered", his.gathered);
             ListTag things = new ListTag();
             for (ItemStack thing : his.things) {
                 things.add(thing.save(registries));
@@ -381,6 +401,8 @@ public final class Rescue {
 
             Kept his = new Kept();
             his.name = one.getString("Name");
+            his.dropped = one.getInt("Dropped");
+            his.gathered = one.getInt("Gathered");
             ListTag things = one.getList("Things", Tag.TAG_COMPOUND);
             for (int j = 0; j < things.size(); j++) {
                 ItemStack.parse(registries, things.getCompound(j)).filter(thing -> !thing.isEmpty()).ifPresent(his.things::add);
