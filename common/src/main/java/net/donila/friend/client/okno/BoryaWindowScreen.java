@@ -273,7 +273,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
 
             pose.popPose();
             if (opened) {
-                if (!historyOpen) this.borya(context, with, mouseX, mouseY);
+                if (!historyOpen) {
+                    this.borya(context, with, mouseX, mouseY);
+                    this.curios(context);
+                }
                 double a = 1.0 - smooth(heldDown((t - 165.0) / 150.0, 0.0, 1.0));
                 if (a > 0.002) {
                     pose.pushPose();
@@ -657,6 +660,29 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         return i < 7 ? 17 + i * 22 : 175;
     }
 
+    // Надетые украшения Curios: столбик клеток у правого края картинки, только непустые.
+    private static final int CURIO_X = 176;
+    private static final int CURIO_Y = 33;
+    private static final int CURIO_STEP = 18;
+
+    private void curios(GuiGraphics g) {
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        // Над картинкой мира, но под затемнением открытия окна (z 400)
+        pose.translate(this.x0, this.y0, 100.0F);
+        pose.scale(this.k, this.k, 1.0F);
+        for (int i = 0; i < BoryaWindow.CURIOS; i++) {
+            ItemStack what = this.menu.getSlot(BoryaWindow.FIRST_CURIO + i).getItem();
+            if (!what.isEmpty()) {
+                int y = CURIO_Y + i * CURIO_STEP;
+                this.cellN(g, CURIO_X, y, CURIO_STEP);
+                this.thing2(g, what, CURIO_X + 1, y + 1, 1.0F);
+            }
+        }
+
+        pose.popPose();
+    }
+
     private void tool(GuiGraphics g, BoryaWindowState with) {
         for (int i = 0; i < BoryaSack.IN_WINDOW.length; i++) {
             int x = toolX(i);
@@ -920,6 +946,13 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 if (above.isEmpty() && with != null) {
                     above = inHandFor(with, BoryaSack.IN_WINDOW[i]);
                 }
+            }
+        }
+
+        for (int i = 0; i < BoryaWindow.CURIOS; i++) {
+            int y = CURIO_Y + i * CURIO_STEP;
+            if (mx >= CURIO_X && mx < CURIO_X + CURIO_STEP && my >= y && my < y + CURIO_STEP) {
+                above = this.menu.getSlot(BoryaWindow.FIRST_CURIO + i).getItem();
             }
         }
 

@@ -31,6 +31,7 @@ import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.DungeonLoot;
 import net.donila.friend.task.Foe;
+import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.task.GoToBlock;
 import net.donila.friend.diary.DiaryBook;
@@ -284,6 +285,8 @@ public final class Wheel {
         DiaryBook.wheel(player, borya, answer, wait);
 
         DungeonLoot.wheel(player, borya, answer, wait);
+
+        Jewellery.wheel(player, borya, answer, wait);
 
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
@@ -878,6 +881,7 @@ public final class Wheel {
         if (answer != null && answer.may()) {
             if (GoToBlock.isChoice(answer.id())) return GoToBlock.choice(player, borya, answer.id());
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
+            if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
             if (DiaryBook.GIVE_BACK.equals(answer.id())) return DiaryBook.giveBack(borya, player);
             if (PitFill.isChoice(answer.id())) return PitFill.choice(player, borya, answer.id());
