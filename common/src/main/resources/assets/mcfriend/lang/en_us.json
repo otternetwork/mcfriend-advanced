@@ -197,6 +197,8 @@
   "mcfriend.settings.behavior.lay.hint": "When you tell Borya to go somewhere, he can place blocks from his bag to get there.",
   "mcfriend.settings.behavior.hits": "Hit reactions",
   "mcfriend.settings.behavior.hits.hint": "Borya reacts when a player hits him.",
+  "mcfriend.settings.behavior.ambient": "Small talk and jokes",
+  "mcfriend.settings.behavior.ambient.hint": "When idle near a player, Borya says something or tells a joke every 1.5-3 minutes. Off: only his thoughts aloud, every 3 minutes. On a server this is the server's setting.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

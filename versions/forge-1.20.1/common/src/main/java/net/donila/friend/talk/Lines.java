@@ -399,6 +399,9 @@ public final class Lines {
     public static final ResourceLocation COOK_WAIT = McFriend.id("cook_wait");
     // 1.20.1: запасы дома ниже минимума (Supplies) - просит пополнить.
     public static final ResourceLocation SUPPLIES_LOW = McFriend.id("supplies_low");
+    // 1.20.1: реплики и шутки между делом (AmbientTalk) - вместо мысли вслух.
+    public static final ResourceLocation AMBIENT = McFriend.id("ambient");
+    public static final ResourceLocation JOKE = McFriend.id("joke");
     public static final ResourceLocation HUSBANDRY = McFriend.id("breed_help");
     public static final ResourceLocation HUSBANDRY_NO = McFriend.id("breed_need");
     public static final ResourceLocation GARDEN_OPENS = McFriend.id("garden_unlock");
@@ -1169,6 +1172,8 @@ public final class Lines {
         FISHING_GO,
         COOK_WAIT,
         SUPPLIES_LOW,
+        AMBIENT,
+        JOKE,
         HUSBANDRY,
         HUSBANDRY_NO,
         GARDEN_OPENS,

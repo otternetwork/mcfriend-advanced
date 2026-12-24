@@ -12,6 +12,7 @@ import net.donila.friend.settings.HitReactions;
 import net.donila.friend.settings.IntegrationOptions;
 import net.donila.friend.settings.Onboarding;
 import net.donila.friend.settings.Secrets;
+import net.donila.friend.talk.AmbientTalk;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -197,7 +198,7 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initBehavior() {
-        place(5 * row, true);
+        place(6 * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -212,8 +213,11 @@ public final class ModSettingsScreen extends Screen {
             BoryaPreferences::showPaths, BoryaPreferences::togglePaths);
         y = toggle(x, y, w, "mcfriend.settings.behavior.lay", "mcfriend.settings.behavior.lay.hint",
             BoryaPreferences::lay, BoryaPreferences::toggleLay);
-        toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
+        y = toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
             HitReactions::enabled, HitReactions::toggle);
+        // 1.20.1: talk and jokes between jobs (AmbientTalk); the server's own file, so one switch for everyone.
+        toggle(x, y, w, "mcfriend.settings.behavior.ambient", "mcfriend.settings.behavior.ambient.hint",
+            AmbientTalk::enabled, AmbientTalk::toggle);
         nav(true, onboarding, false);
     }
 

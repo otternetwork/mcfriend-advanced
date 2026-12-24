@@ -165,6 +165,8 @@
   "mcfriend.settings.behavior.lay.hint": "Wenn Borja auf deinen Befehl losgeht, kann er unterwegs Blöcke aus seiner Tasche platzieren.",
   "mcfriend.settings.behavior.hits": "Reaktion auf Treffer",
   "mcfriend.settings.behavior.hits.hint": "Borja reagiert, wenn ein Spieler ihn trifft.",
+  "mcfriend.settings.behavior.ambient": "Plaudern und Witze",
+  "mcfriend.settings.behavior.ambient.hint": "Ohne Aufgabe in der Nähe eines Spielers sagt Borja alle 1,5-3 Minuten etwas oder erzählt einen Witz. Aus: nur laute Gedanken alle 3 Minuten. Auf einem Server gilt die Einstellung des Servers.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

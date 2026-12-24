@@ -12,6 +12,7 @@ import net.donila.friend.entity.Appearance;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.perception.Ears;
+import net.donila.friend.talk.AmbientTalk;
 import net.donila.friend.talk.Hears;
 import net.donila.friend.talk.Lines;
 import net.minecraft.core.BlockPos;
@@ -102,6 +103,7 @@ public class NothingToDo implements Task {
     static final double THOUGHT_YOU_NEAREST = 16.0;
     static final double THOUGHT_IN_FAR = 24.0;
     private int thoughtNotEarly;
+    private long thoughtSilent = -1L;
     private NothingToDo.Phase phase = NothingToDo.Phase.REST;
     private boolean wantedSay;
     private boolean willSay;
@@ -1014,13 +1016,24 @@ public class NothingToDo implements Task {
                 && !who.angry()
                 && !who.enemy().alert()
                 && !who.bubble().say()
-            ? who.tickCount >= this.thoughtNotEarly && who.bubble().silent() >= 3600L && who.distanceTo(this.player) <= 16.0 && Sights.sawYouDat(who, this.player)
+            ? who.tickCount >= this.thoughtNotEarly && who.bubble().silent() >= this.thoughtSilent(who) && who.distanceTo(this.player) <= 16.0 && Sights.sawYouDat(who, this.player)
             : false;
     }
 
+    /** 1.20.1: тишина перед следующей репликой между делом ({@link AmbientTalk}); без неё - 3 минуты, как раньше. */
+    private long thoughtSilent(BoryaEntity who) {
+        if (this.thoughtSilent < 0L) {
+            this.thoughtSilent = AmbientTalk.silence(who.getRandom());
+        }
+
+        return this.thoughtSilent;
+    }
+
     private void thinks2(BoryaEntity who) {
-        this.thoughtNotEarly = who.tickCount + 3600;
-        Lines.Phrase phrase = Lines.aboutIt(Lines.THOUGHT, who, who.met(), who.getRandom());
+        this.thoughtSilent = AmbientTalk.silence(who.getRandom());
+        this.thoughtNotEarly = who.tickCount + (int) this.thoughtSilent;
+        ResourceLocation kind = AmbientTalk.kind(who.getRandom());
+        Lines.Phrase phrase = Lines.aboutIt(kind, who, who.met(), who.getRandom());
         if (phrase != null && !phrase.empty()) {
             this.notLook(who);
             if (this.walking(who)) {
@@ -1040,13 +1053,16 @@ public class NothingToDo implements Task {
                 inFar = towardYouDat.normalize().yRot((float)corner2);
             }
 
-            who.eyes().look2(who.getEyePosition().add(inFar.scale(24.0)), false);
-            who.bubble().sayWithFaceSkin(phrase, this.masterN, Lines.THOUGHT.getPath());
+            // Шутку рассказывают игроку, а не в сторону.
+            Vec3 lookAt = Lines.JOKE.equals(kind) ? this.player.getEyePosition() : who.getEyePosition().add(inFar.scale(24.0));
+            who.eyes().look2(lookAt, false);
+            who.bubble().sayWithFaceSkin(phrase, this.masterN, kind.getPath());
             this.beganPhrase(who, phrase);
-            who.said().willSay(Lines.THOUGHT, who.level().getGameTime());
-            who.met().met(Lines.THOUGHT);
+            who.said().willSay(kind, who.level().getGameTime());
+            who.met().met(kind);
             this.left = Math.round(phrase.lasts() * 20.0F) + 60;
-            McFriend.LOGGER.info("Боря: мысль вслух — «{}»", phrase.text());
+            String what = Lines.THOUGHT.equals(kind) ? "мысль вслух" : kind.getPath();
+            McFriend.LOGGER.info("Боря: {} — «{}»", what, phrase.text());
         }
     }
 
