@@ -84,7 +84,6 @@
     {"id": "pixelmon:elixir", "required": false},
     {"id": "pixelmon:max_elixir", "required": false},
     {"id": "pixelmon:lure", "required": false},
-    {"id": "pixelmon:lure", "required": false},
     {"id": "#vinery:large_bottle", "required": false},
     {"id": "#vinery:small_bottle", "required": false},
     {"id": "#vinery:grapejuice", "required": false},

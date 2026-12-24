@@ -75,7 +75,6 @@
     {"id": "pixelmon:mint_sassy", "required": false},
     {"id": "pixelmon:mint_serious", "required": false},
     {"id": "pixelmon:mint_timid", "required": false},
-    {"id": "pixelmon:mint_timid", "required": false},
     {"id": "#vinery:large_bottle", "required": false},
     {"id": "#vinery:small_bottle", "required": false},
     {"id": "#vinery:grapejuice", "required": false},
