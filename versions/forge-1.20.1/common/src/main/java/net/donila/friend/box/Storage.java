@@ -37,12 +37,16 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 // mcfriend:item_storage или обработчик хотя бы на 27 слотов, как у Container; без мода, который даёт слоты, и при
 // storage.itemHandlers=false его нет. Сигнал (Box.trapped) для него не важен: ящики с улучшением «редстоун» дают
 // сигнал всегда, а открывать их Боре не надо.
+// Блок из тега mcfriend:not_storage - не хранилище ни в каком виде: сейф Supplementaries (его открывает только
+// хозяин или ключ), выходы сетей, через которые видно чужие сундуки (Tom's Simple Storage), - их содержимое
+// иначе считалось бы второй раз.
 public final class Storage {
     public static final int SLOTS = 27;
     public static final String ITEM_HANDLERS = "storage.itemHandlers";
     private static final String CASKET = "twilightforest:keepsake_casket";
     private static final String AE2 = "ae2";
     private static final TagKey<Block> ITEM_STORAGE = TagKey.create(Registries.BLOCK, McFriend.id("item_storage"));
+    private static final TagKey<Block> NOT_STORAGE = TagKey.create(Registries.BLOCK, McFriend.id("not_storage"));
     private static final List<Refined> POLICIES = new CopyOnWriteArrayList<>();
     private static final List<Read> READS = new CopyOnWriteArrayList<>();
 
@@ -84,7 +88,7 @@ public final class Storage {
 
     public static Kind kind(Level level, BlockPos where) {
         BlockState state = level.getBlockState(where);
-        if (!state.hasBlockEntity()) {
+        if (!state.hasBlockEntity() || state.is(NOT_STORAGE)) {
             return Kind.NONE;
         } else if (state.getBlock() instanceof ChestBlock) {
             return Box.trapped(state) || locked(level, where, state) ? Kind.NONE : Kind.CHEST;
@@ -118,7 +122,7 @@ public final class Storage {
         }
 
         BlockState state = level.getBlockState(where);
-        if (!state.hasBlockEntity() || state.getBlock() instanceof ChestBlock
+        if (!state.hasBlockEntity() || state.is(NOT_STORAGE) || state.getBlock() instanceof ChestBlock
             || state.getBlock() instanceof BarrelBlock) {
             return null;
         }
