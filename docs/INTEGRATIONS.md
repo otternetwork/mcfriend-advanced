@@ -241,7 +241,9 @@ Forge 1.20.1 (10.2.0) и NeoForge 1.21.1 (12.4.2). Боря обходит ко�
 
 Forge и NeoForge 1.20.1 (2.0.2) и NeoForge 1.21.1 (неофициальный порт
 [Alex's Caves (Unofficial Port)](https://modrinth.com/mod/alexs-caves-unofficial-port) 2.0.10, тот же id
-`alexscaves`). Горящая ядерная бомба и сработавший нуклипер для Бори - горящий
+`alexscaves`), а также Fabric, Forge и NeoForge 1.21.1 с форком
+[Alex's Caves Continued](https://modrinth.com/mod/alexs-caves-continued) 1.1.3 (тот же id `alexscaves`, те же
+пакеты, id блоков и сущностей и методы `getTime`/`isTriggered`/`isExploding`; сверено по jar). Горящая ядерная бомба и сработавший нуклипер для Бори - горящий
 динамит: он замечает бомбу за 64 блока и убегает от неё на 40-88 блоков (взрыв
 сносит всё на ~45 блоков), от нуклипера - на 24-32 блока; бежит до самого
 взрыва (у бомбы 15 секунд). Поставленный блок бомбы - как поставленный
