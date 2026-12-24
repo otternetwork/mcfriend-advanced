@@ -3329,7 +3329,8 @@ public class WalkerEntity extends PathfinderMob {
             }
 
             double lift = Terrain.footHeight(this.level(), this.route.target(this.step)) - this.getY();
-            if (move.kind() == Move.Kind.ASCEND && this.onGround() && lift > 0.3 && dx * dx + dz * dz < 1.9599999999999997) {
+            boolean doorStep = move.kind() == Move.Kind.DOOR && lift > this.maxUpStep();
+            if ((move.kind() == Move.Kind.ASCEND || doorStep) && this.onGround() && lift > 0.3 && dx * dx + dz * dz < 1.9599999999999997) {
                 this.getJumpControl().jump();
             }
 

@@ -1052,6 +1052,11 @@ public final class Moves {
             }
         } else {
             if (!door(level, at, ahead, side, body, out)) {
+                // Из дверного проёма на площадку повыше - тоже ход через дверь.
+                if (Terrain.fits(level, at.above(), body.height()) && door(level, at, ahead.above(), side, body, out)) {
+                    return;
+                }
+
                 descend(level, at, ahead, side, body, out);
                 dig(level, at, ahead, side, body, out);
                 stair(level, at, ahead, side, body, out);
@@ -1089,11 +1094,30 @@ public final class Moves {
                 return false;
             }
 
-            if (bank == 0.0 && Math.abs(rise(level, at, ahead)) > body.stepHeight()) {
-                return false;
+            double rise = rise(room, at, ahead);
+            double cost = body.walkCost() + toll + bank;
+            if (bank == 0.0 && rise > body.stepHeight()) {
+                // Дверь на ступеньку выше: тот же край опоры, что у обычного подъёма, но ход остаётся DOOR,
+                // чтобы ходок сначала открыл створку и не принял её за то, что надо ломать.
+                BlockPos support = Terrain.support(room, ahead);
+                double lip = support.getY() + Terrain.edgeHeight(room, support, side.getOpposite());
+                double climb = lip - Terrain.footHeight(room, at);
+                if (rise > 1.25 || climb > 1.25) {
+                    return false;
+                }
+
+                if (climb > body.stepHeight()) {
+                    cost += body.jumpCost();
+                }
+            } else if (bank == 0.0 && rise < -body.stepHeight()) {
+                if (-rise > 3.0 && !Terrain.wet(room, ahead)) {
+                    return false;
+                }
+
+                cost = Math.max(body.walkCost(), fallTicks(-rise)) + toll;
             }
 
-            out.add(new Move(at, ahead, body.walkCost() + toll + bank, Move.Kind.DOOR));
+            out.add(new Move(at, ahead, cost, Move.Kind.DOOR));
             return true;
         } else {
             return false;
