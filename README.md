@@ -62,8 +62,6 @@ section. The mod integrations below are developed here.
 
 - **Old command name:** `/боря очнись` still works next to `/borya wakeup`.
 - **For server owners:** the log line at startup names the exact build.
-- **Fixes offered to Sollarix:** he doesn't lie down in a bed through a wall, a monster behind a wall doesn't keep him
-  awake, and "Иди домой" stops ore mining near you.
 - **Sollarix's 1.21.1 features brought to 1.20.1:** he answers chat messages addressed to him ("Боря, ..."), notices
   placed dynamite and TNT minecarts and catches the fuse earlier, Plasmo Voice, dialogue choices in each player's
   language and an English prompt for AI replies, the Building and TaCZ buttons in the Borya skill branch header.
@@ -71,11 +69,20 @@ section. The mod integrations below are developed here.
 ### New things Borya does (Minecraft 1.20.1 and 1.21.1)
 
 Many of these come from other Borya forks that share DoNila's licence (Serj-Kir's mcfriend-remake, MrGlany's
-myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137); they were rewritten for this codebase. All of them
+myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137, andrermakov2013-ctrl's Borya Plus); they were
+rewritten for this codebase. All of them
 are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless marked *(1.20.1 only)*.
 
 - **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
+  A queue of up to 6 orders that he works through one by one, which anyone can reorder. Orders also use a stonecutter,
+  smithing table or blast furnace that already stands near home.
+- **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
+  Backpacks) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
+  for everyone.
+  Orders can be queued in the order window (add, move up or down, remove); the queue survives a restart.
+- **Supplies:** `/borya supplies` shows how much food, wood, stone, ingots and torches the home has, and he warns you
+  when something runs low; `/borya tree add <points>` lets an admin give him points for his own branch.
 - **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
   smoker near home.
 - **Home:** repairs after explosions (exactly the destroyed blocks, after a player agrees), filling a pit you point at,
@@ -83,14 +90,16 @@ are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless mar
 - **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
   where he took them, and a hungry Borya takes a little food from other home chests.
 - **Mining:** finds (enchanted books, golden apples), a one-line report after an asked-for trip or wood order, picking
-  up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips *(1.20.1
-  only)*.
+  up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips.
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
-  from activity.
+  from activity. House walk: once a day he looks around the home and offers small fixes (fuel for a furnace, a hole
+  in an animal pen, ripe crops, a dark corner, a stuffed chest) and does them only after a player says yes. Admins can
+  give Borya-branch points with `/borya tree add`. The skills window opens without a hitch.
 - **Life:** following you through Nether portals and back, a diary he writes in a book and quill, Borya's Bell (and
   `/borya return`) to bring him back after he left for good, making up after a grudge with food or a flower, a
-  greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door.
+  greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door, and now and then
+  a thought or a joke when he is idle outdoors (`ambientTalk` in the server's `mcfriend.json` turns it off).
 - **Settings:** a "Light graphics" option for weak PCs.
 
 ### Integrations with other mods (Minecraft 1.20.1 and 1.21.1)
@@ -204,6 +213,8 @@ fork and taken by Sollarix.
   - barrels at home work for ore, excess and food *(otternetwork)*;
   - he leaves his burrow when the monsters can't reach him *(otternetwork)*;
   - he finds the bed in a new home *(otternetwork)*;
+  - he doesn't lie down in a bed through a wall, a monster behind a wall doesn't keep him awake, "Иди домой" stops
+    ore mining near you, and AE2 deposits work while he stands at home *(otternetwork)*;
   - `/time set day` no longer makes him think it is the world's first day *(otternetwork)*;
   - in his mine, torches go on the walls, not on the steps or on blocks he is about to dig, and he doesn't freeze
     on the emergency stairs when his pickaxe breaks or it rains *(otternetwork)*;
