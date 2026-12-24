@@ -657,7 +657,7 @@ public final class WalledIn implements Task {
     private static boolean lavaBy(ServerLevel world3, BlockPos where) {
         for (BlockPos with : BlockPos.betweenClosed(where.offset(-2, -2, -2), where.offset(2, 2, 2))) {
             BlockState b = world3.getBlockState(with);
-            if (b.getFluidState().is(FluidTags.LAVA) || b.is(BlockTags.FIRE)) {
+            if (b.getFluidState().is(FluidTags.LAVA) || b.is(BlockTags.FIRE) || HarmfulFluids.is(b.getFluidState())) {
                 return true;
             }
         }

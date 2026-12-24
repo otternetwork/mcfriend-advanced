@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "#c:acid", "required": false },
+    { "id": "alexscaves:acid", "required": false },
+    { "id": "alexscaves:acid_flowing", "required": false }
+  ]
+}

@@ -74,6 +74,7 @@
     {"id": "structurize:blocksolidsubstitution", "required": false},
     {"id": "structurize:blockfluidsubstitution", "required": false},
     {"id": "structurize:blocktagsubstitution", "required": false},
-    {"id": "#mcfriend:travelers_backpacks", "required": false}
+    {"id": "#mcfriend:travelers_backpacks", "required": false},
+    {"id": "alexscaves:nuclear_bomb", "required": false}
   ]
 }

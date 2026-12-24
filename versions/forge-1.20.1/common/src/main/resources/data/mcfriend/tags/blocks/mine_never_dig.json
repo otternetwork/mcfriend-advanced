@@ -29,6 +29,18 @@
     { "id": "immersiveengineering:slab_sheetmetal_steel", "required": false },
     { "id": "immersiveengineering:steel_fence", "required": false },
     { "id": "immersiveengineering:steel_scaffolding_standard", "required": false },
-    { "id": "immersiveengineering:storage_steel", "required": false }
+    { "id": "immersiveengineering:storage_steel", "required": false },
+    { "id": "alexscaves:nuclear_bomb", "required": false },
+    { "id": "alexscaves:nuclear_furnace", "required": false },
+    { "id": "alexscaves:nuclear_furnace_component", "required": false },
+    { "id": "alexscaves:unrefined_waste", "required": false },
+    { "id": "alexscaves:waste_drum", "required": false },
+    { "id": "alexscaves:uranium_rod", "required": false },
+    { "id": "alexscaves:block_of_uranium", "required": false },
+    { "id": "alexscaves:tesla_bulb", "required": false },
+    { "id": "alexscaves:scarlet_magnet", "required": false },
+    { "id": "alexscaves:azure_magnet", "required": false },
+    { "id": "alexscaves:hologram_projector", "required": false },
+    { "id": "alexscaves:spelunkery_table", "required": false }
   ]
 }

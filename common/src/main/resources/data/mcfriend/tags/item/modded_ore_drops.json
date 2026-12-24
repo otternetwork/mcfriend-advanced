@@ -12,6 +12,7 @@
     { "id": "tomcraftmod:ore_cinnamon_block", "required": false },
     { "id": "tomcraftmod:ore_cinnamon_deepslate_block", "required": false },
     { "id": "forbidden_arcanus:xpetrified_orb", "required": false },
-    { "id": "forbidden_arcanus:rune", "required": false }
+    { "id": "forbidden_arcanus:rune", "required": false },
+    { "id": "alexscaves:uranium", "required": false }
   ]
 }

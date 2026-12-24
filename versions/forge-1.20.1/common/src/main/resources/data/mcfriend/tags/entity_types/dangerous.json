@@ -2,6 +2,13 @@
   "replace": false,
   "values": [
     { "id": "quark:wraith", "required": false },
-    { "id": "minecraft:creaking", "required": false }
+    { "id": "minecraft:creaking", "required": false },
+    { "id": "alexscaves:vallumraptor", "required": false },
+    { "id": "alexscaves:tremorsaurus", "required": false },
+    { "id": "alexscaves:watcher", "required": false },
+    { "id": "alexscaves:gum_worm", "required": false },
+    { "id": "alexscaves:magnetron", "required": false },
+    { "id": "alexscaves:deep_one_knight", "required": false },
+    { "id": "alexscaves:deep_one_mage", "required": false }
   ]
 }

@@ -122,6 +122,7 @@ public class McFriend {
             net.donila.friend.task.ModdedRock.register();
             net.donila.friend.move.ImmersiveWires.register();
             net.donila.friend.task.Bosses.register();
+            net.donila.friend.task.NuclearBombs.register();
             net.donila.friend.task.Colonies.register();
             net.donila.friend.task.Cobblemon.register();
             net.donila.friend.task.ToolKind.register();

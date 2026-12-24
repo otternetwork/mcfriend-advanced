@@ -8,6 +8,12 @@
     { "id": "immersiveengineering:conveyor_dropper", "required": false },
     { "id": "immersiveengineering:conveyor_extract", "required": false },
     { "id": "immersiveengineering:conveyor_splitter", "required": false },
-    { "id": "immersiveengineering:conveyor_vertical", "required": false }
+    { "id": "immersiveengineering:conveyor_vertical", "required": false },
+    { "id": "alexscaves:primal_magma", "required": false },
+    { "id": "alexscaves:fissure_primal_magma", "required": false },
+    { "id": "alexscaves:volcanic_core", "required": false },
+    { "id": "alexscaves:unrefined_waste", "required": false },
+    { "id": "alexscaves:nuclear_furnace_component", "required": false },
+    { "id": "alexscaves:tesla_bulb", "required": false }
   ]
 }
