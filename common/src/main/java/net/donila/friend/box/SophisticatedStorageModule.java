@@ -20,7 +20,8 @@ import net.minecraft.world.level.block.state.BlockState;
 //   _io), связь (storage_link) и соединители: через них видно те же сундуки, содержимое считалось бы дважды.
 //   Шалкер мода - как ванильный: его уносят с собой. Вторая половина двойного сундука показывает слоты первой
 //   (isMainChest), хранилище - только главная. Связанное хранилище (linked storage, общее содержимое на несколько
-//   блоков, getLinkedStorageEndpointData) - тоже нет: тот же запас на нескольких местах.
+//   блоков, getLinkedStorageEndpointData) - тоже нет: тот же запас на нескольких местах. Связанные хранилища есть
+//   с Sophisticated Storage 1.6.0 (1.21.1) и 1.5.0 (1.20.1); в более старых нет ни их, ни этого метода.
 // - Улучшение «сжатие» (compression) показывает один запас в нескольких слотах (блок, слиток, самородок),
 //   «бесконечность» (infinity) - бесконечный запас: такое хранилище не считаем вовсе.
 // - Класть - только если нет улучшения, которое меняет то, что кладут: «пустота» (void) уничтожает, «уплотнение»
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
 // - Брать - не улучшения (запасные улучшения в самом сундуке - игрока), с «кормлением» (feeding) - не еду (её
 //   хранилище отдаёт игрокам рядом), и только то, что выпускает фильтр мода (simulate extract).
 // У Sophisticated Storage нет хозяина хранилища: запирать от других игроков нечем.
+// API мода не нашлось (другая версия) - его блоки не хранилище вовсе: по общему правилу Боря положил бы в сундук
+// с «пустотой» или «уплотнением».
 // Выключатель sophisticatedstorage.storage=false: хранилища мода - по общему правилу ядра.
 public final class SophisticatedStorageModule implements FriendModule {
     private static final String ID = "sophisticatedstorage.storage";
@@ -51,7 +54,8 @@ public final class SophisticatedStorageModule implements FriendModule {
         try {
             api = new Api();
         } catch (ReflectiveOperationException | LinkageError error) {
-            McFriend.LOGGER.warn("Sophisticated Storage API unavailable, its storages follow the generic rule", error);
+            McFriend.LOGGER.warn("Sophisticated Storage API unavailable, its storages are left alone", error);
+            Storage.slots(SophisticatedStorageModule::storageBlock, (entity, plain) -> null);
             return;
         }
 
@@ -73,7 +77,7 @@ public final class SophisticatedStorageModule implements FriendModule {
             return null;
         }
 
-        if (call(api.linked, entity) != null) {
+        if (api.linked != null && call(api.linked, entity) != null) {
             return null;
         }
 
@@ -165,7 +169,7 @@ public final class SophisticatedStorageModule implements FriendModule {
         final Class<?> compression;
         final Class<?> infinity;
         final Method mainChest;
-        final Method linked;
+        final Method linked; // null: версия мода без связанных хранилищ
         final Method storageWrapper;
         final Method upgradeHandler;
         final Method slotWrappers;
@@ -181,10 +185,18 @@ public final class SophisticatedStorageModule implements FriendModule {
             feeding = core("upgrades.feeding.FeedingUpgradeWrapper");
             infinity = core("upgrades.infinity.InfinityUpgradeItem$Wrapper");
             mainChest = chest.getMethod("isMainChest");
-            linked = storage.getMethod("getLinkedStorageEndpointData");
+            linked = optional(storage, "getLinkedStorageEndpointData");
             storageWrapper = storage.getMethod("getStorageWrapper");
             upgradeHandler = core("api.IStorageWrapper").getMethod("getUpgradeHandler");
             slotWrappers = core("upgrades.UpgradeHandler").getMethod("getSlotWrappers");
+        }
+
+        private static Method optional(Class<?> owner, String name) {
+            try {
+                return owner.getMethod(name);
+            } catch (NoSuchMethodException absent) {
+                return null;
+            }
         }
 
         private static Class<?> own(String suffix) throws ClassNotFoundException {
