@@ -325,7 +325,8 @@ public final class Moves {
     }
 
     private static boolean canReplace(BlockGetter level, BlockPos cell) {
-        return level.getBlockState(cell).canBeReplaced();
+        // В закрытой для него колонии MineColonies Боря мостов и столбов не ставит.
+        return level.getBlockState(cell).canBeReplaced() && !net.donila.friend.task.Colonies.closed(level, cell);
     }
 
     public static boolean canLayWith(ItemStack stack) {

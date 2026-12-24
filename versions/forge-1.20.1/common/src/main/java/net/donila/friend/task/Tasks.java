@@ -271,6 +271,8 @@ public final class Tasks {
                 ended = this.current;
                 this.drop(who, "кончилось само", false);
                 who.freed();
+            } else if (this.current != null && !Colonies.allows(who, this.current)) {
+                this.drop(who, "зашёл в чужую колонию", true);
             }
 
             for (Task task : this.all) {
@@ -278,7 +280,7 @@ public final class Tasks {
                     break;
                 }
 
-                if (task != ended && NetherTrip.allows(who, task) && task.claims(who)) {
+                if (task != ended && NetherTrip.allows(who, task) && Colonies.allows(who, task) && task.claims(who)) {
                     if (this.current != null && this.current.hold2(who) && task.rank() < 60) {
                         break;
                     }

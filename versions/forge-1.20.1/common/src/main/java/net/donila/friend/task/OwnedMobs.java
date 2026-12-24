@@ -3,7 +3,10 @@ package net.donila.friend.task;
 import java.lang.reflect.Method;
 import net.donila.friend.McFriend;
 import net.donila.friend.platform.Platform;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -23,12 +26,21 @@ public final class OwnedMobs {
     private static final OwnerGetter OCCULTISM_FAMILIAR =
         new OwnerGetter("occultism", "com.klikli_dev.occultism.common.entity.familiar.IFamiliar", "getFamiliarOwner");
 
+    /** Always friends, whatever they target: MineColonies citizens, visitors and mercenaries. A datapack may add more. */
+    private static final TagKey<EntityType<?>> FRIENDLY = TagKey.create(Registries.ENTITY_TYPE, McFriend.id("friendly"));
+
     private OwnedMobs() {
     }
 
-    /** A player's mob that is not attacking a player: Borya neither fears nor fights it. */
+    /** A player's mob that is not attacking a player, or a mob from mcfriend:friendly: Borya neither fears nor fights it. */
     public static boolean truce(Entity entity) {
-        return entity instanceof Mob mob && byPlayer(mob) && !(Threat.onPrepWhomGen(mob) instanceof Player);
+        return entity instanceof Mob mob
+            && (friendly(mob) || byPlayer(mob) && !(Threat.onPrepWhomGen(mob) instanceof Player));
+    }
+
+    /** A mob from mcfriend:friendly (colony citizens, guards and their workers). */
+    public static boolean friendly(Entity entity) {
+        return entity.getType().is(FRIENDLY);
     }
 
     /**
