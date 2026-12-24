@@ -74,6 +74,7 @@
     {"id": "minecolonies:blockminecoloniesrack", "required": false},
     {"id": "minecolonies:blockminecoloniesgrave", "required": false},
     {"id": "minecolonies:blockminecoloniesnamedgrave", "required": false},
-    {"id": "minecolonies:barrel_block", "required": false}
+    {"id": "minecolonies:barrel_block", "required": false},
+    {"id": "#mcfriend:travelers_backpacks", "required": false}
   ]
 }
