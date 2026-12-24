@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "immersiveengineering:razor_wire", "required": false },
+    { "id": "immersiveengineering:tesla_coil", "required": false },
+    { "id": "immersiveengineering:conveyor_basic", "required": false },
+    { "id": "immersiveengineering:conveyor_redstone", "required": false },
+    { "id": "immersiveengineering:conveyor_dropper", "required": false },
+    { "id": "immersiveengineering:conveyor_extract", "required": false },
+    { "id": "immersiveengineering:conveyor_splitter", "required": false },
+    { "id": "immersiveengineering:conveyor_vertical", "required": false }
+  ]
+}

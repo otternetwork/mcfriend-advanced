@@ -119,6 +119,8 @@ on the loaders where the mod exists; exceptions are marked below.
   (no Jade on Forge 1.21.1).
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
+- **Immersive Engineering:** he walks around razor wire, Tesla coils, conveyors and bare (uninsulated) wires, and
+  never digs multiblock parts in his mine (Forge 1.20.1, NeoForge 1.21.1).
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
   the drops he is about to pick up (not on Fabric), a player's TeleportCraft `/sethome` helps him find home *(1.20.1
   only)*, his debug items are hidden in JEI, and he has a few new remarks (a whole tree felled at once, being

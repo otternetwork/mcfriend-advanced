@@ -10,6 +10,24 @@
     { "id": "tconstruct:budding_earth_slime_crystal", "required": false },
     { "id": "tconstruct:budding_sky_slime_crystal", "required": false },
     { "id": "tconstruct:budding_ichor_slime_crystal", "required": false },
-    { "id": "tconstruct:budding_ender_slime_crystal", "required": false }
+    { "id": "tconstruct:budding_ender_slime_crystal", "required": false },
+    { "id": "immersiveengineering:alloybrick", "required": false },
+    { "id": "immersiveengineering:cokebrick", "required": false },
+    { "id": "immersiveengineering:blastbrick", "required": false },
+    { "id": "immersiveengineering:blastbrick_reinforced", "required": false },
+    { "id": "immersiveengineering:heavy_engineering", "required": false },
+    { "id": "immersiveengineering:light_engineering", "required": false },
+    { "id": "immersiveengineering:rs_engineering", "required": false },
+    { "id": "immersiveengineering:radiator", "required": false },
+    { "id": "immersiveengineering:generator", "required": false },
+    { "id": "immersiveengineering:coil_lv", "required": false },
+    { "id": "immersiveengineering:coil_hv", "required": false },
+    { "id": "immersiveengineering:sheetmetal_iron", "required": false },
+    { "id": "immersiveengineering:sheetmetal_steel", "required": false },
+    { "id": "immersiveengineering:slab_sheetmetal_iron", "required": false },
+    { "id": "immersiveengineering:slab_sheetmetal_steel", "required": false },
+    { "id": "immersiveengineering:steel_fence", "required": false },
+    { "id": "immersiveengineering:steel_scaffolding_standard", "required": false },
+    { "id": "immersiveengineering:storage_steel", "required": false }
   ]
 }

@@ -8,9 +8,11 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BasePressurePlateBlock;
@@ -51,6 +53,7 @@ public final class Terrain {
     public static boolean passable(BlockGetter level, BlockPos pos, BlockState state) {
         if (SecurityCraftProtection.trap(state.getBlock())) return false;
         if (CreateTerrain.dangerous(level, pos, state)) return false;
+        if (ImmersiveWires.shocks(level, pos)) return false;
         if (state.isAir()) {
             return true;
         } else if (state.is(BlockTags.CLIMBABLE)) {
@@ -94,7 +97,8 @@ public final class Terrain {
         for (int y = feet.getY() + 1; y < head; y++) {
             BlockPos cell = new BlockPos(feet.getX(), y, feet.getZ());
             BlockState state = level.getBlockState(cell);
-            if (hurts(state) || burning(level, cell) || CreateTerrain.dangerous(level, cell, state)) {
+            if (hurts(state) || burning(level, cell) || CreateTerrain.dangerous(level, cell, state)
+                || ImmersiveWires.shocks(level, cell)) {
                 return false;
             }
 
@@ -174,6 +178,7 @@ public final class Terrain {
         BlockState state = level.getBlockState(cell);
         if (SecurityCraftProtection.trap(state.getBlock())) return true;
         if (CreateTerrain.dangerous(level, cell, state)) return true;
+        if (ImmersiveWires.shocks(level, cell)) return true;
         if (state.isAir()) {
             return false;
         } else if (hurts(state) || burning(level, cell)) {
@@ -691,19 +696,23 @@ public final class Terrain {
             || state.is(BlockTags.PORTALS)
             || state.is(Blocks.BUBBLE_COLUMN)
             || state.is(Blocks.POINTED_DRIPSTONE)
-            || ModdedHazards.PUNJI_TRAP != null && state.is(ModdedHazards.PUNJI_TRAP);
+            || ModdedHazards.PUNJI_TRAP != null && state.is(ModdedHazards.PUNJI_TRAP)
+            // Опасные блоки модов по тегу mcfriend:hazards (колючая проволока, катушка Теслы, конвейеры IE).
+            || state.is(ModdedHazards.HAZARDS);
     }
 
     /** Hazards of other mods, looked up by id on first use (after registration), so the mods stay optional. */
     private static final class ModdedHazards {
         // tomCraft: every step on it deals damage to any living entity.
         static final Block PUNJI_TRAP = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation("tomcraftmod", "punji_trap")).orElse(null);
+        static final TagKey<Block> HAZARDS = TagKey.create(Registries.BLOCK, new ResourceLocation("mcfriend", "hazards"));
     }
 
     public static boolean wounded(BlockGetter level, BlockPos cell) {
         BlockState state = level.getBlockState(cell);
         if (SecurityCraftProtection.trap(state.getBlock())) return true;
-        return CreateTerrain.dangerous(level, cell, state) || !state.isAir() && (hurts(state) || burning(level, cell));
+        return CreateTerrain.dangerous(level, cell, state) || ImmersiveWires.shocks(level, cell)
+            || !state.isAir() && (hurts(state) || burning(level, cell));
     }
 
     public static boolean painIn(BlockGetter level, BlockPos cell) {
