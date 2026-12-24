@@ -13,6 +13,11 @@
     { "id": "mowziesmobs:frostmaw", "required": false },
     { "id": "mowziesmobs:ferrous_wroughtnaut", "required": false },
     { "id": "mowziesmobs:umvuthi", "required": false },
-    { "id": "mowziesmobs:sculptor", "required": false }
+    { "id": "mowziesmobs:sculptor", "required": false },
+    { "id": "alexscaves:tremorzilla", "required": false },
+    { "id": "alexscaves:luxtructosaurus", "required": false },
+    { "id": "alexscaves:hullbreaker", "required": false },
+    { "id": "alexscaves:forsaken", "required": false },
+    { "id": "alexscaves:nucleeper", "required": false }
   ]
 }
