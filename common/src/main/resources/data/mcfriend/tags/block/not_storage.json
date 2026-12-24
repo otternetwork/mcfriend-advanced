@@ -74,6 +74,9 @@
     {"id": "minecolonies:blockminecoloniesrack", "required": false},
     {"id": "minecolonies:blockminecoloniesgrave", "required": false},
     {"id": "minecolonies:blockminecoloniesnamedgrave", "required": false},
-    {"id": "minecolonies:barrel_block", "required": false}
+    {"id": "minecolonies:barrel_block", "required": false},
+    {"id": "#another_furniture:shelves", "required": false},
+    {"id": "another_furniture:small_shelf", "required": false},
+    {"id": "#another_furniture:flower_boxes", "required": false}
   ]
 }
