@@ -23,7 +23,10 @@ release_channel() {
   local suffix="${ver#*-}"
   local s
   s="$(printf '%s' "$suffix" | tr '[:upper:]' '[:lower:]')"
-  if [[ "$s" == *alpha* ]]; then
+  # otter: "-packmate" (before the rename "-otter") alone is our fork's normal release, as in release.yml.
+  if [[ "$s" == packmate || "$s" == otter ]]; then
+    printf '%s\n' release
+  elif [[ "$s" == *alpha* ]]; then
     printf '%s\n' alpha
   else
     # beta, rc и любой другой суффикс после дефиса

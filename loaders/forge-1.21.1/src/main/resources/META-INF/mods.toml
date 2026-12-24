@@ -6,7 +6,7 @@ issueTrackerURL = "https://example.invalid/mcfriend"
 [[mods]]
 modId = "mcfriend"
 version = "${version}"
-displayName = "Боря"
+displayName = "Borya Packmate"
 description = '''
 Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.
 '''
