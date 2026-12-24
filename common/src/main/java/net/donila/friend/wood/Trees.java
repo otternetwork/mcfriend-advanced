@@ -7,15 +7,18 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import net.donila.friend.McFriend;
 import net.donila.friend.home.Placed;
 import net.donila.friend.home.Structures;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -25,6 +28,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.AABB;
@@ -35,6 +39,7 @@ public final class Trees {
     private static final int LEAF_MIN = 4;
     private static final int HIVE = 4;
     private static final int CROWN = 6;
+    private static final TagKey<Block> FRUIT_TREES = TagKey.create(Registries.BLOCK, McFriend.id("fruit_trees"));
 
     private Trees() {
     }
@@ -70,6 +75,23 @@ public final class Trees {
             : !level.getBlockState(pos.below()).is(state.getBlock());
     }
 
+    // Плодовое дерево - чей-то сад (абрикорны и ягоды Pixelmon): Боря его не рубит (lookOver) и не ломает ни ствол, ни
+    // плодовую листву (Colonies.untouchable). Плодовая листва - листва со своим свойством age: на ней зреют плоды, так
+    // её узнаём и у других модов без списка. Стволы и листву без age перечисляет тег mcfriend:fruit_trees (датапак).
+    public static boolean fruitTree(BlockState s) {
+        return s.is(FRUIT_TREES) || s.getBlock() instanceof LeavesBlock && ripens(s);
+    }
+
+    private static boolean ripens(BlockState s) {
+        for (Property<?> property : s.getProperties()) {
+            if ("age".equals(property.getName())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static boolean aliveLeaf(BlockState s) {
         return DynamicTreesModule.leaves(s) || s.getBlock() instanceof LeavesBlock && s.hasProperty(LeavesBlock.PERSISTENT) && !(Boolean)s.getValue(LeavesBlock.PERSISTENT);
     }
@@ -99,6 +121,9 @@ public final class Trees {
         }
         if (!log(first)) {
             return refusal(whySo, "не бревно");
+        }
+        if (fruitTree(first)) {
+            return refusal(whySo, "плодовое дерево");
         }
 
         Block species = first.getBlock();
@@ -150,6 +175,10 @@ public final class Trees {
                 BlockPos with = b.relative(toward);
                 if (mark.exists(with) && !saplingBlock(world3.getBlockState(with)) && !torch(world3.getBlockState(with))) {
                     return refusal(whySo, "к дереву прижат блок игрока: " + with.toShortString());
+                }
+
+                if (fruitTree(world3.getBlockState(with))) {
+                    return refusal(whySo, "плодовое дерево: " + with.toShortString());
                 }
 
                 if (aliveLeaf(world3.getBlockState(with))) {
