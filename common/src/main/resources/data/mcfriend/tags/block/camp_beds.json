@@ -2,6 +2,22 @@
   "replace": false,
   "values": [
     {"id": "#comforts:sleeping_bags", "required": false},
-    {"id": "#comforts:hammocks", "required": false}
+    {"id": "#comforts:hammocks", "required": false},
+    {"id": "travelersbackpack:white_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:orange_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:magenta_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:light_blue_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:yellow_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:lime_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:pink_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:gray_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:light_gray_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:cyan_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:purple_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:blue_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:brown_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:green_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:red_sleeping_bag", "required": false},
+    {"id": "travelersbackpack:black_sleeping_bag", "required": false}
   ]
 }
