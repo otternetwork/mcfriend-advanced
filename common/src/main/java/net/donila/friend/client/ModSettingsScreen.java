@@ -650,6 +650,7 @@ public final class ModSettingsScreen extends Screen {
             case "patpat" -> Component.translatable("mcfriend.settings.integration.patpat");
             case "pingwheel" -> Component.translatable("mcfriend.settings.integration.pingwheel");
             case "playerrevive" -> Component.translatable("mcfriend.settings.integration.playerrevive");
+            case "hardcorerevival" -> Component.translatable("mcfriend.settings.integration.hardcorerevival");
             case "gravestone" -> Component.translatable("mcfriend.settings.integration.gravestone");
             case "corpse" -> Component.translatable("mcfriend.settings.integration.corpse");
             case "tombstone" -> Component.translatable("mcfriend.settings.integration.tombstone");

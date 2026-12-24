@@ -18,6 +18,7 @@ public final class IntegrationOptions {
         "patpat",
         "pingwheel",
         "playerrevive",
+        "hardcorerevival",
         "gravestone",
         "corpse",
         "tombstone",

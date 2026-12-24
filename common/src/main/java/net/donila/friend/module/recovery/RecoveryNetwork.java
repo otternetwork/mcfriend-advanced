@@ -56,12 +56,16 @@ public final class RecoveryNetwork {
         return (state.availability & BoryaSkills.bit(id)) != 0;
     }
 
-    /** Есть хотя бы один из Corpse, GraveStone, Tombstone, PlayerRevive — на клиенте или уже сообщённый сервером. */
+    /**
+     * Есть хотя бы один из Corpse, GraveStone, Tombstone, PlayerRevive, Hardcore Revival — на клиенте или уже
+     * сообщённый сервером.
+     */
     @ClientOnly
     public static boolean modsPresent() {
         Platform platform = Platform.get();
         return state.availability != 0
             || platform.isModLoaded("playerrevive")
+            || platform.isModLoaded("hardcorerevival")
             || platform.isModLoaded("gravestone")
             || platform.isModLoaded("corpse")
             || platform.isModLoaded("tombstone");
