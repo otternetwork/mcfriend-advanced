@@ -53,6 +53,7 @@ import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult.Type;
@@ -505,7 +506,8 @@ public final class Pickaxe {
 
     static boolean waterBy(ServerLevel world3, BlockPos ore) {
         for (Direction d : Direction.values()) {
-            if (world3.getFluidState(ore.relative(d)).is(FluidTags.WATER)) {
+            FluidState fluid = world3.getFluidState(ore.relative(d));
+            if (fluid.is(FluidTags.WATER) || HarmfulFluids.is(fluid)) {
                 return true;
             }
         }

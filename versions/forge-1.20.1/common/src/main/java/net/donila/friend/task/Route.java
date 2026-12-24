@@ -306,7 +306,7 @@ final class Route {
         for (Direction d : Direction.values()) {
             neighbor.setWithOffset(cell, d);
             BlockState with = world3.getBlockState(neighbor);
-            if (with.getFluidState().is(FluidTags.LAVA)) {
+            if (with.getFluidState().is(FluidTags.LAVA) || HarmfulFluids.is(with.getFluidState())) {
                 return 1;
             }
 
