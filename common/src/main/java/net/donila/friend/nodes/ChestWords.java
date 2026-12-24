@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.place.Book;
@@ -82,7 +83,7 @@ final class ChestWords {
             run.chest = book.nearestOwn(
                 run.who.blockPosition(),
                 this.within,
-                where -> !book.found(where, "полон", now) && !book.found(where, "не подойти", now) && Box.at(level, where) != null
+                where -> !book.found(where, "полон", now) && !book.found(where, "не подойти", now) && Storage.container(level, where) != null
             );
             return run.chest != null ? "да" : "нет";
         }
@@ -133,7 +134,7 @@ final class ChestWords {
                     break;
                 case PUT:
                     Gaze.eye3(who, ChestWords.centre(this.chest));
-                    Container box = Box.at(level, this.chest);
+                    Container box = Storage.container(level, this.chest);
                     if (box == null) {
                         this.shut(level);
                         this.finish(run);
