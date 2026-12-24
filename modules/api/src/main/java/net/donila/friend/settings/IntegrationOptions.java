@@ -20,6 +20,7 @@ public final class IntegrationOptions {
         "playerrevive",
         "gravestone",
         "corpse",
+        "tombstone",
         "toughasnails"
     };
 

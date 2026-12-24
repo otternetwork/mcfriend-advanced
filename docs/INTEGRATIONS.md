@@ -272,6 +272,7 @@ Ping Wheel работает на сервере и клиентах, котор�
 | PlayerRevive + CreativeCore | 2.1.3 + 2.13.54 | 2.0.31 + 2.12.42 |
 | GraveStone | neoforge-1.21.1-1.0.40 | forge-1.20.1-1.0.35 |
 | Corpse | neoforge-1.21.1-1.1.22 | forge-1.20.1-1.0.23 |
+| Corail Tombstone | neoforge-1.21.1-9.5.6 | forge-1.20.1-9.1.5 |
 
 Интеграции доступны на двух указанных сборках. На других целях навыки недоступны.
 JAR сторонних модов и CreativeCore устанавливаются отдельно.
@@ -281,7 +282,8 @@ JAR сторонних модов и CreativeCore устанавливаются
 | PlayerRevive | `playerrevive`, `playerrevive.assist`, `playerrevive.remarks`, `playerrevive.diary`, `playerrevive.durationTicks` (100, допустимо 20–600), `playerrevive.successChance` (100%, допустимо 0–100) |
 | GraveStone | `gravestone`, `gravestone.guide`, `gravestone.guard`, `gravestone.marker`, `gravestone.remarks`, `gravestone.diary` |
 | Corpse | `corpse`, `corpse.guard`, `corpse.transfer`, `corpse.remarks`, `corpse.diary` |
-| Выбор мода возврата | `recovery.provider`. В режиме `auto` из включённых интеграций приоритет у GraveStone. Если у GraveStone выключены сопровождение и метка, выбирается доступный Corpse. Явный выбор `corpse` или `gravestone` действует, пока соответствующий мод доступен. |
+| Corail Tombstone | `tombstone`, `tombstone.guide`, `tombstone.guard`, `tombstone.marker`, `tombstone.remarks`, `tombstone.diary` |
+| Выбор мода возврата | `recovery.provider`. В режиме `auto` из включённых интеграций приоритет у GraveStone, затем Corail Tombstone, затем Corpse. Если у мода могил выключены сопровождение и метка, выбирается следующий. Явный выбор `corpse`, `gravestone` или `tombstone` действует, пока соответствующий мод доступен. |
 
 Флаги по умолчанию включены. Изменения применяются при перезапуске.
 Боря завершает подъём через PlayerRevive. При опасности или участии другого помощника
@@ -292,8 +294,14 @@ JAR сторонних модов и CreativeCore устанавливаются
 перекладываются только после ответа «Да» в колесе, в пределах места в рюкзаке Бори.
 Остаток можно забрать из тела вручную.
 
+Corail Tombstone работает как GraveStone: сопровождение, охрана и метка, вещи из могилы Боря
+не берёт (открыть её может только владелец, пока она заперта). API у мода нет: после смерти
+`DeathHandler` ставит блок и вызывает `BlockEntityPlayerGrave.setOwner(Player, long, boolean)`,
+на возврате которого Боря читает `getOwnerId()` и `getOwnerDeathTime()`. Время смерти входит
+в идентификатор цели, потому что Tombstone использует ту же могилу при повторной смерти рядом.
+
 GitHub Actions запускает выделенные серверы без зависимостей, с каждой зависимостью по
-отдельности и с тремя модами вместе. Проверка охватывает выбор провайдера, старый формат
+отдельности и со всеми модами вместе. Проверка охватывает выбор провайдера, старый формат
 прогресса, однократное списание очка и сохранение покупок после перезапуска. Игровая
 приёмка на каждой из двух сборок включает следующие сценарии:
 

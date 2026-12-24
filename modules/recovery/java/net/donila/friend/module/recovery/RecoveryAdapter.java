@@ -1,6 +1,7 @@
 package net.donila.friend.module.recovery;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,6 +11,8 @@ import net.minecraft.world.item.ItemStack;
 final class RecoveryAdapter {
     static final String GRAVE = "de.maxhenkel.gravestone.tileentity.GraveStoneTileEntity";
     static final String CORPSE = "de.maxhenkel.corpse.entities.CorpseEntity";
+    /** Corail Tombstone 9.x player grave (Forge 1.20.1 and NeoForge 1.21.1 use the same class name). */
+    static final String TOMBSTONE = "ovh.corail.tombstone.block.entity.BlockEntityPlayerGrave";
 
     private final String id;
     private final Class<?> targetType;
@@ -20,10 +23,28 @@ final class RecoveryAdapter {
     private final List<Method> itemLists;
     private final Method equipment;
     private final Method updateEquipment;
+    /** Tombstone has no death record: the grave keeps its owner and the death time (ms) set by DeathHandler. */
+    private final Method tombstoneOwner;
+    private final Method tombstoneDeathTime;
     private boolean failed;
 
     RecoveryAdapter(String id) throws ReflectiveOperationException {
         this.id = id;
+        if (id.equals("tombstone")) {
+            targetType = Class.forName(TOMBSTONE, false, RecoveryAdapter.class.getClassLoader());
+            tombstoneOwner = targetType.getMethod("getOwnerId");
+            tombstoneDeathTime = targetType.getMethod("getOwnerDeathTime");
+            getDeath = null;
+            deathId = null;
+            owner = null;
+            corpseOwner = null;
+            itemLists = List.of();
+            equipment = null;
+            updateEquipment = null;
+            return;
+        }
+        tombstoneOwner = null;
+        tombstoneDeathTime = null;
         boolean corpse = id.equals("corpse");
         targetType = Class.forName(corpse ? CORPSE : GRAVE, false, RecoveryAdapter.class.getClassLoader());
         getDeath = targetType.getMethod("getDeath");
@@ -46,6 +67,7 @@ final class RecoveryAdapter {
     Identity identify(Object target) {
         if (failed || !targetType.isInstance(target)) return null;
         try {
+            if (tombstoneOwner != null) return tombstoneIdentity(target);
             Object death = getDeath.invoke(target);
             if (death == null) return null;
             UUID player = (UUID) owner.invoke(death);
@@ -57,6 +79,15 @@ final class RecoveryAdapter {
             fail(failure);
             return null;
         }
+    }
+
+    /** The same grave block is reused for a later death of its owner, so the death time is part of the identity. */
+    private Identity tombstoneIdentity(Object grave) throws ReflectiveOperationException {
+        UUID player = (UUID) tombstoneOwner.invoke(grave);
+        long deathTime = (Long) tombstoneDeathTime.invoke(grave);
+        if (player == null || deathTime <= 0) return null;
+        String death = "tombstone:" + player + ":" + deathTime;
+        return new Identity(player, UUID.nameUUIDFromBytes(death.getBytes(StandardCharsets.UTF_8)));
     }
 
     List<List<ItemStack>> contents(Object corpse) throws ReflectiveOperationException {

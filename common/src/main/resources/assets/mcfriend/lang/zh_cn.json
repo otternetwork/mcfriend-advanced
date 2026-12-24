@@ -175,6 +175,7 @@
   "mcfriend.settings.integration.playerrevive": "PlayerRevive",
   "mcfriend.settings.integration.gravestone": "GraveStone",
   "mcfriend.settings.integration.corpse": "Corpse",
+  "mcfriend.settings.integration.tombstone": "Corail Tombstone",
   "mcfriend.settings.integration.restart": "重启游戏后生效。",
   "mcfriend.settings.integration.none": "此版本没有集成设置。",
   "mcfriend.recovery.skill.first_aid": "急救",
