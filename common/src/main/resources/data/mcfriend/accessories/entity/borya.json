@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "entities": [
+    "mcfriend:borya"
+  ],
+  "slots": [
+    "ring",
+    "necklace",
+    "charm"
+  ]
+}

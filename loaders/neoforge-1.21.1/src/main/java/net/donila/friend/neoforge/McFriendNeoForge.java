@@ -68,6 +68,13 @@ public final class McFriendNeoForge {
         BackpackCaptureGuard.register();
         OwnedMobsTruce.register();
         SpectatorEvents.register();
+        // Jade sorts its registries in FMLLoadCompleteEvent; setup comes before it.
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+            event.enqueueWork(net.donila.friend.okno.JadeBorya::registerServerData));
+        if (client) {
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                event.enqueueWork(net.donila.friend.okno.JadeBorya::registerTooltip));
+        }
 
         // Обработчики клиентских пакетов объявляются здесь, поэтому канал закрывается после них.
         if (client) {

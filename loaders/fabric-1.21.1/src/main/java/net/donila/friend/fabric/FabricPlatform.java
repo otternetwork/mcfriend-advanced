@@ -1,7 +1,9 @@
 package net.donila.friend.fabric;
 
 import java.nio.file.Path;
+import java.util.List;
 import net.donila.friend.platform.Client;
+import net.donila.friend.platform.CurioSlot;
 import net.donila.friend.platform.Events;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
@@ -11,6 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /** Fabric implementation of the loader services used by the shared code. */
@@ -99,5 +102,21 @@ public final class FabricPlatform implements Platform {
     @Override
     public net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who) {
         return null;
+    }
+
+    /** No Curios on Fabric: the slots of Accessories instead. */
+    @Override
+    public List<CurioSlot> curios(LivingEntity who) {
+        return AccessoriesAccess.slots(who);
+    }
+
+    @Override
+    public boolean curioFits(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        return AccessoriesAccess.fits(who, slot, stack);
+    }
+
+    @Override
+    public void setCurio(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        AccessoriesAccess.set(who, slot, stack);
     }
 }

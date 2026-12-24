@@ -1,13 +1,16 @@
 package net.donila.friend.neoforge;
 
 import java.nio.file.Path;
+import java.util.List;
 import net.donila.friend.platform.Client;
+import net.donila.friend.platform.CurioSlot;
 import net.donila.friend.platform.Events;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.platform.Registry;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.ItemAbility;
@@ -122,5 +125,20 @@ public final class NeoPlatform implements Platform {
     @Override
     public net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who) {
         return who.getPersistentData();
+    }
+
+    @Override
+    public List<CurioSlot> curios(LivingEntity who) {
+        return CuriosAccess.slots(who);
+    }
+
+    @Override
+    public boolean curioFits(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        return CuriosAccess.fits(who, slot, stack);
+    }
+
+    @Override
+    public void setCurio(LivingEntity who, CurioSlot slot, ItemStack stack) {
+        CuriosAccess.set(who, slot, stack);
     }
 }

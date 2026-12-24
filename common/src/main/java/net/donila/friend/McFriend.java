@@ -116,9 +116,12 @@ public class McFriend {
             net.donila.friend.task.TaczCombat.register();
             net.donila.friend.task.ModdedRock.register();
             net.donila.friend.task.ToolKind.register();
+            net.donila.friend.task.Jewellery.register();
             net.donila.friend.diary.DiaryBook.register();
             net.donila.friend.drop.WaitedDrops.register();
             net.donila.friend.talk.Spectator.register();
+            // Waystones fires its events through Balm on all three loaders: one hook here.
+            net.donila.friend.task.WaystonesTravel.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
@@ -186,6 +189,7 @@ public class McFriend {
         Platform.get().network().s2c(StoragePaws.TYPE, StoragePaws.CODEC);
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().serverTickEnd(StoragePawSync::tick);
+        net.donila.friend.home.HomeOnMapSync.register();
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
         Platform.get().events().playerDisconnect((handler, server) -> {
             BoryaBedSync.forgets(handler);
