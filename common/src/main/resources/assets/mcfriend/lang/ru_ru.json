@@ -1,6 +1,8 @@
 {
   "mcfriend.ae2.received": "Боря достал из МЭ-сети %s.",
   "mcfriend.ae2.unavailable": "Боря не смог достать предмет из МЭ-сети.",
+  "mcfriend.rs.received": "Боря достал из сети Refined Storage %s.",
+  "mcfriend.rs.unavailable": "Боря не смог достать предмет из сети Refined Storage.",
   "mcfriend.voice.borya": "Боря",
   "mcfriend.tacz.branch": "TaCZ",
   "mcfriend.tacz.skill.tacz_single": "Одиночный выстрел",
