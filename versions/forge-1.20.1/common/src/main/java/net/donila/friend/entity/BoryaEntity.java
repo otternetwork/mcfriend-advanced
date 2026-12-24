@@ -4162,7 +4162,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         this.burrowEntrance = burrow.isEmpty() ? List.of() : List.copyOf(entrance);
         this.notes.load(nbt);
-        this.diary.load(nbt);
+        this.diary.load(nbt, this.level().getGameTime());
         this.diaryBook.load(nbt);
         this.home.load(nbt);
         this.bed.load(nbt);
