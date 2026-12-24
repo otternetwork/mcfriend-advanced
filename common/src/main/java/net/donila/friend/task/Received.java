@@ -20,6 +20,8 @@ public final class Received implements Task {
     private Vec3 hand;
     private int takeIn;
     private int lookWith2;
+    private ItemStack wasLeft = ItemStack.EMPTY;
+    private boolean hold2;
     private boolean ended;
 
     static boolean may(BoryaEntity who) {
@@ -62,11 +64,15 @@ public final class Received implements Task {
         this.ended = far2 == null;
         this.you = null;
         this.hand = null;
+        this.wasLeft = ItemStack.EMPTY;
+        this.hold2 = false;
         if (far2 != null) {
             who.stop();
             this.you = far2.offFrom();
             this.takeIn = who.tickCount;
             this.lookWith2 = -1;
+            this.wasLeft = who.getOffhandItem();
+            this.hold2 = true;
             who.setItemSlot(EquipmentSlot.OFFHAND, far2.what().copyWithCount(1));
             who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
             this.hand = whereHand(who);
@@ -132,6 +138,15 @@ public final class Received implements Task {
     @Override
     public void end(BoryaEntity who) {
         byTakeFromHand(who);
+        // Возвращаем прежнюю левую руку (обычно щит) всегда: byTakeFromHand убирает только инструменты, и подарок
+        // другого рода оставался бы в руке.
+        if (this.hold2) {
+            this.hold2 = false;
+            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
+            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+            this.wasLeft = ItemStack.EMPTY;
+        }
+
         Gaze.release2(who, this.hand);
         Gaze.release2(who, this.you);
         this.you = null;

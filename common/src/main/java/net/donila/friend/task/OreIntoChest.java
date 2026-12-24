@@ -41,6 +41,10 @@ public final class OreIntoChest implements Task {
     private int sentOffIn = -1073741824;
     private int chest2;
     private int placed;
+    // Сундук, до которого не дошёл, и до какого тика его не брать: иначе через 10 с он шёл к нему снова, без конца.
+    static final long CHEST_NO_ROAD = 6000L;
+    private BlockPos chestNoRoad;
+    private long chestNoRoadTo = -1L;
 
     @Override
     public String name() {
@@ -77,7 +81,7 @@ public final class OreIntoChest implements Task {
             this.lookIn = t;
             this.decision = null;
             if (who.home().home() != null && who.stockBlock().byOwnHome(who) && !carry(who).isEmpty()) {
-                this.decision = chest(who, world3);
+                this.decision = this.reachableChest(who, world3);
                 if (this.decision == null) {
                     this.lookIn = t + 200L;
                 }
@@ -116,7 +120,13 @@ public final class OreIntoChest implements Task {
         return exists;
     }
 
-    static BlockPos chest(BoryaEntity who, ServerLevel world3) {
+    // Хранилище дома, кроме того, до которого недавно не дошёл зря: другое подойдёт, а нет - как будто хранилища нет.
+    private BlockPos reachableChest(BoryaEntity who, ServerLevel world3) {
+        BlockPos noRoad = world3.getGameTime() < this.chestNoRoadTo ? this.chestNoRoad : null;
+        return chest(who, world3, noRoad);
+    }
+
+    static BlockPos chest(BoryaEntity who, ServerLevel world3, BlockPos noRoad) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > 88.0)) {
             Map<Item, Integer> ore = carry(who);
@@ -139,7 +149,7 @@ public final class OreIntoChest implements Task {
 
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 // Ловушки отсекает storage() (Storage), а Box.trapped отсёк бы и ящики модов, дающие сигнал.
-                if (world3.isLoaded(p) && storage(world3, p) && BoryaBed.inHome(home, p)) {
+                if (!p.equals(noRoad) && world3.isLoaded(p) && storage(world3, p) && BoryaBed.inHome(home, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     if (!(d > 4096.0)) {
                         Container boxN = Box.at(world3, p);
@@ -262,7 +272,9 @@ public final class OreIntoChest implements Task {
                     this.step2 = 1;
                     this.pauseTo = var9 + 10L;
                 } else if (var9 - this.with > 1200L) {
-                    McFriend.LOGGER.info("Боря: дома — до сундука {} с рудой не дошёл", this.chest.toShortString());
+                    McFriend.LOGGER.info("Боря: дома — до сундука {} с рудой не дошёл, 5 минут его не беру", this.chest.toShortString());
+                    this.chestNoRoad = this.chest;
+                    this.chestNoRoadTo = var9 + CHEST_NO_ROAD;
                     this.ended = true;
                 } else {
                     if (who.tickCount - this.sentOffIn >= 20) {
@@ -296,7 +308,7 @@ public final class OreIntoChest implements Task {
     private void far2(BoryaEntity who, ServerLevel world3) {
         this.closes2(world3);
         if (this.chest2 < 4 && !carry(who).isEmpty()) {
-            BlockPos other = chest(who, world3);
+            BlockPos other = this.reachableChest(who, world3);
             if (other != null && !other.equals(this.chest)) {
                 this.chest = other;
                 this.chest2++;

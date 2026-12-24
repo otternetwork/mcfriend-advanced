@@ -19,7 +19,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 final class Workshop {
@@ -44,6 +47,8 @@ final class Workshop {
     private long willReachTo = -1L;
     private int notLeftPlace;
     String whySo = "";
+    // Не дошёл до верстака (не просто не хватило досок): MakesThings какое-то время этот верстак не берёт.
+    boolean notReached;
     private Object phrase;
     private int phraseWait;
     private Vec3 hand;
@@ -97,6 +102,7 @@ final class Workshop {
                         this.step2 = Workshop.Step.ALONG_RETURN;
                         this.tick2 = 0;
                     } else if (this.notLeftPlace >= 3 || world3.getGameTime() > this.willReachTo) {
+                        this.notReached = true;
                         return this.notLeftPlace(who, "не дошёл до верстака");
                     }
                     break;
@@ -118,6 +124,14 @@ final class Workshop {
 
                     this.tick2++;
                     if (this.knock >= 3 && this.tick2 >= 21) {
+                        // Пока стучал, его могли оттолкнуть за стену: делает вещь, только если верстак всё ещё видно.
+                        if (!sees(who, world3, this.craftingTable)) {
+                            McFriend.LOGGER.info("Боря: добыча — верстак {} уже не видно, подхожу снова", this.craftingTable.toShortString());
+                            this.step2 = Workshop.Step.GO;
+                            this.tick2 = 0;
+                            break;
+                        }
+
                         WoodenThings.Product in = this.queue.peek();
                         ItemStack thing2 = in instanceof WoodenThings.Order order
                             ? WoodenThings.withDoes(who, world3, order)
@@ -290,7 +304,8 @@ final class Workshop {
     private boolean alongWillReach(BoryaEntity who, ServerLevel world3) {
         double dx = who.getX() - (this.craftingTable.getX() + 0.5);
         double dz = who.getZ() - (this.craftingTable.getZ() + 0.5);
-        if (Math.hypot(dx, dz) <= 2.0 && Math.abs(who.getY() - this.craftingTable.getY()) < 2.5) {
+        // Одного расстояния мало: верстак за стеной в 2 блоках тоже «рядом», и Боря делал вещи сквозь стену.
+        if (Math.hypot(dx, dz) <= 2.0 && Math.abs(who.getY() - this.craftingTable.getY()) < 2.5 && sees(who, world3, this.craftingTable)) {
             return true;
         }
 
@@ -309,6 +324,14 @@ final class Workshop {
         }
 
         return false;
+    }
+
+    // Луч от глаз до середины верстака упирается в сам верстак (или никуда), а не в стену.
+    private static boolean sees(BoryaEntity who, ServerLevel world3, BlockPos craftingTable) {
+        BlockHitResult hit = world3.clip(
+            new ClipContext(who.getEyePosition(), Vec3.atCenterOf(craftingTable), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, who)
+        );
+        return hit.getType() == HitResult.Type.MISS || craftingTable.equals(hit.getBlockPos());
     }
 
     enum Step {

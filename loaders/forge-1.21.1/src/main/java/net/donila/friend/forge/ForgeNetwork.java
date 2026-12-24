@@ -38,8 +38,9 @@ public final class ForgeNetwork implements Network {
      * 3: new message storage_paws (paw marks on Borya's storage).
      * 4: new messages order_ask and order_state (craft order window).
      * 5: new message home_on_map (Borya's home for the JourneyMap marker).
+     * 6: new message order_queue and order_ask actions 5-9 (order queue).
      */
-    private static final int PROTOCOL_VERSION = 5;
+    private static final int PROTOCOL_VERSION = 6;
 
     private final List<Declaration<?>> clientbound = new ArrayList<>();
     private final List<Declaration<?>> serverbound = new ArrayList<>();

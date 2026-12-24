@@ -161,6 +161,7 @@ public class WalkerEntity extends PathfinderMob {
     private static final int BAG_SLOTS = 27;
     private boolean held;
     private WalkerEntity.Mode mode = WalkerEntity.Mode.FULL;
+    private static final double PATIENCE_MS = 1500.0;
     private boolean towardGoalsOrder;
     private boolean upTowardGoal;
     private boolean exactly;
@@ -842,6 +843,14 @@ public class WalkerEntity extends PathfinderMob {
                 }
             }
 
+            // В ячейках для блоков пусто (или там нужное делу) - простой камень из мешка; какой можно, решает brick(stack).
+            for (int slot = 0; slot < this.bag.getContainerSize(); slot++) {
+                ItemStack stack = this.bag.getItem(slot);
+                if (this.brick(stack)) {
+                    return stack;
+                }
+            }
+
             return ItemStack.EMPTY;
         }
     }
@@ -1330,7 +1339,8 @@ public class WalkerEntity extends PathfinderMob {
             this.unfinished(gone, put, dry);
         }
 
-        this.thinking = Thinker.start(this.level(), from, where, this.body(), cap, aiming, this.stickyCells(), this.banned(), gone, put, dry);
+        double patience = !trial && !aiming && !keep && where != null && this.mayGoPart(from, where) ? PATIENCE_MS : 0.0;
+        this.thinking = Thinker.start(this.level(), from, where, this.body(), cap, aiming, this.stickyCells(), this.banned(), gone, put, dry, patience);
         this.answerNotEarly = this.tickCount + this.delaySearching;
         TickMeter.searched((System.nanoTime() - snapped) / 1000000.0);
         this.thinkingRun = run;
@@ -1662,6 +1672,11 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     protected boolean shortFirst(BlockPos from, BlockPos where) {
+        return false;
+    }
+
+    // Если дорога ищется долго, можно пойти по уже найденному куску.
+    protected boolean mayGoPart(BlockPos from, BlockPos where) {
         return false;
     }
 
@@ -3329,7 +3344,8 @@ public class WalkerEntity extends PathfinderMob {
             }
 
             double lift = Terrain.footHeight(this.level(), this.route.target(this.step)) - this.getY();
-            if (move.kind() == Move.Kind.ASCEND && this.onGround() && lift > 0.3 && dx * dx + dz * dz < 1.9599999999999997) {
+            boolean doorStep = move.kind() == Move.Kind.DOOR && lift > this.maxUpStep();
+            if ((move.kind() == Move.Kind.ASCEND || doorStep) && this.onGround() && lift > 0.3 && dx * dx + dz * dz < 1.9599999999999997) {
                 this.getJumpControl().jump();
             }
 

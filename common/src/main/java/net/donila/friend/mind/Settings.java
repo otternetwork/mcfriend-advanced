@@ -27,6 +27,8 @@ public class Settings {
     /** Keys kept per provider so a switch does not send one service's secret to another. */
     public Map<String, String> providerKeys = new LinkedHashMap<String, String>();
     public boolean reactToHits = true;
+    /** Реплики и шутки между делом ({@code talk/AmbientTalk}); на сервере - одна на всех игроков. */
+    public boolean ambientTalk = true;
     public double hearingRange = 16.0;
     public boolean explain = true;
     public boolean showPaths = true;

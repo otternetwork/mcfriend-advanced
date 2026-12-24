@@ -11,6 +11,7 @@ import net.donila.friend.talk.Language;
 import net.donila.friend.task.CraftOrder;
 import net.donila.friend.task.CraftPlanner;
 import net.donila.friend.task.OrderAsk;
+import net.donila.friend.task.OrderQueueState;
 import net.donila.friend.task.OrderState;
 import net.donila.friend.task.Orders;
 import net.minecraft.client.Minecraft;
@@ -27,10 +28,14 @@ import net.minecraft.world.item.ItemStack;
 /**
  * Окно заказа: вкладки «Сделать» (вещи, у которых есть рецепт верстака или печи) и «Добыть» (природные блоки и
  * руда), поиск по имени и id, сетка вещей, число, «Поручить» (серая с причиной от сервера) и ход заказа, который
- * идёт, с «Отменить» для любого игрока. Состояние присылает сервер, пока окно открыто.
+ * идёт, с «Отменить» для любого игрока. Состояние присылает сервер, пока окно открыто. «В очередь» ставит вещь или
+ * добычу в очередь заказов; вкладка «Очередь» показывает её по порядку, и любой игрок может пункт поднять, опустить
+ * или убрать. Старый сервер очередь не присылает - тогда вкладка и «В очередь» серые.
  *
  * <p>По мотивам MrGlany/myfriend-Borya-reborn {@code client/RequestScreen}, {@code RequestQuantity} (без проверки
- * владельца) и Velcheor137/borya_ai (серые причины с сервера); исходный код DoNila.
+ * владельца) и Velcheor137/borya_ai (серые причины с сервера); исходный код DoNila. Очередь - по мотивам Borya Plus
+ * (https://github.com/andrermakov2013-ctrl/Borya-plus) {@code client/BoryaTabletScreen} (страница очереди поручений),
+ * с разрешения автора.
  */
 @ClientOnly
 public final class OrderScreen extends Screen {
@@ -39,14 +44,22 @@ public final class OrderScreen extends Screen {
     static final int COLUMNS = 8;
     static final int ROWS = 5;
     static final int CELL = 18;
+    static final int QUEUE = 2;
+    static final int QUEUE_TOP = 88;
+    static final int QUEUE_ROW = 18;
+    private static final OrderQueueState NO_QUEUE = new OrderQueueState(0, List.of());
     private static OrderState last = new OrderState(false, 0, "", "", "", "", "", 0, 0, 0, "", "", 0, "");
+    // Очередь с сервера; null - сервер её не прислал (старый), очереди нет.
+    private static OrderQueueState lastQueue;
     private int mode;
     private EditBox search;
     private EditBox count;
     private Button order;
+    private Button queueAdd;
     private Button cancel;
     private Button craftTab;
     private Button mineTab;
+    private Button queueTab;
     private List<ItemStack> catalog = List.of();
     private List<ItemStack> shown = List.of();
     private int scroll;
@@ -57,10 +70,29 @@ public final class OrderScreen extends Screen {
     private OrderScreen(int mode) {
         super(Component.literal(Language.tr("Заказ для Бори")));
         this.mode = mode;
+        lastQueue = null;
     }
 
     public static void register() {
         Platform.get().network().onClient(OrderState.TYPE, (state, context) -> context.execute(() -> accepted(context.client(), state)));
+        Platform.get().network().onClient(OrderQueueState.TYPE, (state, context) -> context.execute(() -> acceptedQueue(context.client(), state)));
+    }
+
+    private static void acceptedQueue(Minecraft client, OrderQueueState state) {
+        boolean changed = !state.equals(lastQueue);
+        lastQueue = state;
+        if (client.screen instanceof OrderScreen screen) {
+            if (changed && screen.mode == QUEUE) {
+                // Кнопки пунктов зависят от очереди: собрать заново.
+                screen.rebuildWidgets();
+            } else {
+                screen.refresh();
+            }
+        }
+    }
+
+    private static OrderQueueState queue() {
+        return lastQueue == null ? NO_QUEUE : lastQueue;
     }
 
     private static void accepted(Minecraft client, OrderState state) {
@@ -84,6 +116,28 @@ public final class OrderScreen extends Screen {
         this.mineTab = this.addRenderableWidget(
             Button.builder(Component.literal(Language.tr("Добыть")), button -> this.mode(1)).bounds(this.left + 80, this.top + 20, 70, 18).build()
         );
+        this.queueTab = this.addRenderableWidget(
+            Button.builder(Component.literal(Language.tr("Очередь")), button -> this.mode(QUEUE)).bounds(this.left + 152, this.top + 20, 70, 18).build()
+        );
+        this.cancel = this.addRenderableWidget(
+            Button.builder(Component.literal(Language.tr("Отменить")), button -> this.ask(OrderAsk.CANCEL, "", 0))
+                .bounds(this.left + WIDTH - 88, this.top + HEIGHT - 26, 80, 18)
+                .build()
+        );
+        if (this.mode == QUEUE) {
+            this.order = null;
+            this.queueAdd = null;
+            this.queueRows();
+        } else {
+            this.chooser(searched, counted);
+        }
+
+        this.refresh();
+        this.ask(OrderAsk.WATCH, OrderQueueState.ASKS, 0);
+    }
+
+    // Вкладки «Сделать» и «Добыть»: поиск, сетка, число, «Поручить» и «В очередь».
+    private void chooser(String searched, String counted) {
         this.search = new EditBox(this.font, this.left + 8, this.top + 42, COLUMNS * CELL, 16, Component.literal(Language.tr("Поиск")));
         this.search.setValue(searched);
         this.search.setHint(Component.literal(Language.tr("Поиск")));
@@ -112,25 +166,51 @@ public final class OrderScreen extends Screen {
             Button.builder(Component.literal(Language.tr("Стак")), button -> this.setCount(CraftOrder.MOST)).bounds(right, this.top + 124, 102, 16).build()
         );
         this.order = this.addRenderableWidget(
-            Button.builder(Component.literal(Language.tr("Поручить")), button -> this.send()).bounds(right, this.top + 144, 102, 20).build()
+            Button.builder(Component.literal(Language.tr("Поручить")), button -> this.send(false)).bounds(right, this.top + 144, 102, 20).build()
         );
-        this.cancel = this.addRenderableWidget(
-            Button.builder(Component.literal(Language.tr("Отменить")), button -> this.ask(OrderAsk.CANCEL, "", 0))
-                .bounds(this.left + WIDTH - 88, this.top + HEIGHT - 26, 80, 18)
-                .build()
+        this.queueAdd = this.addRenderableWidget(
+            Button.builder(Component.literal(Language.tr("В очередь")), button -> this.send(true)).bounds(right, this.top + 166, 102, 18).build()
         );
         this.catalog = this.catalogFor(this.mode);
         this.filter();
-        this.ask(OrderAsk.WATCH, "", 0);
+    }
+
+    // Вкладка «Очередь»: у каждого пункта «раньше», «позже» и «убрать» (номер пункта, а не место в списке).
+    private void queueRows() {
+        List<OrderQueueState.Entry> items = queue().items();
+        int buttonsLeft = this.left + WIDTH - 8 - 3 * 18;
+        for (int i = 0; i < items.size(); i++) {
+            OrderQueueState.Entry entry = items.get(i);
+            int y = this.top + QUEUE_TOP + i * QUEUE_ROW;
+            Button earlier = this.addRenderableWidget(
+                Button.builder(Component.literal("↑"), button -> this.ask(OrderAsk.QUEUE_EARLIER, "", entry.number())).bounds(buttonsLeft, y, 16, 16).build()
+            );
+            earlier.active = i > 0;
+            earlier.setTooltip(Tooltip.create(Component.literal(Language.tr("Раньше"))));
+            Button later = this.addRenderableWidget(
+                Button.builder(Component.literal("↓"), button -> this.ask(OrderAsk.QUEUE_LATER, "", entry.number())).bounds(buttonsLeft + 18, y, 16, 16).build()
+            );
+            later.active = i < items.size() - 1;
+            later.setTooltip(Tooltip.create(Component.literal(Language.tr("Позже"))));
+            Button remove = this.addRenderableWidget(
+                Button.builder(Component.literal("×"), button -> this.ask(OrderAsk.QUEUE_REMOVE, "", entry.number())).bounds(buttonsLeft + 36, y, 16, 16).build()
+            );
+            remove.setTooltip(Tooltip.create(Component.literal(Language.tr("Убрать из очереди"))));
+        }
     }
 
     private void mode(int mode) {
         if (this.mode != mode) {
+            boolean rebuild = mode == QUEUE || this.mode == QUEUE;
             this.mode = mode;
             this.selected = ItemStack.EMPTY;
             this.scroll = 0;
-            this.catalog = this.catalogFor(mode);
-            this.filter();
+            if (rebuild) {
+                this.rebuildWidgets();
+            } else {
+                this.catalog = this.catalogFor(mode);
+                this.filter();
+            }
         }
     }
 
@@ -192,8 +272,20 @@ public final class OrderScreen extends Screen {
     }
 
     // Кнопки по состоянию с сервера: «Поручить» серая с причиной, «Отменить» - пока что-то идёт.
+    // «В очередь» - серая, если сервер очереди не знает, вещь не выбрана или очередь полна.
     private void refresh() {
-        if (this.order == null) {
+        if (this.cancel == null) {
+            return;
+        }
+
+        this.cancel.active = !last.kind().isEmpty();
+        this.craftTab.active = this.mode != 0;
+        this.mineTab.active = this.mode != 1;
+        int queued = queue().items().size();
+        this.queueTab.active = this.mode != QUEUE && lastQueue != null;
+        this.queueTab.setMessage(Component.literal(Language.tr("Очередь") + (queued > 0 ? " (" + queued + ")" : "")));
+        this.queueTab.setTooltip(lastQueue == null ? Tooltip.create(Component.literal(Language.tr("Сервер не знает очереди"))) : null);
+        if (this.order == null || this.queueAdd == null) {
             return;
         }
 
@@ -204,14 +296,23 @@ public final class OrderScreen extends Screen {
 
         this.order.active = why.isEmpty();
         this.order.setTooltip(why.isEmpty() ? null : Tooltip.create(Component.literal(Language.tr(why))));
-        this.cancel.active = !last.kind().isEmpty();
-        this.craftTab.active = this.mode != 0;
-        this.mineTab.active = this.mode != 1;
+        String queueWhy = "";
+        if (lastQueue == null) {
+            queueWhy = "Сервер не знает очереди";
+        } else if (this.selected.isEmpty()) {
+            queueWhy = "Выбери вещь";
+        } else if (queued >= lastQueue.most()) {
+            queueWhy = "Очередь полна";
+        }
+
+        this.queueAdd.active = queueWhy.isEmpty();
+        this.queueAdd.setTooltip(queueWhy.isEmpty() ? null : Tooltip.create(Component.literal(Language.tr(queueWhy))));
     }
 
-    private void send() {
+    private void send(boolean queued) {
         if (!this.selected.isEmpty()) {
-            this.ask(this.mode == 0 ? OrderAsk.CRAFT : OrderAsk.MINE, BuiltInRegistries.ITEM.getKey(this.selected.getItem()).toString(), this.countValue());
+            int action = this.mode == 0 ? (queued ? OrderAsk.QUEUE_CRAFT : OrderAsk.CRAFT) : (queued ? OrderAsk.QUEUE_MINE : OrderAsk.MINE);
+            this.ask(action, BuiltInRegistries.ITEM.getKey(this.selected.getItem()).toString(), this.countValue());
         }
     }
 
@@ -253,7 +354,7 @@ public final class OrderScreen extends Screen {
     private ItemStack under(double mouseX, double mouseY) {
         int gridLeft = this.left + 8;
         int gridTop = this.top + 62;
-        if (mouseX < gridLeft || mouseY < gridTop || mouseX >= gridLeft + COLUMNS * CELL || mouseY >= gridTop + ROWS * CELL) {
+        if (this.mode == QUEUE || mouseX < gridLeft || mouseY < gridTop || mouseX >= gridLeft + COLUMNS * CELL || mouseY >= gridTop + ROWS * CELL) {
             return ItemStack.EMPTY;
         }
 
@@ -267,6 +368,10 @@ public final class OrderScreen extends Screen {
         graphics.fill(0, 0, this.width, this.height, 0x80000000);
         graphics.fill(this.left, this.top, this.left + WIDTH, this.top + HEIGHT, 0xE0101010);
         graphics.renderOutline(this.left, this.top, WIDTH, HEIGHT, 0xFF808080);
+        if (this.mode == QUEUE) {
+            return;
+        }
+
         int gridLeft = this.left + 8;
         int gridTop = this.top + 62;
         graphics.fill(gridLeft - 1, gridTop - 1, gridLeft + COLUMNS * CELL + 1, gridTop + ROWS * CELL + 1, 0xFF303030);
@@ -276,6 +381,12 @@ public final class OrderScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
         graphics.drawString(this.font, this.title, this.left + 8, this.top + 7, 0xFFFFFF);
+        if (this.mode == QUEUE) {
+            this.status(graphics, this.top + 44, this.left + WIDTH - 8);
+            this.queueList(graphics);
+            return;
+        }
+
         int gridLeft = this.left + 8;
         int gridTop = this.top + 62;
         for (int row = 0; row < ROWS; row++) {
@@ -310,7 +421,8 @@ public final class OrderScreen extends Screen {
         }
 
         graphics.drawString(this.font, Language.tr("Сколько"), right, this.top + 90, 0xC0C0C0);
-        this.status(graphics);
+        // Справа под «Поручить» стоит «В очередь»: ход заказа не заходит под кнопки.
+        this.status(graphics, this.top + 62 + ROWS * CELL + 8, right - 4);
         ItemStack under = this.under(mouseX, mouseY);
         if (!under.isEmpty()) {
             graphics.renderTooltip(this.font, under, mouseX, mouseY);
@@ -318,10 +430,10 @@ public final class OrderScreen extends Screen {
     }
 
     // Ход заказа, который идёт сейчас: что, сколько, чем занят, чего ждёт, кто попросил; и ответ сервера.
-    private void status(GuiGraphics graphics) {
+    private void status(GuiGraphics graphics, int y, int clipRight) {
         int x = this.left + 8;
-        int y = this.top + 62 + ROWS * CELL + 8;
         OrderState state = last;
+        graphics.enableScissor(x, y, clipRight, y + 33);
         if (state.kind().isEmpty()) {
             graphics.drawString(this.font, Language.tr("Заказов нет"), x, y, 0xA0A0A0);
         } else {
@@ -349,9 +461,39 @@ public final class OrderScreen extends Screen {
             }
         }
 
+        graphics.disableScissor();
         if (!state.refusal().isEmpty()) {
             String refusal = this.font.plainSubstrByWidth(Language.tr(state.refusal()), WIDTH - 104);
             graphics.drawString(this.font, refusal, x, this.top + HEIGHT - 21, 0xFF8080);
+        }
+    }
+
+    // Пункты очереди по порядку: вещь, сколько, что сделать и кто попросил; кнопки пунктов - виджеты из queueRows.
+    private void queueList(GuiGraphics graphics) {
+        int x = this.left + 8;
+        OrderQueueState state = queue();
+        List<OrderQueueState.Entry> items = state.items();
+        graphics.drawString(this.font, Language.tr("Очередь:") + " " + items.size() + "/" + state.most(), x, this.top + QUEUE_TOP - 11, 0xFFFFFF);
+        if (items.isEmpty()) {
+            graphics.drawString(this.font, Language.tr("Очередь пуста"), x, this.top + QUEUE_TOP + 4, 0xA0A0A0);
+            return;
+        }
+
+        int textRight = this.left + WIDTH - 8 - 3 * 18 - 4;
+        for (int i = 0; i < items.size(); i++) {
+            OrderQueueState.Entry entry = items.get(i);
+            int y = this.top + QUEUE_TOP + i * QUEUE_ROW;
+            ItemStack stack = new ItemStack(CraftOrder.item(entry.item()));
+            graphics.renderItem(stack, x, y);
+            String what = Language.tr(OrderState.CRAFT.equals(entry.kind()) ? "Сделать" : "Добыть");
+            Component line = Component.literal((i + 1) + ". " + what + ": ").append(stack.getHoverName()).append(" ×" + entry.count());
+            graphics.enableScissor(x + 20, y, textRight, y + QUEUE_ROW);
+            graphics.drawString(this.font, line, x + 20, y + 1, 0xFFFFFF);
+            if (!entry.asker().isEmpty()) {
+                graphics.drawString(this.font, Language.tr("Попросил:") + " " + entry.asker(), x + 20, y + 9, 0xA0A0A0);
+            }
+
+            graphics.disableScissor();
         }
     }
 }

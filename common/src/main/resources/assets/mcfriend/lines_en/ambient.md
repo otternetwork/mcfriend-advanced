@@ -1,0 +1,16 @@
+# Small talk between jobs
+взгляд обычный
+1. So, where are we heading today? [взгляд вопрос]
+2. I had a look around. Interesting place. [взгляд обычный]
+3. It's calm here. Suspiciously calm. [взгляд прищур]
+4. If you need anything, I'm right here. [взгляд обычный]
+5. Looks like we've made good progress. [взгляд радость]
+6. I'll remember this place. Might come in handy. [взгляд обычный]
+7. Today is definitely not a boring day. [взгляд радость]
+8. Do you have a plan, or are we improvising? [взгляд вопрос]
+9. Don't rush. Better to do it properly. [взгляд прищур]
+10. You and I make a pretty good team. [взгляд радость]
+11. There's so much to explore here. [взгляд радость]
+12. Work goes well when everything is in its place. [взгляд обычный]
+13. Let's finish one thing before starting three new ones. [взгляд прищур]
+14. Building loves patience. And lots of blocks. [взгляд радость]

@@ -65,6 +65,10 @@ public final class Blocks implements Task {
     private int notLeftPlace;
     private double farSentOff = Double.MAX_VALUE;
     private long goNotEarly;
+    // Сундук, до которого не дошёл, и до какого тика его не брать: иначе через 3 с он шёл к нему снова, без конца.
+    static final long CHEST_NO_ROAD = 6000L;
+    private BlockPos chestNoRoad;
+    private long chestNoRoadTo = -1L;
 
     @Override
     public String name() {
@@ -149,9 +153,9 @@ public final class Blocks implements Task {
         HomeMemory.Home home = who.home().home();
         if (home != null && stock.byOwnHome(who) && who.bag() instanceof BoryaSack sack) {
             int var8 = BlockStock.all2(who);
-            if (sack.blockInSack() >= 64 && chestHome(who, world3, home, true) != null) {
+            if (sack.blockInSack() >= 64 && this.reachableChestHome(who, world3, home, true) != null) {
                 return Blocks.Step.PLACED;
-            } else if (var8 < 128 && sack.canAddItem(new ItemStack(Items.DIRT)) && chestHome(who, world3, home, false) != null) {
+            } else if (var8 < 128 && sack.canAddItem(new ItemStack(Items.DIRT)) && this.reachableChestHome(who, world3, home, false) != null) {
                 return Blocks.Step.TAKE;
             } else if (stock.need() && BlockStock.day(world3) && !Sleep.youLayDown(world3, who) && !(who.meters().value("энергия") < 5.0)) {
                 BlockStock.Pit place3 = stock.place3(who, world3, home);
@@ -194,7 +198,7 @@ public final class Blocks implements Task {
             switch (this.step2) {
                 case TAKE:
                 case PLACED:
-                    this.chest = home == null ? null : chestHome(who, world3, home, this.step2 == Blocks.Step.PLACED);
+                    this.chest = home == null ? null : this.reachableChestHome(who, world3, home, this.step2 == Blocks.Step.PLACED);
                     this.ended = this.chest == null;
                     McFriend.LOGGER
                         .info(
@@ -344,7 +348,13 @@ public final class Blocks implements Task {
         this.pit = null;
     }
 
-    static BlockPos chestHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, boolean placed2) {
+    // Сундук дома, кроме того, до которого недавно не дошёл зря: другой сундук дома подойдёт, а нет - как будто сундука нет.
+    private BlockPos reachableChestHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, boolean placed2) {
+        BlockPos noRoad = world3.getGameTime() < this.chestNoRoadTo ? this.chestNoRoad : null;
+        return chestHome(who, world3, home, placed2, noRoad);
+    }
+
+    static BlockPos chestHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, boolean placed2, BlockPos noRoad) {
         int cx = Mth.floor(home.x());
         int cz = Mth.floor(home.z());
         BlockPos best2 = null;
@@ -355,7 +365,7 @@ public final class Blocks implements Task {
         int bestRank = Integer.MAX_VALUE;
 
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-            if (world3.isLoaded(p) && Storage.is(world3, p) && BoryaBed.inHome(home, p)) {
+            if (!p.equals(noRoad) && world3.isLoaded(p) && Storage.is(world3, p) && BoryaBed.inHome(home, p)) {
                 double d = who.distanceToSqr(Vec3.atCenterOf(p));
                 Container boxN = Box.at(world3, p);
                 SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
@@ -456,7 +466,9 @@ public final class Blocks implements Task {
             this.pauseTo = now2 + 10L;
         } else {
             if (now2 - this.stepWith > this.willReach || this.notLeftPlace >= 3) {
-                McFriend.LOGGER.info("Боря: блоки — до сундука {} не дошёл", this.chest.toShortString());
+                McFriend.LOGGER.info("Боря: блоки — до сундука {} не дошёл, 5 минут его не беру", this.chest.toShortString());
+                this.chestNoRoad = this.chest;
+                this.chestNoRoadTo = now2 + CHEST_NO_ROAD;
                 this.ended = true;
             }
         }

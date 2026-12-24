@@ -165,7 +165,7 @@ public final class OtherWorld {
 
     private BlockPos home2(BoryaEntity who) {
         HomeMemory.Home home = who.home().home();
-        return home != null ? BlockPos.containing(home.x(), home.lower(), home.z()) : who.level().getSharedSpawnPos();
+        return home != null ? HomeIdle.floor(who.level(), home, who.getBbHeight()) : who.level().getSharedSpawnPos();
     }
 
     public void tick(BoryaEntity who) {

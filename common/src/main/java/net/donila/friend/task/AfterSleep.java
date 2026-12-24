@@ -33,6 +33,7 @@ public final class AfterSleep implements Task {
     private int trip = -1;
     private boolean ended;
     private boolean inHand;
+    private ItemStack wasLeft = ItemStack.EMPTY;
 
     @Override
     public String name() {
@@ -75,6 +76,7 @@ public final class AfterSleep implements Task {
         this.parcel.reset();
         this.trip = -1;
         this.inHand = false;
+        this.wasLeft = ItemStack.EMPTY;
         if (!(who.level() instanceof ServerLevel world3)) {
             this.ended = true;
         } else {
@@ -160,6 +162,7 @@ public final class AfterSleep implements Task {
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.getItem() instanceof BedItem) {
+                this.wasLeft = who.getOffhandItem();
                 who.setItemSlot(EquipmentSlot.OFFHAND, s.copyWithCount(1));
                 who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
                 this.inHand = true;
@@ -169,12 +172,13 @@ public final class AfterSleep implements Task {
     }
 
     private void byTake(BoryaEntity who) {
-        if (this.inHand && who.getOffhandItem().getItem() instanceof BedItem) {
-            who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        if (this.inHand) {
+            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
             who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }
 
         this.inHand = false;
+        this.wasLeft = ItemStack.EMPTY;
     }
 
     @Override

@@ -99,6 +99,8 @@ public final class Eat implements Task {
     private long foreignWith;
     private boolean willSayForeign;
     private final Map<Long, Long> foreignCannotReach = new HashMap<>();
+    // Так же свой сундук дома, до которого не дошёл: иначе он вскоре шёл к нему снова, без конца.
+    private final Map<Long, Long> homeCannotReach = new HashMap<>();
     static final long UP_AGAIN = 1200L;
     private long upNotTo;
     static final double GO_AROUND_WITHOUT_YOU_DAT = 64.0;
@@ -712,7 +714,7 @@ public final class Eat implements Task {
         } else {
             boolean button = who.switched("ходить за мной");
             long now2 = world3.getGameTime();
-            this.chest = now2 < this.chestNoRoomTo ? null : chestGreyHaired(who, world3, button ? 32 : 64);
+            this.chest = now2 < this.chestNoRoomTo ? null : chestGreyHaired(who, world3, button ? 32 : 64, this.homeCannotReach, now2);
             if (this.chest != null) {
                 return Eat.Plan.CHEST;
             }
@@ -1101,9 +1103,10 @@ public final class Eat implements Task {
     // Еда дома - в любом его хранилище (Storage): разгружается Боря и в бочки, и в железные сундуки, значит и еду
     // там ищет. Сначала - в Бориных (с лапкой, StorageMarks); нет в них еды - в остальных хранилищах дома (он же кот),
     // но оттуда понемногу (StockOrder.foodEnough). Только дома и только то, что Storage открывает (не запертое).
-    static BlockPos chestGreyHaired(BoryaEntity who, ServerLevel world3, int far) {
+    static BlockPos chestGreyHaired(BoryaEntity who, ServerLevel world3, int far, Map<Long, Long> cannotReach2, long now2) {
         HomeMemory.Home home = who.home().home();
         if (home != null && !(Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) > far + 24)) {
+            cannotReach2.values().removeIf(to -> to < now2);
             int cx = Mth.floor(home.x());
             int cz = Mth.floor(home.z());
             BlockPos best2 = null;
@@ -1114,7 +1117,8 @@ public final class Eat implements Task {
             for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
                 if (world3.isLoaded(p)
                     && Storage.is(world3, p)
-                    && BoryaBed.inHome(home, p)) {
+                    && BoryaBed.inHome(home, p)
+                    && !cannotReach2.containsKey(p.asLong())) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     int tier = StockOrder.notHis(world3, p, marksInHome);
                     if (!(d > (double)far * far) && (tier < bestTier || tier == bestTier && !(d > nearest))) {
@@ -1156,7 +1160,8 @@ public final class Eat implements Task {
                     this.foreignCannotReach.put(this.chest.asLong(), now2 + 6000L);
                     this.ended = true;
                 } else if (now2 - this.stepWith > 1200L) {
-                    McFriend.LOGGER.info("Боря: голоден — до сундука {} не дошёл", this.chest.toShortString());
+                    McFriend.LOGGER.info("Боря: голоден — до сундука {} не дошёл, 5 минут к нему не иду", this.chest.toShortString());
+                    this.homeCannotReach.put(this.chest.asLong(), now2 + 6000L);
                     this.ended = true;
                 }
             }

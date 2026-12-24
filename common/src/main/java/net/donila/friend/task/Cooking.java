@@ -56,6 +56,10 @@ public final class Cooking implements Task {
     private boolean ended;
     private final Parcel parcel = new Parcel();
     private final ToTheChest toChest = new ToTheChest();
+    // Сундук с топливом, до которого не дошёл, и до какого тика его не брать: иначе через 5 с он шёл к нему снова.
+    static final long CHEST_NO_ROAD = 6000L;
+    private BlockPos chestNoRoad;
+    private long chestNoRoadTo = -1L;
 
     @Override
     public String name() {
@@ -102,12 +106,20 @@ public final class Cooking implements Task {
         }
 
         // Огонь, что ещё горит в печке (хотя бы на одну вещь), - тоже топливо: claims его так же считает.
+        // Сундук, до которого недавно не дошёл, claims не берёт - не считается и тут, иначе сырое ждало бы зря.
+        Cooking cooking = who.tasks().find(Cooking.class);
+        BlockPos noRoad = cooking == null ? null : cooking.chestNoRoad(world3);
         AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, FurnaceWork.freeNear(world3, center(home), FAR));
         boolean yes = furnace2 != null
             && (FurnaceWork.fuelInBag(who) || FurnaceWork.fire(furnace2) >= FurnaceWork.PER_ITEM
-                || WoodenThings.chestWith(who, world3, FurnaceWork::fuel) != null);
+                || WoodenThings.chestWith(who, world3, FurnaceWork::fuel, noRoad) != null);
         KNOWN.put(who, new Cooking.Known(now2, yes));
         return yes;
+    }
+
+    // Сундук с топливом, до которого недавно не дошёл зря, или null: выбор сундука его пропускает.
+    private BlockPos chestNoRoad(ServerLevel world3) {
+        return world3.getGameTime() < this.chestNoRoadTo ? this.chestNoRoad : null;
     }
 
     private static BlockPos center(HomeMemory.Home home) {
@@ -167,7 +179,8 @@ public final class Cooking implements Task {
         int items = Math.min(BATCH, Box.count(who.bag(), s -> s.is(kind) && s.getComponentsPatch().isEmpty()));
         BlockPos chest = null;
         if (FurnaceWork.fire(furnace2) < items * FurnaceWork.PER_ITEM && !FurnaceWork.fuelInBag(who)) {
-            chest = WoodenThings.chestWith(who, world3, s -> FurnaceWork.fuel(s) && Box.room(who.bag(), s.copyWithCount(1)) > 0);
+            chest = WoodenThings.chestWith(who, world3, s -> FurnaceWork.fuel(s) && Box.room(who.bag(), s.copyWithCount(1)) > 0,
+                this.chestNoRoad(world3));
             if (chest == null) {
                 this.lookTo = now2 + NOTHING_AGAIN;
                 return false;
@@ -224,7 +237,10 @@ public final class Cooking implements Task {
             case FUEL:
                 ToTheChest.Result r2 = this.toChest.tick(world3, who, boxN -> this.takeFuel(who, boxN));
                 if (r2 == ToTheChest.Result.NOT_STEPPED_TO) {
-                    this.end2("до сундука с топливом не дошёл");
+                    this.chestNoRoad = this.fuelChest;
+                    this.chestNoRoadTo = now2 + CHEST_NO_ROAD;
+                    KNOWN.remove(who);
+                    this.end2("до сундука с топливом не дошёл, 5 минут его не беру");
                 } else if (r2 == ToTheChest.Result.READY) {
                     this.step2 = Cooking.Step.GO;
                     this.stepWith = now2;

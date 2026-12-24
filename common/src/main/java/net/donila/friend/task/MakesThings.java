@@ -71,6 +71,13 @@ public final class MakesThings implements Task, Crafts {
     private boolean byChest;
     private BlockPos opens;
     private long pauseTo;
+    // Верстак, до которого не дошёл, и до какого тика его не брать: иначе через 2 с он шёл к нему снова.
+    static final long TABLE_NO_ROAD = 6000L;
+    private BlockPos tableNoRoad;
+    private long tableNoRoadTo = -1L;
+    // То же для сундука дома (доски, камень, железо, топливо, готовое, лишнее): claims через 2 с выбирал его снова.
+    private BlockPos chestNoRoad;
+    private long chestNoRoadTo = -1L;
     private boolean movedOver;
     private Vec3 youStands;
     static final double YOU_SHIFT = 3.0;
@@ -109,6 +116,13 @@ public final class MakesThings implements Task, Crafts {
     @Override
     public ItemStack master() {
         return this.step2 == MakesThings.Step.MAKES && this.workshop != null ? this.workshop.master() : ItemStack.EMPTY;
+    }
+
+    // Булыжник на каменные инструменты по дороге к верстаку на мост и столб не тратит.
+    @Override
+    public boolean reserves(BoryaEntity who, ItemStack stack) {
+        boolean stoneTools = this.stoneMust > 0 || this.does.stream().anyMatch(order -> order.tier() == WoodenThings.Tier.STONE);
+        return stoneTools && WoodenThings.stone2(stack);
     }
 
     static boolean makesNearbyWithYou(BoryaEntity who) {
@@ -213,7 +227,7 @@ public final class MakesThings implements Task, Crafts {
             } else if (!WoodenThings.setFull(who) && setFits(who)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
             } else if (home != null && who.stockBlock().byOwnHome(who) && excessTree(who) > 0) {
-                this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree);
+                this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree, this.chestNoRoad(world3));
                 return this.chest != null ? MakesThings.Step.EXCESS : null;
             } else {
                 return jr == null ? null : this.ironThen(who, world3, jr, home);
@@ -225,7 +239,7 @@ public final class MakesThings implements Task, Crafts {
                     List<ItemStack> my = WoodenThings.my(who, in);
 
                     for (BlockPos p : WoodenThings.chestHome(who, world3)) {
-                        Container boxN = Box.at(world3, p);
+                        Container boxN = p.equals(this.chestNoRoad(world3)) ? null : Box.at(world3, p);
                         ItemStack ready = boxN == null ? ItemStack.EMPTY : WoodenThings.readyIn(boxN, in, my, z1.tier());
                         // Готовый инструмент брать, только если мешок его примет: иначе takeReady клал его обратно,
                         // и через 2 с Боря шёл к сундуку снова.
@@ -247,7 +261,7 @@ public final class MakesThings implements Task, Crafts {
             int stoneByHim = WoodenThings.stoneByHim(who);
             int stone2OnPrepAll = WoodenThings.stoneOnPrep(WoodenThings.stone(need2));
             if (home != null && stone2OnPrepAll > stoneByHim) {
-                BlockPos withStone = WoodenThings.chestWith(who, world3, WoodenThings::stone2);
+                BlockPos withStone = WoodenThings.chestWith(who, world3, WoodenThings::stone2, this.chestNoRoad(world3));
                 if (withStone != null && who.bag() instanceof BoryaSack sack && sack.canAddItem(new ItemStack(Items.COBBLESTONE))) {
                     this.chest = withStone;
                     this.stoneMust = stone2OnPrepAll - stoneByHim;
@@ -304,14 +318,14 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private MakesThings.Step tree(BoryaEntity who, ServerLevel world3, WoodStock z2, HomeMemory.Home home, WoodenThings.Tree inSack) {
-        BlockPos nearby = craftingTableHome(who, world3, home);
+        BlockPos nearby = this.reachableTableHome(who, world3, home);
         boolean craftingTableExists = nearby != null || WoodenThings.craftingTableInSack(who);
         WoodenThings.Tree all2 = home == null ? inSack : inSack.plus(WoodenThings.inChest(who, world3));
         int SET = this.empty() ? WoodenThings.plankOnPrepSet(who) : 0;
         int must = WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), all2.stick()) + SET + this.plankWithTop();
         if (all2.inPlank() >= must) {
             if (inSack.inPlank() < WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), inSack.stick()) + SET + this.plankWithTop()) {
-                this.chest = WoodenThings.chestWith(who, world3, s -> WoodenThings.tree(s) && bagTakes(who, s));
+                this.chest = WoodenThings.chestWith(who, world3, s -> WoodenThings.tree(s) && bagTakes(who, s), this.chestNoRoad(world3));
                 return this.chest != null ? MakesThings.Step.TREE : null;
             } else if (this.empty()) {
                 return MakesThings.Step.SET;
@@ -334,6 +348,17 @@ public final class MakesThings implements Task, Crafts {
 
     private static BlockPos craftingTableHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home) {
         return WoodenThings.craftingTableNearby(world3, home == null ? who.blockPosition() : BlockPos.containing(home.x(), home.lower(), home.z()));
+    }
+
+    // Ближний к дому верстак, если до него недавно не пытался дойти зря; иначе как будто верстака нет.
+    private BlockPos reachableTableHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home) {
+        BlockPos nearby = craftingTableHome(who, world3, home);
+        return nearby != null && nearby.equals(this.tableNoRoad) && world3.getGameTime() < this.tableNoRoadTo ? null : nearby;
+    }
+
+    // Сундук дома, до которого недавно не дошёл зря, или null: выбор сундука его пропускает, как будто его нет.
+    private BlockPos chestNoRoad(ServerLevel world3) {
+        return world3.getGameTime() < this.chestNoRoadTo ? this.chestNoRoad : null;
     }
 
     // Верстак из 4 досок делать, только если мешок его примет: с полным мешком верстак падал на землю,
@@ -609,7 +634,9 @@ public final class MakesThings implements Task, Crafts {
             this.pauseTo = now2 + 10L;
         } else {
             if (now2 - this.stepWith > 1200L || this.notLeftPlace >= 3) {
-                McFriend.LOGGER.info("Боря: добыча — до сундука {} не дошёл", this.chest.toShortString());
+                McFriend.LOGGER.info("Боря: добыча — до сундука {} не дошёл, 5 минут его не беру", this.chest.toShortString());
+                this.chestNoRoad = this.chest.immutable();
+                this.chestNoRoadTo = now2 + TABLE_NO_ROAD;
                 this.ended = true;
             }
         }
@@ -629,7 +656,8 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private void takeTree(BoryaEntity who, Container boxN) {
-        boolean craftingTableExists = craftingTableHome(who, (ServerLevel)who.level(), who.home().home()) != null || WoodenThings.craftingTableInSack(who);
+        boolean craftingTableExists = this.reachableTableHome(who, (ServerLevel)who.level(), who.home().home()) != null
+            || WoodenThings.craftingTableInSack(who);
         int take = 0;
 
         label51:
@@ -1039,7 +1067,7 @@ public final class MakesThings implements Task, Crafts {
 
         int atHim = r2.ingot + r2.raw + r2.inFurnace;
         if (r2.inChest > 0 && atHim < r2.onPrepGoals) {
-            BlockPos with = WoodenThings.chestWith(who, world3, s -> IronThings.iron(s) && bagTakes(who, s));
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> IronThings.iron(s) && bagTakes(who, s), this.chestNoRoad(world3));
             if (with != null) {
                 this.chest = with;
                 this.ironMust = r2.onPrepGoals - atHim;
@@ -1063,7 +1091,7 @@ public final class MakesThings implements Task, Crafts {
 
         AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, furnace);
         if (furnace2 != null && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
-            BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s));
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
             if (with == null) {
                 return null;
             }
@@ -1085,7 +1113,7 @@ public final class MakesThings implements Task, Crafts {
         }
 
         if (!Furnace.inSack(who) && WoodenThings.stoneByHim(who) < 8) {
-            BlockPos withStone = WoodenThings.chestWith(who, world3, s -> WoodenThings.stone2(s) && bagTakes(who, s));
+            BlockPos withStone = WoodenThings.chestWith(who, world3, s -> WoodenThings.stone2(s) && bagTakes(who, s), this.chestNoRoad(world3));
             if (withStone != null) {
                 this.chest = withStone;
                 this.stoneMust = 8 - WoodenThings.stoneByHim(who);
@@ -1110,7 +1138,7 @@ public final class MakesThings implements Task, Crafts {
                     return MakesThings.Step.SMELTER;
                 }
 
-                BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s));
+                BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
                 if (with != null) {
                     this.chest = with;
                     this.ironMust = Math.max(1, Furnace.ore(furnace2));
@@ -1352,6 +1380,12 @@ public final class MakesThings implements Task, Crafts {
                     "Боря: добыча — за верстаком {}: сделал {}{}",
                     new Object[]{this.workshop.step2(), this.workshop.made, this.workshop.whySo.isEmpty() ? "" : ", " + this.workshop.whySo}
                 );
+            if (this.workshop.notReached && this.craftingTable != null) {
+                this.tableNoRoad = this.craftingTable.immutable();
+                this.tableNoRoadTo = world3.getGameTime() + TABLE_NO_ROAD;
+                McFriend.LOGGER.info("Боря: добыча — к верстаку {} дороги нет, 5 минут его не беру", this.tableNoRoad.toShortString());
+            }
+
             if (this.temporary && this.craftingTable != null) {
                 WoodenThings.tookAwayCraftingTable(who, world3, this.craftingTable);
                 this.temporary = false;

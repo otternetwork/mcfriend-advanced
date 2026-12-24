@@ -32,16 +32,24 @@ public final class Thinker {
     private final boolean aiming;
     private volatile Route answer;
     private volatile boolean ready;
+    // Через столько мс он идёт по уже найденному куску дороги; 0 - годится только вся дорога.
+    private double patience;
+    private Route part = Route.NONE;
+    private final BlockPos goal;
+    private static final double PATIENCE_MORE = 500.0;
+    private static final double PART_GAINS = 8.0;
     private volatile boolean dropped;
     private volatile double spent;
     private volatile boolean edged;
     private volatile String chose = "";
     private static final double STICKY = 0.5;
 
-    private Thinker(Router.Search search, Snapshot world, BlockPos from, int chunks, double cap, boolean aiming) {
+    private Thinker(Router.Search search, Snapshot world, BlockPos from, BlockPos goal, int chunks, double cap, boolean aiming, double patience) {
         this.search = search;
         this.world = world;
         this.from = from;
+        this.goal = goal;
+        this.patience = patience;
         this.chunks = chunks;
         this.cap = cap;
         this.aiming = aiming;
@@ -89,6 +97,23 @@ public final class Thinker {
         Set<BlockPos> put,
         Set<BlockPos> dry
     ) {
+        return start(level, from, goal, body, cap, aiming, sticky, banned, gone, put, dry, 0.0);
+    }
+
+    public static Thinker start(
+        Level level,
+        BlockPos from,
+        BlockPos goal,
+        Moves.Body body,
+        double cap,
+        boolean aiming,
+        Set<BlockPos> sticky,
+        Set<Router.Leap> banned,
+        Set<BlockPos> gone,
+        Set<BlockPos> put,
+        Set<BlockPos> dry,
+        double patience
+    ) {
         Snapshot world = Snapshot.around(level, from, 160);
         Router.Search search = Router.begin(world, from, goal, body);
         if (!gone.isEmpty() || !put.isEmpty() || !dry.isEmpty()) {
@@ -107,7 +132,7 @@ public final class Thinker {
             search.cap(300000);
         }
 
-        Thinker thinker = new Thinker(search, world, from, world.size(), cap, aiming);
+        Thinker thinker = new Thinker(search, world, from, goal, world.size(), cap, aiming, patience);
         POOL.execute(thinker::chew);
         return thinker;
     }
@@ -138,6 +163,17 @@ public final class Thinker {
                 if (this.aiming && this.world.unknown() >= 20000) {
                     this.edged = true;
                     break;
+                }
+
+                if (this.patience > 0.0 && this.spent >= this.patience) {
+                    Route found = this.search.aiming();
+                    if (!found.isEmpty()
+                        && Math.sqrt(found.target(found.size() - 1).distSqr(this.goal)) <= Math.sqrt(this.from.distSqr(this.goal)) - PART_GAINS) {
+                        this.part = found;
+                        break;
+                    }
+
+                    this.patience = this.spent + PATIENCE_MORE;
                 }
 
                 if (this.aiming && this.spent >= 8000.0 || !(this.cap <= 0.0) && !(this.spent < this.cap) && !this.search.aiming().isEmpty()) {
@@ -184,6 +220,10 @@ public final class Thinker {
     private Route pick() {
         if (this.search.reached()) {
             return this.search.route();
+        }
+
+        if (!this.part.isEmpty()) {
+            return this.part;
         }
 
         if (this.aiming) {

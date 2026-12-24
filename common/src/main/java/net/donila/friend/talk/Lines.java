@@ -201,6 +201,8 @@ public final class Lines {
     public static final ResourceLocation MINE_LEFT_PLACE = McFriend.id("follow_mine_out");
     public static final ResourceLocation NOT_CAUGHT_UP = McFriend.id("hit_back_missed");
     public static final ResourceLocation LAGGED = McFriend.id("left_behind");
+    // «Иди за мной» - снова пришёл не к игроку, дороги нет (Follow.cameInVain).
+    public static final ResourceLocation FOLLOW_NO_ROAD = McFriend.id("follow_no_road");
     public static final ResourceLocation NEW_BED = McFriend.id("bed_new");
     public static final String WHEEL = "колесом";
     public static final String SELF = "сам";
@@ -395,6 +397,11 @@ public final class Lines {
     public static final ResourceLocation FISHING_GO = McFriend.id("fishing_go");
     // Готовка (Cooking) - ждёт у печки, пока жарится еда.
     public static final ResourceLocation COOK_WAIT = McFriend.id("cook_wait");
+    // Запасы дома ниже минимума (Supplies) - просит пополнить.
+    public static final ResourceLocation SUPPLIES_LOW = McFriend.id("supplies_low");
+    // Реплики и шутки между делом (AmbientTalk) - вместо мысли вслух.
+    public static final ResourceLocation AMBIENT = McFriend.id("ambient");
+    public static final ResourceLocation JOKE = McFriend.id("joke");
     public static final ResourceLocation HUSBANDRY = McFriend.id("breed_help");
     public static final ResourceLocation HUSBANDRY_NO = McFriend.id("breed_need");
     public static final ResourceLocation GARDEN_OPENS = McFriend.id("garden_unlock");
@@ -1035,6 +1042,7 @@ public final class Lines {
         FOOD_GOLD_IN_PLACE,
         NOT_CAUGHT_UP,
         LAGGED,
+        FOLLOW_NO_ROAD,
         NEW_BED,
         BED_SHIFT_N_IN_PATH,
         BED_ALREADY_NOT_MY,
@@ -1163,6 +1171,9 @@ public final class Lines {
         FARMING_NO,
         FISHING_GO,
         COOK_WAIT,
+        SUPPLIES_LOW,
+        AMBIENT,
+        JOKE,
         HUSBANDRY,
         HUSBANDRY_NO,
         GARDEN_OPENS,
@@ -1339,7 +1350,7 @@ public final class Lines {
     private static final String FOLDER = "assets/mcfriend/lines/";
     /** Папка переводов реплик: {@code lines_<код>/}, код — из {@link Язык#LANGUAGES}. */
     private static final String TRANSLATED_FOLDER = "assets/mcfriend/lines_%s/";
-    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe", "кто", "who", "сколько", "count");
+    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe", "кто", "who", "сколько", "count", "чего", "what");
     private static final Pattern WITH_NUMBER = Pattern.compile("^\\d+\\.\\s*(.*)$");
     private static final Pattern PRIORITY_LINES = Pattern.compile("^приоритет\\s+(-?\\d+)$");
     private static final Pattern GAZE_LINES = Pattern.compile("^взгляд\\s+(.+)$");

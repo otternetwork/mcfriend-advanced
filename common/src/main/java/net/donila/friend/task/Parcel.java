@@ -8,14 +8,22 @@ public final class Parcel {
     static final int NOT_OFTEN = 20;
     static final double THING = 1.5;
     static final double YOU = 2.0;
+    static final int FAILS = 3;
     private int sentOffIn = -1073741824;
     private int trip = -1;
     private Vec3 where;
+    private int fails;
 
     public void reset() {
         this.sentOffIn = -1073741824;
         this.trip = -1;
         this.where = null;
+        this.fails = 0;
+    }
+
+    /** Три похода к одной цели кончились, не дойдя до неё: дороги туда нет, пора браться за другое. */
+    public boolean hopeless() {
+        return this.fails >= FAILS;
     }
 
     public boolean go2(BoryaEntity who) {
@@ -39,6 +47,11 @@ public final class Parcel {
     public boolean toward(BoryaEntity who, BlockPos whereTo, Vec3 goals2, double shift) {
         if (!this.timeTo(who, goals2, shift)) {
             return false;
+        }
+
+        // Прошлый поход кончился, а цель всё ещё далеко - он не дошёл.
+        if (this.trip >= 0 && !this.go2(who)) {
+            this.fails++;
         }
 
         boolean iWillGo = who.sendTo(whereTo);

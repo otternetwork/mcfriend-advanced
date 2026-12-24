@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 
 public final class Diary {
     private final java.util.Set<String> wildlife = new java.util.HashSet<>();
@@ -196,7 +197,8 @@ public final class Diary {
             for (Diary.Entry entry : this.entries) {
                 CompoundTag one = new CompoundTag();
                 one.putLong("номер", entry.id());
-                one.putLong("когда", entry.when());
+                // Тик события - под своим ключом: «когда» занят порой суток (строкой) и раньше затирал тик.
+                one.putLong("тик", entry.when());
                 one.putString("что", entry.what());
                 if (!entry.detail().isEmpty()) {
                     one.putString("с", entry.detail());
@@ -237,7 +239,7 @@ public final class Diary {
         }
     }
 
-    public void load(CompoundTag tag) {
+    public void load(CompoundTag tag, long now) {
         wildlife.clear();
         String observations = tag.getString("mcfriendWildlife");
         if (!observations.isEmpty()) java.util.Collections.addAll(wildlife, observations.split(","));
@@ -252,7 +254,7 @@ public final class Diary {
                     .addLast(
                         new Diary.Entry(
                             id,
-                            one.getLong("когда"),
+                            savedTick(one, now),
                             one.getString("что"),
                             one.getString("с"),
                             one.getString("вещь"),
@@ -269,6 +271,20 @@ public final class Diary {
                 }
             }
         }
+    }
+
+    // Старые сохранения: тик лежал в «когда» числом, но у записей с порой суток его затёрла строка - тогда тик
+    // потерян, и запись считаем сделанной при загрузке (проживёт ещё свой срок), а не вычищаем весь журнал.
+    private static long savedTick(CompoundTag one, long now) {
+        if (one.contains("тик", Tag.TAG_ANY_NUMERIC)) {
+            return one.getLong("тик");
+        }
+
+        if (one.contains("когда", Tag.TAG_ANY_NUMERIC)) {
+            return one.getLong("когда");
+        }
+
+        return now;
     }
 
     static {
