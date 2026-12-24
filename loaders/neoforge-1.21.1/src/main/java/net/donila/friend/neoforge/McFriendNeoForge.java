@@ -54,8 +54,9 @@ public final class McFriendNeoForge {
             // Occultism and Sophisticated Backpacks have official 1.21.1 builds for NeoForge only.
             net.donila.friend.box.OccultismStorageModule.register();
             net.donila.friend.box.PlacedBackpackModule.register();
-            // Sophisticated Storage: official 1.21.1 builds for NeoForge only, too.
+            // Sophisticated Storage and Functional Storage: official 1.21.1 builds for NeoForge only, too.
             net.donila.friend.box.SophisticatedStorageModule.register();
+            net.donila.friend.box.FunctionalStorageModule.register();
         });
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
             BoryaChat.onMessage(event.getPlayer(), event.getRawText()));

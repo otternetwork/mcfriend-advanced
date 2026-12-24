@@ -121,6 +121,7 @@ public class McFriend {
             net.donila.friend.task.BoryaTeleport.register();
             net.donila.friend.box.PlacedBackpackModule.register();
             net.donila.friend.box.SophisticatedStorageModule.register();
+            net.donila.friend.box.FunctionalStorageModule.register();
             net.donila.friend.drop.WaitedDrops.register();
             net.donila.friend.task.ToolKind.register();
             net.donila.friend.task.Jewellery.register();

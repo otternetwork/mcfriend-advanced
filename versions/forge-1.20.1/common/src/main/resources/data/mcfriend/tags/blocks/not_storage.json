@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    {"id": "supplementaries:safe", "required": false}
+    {"id": "supplementaries:safe", "required": false},
+    {"id": "functionalstorage:storage_controller", "required": false},
+    {"id": "functionalstorage:framed_storage_controller", "required": false},
+    {"id": "functionalstorage:controller_extension", "required": false},
+    {"id": "functionalstorage:framed_controller_extension", "required": false},
+    {"id": "functionalstorage:ender_drawer", "required": false}
   ]
 }
