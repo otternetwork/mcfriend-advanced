@@ -550,7 +550,7 @@ public final class Teleport {
         return true;
     }
 
-    private static BlockPos whereTo(ServerLevel world3, BoryaEntity who, Player you) {
+    static BlockPos whereTo(ServerLevel world3, BoryaEntity who, Player you) {
         RandomSource lot = who.getRandom();
         Heat heat = Heat.of(world3);
         double towardBorya = Math.atan2(who.getZ() - you.getZ(), who.getX() - you.getX());
@@ -644,7 +644,7 @@ public final class Teleport {
         return (own2 ? 200.0 : 100.0) + lot.nextDouble();
     }
 
-    private static boolean withoutDangerous(ServerLevel world3, BlockPos feet, Heat heat) {
+    static boolean withoutDangerous(ServerLevel world3, BlockPos feet, Heat heat) {
         BlockState there = world3.getBlockState(feet);
         return !Terrain.painStands(world3, feet)
             && !Terrain.byThorns(world3, feet)

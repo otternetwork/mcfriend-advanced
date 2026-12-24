@@ -47,9 +47,13 @@ public final class BoryaCommand {
     private static final double NOT_CLOSE = 1.5;
     private static final boolean FOR_KIDS = BoryaCommand.class.getClassLoader().getResource("mcfriend-dlya-rebyat.txt") != null;
 
-    /** Кто видит корень {@code /borya}: другие команды под ним (BringBack) спрашивают то же, чтобы узел не сузился. */
+    /**
+     * Кто видит корень {@code /borya}: другие команды под ним (BringBack) спрашивают то же, чтобы узел не сузился.
+     * Brigadier keeps the requirement of the root registered first, so the op check is on each child too. The root is
+     * open while players have {@code /borya tp} and {@code /borya come} (task/BoryaTeleport); a non-op sees only those.
+     */
     public static boolean rootAllowed(CommandSourceStack who2) {
-        return FOR_KIDS || who2.hasPermission(2);
+        return FOR_KIDS || who2.hasPermission(2) || net.donila.friend.task.BoryaTeleport.commands();
     }
 
     private BoryaCommand() {
@@ -66,8 +70,8 @@ public final class BoryaCommand {
                     );
                     dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
-                                .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
-                            .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
+                                .requires(BoryaCommand::rootAllowed))
+                            .then(Commands.literal("wakeup").requires(who2 -> FOR_KIDS || who2.hasPermission(2)).executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
                         .then(
                             ((LiteralArgumentBuilder)Commands.literal("mob").requires(who2 -> who2.hasPermission(2)))
                                 .then(

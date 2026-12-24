@@ -49,6 +49,9 @@ public final class McFriendForge {
         McFriend.init(net.donila.friend.module.voice.BoryaVoice::register);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
             BoryaChat.onMessage(event.getPlayer(), event.getRawText()));
+        // Teleporting to Borya posts the same event as /tp, so a teleport mod's /back can remember the spot left.
+        net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
+            !net.minecraftforge.event.ForgeEventFactory.onEntityTeleportCommand(player, x, y, z).isCanceled());
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {
