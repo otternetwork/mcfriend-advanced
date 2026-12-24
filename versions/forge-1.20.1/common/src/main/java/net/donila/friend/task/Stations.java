@@ -230,7 +230,7 @@ final class Stations {
 
         bag.setChanged();
         for (ItemStack result : results) {
-            ItemStack remainder = who.stow(result);
+            ItemStack remainder = CraftOrderTask.intoBag(bag, result);
             if (!remainder.isEmpty()) {
                 // Не должно случиться: место проверено на копии мешка.
                 Toss.underFeet(who, remainder, who.position());
