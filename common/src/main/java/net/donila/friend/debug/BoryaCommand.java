@@ -51,9 +51,11 @@ public final class BoryaCommand {
      * Кто видит корень {@code /borya}: другие команды под ним (BringBack) спрашивают то же, чтобы узел не сузился.
      * Brigadier keeps the requirement of the root registered first, so the op check is on each child too. The root is
      * open while players have {@code /borya tp} and {@code /borya come} (task/BoryaTeleport); a non-op sees only those.
+     * {@code /borya supplies} (task/SuppliesCommand) is for every player (shared minimums), so the root is open to any
+     * player and a non-op sees that one too.
      */
     public static boolean rootAllowed(CommandSourceStack who2) {
-        return FOR_KIDS || who2.hasPermission(2) || net.donila.friend.task.BoryaTeleport.commands();
+        return FOR_KIDS || who2.hasPermission(2) || net.donila.friend.task.BoryaTeleport.commands() || who2.isPlayer();
     }
 
     private BoryaCommand() {

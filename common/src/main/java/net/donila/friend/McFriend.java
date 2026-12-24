@@ -238,6 +238,7 @@ public class McFriend {
         Appearance.register();
         Departure.register();
         net.donila.friend.entity.BringBack.register();
+        net.donila.friend.task.Supplies.register();
         BoryaTab.register();
         Replay.register();
         HomePlots.register();
