@@ -78,8 +78,8 @@ public final class Cooking implements Task {
     }
 
     /**
-     * Сырое сейчас ждёт печки: у дома есть свободная печь или коптильня и топливо (в мешке или в сундуке дома), или
-     * он уже жарит. Ответ помнится 10 с: его спрашивает Eat каждый тик.
+     * Сырое сейчас ждёт печки: у дома есть свободная печь или коптильня и топливо (в мешке, в сундуке дома или огонь в
+     * самой печке), или он уже жарит. Ответ помнится 10 с: его спрашивает Eat каждый тик.
      */
     static boolean cooksFirst(BoryaEntity who) {
         if (!(who.level() instanceof ServerLevel world3)) {
@@ -101,14 +101,28 @@ public final class Cooking implements Task {
             return known.yes();
         }
 
-        boolean yes = FurnaceWork.freeNear(world3, center(home), FAR) != null
-            && (FurnaceWork.fuelInBag(who) || WoodenThings.chestWith(who, world3, FurnaceWork::fuel) != null);
+        // Огонь, что ещё горит в печке (хотя бы на одну вещь), - тоже топливо: claims его так же считает.
+        AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, FurnaceWork.freeNear(world3, center(home), FAR));
+        boolean yes = furnace2 != null
+            && (FurnaceWork.fuelInBag(who) || FurnaceWork.fire(furnace2) >= FurnaceWork.PER_ITEM
+                || WoodenThings.chestWith(who, world3, FurnaceWork::fuel) != null);
         KNOWN.put(who, new Cooking.Known(now2, yes));
         return yes;
     }
 
     private static BlockPos center(HomeMemory.Home home) {
         return BlockPos.containing(home.x(), home.lower(), home.z());
+    }
+
+    /**
+     * Стоит у дома - там же, где ищется печка (FAR от центра дома, 24 по высоте). Так готовка начинается и при игроке
+     * рядом, когда byHome выключен; дела важнее (ранг выше) планировщик ей и так не уступит.
+     */
+    private static boolean nearHome(BoryaEntity who, HomeMemory.Home home) {
+        BlockPos center = center(home);
+        double dx = who.getX() - (center.getX() + 0.5);
+        double dz = who.getZ() - (center.getZ() + 0.5);
+        return dx * dx + dz * dz <= (double)FAR * FAR && Math.abs(who.getY() - center.getY()) <= 24.0;
     }
 
     private static Item mostRaw(Container bag) {
@@ -126,13 +140,13 @@ public final class Cooking implements Task {
 
     @Override
     public boolean claims(BoryaEntity who) {
-        if (!(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.enemy().alert() || !who.byHome()) {
+        if (!(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.enemy().alert()) {
             return false;
         }
 
         HomeMemory.Home home = who.home().home();
         long now2 = world3.getGameTime();
-        if (home == null || now2 < this.lookTo) {
+        if (home == null || now2 < this.lookTo || !who.byHome() && !nearHome(who, home)) {
             return false;
         }
 

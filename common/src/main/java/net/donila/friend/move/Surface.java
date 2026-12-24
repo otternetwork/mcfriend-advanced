@@ -26,6 +26,11 @@ public final class Surface {
     }
 
     public static Surface.Exit near(ServerLevel level, BlockPos from) {
+        if (Roof.has(level)) {
+            // Под крышей ада выход «наверх» - только на крышу из бедрока (Roof).
+            return null;
+        }
+
         Surface.Exit sky = skyNearby(level, from);
         if (sky != null) {
             return sky;
@@ -118,6 +123,9 @@ public final class Surface {
         ChunkGenerator generator = source.getGenerator();
         RandomState random = source.randomState();
         int sea = level.getSeaLevel();
+        if (Roof.has(level)) {
+            return null;
+        }
 
         for (int d = 64; d <= 512; d += 16) {
             BlockPos best = null;

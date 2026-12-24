@@ -18,6 +18,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.item.FormerOwnerPickaxe;
 import net.donila.friend.mind.Settings;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wood.Request;
@@ -318,7 +319,8 @@ public final class Tools {
             ItemStack s = whose.get(p);
             if (s != null) {
                 Tools.Result result;
-                if (p.genus() == Tools.Genus.ROD_N) {
+                if (p.genus() == Tools.Genus.ROD_N && !BoryaSkills.fishing()) {
+                    // С навыком «Рыбалка» удочка идёт по общему разбору ниже: первая и запасная остаются в мешке.
                     result = Tools.Result.ROD_N;
                 } else if (!BoryaSack.alongStrength(s)) {
                     result = Tools.Result.NOT_ALONG_STRENGTH;
@@ -431,6 +433,11 @@ public final class Tools {
     }
 
     private static ResourceLocation kind(Tools.Genus genus, Tools.Result result) {
+        if (genus == Tools.Genus.ROD_N && result != Tools.Result.ROD_N && result != Tools.Result.NOWHERE) {
+            // Удочки не сравниваются по силе: взял (первую или запасную) или третья лишняя.
+            return Lines.gift2(genus.name, result == Tools.Result.THIRD ? "third" : "thanks");
+        }
+
         return switch (result) {
             case THANKS -> Lines.gift2(genus.name, "thanks");
             case STOCK -> Lines.gift2(genus.name, "spare");

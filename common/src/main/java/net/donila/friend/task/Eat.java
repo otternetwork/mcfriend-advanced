@@ -27,6 +27,7 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.mind.Settings;
+import net.donila.friend.move.Roof;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -1741,7 +1742,9 @@ public final class Eat implements Task {
                 BlockPos whereTo = null;
 
                 for (double r : new double[]{radius, radius - 12.0, radius - 24.0, radius + 12.0}) {
-                    whereTo = onPrepGround(world3, Mth.floor(center.x + Math.cos(corner2) * r), Mth.floor(center.z + Math.sin(corner2) * r));
+                    whereTo = onPrepGround(
+                        world3, Mth.floor(center.x + Math.cos(corner2) * r), Mth.floor(center.z + Math.sin(corner2) * r), Mth.floor(center.y)
+                    );
                     if (whereTo != null) {
                         break;
                     }
@@ -1837,13 +1840,18 @@ public final class Eat implements Task {
         }
     }
 
-    private static BlockPos onPrepGround(ServerLevel world3, int x, int z) {
+    private static BlockPos onPrepGround(ServerLevel world3, int x, int z, int nearY) {
         BlockPos lower = new BlockPos(x, world3.getMinBuildHeight(), z);
         if (!world3.hasChunkAt(lower)) {
             return null;
         }
 
-        BlockPos feet = new BlockPos(x, world3.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        // Под крышей ада карта высот кончается на крыше: там ищу пол рядом с высотой центра обхода.
+        BlockPos feet = Roof.ground(world3, x, z, nearY, 1.9);
+        if (feet == null) {
+            return null;
+        }
+
         return world3.getFluidState(feet).isEmpty() && world3.getFluidState(feet.below()).isEmpty() && !Terrain.burning(world3, feet.below()) ? feet : null;
     }
 

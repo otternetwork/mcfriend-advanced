@@ -64,6 +64,7 @@ public final class HomeRepair implements Task {
     static final long OFFER_DURATION = 20 * 20L;
     static final long RETRY_DELAY = 20 * 30L;
     static final long OFFER_REPEAT = 20 * 120L;
+    private static final ResourceLocation REPAIR_OFFER = McFriend.id("repair_offer");
     static final long PENDING_DURATION = 20 * 60 * 10L;
     static final long CHEST_SEARCH_PERIOD = 20L;
     static final long NO_CHEST_DELAY = 20 * 10L;
@@ -104,10 +105,21 @@ public final class HomeRepair implements Task {
             if (paused && !eligible(who, player) && HouseholdChests.playerNearby(who, 12) instanceof ServerPlayer other
                 && eligible(who, other)) player = other;
             if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
-            if (!ci && (!eligible(who, player) || (!paused && now >= reviewUntil))) {
-                if (!paused) withdrawOffer(now);
-                return;
+            if (!ci && !paused) {
+                if (!eligible(who, player) || home == null || !nearHome(home, who.position())) {
+                    // Borya or the player walked off (or Borya got busy) before anyone could answer: nobody
+                    // declined, so he asks again soon after both are back, not after the full OFFER_REPEAT.
+                    McFriend.LOGGER.info("Боря: ремонт — отошёл от дома или игрока, предложу снова, блоков {}", remaining());
+                    withdrawOffer(now, RETRY_DELAY);
+                    return;
+                }
+                if (now >= reviewUntil) {
+                    McFriend.LOGGER.info("Боря: ремонт — на предложение не ответили, спрошу через 2 минуты");
+                    withdrawOffer(now, OFFER_REPEAT);
+                    return;
+                }
             }
+            if (!ci && paused && !eligible(who, player)) return;
             if (now % 10 == 0) mark(world, player);
             return;
         }
@@ -118,10 +130,17 @@ public final class HomeRepair implements Task {
             discard(now);
             return;
         }
+        // The offer waits until Borya is back at the house (his own jobs may have taken him off right after the
+        // blast) and a player is next to him.
+        if (!nearHome(home, who.position())) return;
         Player nearby = HouseholdChests.playerNearby(who, 12);
         if (!(nearby instanceof ServerPlayer player) || !eligible(who, player)) return;
-        if (!who.answer2(McFriend.id("repair_offer"), player)) return;
+        // The phrase keeps the default pause of Said.term (30 min), much longer than OFFER_REPEAT: on that pause the
+        // offer goes on without it, the chat line and the marks carry it. Silent for another reason (angry, no
+        // line) - he asks later, as before.
+        if (!who.answer2(REPAIR_OFFER, player) && who.said().may(REPAIR_OFFER, now)) return;
         beginOffer(player.getUUID(), now);
+        McFriend.LOGGER.info("Боря: ремонт — предлагаю {}, блоков {}", player.getGameProfile().getName(), remaining());
         player.displayClientMessage(Component.translatable("mcfriend.repair.offer", remaining()), false);
     }
 
@@ -155,9 +174,10 @@ public final class HomeRepair implements Task {
         }
         if (accepted) return true;
         if (now >= reviewUntil || !eligible(who, player) || remaining() == 0) {
-            // Borya busy or the offer late: the damage stays pending for the next offer.
+            // Borya busy or the offer late: the damage stays pending for the next offer; the player wanted it, so
+            // that one comes soon.
             if (remaining() == 0) discard(now);
-            else withdrawOffer(now);
+            else withdrawOffer(now, RETRY_DELAY);
             player.displayClientMessage(Component.translatable("mcfriend.repair.changed"), true);
         } else {
             requester = player.getUUID();
@@ -619,11 +639,11 @@ public final class HomeRepair implements Task {
         reviewUntil = now + OFFER_DURATION;
     }
 
-    /** Nobody answered the offer, or the player left: the damage stays pending, Borya asks again later. */
-    private void withdrawOffer(long now) {
+    /** Nobody answered the offer, or the player left: the damage stays pending, Borya asks again after {@code again}. */
+    private void withdrawOffer(long now, long again) {
         offered = false;
         requester = null;
-        nextOffer = now + OFFER_REPEAT;
+        nextOffer = now + again;
     }
 
     private void discard(long now) {

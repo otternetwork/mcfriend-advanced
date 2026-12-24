@@ -83,7 +83,12 @@ public final class PitFill implements Task {
     private static final long WHEEL_TARGET = 600L;
     private static final long COMMAND_TARGET = 100L;
 
-    private record Target(BlockPos floor, long when, long until) {
+    // Осмотр ямы считается один раз на прицел (не на каждый показ списка): пункт колеса серый с его причиной, выбор
+    // берёт его же. Нет дна под прицелом - survey тоже null.
+    private record Target(BlockPos floor, Survey survey, long when, long until) {
+        static Target of(ServerPlayer player, BlockPos floor, long when, long until) {
+            return new Target(floor, floor == null ? null : PitFill.survey(player.serverLevel(), floor, player), when, until);
+        }
     }
 
     private static final Map<UUID, Target> TARGETS = new HashMap<>();
@@ -126,8 +131,23 @@ public final class PitFill implements Task {
                         ? "Боря злится"
                         : (!player.serverLevel().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                             ? "Выключено правило mobGriefing"
-                            : (target(player) == null ? "Посмотри на дно ямы" : wait)))));
+                            : notPit(target(player), wait)))));
         answer.add(new WheelShow.Answer(FILL, "Засыпь эту яму", cannot.isEmpty(), cannot, Wheel.ASKED));
+    }
+
+    // Почему под прицелом не закрытая яма (те же отказы, что у выбора), или wait - яма подходит.
+    private static String notPit(Target target, String wait) {
+        if (target.floor() == null) {
+            return "Посмотри на дно ямы";
+        }
+        ResourceLocation refusal = target.survey().refusal();
+        if (refusal == null) {
+            return wait;
+        }
+        if (refusal.equals(TOO_BIG)) {
+            return "Яма слишком большая";
+        }
+        return refusal.equals(TOO_DEEP) ? "Яма слишком глубокая" : "Тут не закрытая яма";
     }
 
     public static boolean isChoice(String id) {
@@ -144,16 +164,24 @@ public final class PitFill implements Task {
             job.clear();
             return true;
         }
-        BlockPos floor = target(player);
+        Target target = target(player);
         TARGETS.remove(player.getUUID());
+        BlockPos floor = target.floor();
         if (floor == null) {
             return false;
         }
-        Survey survey = survey(player.serverLevel(), floor, player);
+        Survey survey = target.survey();
         borya.eyes().lookedAround2(Vec3.atCenterOf(floor), 30);
         if (survey.refusal() != null) {
             McFriend.LOGGER.info("Боря: колесо — «Засыпь эту яму» у {}: отказ ({})", floor.toShortString(), survey.refusal().getPath());
             say(borya, survey.refusal());
+            return true;
+        }
+        // Земля - до согласия: иначе «возьмусь» и сразу «нечем засыпать» в одном тике.
+        if (count(borya) == 0 && HouseholdChests.foundChest(borya, player.serverLevel(), MATERIAL) == null) {
+            McFriend.LOGGER.info("Боря: колесо — «Засыпь эту яму» у {}: отказ, земли нет ни в мешке, ни в сундуках дома",
+                floor.toShortString());
+            say(borya, NEED);
             return true;
         }
         job.cells = survey.cells();
@@ -176,19 +204,22 @@ public final class PitFill implements Task {
     public static void opened(ServerPlayer player, long look) {
         long now = player.serverLevel().getGameTime();
         BlockPos floor = look == WheelAsk.NOWHERE ? null : floor(player);
-        TARGETS.put(player.getUUID(), new Target(floor, now, now + WHEEL_TARGET));
+        TARGETS.put(player.getUUID(), Target.of(player, floor, now, now + WHEEL_TARGET));
     }
 
-    /** Дно ямы для этого колеса: запомненное при открытии, а без него (команда {@code /borya wheel}) - луч сейчас. */
-    private static BlockPos target(ServerPlayer player) {
+    /**
+     * Прицел этого колеса с осмотром ямы: запомненный при открытии, а без него (команда {@code /borya wheel}) - луч
+     * сейчас.
+     */
+    private static Target target(ServerPlayer player) {
         long now = player.serverLevel().getGameTime();
         TARGETS.values().removeIf(target -> now < target.when() || now > target.until());
         Target known = TARGETS.get(player.getUUID());
         if (known == null) {
-            known = new Target(floor(player), now, now + COMMAND_TARGET);
+            known = Target.of(player, floor(player), now, now + COMMAND_TARGET);
             TARGETS.put(player.getUUID(), known);
         }
-        return known.floor();
+        return known;
     }
 
     /** Дно ямы под прицелом игрока: блок, на который он смотрит сверху, или дно под стенкой, на которую смотрит. */

@@ -82,7 +82,10 @@ public final class CraftOrderTask implements Task {
     private int knock;
     private int tick2;
     private int replans;
+    /** Тики шагов без продвижения; сбрасывается на любом продвижении: сделал вещь, забрал из печки, печка плавит. */
     private int operations;
+    /** Что было в печке заказа при прошлой проверке (готовое и ход плавки); -1 - ещё не смотрел. */
+    private int furnaceProgress = -1;
     private int unloadTrips;
     private long nextPlan;
     private long waitUntil;
@@ -176,6 +179,7 @@ public final class CraftOrderTask implements Task {
         this.atChest = false;
         this.table = null;
         this.furnacePos = null;
+        this.furnaceProgress = -1;
         this.walkTarget = null;
         this.trip = -1;
         this.knock = 0;
@@ -395,6 +399,8 @@ public final class CraftOrderTask implements Task {
         this.waitUntil = world3.getGameTime() + WAIT_RECHECK * 2;
         this.bagSeen = bagSignature(who);
         this.replans = 0;
+        // Вернётся к заказу (принесли недостающее, печка доплавила) - с чистого счёта, а не сразу снова «Не выходит».
+        this.operations = 0;
         this.prereq = false;
         Remark.say2(who, Lines.CRAFT_ORDER_STUCK, this);
         McFriend.LOGGER.info("Боря: заказ — {}: {} ({} из {})", new Object[]{why, order.itemId(), order.made(), order.count()});
@@ -547,8 +553,10 @@ public final class CraftOrderTask implements Task {
 
                 if (step.way().output() == order.item() && !this.prereq) {
                     order.made(step.way().made());
-                    this.operations = 0;
                 }
+
+                // Любая сделанная вещь, и промежуточная, - продвижение.
+                this.operations = 0;
 
                 this.nextStepIfDone(step);
             }
@@ -795,6 +803,14 @@ public final class CraftOrderTask implements Task {
                 // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново.
                 Smelting.takeBack(who, furnace, furnace.getItem(Furnace.ENTRANCE).getItem());
             } else {
+                // Печка плавит (готового стало больше или плавка продвинулась) - ожидание не в счёт тиков без
+                // продвижения. Стоит (выход занят чужим, огонь не берётся) - считается, как и было.
+                int progress = ready * 1000 + furnace.saveWithoutMetadata(world3.registryAccess()).getShort("CookTime");
+                if (progress != this.furnaceProgress) {
+                    this.furnaceProgress = progress;
+                    this.operations = 0;
+                }
+
                 return -1;
             }
         }
@@ -807,6 +823,10 @@ public final class CraftOrderTask implements Task {
         who.swing(InteractionHand.MAIN_HAND);
         if (output == order.item() && !this.prereq) {
             order.made(took);
+        }
+
+        this.furnaceProgress = -1;
+        if (took > 0) {
             this.operations = 0;
         }
 

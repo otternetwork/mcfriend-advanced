@@ -95,6 +95,10 @@ public final class BringBack {
 
         for (ServerLevel level : server.getAllLevels()) {
             for (BoryaEntity borya : level.getEntities(ModEntities.BORYA, anyOne -> true)) {
+                // Убранный при загрузке (Departure: «ушёл навсегда») остаётся в списке до перезахода - это не Боря.
+                if (borya.isRemoved()) {
+                    continue;
+                }
                 BlockPos where = borya.blockPosition();
                 String place = level.dimension().location().toString();
                 return borya.perished()
