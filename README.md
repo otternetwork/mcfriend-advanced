@@ -10,6 +10,8 @@
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
+[![Modrinth](https://img.shields.io/modrinth/dt/b3VWTSvK?style=for-the-badge&logo=modrinth&logoColor=white&color=00AF5C&label=Modrinth)](https://modrinth.com/project/b3VWTSvK)
+[![CurseForge](https://img.shields.io/curseforge/dt/1901024?style=for-the-badge&logo=curseforge&logoColor=white&color=F16436&label=CurseForge)](https://www.curseforge.com/minecraft/mc-mods/borya-packmate)
 
 > **One Borya per server, and it stays that way.** This fork promises to keep a single shared Borya for the whole
 > server: one home, one bag, one skill tree, and every player can interact with him. That works best for friends
@@ -76,7 +78,8 @@ marked *(1.20.1 only)*.
 - **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
   A queue of up to 6 orders that he works through one by one; anyone can add, reorder or remove them, and the queue
-  survives a restart.
+  survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
+  he makes goes into his bag, never into his tool slots.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
   for everyone.
@@ -90,11 +93,16 @@ marked *(1.20.1 only)*.
   up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips.
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
-  from activity. Admins can give Borya-branch points with `/borya tree add`.
+  from activity. Admins can give Borya-branch points with `/borya tree add`. House walk: once a day he looks over the
+  home and offers small fixes, and does them only after a player agrees. The skills window opens without a stall.
 - **Life:** following you through Nether portals and back, a diary he writes in a book and quill, Borya's Bell (and
   `/borya return`) to bring him back after he left for good, making up after a grudge with food or a flower, a
   greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door, and now and then
   a thought or a joke when he is idle outdoors (`ambientTalk` in the server's `mcfriend.json` turns it off).
+  When a player dies, he gathers the dropped items and gives them back (unless a grave mod already took them). The
+  Generous skill also brings gifts on occasions, counted in days spent together. When he leaves alone, he leaves a note
+  at the door. Now and then he snatches the food you're eating, as a joke (`foodTheft` in `mcfriend.json` turns it
+  off; idea from Madiii765's borya-is-stealing, CC0). "Это наш дом" far from the old home asks first.
 - **Settings:** a "Light graphics" option for weak PCs.
 
 ### Integrations with other mods (Minecraft 1.20.1 and 1.21.1)
@@ -127,8 +135,8 @@ on the loaders where the mod exists; exceptions are marked below.
   command (there `/back` doesn't see it on Fabric).
 - **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
   gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1.
-- **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood
-  (no Jade on Forge 1.21.1). If the server turns on `xaero.homeWaypoint`, the wheel shares his home as a Xaero's
+- **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood,
+  and whether he is fainted, knocked out or asleep (no Jade on Forge 1.21.1). If the server turns on `xaero.homeWaypoint`, the wheel shares his home as a Xaero's
   Minimap waypoint you can add.
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
