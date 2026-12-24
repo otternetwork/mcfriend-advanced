@@ -274,6 +274,8 @@ public class McFriend {
         net.donila.friend.task.Orders.register();
         // Ответ Бори на обращение в чате (chat_reply) - тоже в конец, после order_state.
         Platform.get().network().s2c(new Network.Type<>(ChatReply.class, ChatReply.ID, ChatReply::read));
+        // Очередь заказов (order_queue) - тоже в конец, после chat_reply; шлётся только окну, которое о ней знает.
+        net.donila.friend.task.Orders.registerQueue();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);
