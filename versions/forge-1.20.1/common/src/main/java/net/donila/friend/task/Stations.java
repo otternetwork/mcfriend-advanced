@@ -173,8 +173,8 @@ final class Stations {
     }
 
     /**
-     * Одна операция камнереза или кузнечного стола. Основа кузнечного стола берётся и неношеной (Damage:0), сначала из
-     * общих клеток мешка, потом из клеток инструментов: сделанный по дороге инструмент Боря кладёт туда.
+     * Одна операция камнереза или кузнечного стола. Основа кузнечного стола берётся и неношеной (Damage:0), только из
+     * общих клеток мешка: инструменты в его клетках - его снаряжение, их заказ не тратит.
      */
     @SuppressWarnings("unchecked")
     static CraftOrderTask.Made once(BoryaEntity who, ServerLevel world3, CraftPlanner.Step step) {
@@ -241,15 +241,12 @@ final class Stations {
         return CraftOrderTask.Made.DONE;
     }
 
+    // Только общие клетки мешка: клетки инструментов - его снаряжение, не материал.
     private static int baseSlot(Container bag, Item item, Map<Integer, Integer> used) {
-        for (int pass = 0; pass < 2; pass++) {
-            int from = pass == 0 ? 0 : BoryaSack.USUALLY2;
-            int to = pass == 0 ? Math.min(BoryaSack.USUALLY2, bag.getContainerSize()) : bag.getContainerSize();
-            for (int i = from; i < to; i++) {
-                ItemStack stack = bag.getItem(i);
-                if (stack.is(item) && CraftStock.unworn(stack) && stack.getCount() > used.getOrDefault(i, 0)) {
-                    return i;
-                }
+        for (int i = 0; i < Math.min(BoryaSack.USUALLY2, bag.getContainerSize()); i++) {
+            ItemStack stack = bag.getItem(i);
+            if (stack.is(item) && CraftStock.unworn(stack) && stack.getCount() > used.getOrDefault(i, 0)) {
+                return i;
             }
         }
 
