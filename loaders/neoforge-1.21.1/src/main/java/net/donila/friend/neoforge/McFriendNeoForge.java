@@ -65,6 +65,9 @@ public final class McFriendNeoForge {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept), "neoforge");
         DelightInteraction.register();
+        BackpackCaptureGuard.register();
+        OwnedMobsTruce.register();
+        SpectatorEvents.register();
 
         // Обработчики клиентских пакетов объявляются здесь, поэтому канал закрывается после них.
         if (client) {

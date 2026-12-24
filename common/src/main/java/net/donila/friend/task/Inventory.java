@@ -2,6 +2,8 @@ package net.donila.friend.task;
 
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.drop.ItemsInside;
+import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wood.Axes;
@@ -95,7 +97,9 @@ public final class Inventory {
         // Подарок обычно не повод идти к сундуку. Но голодному без своей еды еда нужнее лишнего в мешке:
         // иначе Боря с забитым мешком стоял голодный рядом с куском, который ему кинули.
         boolean food = Eat.mayFromHand(e.getItem()) && Eat.hungryWithoutFood(who);
-        if (chest == null || !button && gift2 && !food) {
+        // Рюкзак или шалкер в подарок тоже повод разгрузиться: пролежит на земле 5 минут - пропадёт со всем, что внутри.
+        boolean itemsInside = gift2 && ItemsInside.holds(e.getItem());
+        if (chest == null || !button && gift2 && !food && !itemsInside) {
             if (chest != null) {
                 this.nowhereAboutIt = e;
                 this.nowhereTo = now2 + 100L;
@@ -108,7 +112,12 @@ public final class Inventory {
                     return;
                 }
                 ItemStack threwOut = Excess.tossed(who);
-                if (threwOut.isEmpty()) {
+                if (threwOut.isEmpty() && itemsInside && e.getOwner() instanceof Player giver && giver.isAlive()) {
+                    // Взять некуда и выкинуть нечего: рюкзак - обратно тому, кто его дал, а не пропадать на земле.
+                    Toss.underFeet(who, e.getItem(), giver.position());
+                    e.discard();
+                    McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — вернул {}", what, giver.getName().getString());
+                } else if (threwOut.isEmpty()) {
                     McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — лежит", what);
                     this.nowhereAboutIt = e;
                     this.nowhereTo = now2 + 100L;

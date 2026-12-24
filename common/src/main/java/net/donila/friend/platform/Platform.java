@@ -64,6 +64,12 @@ public interface Platform {
      */
     boolean canPerformAction(ItemStack stack, String action);
 
+    /**
+     * The loader's free-form data on an entity (Forge and NeoForge {@code getPersistentData}), where other mods
+     * keep their own keys, such as {@code PreventRemoteMovement}. Fabric has no such data and answers null.
+     */
+    net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who);
+
     static Platform get() {
         Platform platform = Holder.INSTANCE;
         if (platform == null) {

@@ -110,4 +110,9 @@ public final class ForgePlatform implements Platform {
     public boolean canPerformAction(ItemStack stack, String action) {
         return stack.canPerformAction(ToolAction.get(action));
     }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who) {
+        return who.getPersistentData();
+    }
 }
