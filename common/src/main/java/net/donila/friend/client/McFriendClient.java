@@ -101,6 +101,7 @@ public class McFriendClient {
             CraftingTableShow.TYPE, (payload, context) -> context.client().execute(() -> CraftingTableGhost.show(payload.on(), payload.furnace()))
         );
         Platform.get().network().onClient(HomeZones.TYPE, (payload, context) -> context.client().execute(() -> PlacedRenderer.accept(payload)));
+        JourneyMapHome.register();
         GlowSettings.load();
         Platform.get().client().playJoin((handler, client) -> ModSettingsScreen.joined());
         Platform.get().client().tickEnd(ModSettingsScreen::openIfNeeded);

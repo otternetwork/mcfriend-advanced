@@ -169,7 +169,8 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initAppearance() {
-        place(4 * row, true);
+        boolean journeyMap = JourneyMapHome.available();
+        place((journeyMap ? 5 : 4) * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -188,6 +189,11 @@ public final class ModSettingsScreen extends Screen {
         // This computer's own switch, so it is on the page that is shown on someone else's server too.
         toggle(x, y, w, "mcfriend.settings.lowgraphics", "mcfriend.settings.lowgraphics.hint",
             LowGraphics::on, LowGraphics::toggle);
+        y += row;
+        if (journeyMap) {
+            toggle(x, y, w, "mcfriend.settings.journeymap", "mcfriend.settings.journeymap.hint",
+                JourneyMapHome::enabled, JourneyMapHome::toggle);
+        }
         nav(true, onboarding, false);
     }
 

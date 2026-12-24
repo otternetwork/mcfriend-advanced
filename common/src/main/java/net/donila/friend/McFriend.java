@@ -186,6 +186,7 @@ public class McFriend {
         Platform.get().network().s2c(StoragePaws.TYPE, StoragePaws.CODEC);
         Platform.get().events().serverTickEnd(BoryaBedSync::tick);
         Platform.get().events().serverTickEnd(StoragePawSync::tick);
+        net.donila.friend.home.HomeOnMapSync.register();
         Platform.get().events().serverTickEnd(ActiveSearch::tick);
         Platform.get().events().playerDisconnect((handler, server) -> {
             BoryaBedSync.forgets(handler);
