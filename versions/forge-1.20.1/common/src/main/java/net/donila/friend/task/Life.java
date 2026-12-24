@@ -5,21 +5,27 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Своя жизнь Бори помимо дел: вещи погибшего игрока ({@link Rescue}). Только 1.20.1. Живёт в самом Боре, хранится в
+ * Своя жизнь Бори помимо дел: вещи погибшего игрока ({@link Rescue}), подарки по поводу ({@link Gifts}). Только 1.20.1. Живёт в самом Боре, хранится в
  * его NBT под своими ключами; {@code BoryaEntity} зовёт отсюда тик, сохранение и загрузку.
  * По мотивам Velcheor137/borya_ai 7de6292 {@code life/Life}.
  */
 public final class Life {
     private final Rescue rescue = new Rescue();
+    private final Gifts gifts = new Gifts();
 
     public Rescue rescue() {
         return this.rescue;
+    }
+
+    public Gifts gifts() {
+        return this.gifts;
     }
 
     /** Каждый тик Бори на сервере. */
     public void tick(BoryaEntity who) {
         if (who.level() instanceof ServerLevel level) {
             this.rescue.tick(who, level);
+            this.gifts.tick(who, level);
         }
     }
 
@@ -35,9 +41,11 @@ public final class Life {
 
     public void save(CompoundTag tag) {
         this.rescue.save(tag);
+        this.gifts.save(tag);
     }
 
     public void load(CompoundTag tag) {
         this.rescue.load(tag);
+        this.gifts.load(tag);
     }
 }
