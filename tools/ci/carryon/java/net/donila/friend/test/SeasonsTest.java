@@ -30,14 +30,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.event.RegisterCommandsEvent;
@@ -138,10 +136,7 @@ final class SeasonsTest {
             Vec3 standing = Vec3.atBottomCenterOf(blocked);
             worker.setPos(standing.x, standing.y, standing.z);
             require(DynamicTreesModule.canStartFelling(who, world, base), "initial position has a clear escape");
-            Vec3 aim = new Vec3(base.getX() + 0.5, base.getY() + 0.7, base.getZ() + 0.5);
-            BlockHitResult hit = world.clip(new ClipContext(worker.getEyePosition(), aim,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, worker));
-            Direction side = hit.getDirection();
+            Direction side = standingSide(blocked, base);
             BlockPos left = blocked.relative(side.getClockWise());
             BlockPos right = blocked.relative(side.getCounterClockWise());
             BlockState leftBefore = world.getBlockState(left);
@@ -275,6 +270,15 @@ final class SeasonsTest {
             require(busy.bubble().say() && busy.said().may(McFriend.id("season_autumn"), world.getGameTime()),
                 "seasonal dialogue waits for " + line);
         }
+    }
+
+    private static Direction standingSide(BlockPos feet, BlockPos cut) {
+        int dx = feet.getX() - cut.getX();
+        int dz = feet.getZ() - cut.getZ();
+        if (Math.abs(dx) >= Math.abs(dz)) {
+            return dx >= 0 ? Direction.EAST : Direction.WEST;
+        }
+        return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
     private static void require(boolean passed, String stage) throws CommandSyntaxException {

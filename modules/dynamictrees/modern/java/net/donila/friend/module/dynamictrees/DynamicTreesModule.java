@@ -111,26 +111,45 @@ public final class DynamicTreesModule implements FriendModule {
         double eyeHeight = borya.getEyeY() - borya.getY();
         Vec3 eye = new Vec3(feet.getX() + 0.5, feet.getY() + eyeHeight, feet.getZ() + 0.5);
         if (eye.distanceTo(new Vec3(cut.getX() + 0.5, cut.getY() + 0.5, cut.getZ() + 0.5)) > 4.5) return false;
-        Direction side = cutSide(borya, level, cut, eye, cuttingPoint(cut));
+        Direction side = cutSide(borya, level, cut, eye, feet);
         return side != null && escape(level, feet, side) != null && safeFall(borya, level, cut, side);
     }
 
     public static boolean canStartFelling(BoryaEntity borya, ServerLevel level, BlockPos cut) {
         if (borya.getMainHandItem().isEmpty() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
-        Direction side = cutSide(borya, level, cut, borya.getEyePosition(), cuttingPoint(cut));
+        Direction side = cutSide(borya, level, cut, borya.getEyePosition(), borya.blockPosition());
         return side != null && escape(level, borya.blockPosition(), side) != null && safeFall(borya, level, cut, side);
     }
 
     private static Vec3 cuttingPoint(BlockPos cut) {
-        return new Vec3(cut.getX() + 0.5, cut.getY() + 0.7, cut.getZ() + 0.5);
+        // Центр блока совпадает с центром формы ветки Dynamic Trees: куб радиуса
+        // стоит в середине, а у радиуса 8 занимает весь блок. Точка y+0.7 у близкой
+        // стойки попадала в верхнюю грань, и cutSide отбрасывал удар.
+        return new Vec3(cut.getX() + 0.5, cut.getY() + 0.5, cut.getZ() + 0.5);
     }
 
-    private static Direction cutSide(BoryaEntity borya, ServerLevel level, BlockPos cut, Vec3 eye, Vec3 aim) {
+    private static Direction cutSide(BoryaEntity borya, ServerLevel level, BlockPos cut, Vec3 eye, BlockPos feet) {
+        if (!seesTrunk(borya, level, cut, eye)) return null;
+        return standingSide(feet, cut);
+    }
+
+    private static boolean seesTrunk(BoryaEntity borya, ServerLevel level, BlockPos cut, Vec3 eye) {
+        Vec3 aim = cuttingPoint(cut);
+        if (eye.distanceTo(aim) > 4.5) return false;
         BlockHitResult hit = level.clip(new ClipContext(eye, aim,
             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, borya));
-        if (hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(cut)
-                || !hit.getDirection().getAxis().isHorizontal()) return null;
-        return hit.getDirection();
+        // Верхняя или нижняя грань тоже значит, что ствол виден: сторона удара
+        // берётся из положения Бори, а не из грани, в которую попал луч.
+        return hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(cut);
+    }
+
+    private static Direction standingSide(BlockPos feet, BlockPos cut) {
+        int dx = feet.getX() - cut.getX();
+        int dz = feet.getZ() - cut.getZ();
+        if (dx == 0 && dz == 0) return null;
+        if (Math.abs(dx) > Math.abs(dz)) return dx > 0 ? Direction.EAST : Direction.WEST;
+        if (Math.abs(dz) > Math.abs(dx)) return dz > 0 ? Direction.SOUTH : Direction.NORTH;
+        return dx > 0 ? Direction.EAST : Direction.WEST;
     }
 
     private static boolean safeFall(BoryaEntity borya, ServerLevel level, BlockPos cut, Direction side) {
@@ -144,7 +163,7 @@ public final class DynamicTreesModule implements FriendModule {
         if (!trunkBase(level, cut, branch) || borya.getMainHandItem().isEmpty()
                 || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) return false;
         Vec3 aim = cuttingPoint(cut);
-        Direction side = cutSide(borya, level, cut, borya.getEyePosition(), aim);
+        Direction side = cutSide(borya, level, cut, borya.getEyePosition(), borya.blockPosition());
         if (side == null) return false;
         BlockPos escape = escape(level, borya.blockPosition(), side);
         if (escape == null) {
@@ -159,7 +178,7 @@ public final class DynamicTreesModule implements FriendModule {
             borya.setShiftKeyDown(false);
             borya.lookAt(EntityAnchorArgument.Anchor.EYES, aim);
             fell.invoke(branch.getBlock(), branch, level, cut, borya);
-            if (level.getBlockState(cut) == branch) return false;
+            if (branch(level.getBlockState(cut))) return false;
             Remark.say2(borya, McFriend.id("dynamic_tree_falls"), null);
             if (borya.addTag("mcfriend.dynamic_tree_learned")) {
                 borya.diary().write(level.getGameTime(), "научился валить динамические деревья",

@@ -1498,6 +1498,29 @@ public final class Wood implements Task {
             boolean steppedTo2 = toPlace2 < 0.6 && Math.abs(who.getY() - this.stands2.getY()) < 1.0
                 || !go2 && toPlace2 < 1.6 && who.onGround() && this.nextLog(who, world3) != null;
             if (steppedTo2) {
+                boolean dynamic = DynamicTreesModule.branch(this.tree.species().defaultBlockState());
+                if (dynamic) {
+                    this.takeAxe(who);
+                }
+                if (dynamic && !DynamicTreesModule.canStartFelling(who, world3, this.tree.lower())) {
+                    if (go2 && world3.getGameTime() < this.goTo) {
+                        return;
+                    }
+
+                    who.stop();
+                    this.trip = -1;
+                    this.badPlace.add(this.stands2.asLong());
+                    this.stands2 = null;
+                    if (++this.notSteppedTo >= 2) {
+                        McFriend.LOGGER.info("Боря: дрова — у дерева {} нет места для валки", this.tree.lower().toShortString());
+                        this.notSteppedTo = 0;
+                        this.badPlace.clear();
+                        this.cannotThis(r2);
+                    }
+
+                    return;
+                }
+
                 who.stop();
                 this.trip = -1;
                 who.swimming(false);

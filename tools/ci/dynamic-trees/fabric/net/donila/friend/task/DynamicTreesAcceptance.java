@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +28,12 @@ public final class DynamicTreesAcceptance implements ModInitializer {
             dispatcher.register(Commands.literal("mcfriend_test_dynamic_trees")
                 .requires(source -> source.hasPermission(2))
                 .executes(context -> {
-                    verifyFelling(context.getSource().getLevel());
+                    try {
+                        verifyFelling(context.getSource().getLevel());
+                    } catch (RuntimeException e) {
+                        context.getSource().sendFailure(Component.literal(String.valueOf(e.getMessage())));
+                        throw e;
+                    }
                     context.getSource().sendSuccess(() -> Component.literal("CI_FABRIC_DYNAMIC_TREES_OK"), false);
                     return 1;
                 }))
@@ -52,9 +56,18 @@ public final class DynamicTreesAcceptance implements ModInitializer {
         moveTo(borya, first);
         require(DynamicTreesModule.canStartFelling(borya, level, TRUNK), "initial position must allow felling");
 
-        Vec3 aim = new Vec3(TRUNK.getX() + 0.5, TRUNK.getY() + 0.7, TRUNK.getZ() + 0.5);
-        Direction side = level.clip(new ClipContext(borya.getEyePosition(), aim,
-            ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, borya)).getDirection();
+        BlockPos close = closeStand(first);
+        int growth = (int) Math.ceil(borya.getBbHeight());
+        // У этой ёлки над соседней клеткой висят листья, поэтому ближняя стойка
+        // бывает занята. Проверяем близкий удар только там, где Боря реально встаёт.
+        if (!close.equals(first) && Wood.mayStands(level, close, growth)) {
+            moveTo(borya, close);
+            require(DynamicTreesModule.canStartFelling(borya, level, TRUNK),
+                "close stand must allow felling even when the sight ray hits the top of the trunk");
+            moveTo(borya, first);
+        }
+
+        Direction side = standingSide(first, TRUNK);
         level.setBlockAndUpdate(first.relative(side.getClockWise()), Blocks.STONE.defaultBlockState());
         level.setBlockAndUpdate(first.relative(side.getCounterClockWise()), Blocks.STONE.defaultBlockState());
         require(!DynamicTreesModule.canStartFelling(borya, level, TRUNK), "blocked sideways escape must prevent the first swing");
@@ -70,6 +83,27 @@ public final class DynamicTreesAcceptance implements ModInitializer {
     private static void moveTo(BoryaEntity borya, BlockPos feet) {
         Vec3 position = Vec3.atBottomCenterOf(feet);
         borya.setPos(position.x, position.y, position.z);
+    }
+
+    private static BlockPos closeStand(BlockPos first) {
+        int dx = Integer.signum(first.getX() - TRUNK.getX());
+        int dz = Integer.signum(first.getZ() - TRUNK.getZ());
+        if (dx == 0 && dz == 0) {
+            return first;
+        }
+        if (Math.abs(first.getX() - TRUNK.getX()) >= Math.abs(first.getZ() - TRUNK.getZ())) {
+            return new BlockPos(TRUNK.getX() + dx, first.getY(), TRUNK.getZ());
+        }
+        return new BlockPos(TRUNK.getX(), first.getY(), TRUNK.getZ() + dz);
+    }
+
+    private static Direction standingSide(BlockPos feet, BlockPos cut) {
+        int dx = feet.getX() - cut.getX();
+        int dz = feet.getZ() - cut.getZ();
+        if (Math.abs(dx) >= Math.abs(dz)) {
+            return dx >= 0 ? Direction.EAST : Direction.WEST;
+        }
+        return dz >= 0 ? Direction.SOUTH : Direction.NORTH;
     }
 
     private static void require(boolean passed, String message) {
