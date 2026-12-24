@@ -297,7 +297,7 @@ public final class Enemies {
         if (m.isAlive() && !m.isRemoved()) {
             if (m.getTags().contains("mcfriend_povtor")) {
                 return false;
-            } else if (OwnedMobs.truce(m)) {
+            } else if (OwnedMobs.truce(m) || Cobblemon.peaceful(m)) {
                 return false;
             } else if (Threat.threat(m)) {
                 return true;

@@ -359,7 +359,7 @@ public final class Husbandry implements Task {
     }
 
     private static boolean readyTowardBreeding(Animal a) {
-        if (!a.isAlive() || a.isBaby() || a.getAge() != 0 || a.isInLove()) {
+        if (!a.isAlive() || a.isBaby() || a.getAge() != 0 || a.isInLove() || Cobblemon.peaceful(a)) {
             return false;
         }
         return !(a instanceof TamableAnimal t && t.isOrderedToSit());

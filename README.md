@@ -110,7 +110,8 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Mining and tools:** he digs through modded ore and rock in his mine and brings modded ore home (dangerous blocks
   such as stella arcanum stay untouched); he recognises and uses modded tools and armor (Tinkers' Construct, Forbidden
   & Arcanus); Tinkers' mining level and broken-tool flag are read on 1.20.1 only.
-- **Trees:** tomCraft trees count as trees; Twilight Forest magic saplings are never planted by him.
+- **Trees:** tomCraft, Biomes O' Plenty and Croptopia trees count as trees (ripe Croptopia crops are harvested, its
+  seeds are not replanted yet); Twilight Forest magic saplings are never planted by him.
 - **Worlds and travel:** every portal is a hazard he walks around, mods can't pull him into other dimensions, and if
   he ends up there anyway he returns home on his own. With Waystones he comes along on warps in the same world when
   he follows you. With TeleportCraft: `/tpa borya` (also `/borya tp`) takes you to him, `/borya come` calls him to
@@ -138,6 +139,12 @@ on the loaders where the mod exists; exceptions are marked below.
 - **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the player with him
   break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
+- **Handcrafted and Macaw's Furniture:** he never breaks furniture on his way, and chairs, benches and sofas are not
+  beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it).
+- **Cobblemon:** he never attacks, fears or breeds Pokémon and calls you to look the first time he sees one (Fabric and
+  NeoForge 1.21.1, Forge 1.20.1).
+- **Cooking for Blockheads:** fridges, counters and cabinets are home storage where he looks for food; into an empty
+  kitchen slot he puts only food, and he never breaks kitchen blocks on his way.
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him

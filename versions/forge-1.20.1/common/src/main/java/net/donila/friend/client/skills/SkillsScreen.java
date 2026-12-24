@@ -508,10 +508,6 @@ public class SkillsScreen extends Screen {
         pose.pushPose();
         pose.translate(0.0F, 0.0F, 300.0F);
 
-        for (SkillsScreen.Place m : L.place2()) {
-            this.label(context, m, now);
-        }
-
         int titleX = (this.W - SkillPanel.PLAQUE_W) / 2;
         SkillPanel.plaque(context, titleX, 4, 1.0F);
         context.drawCenteredString(this.font, this.title, titleX + SkillPanel.PLAQUE_W / 2, 13, 16777215);
@@ -520,6 +516,13 @@ public class SkillsScreen extends Screen {
         boolean locked2 = this.locked2();
         SkillPanel.plaque(context, bx, by, locked2 ? 0.55F : 1.0F);
         context.drawCenteredString(this.font, CommonComponents.GUI_DONE, bx + SkillPanel.PLAQUE_W / 2, by + 9, locked2 ? 10526880 : 16777215);
+
+        // Подписи веток (уровень и прыгающий плюс за неистраченные очки) - после плашек: плюс над иконкой Бори
+        // приходится на плашку заголовка и иначе оказывался под ней.
+        for (SkillsScreen.Place m : L.place2()) {
+            this.label(context, m, now);
+        }
+
         pose.popPose();
         pose.popPose();
         this.borya(context, L, growthBorya);
