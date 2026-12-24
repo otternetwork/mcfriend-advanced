@@ -13,6 +13,7 @@ import net.donila.friend.settings.IntegrationOptions;
 import net.donila.friend.settings.Onboarding;
 import net.donila.friend.settings.Secrets;
 import net.donila.friend.talk.AmbientTalk;
+import net.donila.friend.task.StealsFood;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -199,7 +200,7 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initBehavior() {
-        place(6 * row, true);
+        place(7 * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -217,8 +218,11 @@ public final class ModSettingsScreen extends Screen {
         y = toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
             HitReactions::enabled, HitReactions::toggle);
         // Talk and jokes between jobs (AmbientTalk); the server's own file, so one switch for everyone.
-        toggle(x, y, w, "mcfriend.settings.behavior.ambient", "mcfriend.settings.behavior.ambient.hint",
+        y = toggle(x, y, w, "mcfriend.settings.behavior.ambient", "mcfriend.settings.behavior.ambient.hint",
             AmbientTalk::enabled, AmbientTalk::toggle);
+        // He sometimes steals the food a player eats (StealsFood); also the server's own file.
+        toggle(x, y, w, "mcfriend.settings.behavior.theft", "mcfriend.settings.behavior.theft.hint",
+            StealsFood::enabled, StealsFood::toggle);
         nav(true, onboarding, false);
     }
 
