@@ -25,21 +25,25 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 /**
  * Планировщик заказа: как сделать N штук вещи из того, что есть в мешке и в сундуках дома. Планирует сразу всю
  * партию на копии запаса (что откуда списать, что сделать по дороге, что останется - вёдра, лишние доски, топливо
  * печки), а не один следующий шаг: так нет качелей «сделал блок - следующий план его разобрал». Рецепты - только
- * верстак (обычные, не особые) и печь, без NBT на входе и выходе. Петли (блок - слитки - блок), глубина, число
- * узлов и разветвление тегов ограничены. Чего нет и не сделать, попадает в «не хватает» (второй, мягкий проход) -
- * ради этого заказ идёт за деревом, в добычу или просит игроков.
+ * верстак (обычные, не особые), печь, камнерез и кузнечный стол (перековка, без отделки), без NBT на выходе и на
+ * входе (кроме неношеной основы кузнечного стола). Камнерез и кузнечный стол - только если стоят у дома. Петли
+ * (блок - слитки - блок), глубина, число узлов и разветвление тегов ограничены. Чего нет и не сделать, попадает в
+ * «не хватает» (второй, мягкий проход) - ради этого заказ идёт за деревом, в добычу или просит игроков.
  *
  * <p>Индекс рецептов строится один раз на {@link RecipeManager}: после {@code /reload} менеджер новый, индекс тоже.
  *
  * <p>По мотивам Sollarix/mcfriend-advanced PR #289 {@code OrderPlanner} (партия против копии запаса, путь от петель,
  * предел глубины и узлов, рецепты по id) и MrGlany/myfriend-Borya-reborn {@code CraftRecipePlanner} (листья
- * «добыть / попросить», верстак и печь как зависимости); исходный код DoNila.
+ * «добыть / попросить», верстак и печь как зависимости); камнерез и кузнечный стол - по мотивам Velcheor137/borya_ai
+ * 85356ac {@code craft/Recipes}, {@code craft/Planner}; исходный код DoNila.
  */
 public final class CraftPlanner {
     static final int DEPTH = 8;
@@ -52,6 +56,7 @@ public final class CraftPlanner {
     private final Map<Item, Integer> stored;
     private final boolean tableNear;
     private final boolean furnaceNear;
+    private final Set<Station> stationsNear;
     private Item target = Items.AIR;
     private boolean lenient;
     private int budget;
@@ -62,13 +67,29 @@ public final class CraftPlanner {
     private final List<Step> steps = new ArrayList<>();
     private final Set<Item> path = new HashSet<>();
 
-    /** Один способ сделать вещь: рецепт верстака или печи. slots - варианты предметов на каждое непустое место. */
+    /** Где делается вещь: верстак (или в руках), печь, камнерез, кузнечный стол. */
+    public enum Station {
+        CRAFT,
+        FURNACE,
+        /** Камнерезом и кузнечным столом Боря только пользуется, если они есть у дома: сам не ставит. */
+        STONECUTTER,
+        SMITHING
+    }
+
+    /**
+     * Один способ сделать вещь: рецепт верстака, печи, камнереза или кузнечного стола. slots - варианты предметов на
+     * каждое непустое место (у кузнечного стола - шаблон, основа, добавка).
+     */
     public record Way(
-        ResourceLocation id, Item output, int made, List<List<Item>> slots, List<Integer> cells, int width, int height, boolean shaped, boolean smelt, int cook
+        ResourceLocation id, Item output, int made, List<List<Item>> slots, List<Integer> cells, int width, int height, boolean shaped, Station station, int cook
     ) {
+        public boolean smelt() {
+            return this.station == Station.FURNACE;
+        }
+
         /** Нужен верстак: рецепт больше 2 на 2. */
         public boolean table() {
-            return !this.smelt && (this.shaped ? this.width > 2 || this.height > 2 : this.slots.size() > 4);
+            return this.station == Station.CRAFT && (this.shaped ? this.width > 2 || this.height > 2 : this.slots.size() > 4);
         }
 
         public int gridWidth() {
@@ -97,11 +118,19 @@ public final class CraftPlanner {
     }
 
     public CraftPlanner(Map<Item, List<Way>> ways, Map<Item, Integer> bag, Map<Item, Integer> stored, boolean tableNear, boolean furnaceNear) {
+        this(ways, bag, stored, tableNear, furnaceNear, Set.of());
+    }
+
+    /** stationsNear - камнерез и кузнечный стол, что стоят у дома: способы через остальные станки не в счёт. */
+    public CraftPlanner(
+        Map<Item, List<Way>> ways, Map<Item, Integer> bag, Map<Item, Integer> stored, boolean tableNear, boolean furnaceNear, Set<Station> stationsNear
+    ) {
         this.ways = ways;
         this.bag = bag;
         this.stored = stored;
         this.tableNear = tableNear;
         this.furnaceNear = furnaceNear;
+        this.stationsNear = stationsNear;
     }
 
     /** Индекс «вещь - способы её сделать» для этого менеджера рецептов (сервера или клиента). */
@@ -121,8 +150,10 @@ public final class CraftPlanner {
         List<Recipe<?>> all = new ArrayList<>(recipes.getRecipes());
         all.sort(Comparator.comparing(recipe -> recipe.getId().toString()));
         Map<Item, List<Way>> known = new HashMap<>();
+        // Места рецепта кузнечного стола закрыты (нет getIngredients): варианты - перебором предметов игры, один раз.
+        List<Item> everything = all.stream().anyMatch(recipe -> recipe instanceof SmithingTransformRecipe) ? anyItems() : List.of();
         for (Recipe<?> recipe : all) {
-            Way way = way(recipe, access);
+            Way way = way(recipe, access, everything);
             if (way != null) {
                 known.computeIfAbsent(way.output(), output -> new ArrayList<>()).add(way);
             }
@@ -135,37 +166,64 @@ public final class CraftPlanner {
         return Collections.unmodifiableMap(known);
     }
 
-    private static Way way(Recipe<?> recipe, RegistryAccess access) {
-        boolean smelt = recipe.getType() == RecipeType.SMELTING && recipe instanceof AbstractCookingRecipe;
-        boolean craft = recipe.getType() == RecipeType.CRAFTING && (recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe);
-        if (!smelt && !craft || recipe.isSpecial()) {
+    private static Way way(Recipe<?> recipe, RegistryAccess access, List<Item> everything) {
+        Station station = station(recipe);
+        if (station == null || recipe.isSpecial()) {
             return null;
         }
 
+        boolean smelt = station == Station.FURNACE;
         ItemStack result = recipe.getResultItem(access);
         if (result.isEmpty() || result.hasTag()) {
             return null;
         }
 
-        List<Ingredient> ingredients = recipe.getIngredients();
         List<List<Item>> slots = new ArrayList<>();
         List<Integer> cells = new ArrayList<>();
-        for (int i = 0; i < ingredients.size(); i++) {
-            Ingredient ingredient = ingredients.get(i);
-            if (ingredient.isEmpty()) {
-                continue;
+        if (recipe instanceof SmithingTransformRecipe smithing) {
+            List<Item> templates = new ArrayList<>();
+            List<Item> bases = new ArrayList<>();
+            List<Item> additions = new ArrayList<>();
+            for (Item item : everything) {
+                ItemStack probe = new ItemStack(item);
+                if (smithing.isTemplateIngredient(probe)) {
+                    templates.add(item);
+                }
+
+                if (smithing.isBaseIngredient(probe)) {
+                    bases.add(item);
+                }
+
+                if (smithing.isAdditionIngredient(probe)) {
+                    additions.add(item);
+                }
             }
 
-            List<Item> options = options(ingredient);
-            if (options.isEmpty()) {
+            if (templates.isEmpty() || bases.isEmpty() || additions.isEmpty()) {
                 return null;
             }
 
-            slots.add(options);
-            cells.add(i);
+            slots.addAll(List.of(List.copyOf(templates), List.copyOf(bases), List.copyOf(additions)));
+            cells.addAll(List.of(0, 1, 2));
+        } else {
+            List<Ingredient> ingredients = recipe.getIngredients();
+            for (int i = 0; i < ingredients.size(); i++) {
+                Ingredient ingredient = ingredients.get(i);
+                if (ingredient.isEmpty()) {
+                    continue;
+                }
+
+                List<Item> options = options(ingredient);
+                if (options.isEmpty()) {
+                    return null;
+                }
+
+                slots.add(options);
+                cells.add(i);
+            }
         }
 
-        if (slots.isEmpty() || slots.size() > 9 || smelt && slots.size() != 1) {
+        if (slots.isEmpty() || slots.size() > 9 || (smelt || station == Station.STONECUTTER) && slots.size() != 1) {
             return null;
         }
 
@@ -177,7 +235,34 @@ public final class CraftPlanner {
         }
 
         int cook = smelt ? Math.max(1, ((AbstractCookingRecipe)recipe).getCookingTime()) : 0;
-        return new Way(recipe.getId(), result.getItem(), result.getCount(), List.copyOf(slots), List.copyOf(cells), width, height, shaped, smelt, cook);
+        return new Way(recipe.getId(), result.getItem(), result.getCount(), List.copyOf(slots), List.copyOf(cells), width, height, shaped, station, cook);
+    }
+
+    // Плавильная печь своих рецептов не даёт: она идёт вместо обычной там, где её рецепт делает то же (Stations).
+    private static Station station(Recipe<?> recipe) {
+        if (recipe.getType() == RecipeType.CRAFTING && (recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe)) {
+            return Station.CRAFT;
+        } else if (recipe.getType() == RecipeType.SMELTING && recipe instanceof AbstractCookingRecipe) {
+            return Station.FURNACE;
+        } else if (recipe.getType() == RecipeType.STONECUTTING && recipe instanceof StonecutterRecipe) {
+            return Station.STONECUTTER;
+        } else if (recipe.getType() == RecipeType.SMITHING && recipe instanceof SmithingTransformRecipe) {
+            return Station.SMITHING;
+        } else {
+            return null;
+        }
+    }
+
+    // Все предметы игры по id, без воздуха и барьера.
+    private static List<Item> anyItems() {
+        TreeMap<String, Item> byId = new TreeMap<>();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item != Items.AIR && item != Items.BARRIER) {
+                byId.put(BuiltInRegistries.ITEM.getKey(item).toString(), item);
+            }
+        }
+
+        return List.copyOf(byId.values());
     }
 
     // Варианты места по id; предметы с NBT (зелья, особые ингредиенты модов) не годятся.
@@ -192,9 +277,38 @@ public final class CraftPlanner {
         return List.copyOf(byId.values());
     }
 
-    /** Умеет ли Боря вообще делать такую вещь (есть рецепт верстака или печи). */
+    /** Умеет ли Боря вообще делать такую вещь (есть рецепт верстака, печи, камнереза или кузнечного стола). */
     public static boolean knows(Map<Item, List<Way>> ways, Item item) {
         return ways.containsKey(item);
+    }
+
+    /** Станок, без которого вещь не сделать: все её способы - через него, а его у дома нет; null - такого нет. */
+    public static Station lacking(Map<Item, List<Way>> ways, Item item, Set<Station> stationsNear) {
+        List<Way> known = ways.getOrDefault(item, List.of());
+        if (known.isEmpty() || known.stream().anyMatch(way -> !aside(way.station()) || stationsNear.contains(way.station()))) {
+            return null;
+        }
+
+        return known.get(0).station();
+    }
+
+    /** Станки, которых Боря сам не ставит: только те, что стоят у дома. */
+    static boolean aside(Station station) {
+        return station == Station.STONECUTTER || station == Station.SMITHING;
+    }
+
+    /** Основы рецептов кузнечного стола (алмазные инструменты и броня): их берут и неношеными, с Damage:0. */
+    public static Set<Item> smithingBases(Map<Item, List<Way>> ways) {
+        Set<Item> bases = new HashSet<>();
+        for (List<Way> known : ways.values()) {
+            for (Way way : known) {
+                if (way.station() == Station.SMITHING) {
+                    bases.addAll(way.slots().get(1));
+                }
+            }
+        }
+
+        return bases;
     }
 
     /** Полный план, а если не выходит - план с «не хватает»; null - не выходит и так (петля, глубина, предел узлов). */
@@ -436,6 +550,7 @@ public final class CraftPlanner {
     // Способы по тому, насколько их места закрываются запасом и добычей; при равенстве - печь, потом по id.
     private List<Way> ranked(Item item) {
         List<Way> known = new ArrayList<>(this.ways.getOrDefault(item, List.of()));
+        known.removeIf(way -> aside(way.station()) && !this.stationsNear.contains(way.station()));
         Map<Way, Integer> score = new HashMap<>();
         for (Way way : known) {
             int points = 0;
@@ -458,7 +573,8 @@ public final class CraftPlanner {
             score.put(way, points * 10 / way.slots().size());
         }
 
-        known.sort(Comparator.<Way>comparingInt(score::get).reversed().thenComparing(way -> !way.smelt()));
+        // Камнерез первым: ступенька или плита из одного камня, без лишнего (по мотивам Velcheor137/borya_ai Recipes.sort).
+        known.sort(Comparator.<Way>comparingInt(score::get).reversed().thenComparingInt(way -> way.station() == Station.STONECUTTER ? 0 : way.smelt() ? 1 : 2));
         return known.subList(0, Math.min(WAYS, known.size()));
     }
 
