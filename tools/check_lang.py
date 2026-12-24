@@ -114,7 +114,8 @@ ph = re.compile(r"%(?:\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfxXn%]")
 tag = re.compile(r"\[[^\]]+\]")
 num = re.compile(r"^\d+\.")
 # Метки подстановки в русских репликах и их имена в переводах (см. Lines.АНГЛ_МЕТКИ).
-PLACEHOLDERS = {"где": "where", "вещь": "item", "руда": "ore", "кирка": "pickaxe", "кто": "who", "сколько": "count"}
+PLACEHOLDERS = {"где": "where", "вещь": "item", "руда": "ore", "кирка": "pickaxe", "кто": "who", "сколько": "count",
+                "чего": "what"}
 ru_dir = RES / "lines"
 ru_files = {p.name for p in ru_dir.glob("*.md")}
 ui_en = load(LANG / "ui_en.json") if (LANG / "ui_en.json").is_file() else {}

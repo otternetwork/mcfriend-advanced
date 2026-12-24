@@ -1,6 +1,6 @@
 **English** | [Русский](README.ru.md)
 
-# mcfriend-advanced
+# Borya Packmate
 
 [![CI](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/ci.yml?branch=otter&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/codeql.yml?branch=otter&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/codeql.yml)
@@ -15,8 +15,10 @@
 > server: one home, one bag, one skill tree, and every player can interact with him. That works best for friends
 > playing as a single household. If you want a personal Borya for each player, other Borya mods already do that.
 
-This is otternetwork's fork of **mcfriend-advanced** by [Sollarix Software](https://github.com/Sollarix-Software),
-a continuation of the **“Borya”** (mcfriend) mod for Minecraft. One shared mod codebase with thin wrappers
+**Borya Packmate** is otternetwork's fork of **mcfriend-advanced** by
+[Sollarix Software](https://github.com/Sollarix-Software), a continuation of the **“Borya”** (mcfriend) mod for
+Minecraft: one shared Borya for your whole server, and he knows your mods. Releases up to v1.3.1 were named
+`-otter`; from v1.3.2 they are `-packmate`. The mod id stays `mcfriend`. One shared mod codebase with thin wrappers
 for Fabric, Forge and NeoForge on 1.21.1, plus a branch for 1.20.1 (Forge and NeoForge).
 
 The project is non-commercial: by the author's condition, the mod is not monetized.

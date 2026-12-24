@@ -68,8 +68,9 @@ jobs:
             exit 1
           fi
           ver="${tag#v}"
-          # otter: "-otter" alone is our fork's normal release, "-otter.rc.1" and the like are prereleases.
-          if [[ "$ver" == *-* && "$ver" != *-otter ]]; then
+          # otter: "-packmate" (before the rename "-otter") alone is our fork's normal release,
+          # "-packmate.rc.1" and the like are prereleases.
+          if [[ "$ver" == *-* && "$ver" != *-packmate && "$ver" != *-otter ]]; then
             pre=true
           else
             pre=false
