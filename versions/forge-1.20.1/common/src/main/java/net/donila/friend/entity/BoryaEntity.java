@@ -3803,7 +3803,30 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean existsThanBuilding() {
-        return this.howMany(Items.COBBLESTONE) + this.howMany(Items.DIRT) > 0;
+        return this.bricks() > 0;
+    }
+
+    /** Сколько у него блоков на мост и столб: булыжник, земля и простой камень, кроме нужных делу. */
+    public int bricks() {
+        int found = this.mayLay(this.getMainHandItem()) ? this.getMainHandItem().getCount() : 0;
+        for (int slot = 0; slot < this.bag().getContainerSize(); slot++) {
+            ItemStack stack = this.bag().getItem(slot);
+            if (this.mayLay(stack)) {
+                found += stack.getCount();
+            }
+        }
+
+        return found;
+    }
+
+    // Нужное заказу (CraftOrder.reserves) и нынешнему делу (Task.reserves, например земля для ямы) на мост не тратит.
+    private boolean mayLay(ItemStack stack) {
+        if (!BoryaSack.block(stack) && !BoryaSack.plainBrick(stack)) {
+            return false;
+        }
+
+        Task now2 = this.tasks.current();
+        return !this.craftOrder().reserves(stack) && !(now2 != null && now2.reserves(this, stack));
     }
 
     @Override
@@ -3813,12 +3836,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     protected boolean brick(ItemStack stack) {
-        return super.brick(stack) && (this.ordered || stack.is(Items.COBBLESTONE) || stack.is(Items.DIRT));
+        return super.brick(stack) && (this.ordered || this.mayLay(stack));
     }
 
     @Override
     protected int brick2(ItemStack found) {
-        return this.ordered ? super.brick2(found) : this.howMany(Items.COBBLESTONE) + this.howMany(Items.DIRT);
+        return this.ordered ? super.brick2(found) : this.bricks();
     }
 
     @Override

@@ -28,4 +28,9 @@ public interface Task {
     default boolean hold2(BoryaEntity who) {
         return false;
     }
+
+    /** Вещь нужна этому делу (например, земля для ямы): на мост и столб по дороге её не тратить. */
+    default boolean reserves(BoryaEntity who, net.minecraft.world.item.ItemStack stack) {
+        return false;
+    }
 }
