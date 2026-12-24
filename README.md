@@ -98,7 +98,7 @@ on the loaders where the mod exists; exceptions are marked below.
   Drawers and Functional Storage drawers (only drawers that already hold the item, locks and void upgrades
   respected), Occultism dimensional storage, placed Sophisticated Backpacks and Sophisticated Storage chests and
   barrels (filters respected, nothing put where a void or compacting upgrade would destroy or change it). Contents
-  seen through a controller are not counted twice. Items move only through the mods' own transfer code, so nothing
+  seen through a controller or a Tom's Simple Storage connector are not counted twice. Items move only through the mods' own transfer code, so nothing
   is duplicated or lost; trapped and locked containers are left alone, and so is the owner-locked Supplementaries
   safe.
 - **Can't be captured:** the Ars Nouveau containment jar, Occultism soul gem, Forbidden & Arcanus quantum catcher,
