@@ -157,7 +157,9 @@ public final class FriendModules {
     }
 
     public static boolean ridingWithPlayer(BoryaEntity borya) {
-        return enabled("boats") && BoatModule.passenger(borya);
+        if (enabled("boats") && BoatModule.passenger(borya)) return true;
+        for (FriendModule module : active) if (module.ridesWithPlayer(borya)) return true;
+        return false;
     }
 
     public static boolean enabled(String id) {
