@@ -83,7 +83,8 @@ public final class Teleport {
                 who.bed().check(who);
             }
 
-            if (!Sleep.timeToSleep(who)) {
+            // Seated with you (a boat, an aircraft): teleportTo would not take him off the seat.
+            if (!Sleep.timeToSleep(who) && !net.donila.friend.module.FriendModules.ridingWithPlayer(who)) {
                 Task task2 = who.tasks().current();
                 Player you = world3.getNearestPlayer(
                     who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
