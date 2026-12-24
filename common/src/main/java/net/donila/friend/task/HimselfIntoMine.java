@@ -760,8 +760,9 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
+    // Набрал норму или вышел предел похода - жилу, которую копает, докапывает
     private static boolean patience(String timeTo) {
-        return "норма".equals(timeTo) || "20 минут".equals(timeTo);
+        return "норма".equals(timeTo) || "20 минут".equals(timeTo) || "много вырыл".equals(timeTo) || "нет нужной руды".equals(timeTo);
     }
 
     private String timeToHome(BoryaEntity who, ServerLevel world3, OwnMine.Expedition p) {
@@ -773,8 +774,17 @@ public final class HimselfIntoMine implements Task {
             return "норма";
         }
 
-        if (world3.getGameTime() - p.began >= 24000L) {
+        // Пределы похода: время, вырытые блоки, камень без руды цели - поход кончается всегда
+        if (world3.getGameTime() - p.began >= OwnMine.TRIP_NOT_LONG) {
             return "20 минут";
+        }
+
+        if (p.dug >= OwnMine.TRIP_DUG) {
+            return "много вырыл";
+        }
+
+        if (p.dry >= OwnMine.TRIP_DRY) {
+            return "нет нужной руды";
         }
 
         if (Tiredness.tired(who)) {
@@ -834,6 +844,22 @@ public final class HimselfIntoMine implements Task {
         return false;
     }
 
+    // «Закончить вылазку» в походе: путь «хватит» - наверх с тем, что набрал. Идёт поход сейчас - сразу, через
+    // home2 (жила и трещина бросаются); прерван другим делом - шаг меняется здесь, поход продолжится уже домой.
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), HimselfIntoMine.finish.
+    static void finish(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
+        if (who.tasks().current() instanceof HimselfIntoMine active) {
+            active.home2(who, world3, sh, p, "хватит");
+        } else {
+            p.throwName = "хватит";
+            if (p.step2 == OwnMine.Step.PLACE || !sh.exists()) {
+                p.step2 = OwnMine.Step.FROM_GIVE;
+            } else if (p.step2 == OwnMine.Step.DOWN) {
+                p.step2 = OwnMine.Step.UP;
+            }
+        }
+    }
+
     private void home2(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, String whySo) {
         p.throwName = whySo;
         p.step2 = sh.exists() ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
@@ -865,6 +891,14 @@ public final class HimselfIntoMine implements Task {
                     whySo, p.all2(), p.norm, p.mines[0], p.mines[1], p.mines[2], (world3.getGameTime() - p.began) / 20L, who.blockPosition().toShortString()
                 }
             );
+        // Поход кончил предел - говорит, что поднимается с тем, что набрал
+        switch (whySo) {
+            case "20 минут" -> who.bubble().say2("Долго я тут копаюсь. Поднимаюсь с тем, что набрал.");
+            case "много вырыл" -> who.bubble().say2("Далеко я закопался, хватит. Несу наверх, что набрал.");
+            case "нет нужной руды" -> who.bubble().say2("Нужной руды тут больше не видно. Поднимаюсь с тем, что есть.");
+            default -> {
+            }
+        }
     }
 
     private void afterDanger(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, OwnMine.DroveOff with) {
@@ -2380,8 +2414,16 @@ public final class HimselfIntoMine implements Task {
 
         float hardness = s.getDestroySpeed(world3, where);
         if (this.hit(who, world3, where, s)) {
+            OwnMine.Expedition p = who.ownMine().trip();
+            if (p != null) {
+                p.dug++;
+            }
+
             if (this.onPrepFloorN >= 0) {
                 this.empty++;
+                if (p != null) {
+                    p.dry++;
+                }
             }
 
             // Модовая руда копается как камень, но выпавшее не пропадает: подбирает и считает своей рудой, как в beat()

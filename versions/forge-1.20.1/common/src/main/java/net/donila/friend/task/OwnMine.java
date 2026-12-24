@@ -34,6 +34,11 @@ public final class OwnMine {
     public static final int NORM_OFF_FROM = 8;
     public static final int NORM_TO = 32;
     public static final long TRIP_NOT_LONG = 24000L;
+    // Сколько блоков он вырывает за поход (лестница, коридоры, ветки): дальше - наверх с тем, что есть.
+    // Лестница до дна - меньше четырёхсот блоков.
+    public static final int TRIP_DUG = 1500;
+    // Сколько блоков камня на этажах подряд без руды цели: дальше - наверх с тем, что есть
+    public static final int TRIP_DRY = 300;
     public static final int BELT = 3;
     public static final int KIND = Underground.Ore.values().length;
     public static final int[] FLOOR_N = new int[]{16, -16, -58};
@@ -321,6 +326,70 @@ public final class OwnMine {
 
     public BlockPos lower() {
         return this.step.isEmpty() ? null : this.step.get(this.step.size() - 1);
+    }
+
+    // Ждёт перед походом: дождь, железную кирку, факелы из сундука или от игрока
+    public boolean preparing() {
+        return this.trip == null && this.preparationGoal() != null;
+    }
+
+    private OwnMine.Goal preparationGoal() {
+        if (this.waitRain()) {
+            return this.afterRainGoal;
+        }
+
+        if (this.awaitingPickaxe()) {
+            return this.pickaxeWaitTarget;
+        }
+
+        if (this.fetchingTorches()) {
+            return this.torchChestTarget;
+        }
+
+        return this.requestingTorches() ? this.torchRequestTarget : null;
+    }
+
+    // Строка похода для колеса и окна H: что сейчас и за чем; пусто - похода нет и он к нему не готовится.
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), OwnMine.status.
+    public String status() {
+        OwnMine.Goal goal = this.trip != null ? this.trip.goals2 : this.preparationGoal();
+        if (goal == null) {
+            return "";
+        }
+
+        String phase = this.trip == null ? "Готовится к шахте" : switch (this.trip.step2) {
+            case PLACE -> "Ищет вход в шахту";
+            case DOWN -> "В шахте";
+            case UP, FROM_GIVE, AT_MET -> "Возвращается с вылазки";
+        };
+        return phase + " · " + goal.label();
+    }
+
+    // «Закончить вылазку» - любой игрок: пока он готовится к походу, ищет вход или копает
+    public boolean canFinish() {
+        return this.trip != null ? this.trip.step2 == OwnMine.Step.PLACE || this.trip.step2 == OwnMine.Step.DOWN : this.preparing();
+    }
+
+    // Подготовка - ожидания снимаются, в шахту не идёт; поход - наверх с тем, что набрал (HimselfIntoMine.finish).
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), OwnMine.finish, без проверки хозяина.
+    public void finish(BoryaEntity who, ServerLevel world3) {
+        if (this.trip == null) {
+            this.cancelAfterRain();
+            this.cancelPickaxeWait();
+            this.torchRequester = null;
+            this.torchRequestSince = -1L;
+            this.torchChest = null;
+            this.torchChestOwner = null;
+            this.torchChestSince = -1L;
+            who.bubble().say2("Хорошо, тогда в шахту не пойду.");
+            McFriend.LOGGER.info("Боря: своя шахта — «Закончить вылазку» до похода: ожидания сняты, в шахту не иду");
+            return;
+        }
+
+        boolean dug = this.exists() && this.trip.step2 == OwnMine.Step.DOWN;
+        HimselfIntoMine.finish(who, world3, this, this.trip);
+        who.bubble().say2(dug ? "Ладно, сворачиваюсь! Поднимаюсь наверх." : "Хорошо, тогда в шахту не пойду.");
+        McFriend.LOGGER.info("Боря: своя шахта — «Закончить вылазку»: иду назад ({} из {}), шаг {}", this.trip.all2(), this.trip.norm, this.trip.step2);
     }
 
     public OwnMine.Expedition trip() {
@@ -1088,6 +1157,8 @@ public final class OwnMine {
             p.putLong("notBefore", this.trip.notEarly);
             p.putBoolean("guest", this.trip.guest);
             p.putInt("scared", this.trip.droveAway2);
+            p.putInt("dug", this.trip.dug);
+            p.putInt("dry", this.trip.dry);
             p.putBoolean("upself", this.upSelf);
             tr.put("trip", p);
         }
@@ -1186,6 +1257,9 @@ public final class OwnMine {
                 trip.notEarly = p.contains("notBefore") ? Math.min(p.getLong("notBefore"), now2 + 1200L) : -1L;
                 trip.guest = p.getBoolean("guest");
                 trip.droveAway2 = p.getInt("scared");
+                // Нет в старом сохранении - 0: счёт начинается заново
+                trip.dug = Math.max(0, p.getInt("dug"));
+                trip.dry = Math.max(0, p.getInt("dry"));
                 this.upSelf = p.getBoolean("upself");
                 if (!this.exists() && trip.step2 == OwnMine.Step.DOWN) {
                     trip.step2 = OwnMine.Step.PLACE;
@@ -1218,6 +1292,25 @@ public final class OwnMine {
             this.savedName = savedName;
         }
 
+        // Как цель названа в колесе
+        public String label() {
+            return switch (this) {
+                case ALL -> "За разной рудой";
+                case TOP -> "За углём и железом";
+                case DIAMOND -> "За алмазами";
+            };
+        }
+
+        // Какая руда идёт в счёт похода. Копает и несёт домой он всё, что видит; чужая цели руда - сверх счёта.
+        // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), Goal.accepts.
+        public boolean counts(Underground.Ore which) {
+            return switch (this) {
+                case ALL -> true;
+                case TOP -> which == Underground.Ore.COAL || which == Underground.Ore.IRON;
+                case DIAMOND -> which == Underground.Ore.DIAMOND;
+            };
+        }
+
         public static Goal fromSavedName(String name) {
             for (Goal value : values()) {
                 if (value.savedName.equals(name)) {
@@ -1243,6 +1336,10 @@ public final class OwnMine {
         /** Уже сказал, что выхода наверх пока не видит (до перезапуска, раз за вылазку). */
         boolean reportedBlockedExit;
         public int droveAway2;
+        /** Блоков вырыто за поход (не руда): TRIP_DUG. */
+        public int dug;
+        /** Блоков камня на этажах подряд без руды цели: TRIP_DRY. */
+        public int dry;
         public final int[] kind2 = new int[3 * OwnMine.KIND];
 
         public int all2() {
@@ -1260,11 +1357,12 @@ public final class OwnMine {
         }
 
         public boolean inTally(int belt, Underground.Ore which) {
-            if (!this.must(belt)) {
+            if (!this.must(belt) || !this.goals2.counts(which)) {
                 return false;
             }
 
-            if (belt == 2 || this.goals2 == OwnMine.Goal.TOP) {
+            // Разнообразие руды нужно только походу «за разной рудой»
+            if (belt == 2 || this.goals2 != OwnMine.Goal.ALL) {
                 return true;
             }
 
@@ -1291,6 +1389,7 @@ public final class OwnMine {
         public void diggingOut(int belt, Underground.Ore which) {
             this.mines[belt]++;
             this.kind2[belt * OwnMine.KIND + which.ordinal()]++;
+            this.dry = 0;
         }
 
         public boolean gathered() {

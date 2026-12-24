@@ -94,6 +94,8 @@ public final class Wheel {
     public static final String NOT_CONDUCT = "не_провожу";
     public static final String MINE_I_WILL_GO = "шахта_пошли";
     public static final String MINE_NO = "шахта_нет";
+    public static final String MINE_STATUS = "шахта_статус";
+    public static final String MINE_FINISH = "шахта_хватит";
     public static final String GIVING_ORE = "отдай_руду";
     public static final String IN_MINE = "в_шахту";
     public static final String INTERACTION = "Действие…";
@@ -253,16 +255,18 @@ public final class Wheel {
             }
         }
 
-        if (borya.ownMine().inTrip()) {
-            OwnMine.Expedition trip = borya.ownMine().trip();
-            if (trip != null && trip.step2 != OwnMine.Step.FROM_GIVE && trip.step2 != OwnMine.Step.AT_MET) {
-                answer.add(new WheelShow.Answer("шахта_хватит", "Хватит копать", true, ""));
-            }
-        } else if (borya.ownMine().awaitingPickaxe()) {
-            answer.add(new WheelShow.Answer("шахта_отмена_кирки", "Не надо за алмазами", true, ""));
-        } else if (borya.ownMine().waitRain()) {
-            answer.add(new WheelShow.Answer("шахта_отмена_дождя", "Не надо в шахту", true, ""));
-        } else if (borya.ownMine().requestingTorches()) {
+        // Что с походом в шахту: строка без действия
+        String mineStatus = borya.ownMine().status();
+        if (!mineStatus.isEmpty()) {
+            answer.add(new WheelShow.Answer(MINE_STATUS, mineStatus, false, ""));
+        }
+
+        // Закончить поход может любой игрок: и подготовку (дождь, кирка, факелы), и сам поход, пока он не идёт назад
+        if (borya.ownMine().canFinish()) {
+            answer.add(new WheelShow.Answer(MINE_FINISH, "Закончить вылазку", true, ""));
+        }
+
+        if (borya.ownMine().requestingTorches()) {
             boolean hasTorches = player.getInventory().countItem(net.minecraft.world.item.Items.TORCH) > 0;
             answer.add(new WheelShow.Answer("шахта_факелы_дам", "Держи факелы", hasTorches, hasTorches ? "" : "У тебя нет факелов"));
             answer.add(new WheelShow.Answer("шахта_факелы_нет", "Нет факелов", true, ""));
@@ -509,7 +513,7 @@ public final class Wheel {
         if (MineProgress.take("сам")) {
             String cannot = !conduct.isEmpty() ? conduct : inMineCannot(borya);
             if (cannot.isEmpty()) {
-                cannot = borya.ownMine().waitRain() ? "Пойдёт после дождя" : wait;
+                cannot = borya.ownMine().waitRain() ? "Пойдёт после дождя" : (borya.ownMine().preparing() ? "Готовится к шахте" : wait);
             }
 
             if (cannot.isEmpty()) {
@@ -1086,30 +1090,8 @@ public final class Wheel {
                     return inMineBegan(player, borya, OwnMine.Goal.TOP);
                 case "в_шахту:алмазы":
                     return inMineBegan(player, borya, OwnMine.Goal.DIAMOND);
-                case "шахта_хватит": {
-                    OwnMine sh = borya.ownMine();
-                    OwnMine.Expedition trip = sh.trip();
-                    if (trip != null) {
-                        trip.throwName = "хватит";
-                        if (trip.step2 == OwnMine.Step.PLACE || !sh.exists()) {
-                            trip.step2 = OwnMine.Step.FROM_GIVE;
-                        } else if (trip.step2 == OwnMine.Step.DOWN) {
-                            trip.step2 = OwnMine.Step.UP;
-                        }
-                        borya.bubble().say2("Ладно, сворачиваюсь! Поднимаюсь наверх.");
-                        McFriend.LOGGER.info("Боря: колесо — «Хватит копать»: возвращаюсь наверх ({} из {})", trip.all2(), trip.norm);
-                    }
-                    return true;
-                }
-                case "шахта_отмена_кирки":
-                    borya.ownMine().cancelPickaxeWait();
-                    borya.bubble().say2("Хорошо, тогда за алмазами не пойду.");
-                    McFriend.LOGGER.info("Боря: колесо — отмена ожидания железной кирки для похода за алмазами");
-                    return true;
-                case "шахта_отмена_дождя":
-                    borya.ownMine().cancelAfterRain();
-                    borya.bubble().say2("Хорошо, тогда в шахту не пойду.");
-                    McFriend.LOGGER.info("Боря: колесо — отмена ожидания дождя для похода в шахту");
+                case MINE_FINISH:
+                    borya.ownMine().finish(borya, player.serverLevel());
                     return true;
                 case "шахта_факелы_дам":
                     borya.ownMine().answerTorchRequest(borya, player, true);
