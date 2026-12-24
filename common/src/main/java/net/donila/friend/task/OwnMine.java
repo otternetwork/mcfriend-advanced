@@ -34,6 +34,11 @@ public final class OwnMine {
     public static final int NORM_OFF_FROM = 8;
     public static final int NORM_TO = 32;
     public static final long TRIP_NOT_LONG = 24000L;
+    // Сколько блоков он вырывает за поход (лестница, коридоры, ветки): дальше - наверх с тем, что есть.
+    // Лестница до дна - меньше четырёхсот блоков.
+    public static final int TRIP_DUG = 1500;
+    // Сколько блоков камня на этажах подряд без руды цели: дальше - наверх с тем, что есть
+    public static final int TRIP_DRY = 300;
     public static final int BELT = 3;
     public static final int KIND = Underground.Ore.values().length;
     public static final int[] FLOOR_N = new int[]{16, -16, -58};
@@ -1088,6 +1093,8 @@ public final class OwnMine {
             p.putLong("notBefore", this.trip.notEarly);
             p.putBoolean("guest", this.trip.guest);
             p.putInt("scared", this.trip.droveAway2);
+            p.putInt("dug", this.trip.dug);
+            p.putInt("dry", this.trip.dry);
             p.putBoolean("upself", this.upSelf);
             tr.put("trip", p);
         }
@@ -1186,6 +1193,9 @@ public final class OwnMine {
                 trip.notEarly = p.contains("notBefore") ? Math.min(p.getLong("notBefore"), now2 + 1200L) : -1L;
                 trip.guest = p.getBoolean("guest");
                 trip.droveAway2 = p.getInt("scared");
+                // Нет в старом сохранении - 0: счёт начинается заново
+                trip.dug = Math.max(0, p.getInt("dug"));
+                trip.dry = Math.max(0, p.getInt("dry"));
                 this.upSelf = p.getBoolean("upself");
                 if (!this.exists() && trip.step2 == OwnMine.Step.DOWN) {
                     trip.step2 = OwnMine.Step.PLACE;
@@ -1253,6 +1263,10 @@ public final class OwnMine {
         /** Уже сказал, что выхода наверх пока не видит (до перезапуска, раз за вылазку). */
         boolean reportedBlockedExit;
         public int droveAway2;
+        /** Блоков вырыто за поход (не руда): TRIP_DUG. */
+        public int dug;
+        /** Блоков камня на этажах подряд без руды цели: TRIP_DRY. */
+        public int dry;
         public final int[] kind2 = new int[3 * OwnMine.KIND];
 
         public int all2() {
@@ -1302,6 +1316,7 @@ public final class OwnMine {
         public void diggingOut(int belt, Underground.Ore which) {
             this.mines[belt]++;
             this.kind2[belt * OwnMine.KIND + which.ordinal()]++;
+            this.dry = 0;
         }
 
         public boolean gathered() {
