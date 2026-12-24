@@ -53,9 +53,25 @@ public interface ItemSlots {
         ItemSlots of(BlockEntity entity);
     }
 
+    // Что лежит внутри вещи-рюкзака (Sophisticated Backpacks) или null, если это не рюкзак, он пустой или лоадер его
+    // не читает. Только смотреть (peek): класть и брать через эти слоты нельзя - вещь лежит в мешке или сундуке.
+    static ItemSlots inside(ItemStack stack) {
+        ItemSource items = Holder.items;
+        return items == null || stack == null || stack.isEmpty() ? null : items.inside(stack);
+    }
+
+    static void installItems(ItemSource items) {
+        Holder.items = items;
+    }
+
+    interface ItemSource {
+        ItemSlots inside(ItemStack stack);
+    }
+
     /** Holder keeps the mutable static out of the interface itself. */
     final class Holder {
         private static Source source;
+        private static ItemSource items;
 
         private Holder() {
         }
