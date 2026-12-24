@@ -1,18 +1,26 @@
 package net.donila.friend.food;
 
+import net.donila.friend.McFriend;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class Food {
     public static final double SCALE = 2.0;
+    // Не еда для Бори, хоть и съедобно (mcfriend:never_eat; датапак дополнит): вино Let's Do Vinery не насыщает, а
+    // действует - телепорт, невидимость, свечение, дурное знамение; в 1.21.1 его действия не видны в свойствах еды.
+    // Он его не ест и не таскает у игрока, едой в запасах не считает; в сундук относит как ценное.
+    private static final TagKey<Item> NEVER_EAT = TagKey.create(Registries.ITEM, McFriend.id("never_eat"));
 
     private Food() {
     }
 
     public static boolean edible(ItemStack stack) {
-        return !stack.isEmpty() && !brew(stack) && stack.getItem().getFoodProperties() != null;
+        return !stack.isEmpty() && !brew(stack) && !stack.is(NEVER_EAT) && stack.getItem().getFoodProperties() != null;
     }
 
     public static boolean brew(ItemStack stack) {
