@@ -40,11 +40,15 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 // Блок из тега mcfriend:not_storage - не хранилище ни в каком виде: сейф Supplementaries (его открывает только
 // хозяин или ключ), выходы сетей, через которые видно чужие сундуки (Tom's Simple Storage), - их содержимое
 // иначе считалось бы второй раз.
+// Блоки сетей AE2 и Refined Storage (дисководы, внешние хранилища, импортёры, интерфейсы) - тоже не хранилище:
+// с сетью Боря работает своим путём (Ae2Module, RefinedStorageModule: энергия и права игрока), а их слоты -
+// это вид на ту же сеть или на соседние сундуки, которые Боря и так видит.
 public final class Storage {
     public static final int SLOTS = 27;
     public static final String ITEM_HANDLERS = "storage.itemHandlers";
     private static final String CASKET = "twilightforest:keepsake_casket";
     private static final String AE2 = "ae2";
+    private static final String REFINED_STORAGE = "refinedstorage";
     private static final TagKey<Block> ITEM_STORAGE = TagKey.create(Registries.BLOCK, McFriend.id("item_storage"));
     private static final TagKey<Block> NOT_STORAGE = TagKey.create(Registries.BLOCK, McFriend.id("not_storage"));
     private static final List<Refined> POLICIES = new CopyOnWriteArrayList<>();
@@ -88,7 +92,7 @@ public final class Storage {
 
     public static Kind kind(Level level, BlockPos where) {
         BlockState state = level.getBlockState(where);
-        if (!state.hasBlockEntity() || state.is(NOT_STORAGE)) {
+        if (!state.hasBlockEntity() || state.is(NOT_STORAGE) || network(state)) {
             return Kind.NONE;
         } else if (state.getBlock() instanceof ChestBlock) {
             return Box.trapped(state) || locked(level, where, state) ? Kind.NONE : Kind.CHEST;
@@ -122,7 +126,7 @@ public final class Storage {
         }
 
         BlockState state = level.getBlockState(where);
-        if (!state.hasBlockEntity() || state.is(NOT_STORAGE) || state.getBlock() instanceof ChestBlock
+        if (!state.hasBlockEntity() || state.is(NOT_STORAGE) || network(state) || state.getBlock() instanceof ChestBlock
             || state.getBlock() instanceof BarrelBlock) {
             return null;
         }
@@ -158,13 +162,18 @@ public final class Storage {
             return null;
         }
 
-        // Сеть AE2 - своим путём (Ae2Module: энергия и права игрока), не как простые слоты.
-        if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(AE2)) {
+        // Сеть AE2 или Refined Storage - своим путём (Ae2Module, RefinedStorageModule), не как простые слоты.
+        if (network(state)) {
             return null;
         }
 
         ItemSlots slots = read(entity, state, ItemSlots.of(entity));
         return slots != null && (state.is(ITEM_STORAGE) || slots.size() >= SLOTS) ? slots : null;
+    }
+
+    private static boolean network(BlockState state) {
+        String namespace = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace();
+        return namespace.equals(AE2) || namespace.equals(REFINED_STORAGE);
     }
 
     private static ItemSlots read(BlockEntity entity, BlockState state, ItemSlots plain) {

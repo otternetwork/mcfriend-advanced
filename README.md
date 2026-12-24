@@ -132,6 +132,9 @@ on the loaders where the mod exists; exceptions are marked below.
   them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
   that already hold the item or are locked to it; not the creative bin) (Forge 1.20.1, NeoForge 1.21.1).
+- **Refined Storage:** like an AE2 network, an RS network at home takes his surplus through an interface or grid
+  and gives you food and tools with `/mcfriend_rs take`, with your Security Manager rights; RS blocks themselves are
+  not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and Fabric 1.21.1 with RS 2).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
@@ -174,7 +177,7 @@ fork and taken by Sollarix.
   - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons, minds
     Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
   - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
-  - storage and carrying: an Applied Energistics 2 network as his home storage, Butchercraft carcasses, Carry On
+  - storage and carrying: an Applied Energistics 2 or Refined Storage network as his home storage, Butchercraft carcasses, Carry On
     (you carry Borya, he carries chests);
   - fun and voice: Emotecraft, Exposure photos, Simple Voice Chat and Plasmo Voice.
 - **Kenshelent's features on Forge 1.20.1:** the features listed below first came to Sollarix on 1.21.1 only.

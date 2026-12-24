@@ -1,6 +1,8 @@
 {
   "mcfriend.ae2.received": "Borya retrieved %s from the ME network.",
   "mcfriend.ae2.unavailable": "Borya could not retrieve the item from the ME network.",
+  "mcfriend.rs.received": "Borya retrieved %s from the Refined Storage network.",
+  "mcfriend.rs.unavailable": "Borya could not retrieve the item from the Refined Storage network.",
   "mcfriend.voice.borya": "Borya",
   "mcfriend.tacz.branch": "TaCZ",
   "mcfriend.tacz.skill.tacz_single": "Single shot",
