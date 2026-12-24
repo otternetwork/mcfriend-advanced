@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.drop.ItemsInside;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.platform.Platform;
@@ -48,6 +49,8 @@ public final class Rescue {
     static final double HEARS = 100.0;
     /** Вещь на земле живёт 6000 тиков: позже её уже нет, не бежим. */
     static final long LIES = 5900L;
+    /** Возраст вещи, которая не пропадает никогда (ItemEntity.setUnlimitedLifetime). */
+    static final int UNLIMITED_AGE = -32768;
     /** Хозяин вещей так близко - Боря отдаёт их сам, чем бы ни был занят. */
     static final double GIVES = 4.0;
     /** Хозяин в этом мире и не дальше - Боря, если свободен, идёт к нему отдать. */
@@ -104,18 +107,30 @@ public final class Rescue {
 
     /** Загрузчик: игрок погиб, и эти вещи сейчас лягут на землю (событие не отменено). */
     public static void dropped(ServerPlayer player, List<ItemEntity> drops) {
-        if (drops.isEmpty()) {
-            return;
-        }
-
         List<UUID> items = new ArrayList<>();
         int count = 0;
         for (ItemEntity drop : drops) {
-            items.add(drop.getUUID());
-            count += drop.getItem().getCount();
+            if (!keptByTravelersBackpack(drop)) {
+                items.add(drop.getUUID());
+                count += drop.getItem().getCount();
+            }
+        }
+
+        if (items.isEmpty()) {
+            return;
         }
 
         DEATHS.add(new Death(player.serverLevel().dimension(), player.getUUID(), player.getGameProfile().getName(), player.blockPosition(), items, count));
+    }
+
+    /**
+     * Рюкзак Traveler's Backpack, который мод сам бережёт: он не пропадает (neverDespawn - вечная жизнь предмета,
+     * setUnlimitedLifetime), не горит и не взрывается, а мод пишет игроку, где он лежит. Его Боря не поднимает -
+     * игрок придёт за ним сам и найдёт там, где сказал мод. Рюкзак, поставленный модом блоком на месте гибели, сюда
+     * вовсе не попадает (его нет среди вещей события). Мод настроен так, что рюкзак пропадёт, - спасает как обычно.
+     */
+    private static boolean keptByTravelersBackpack(ItemEntity drop) {
+        return ItemsInside.travelersBackpack(drop.getItem()) && drop.getAge() == UNLIMITED_AGE;
     }
 
     private static void deaths(MinecraftServer server) {
