@@ -1,5 +1,6 @@
 package net.donila.friend.move;
 
+import net.donila.friend.McFriend;
 import net.donila.friend.module.SecurityCraftProtection;
 import net.donila.friend.module.CreateTerrain;
 import net.minecraft.core.BlockPos;
@@ -285,6 +286,15 @@ public final class Terrain {
         }
 
         return around >= 3;
+    }
+
+    // Мебель и кухня (тег mcfriend:furniture: Handcrafted, Macaw's Furniture, Cooking for Blockheads) - вещи
+    // игрока: по дороге Боря их не ломает, даже когда ему велено пройти любой ценой. Кровать Handcrafted -
+    // настоящая BedBlock и для сна остаётся кроватью; стулья и диваны кроватью не считаются (не BedBlock).
+    private static final TagKey<Block> FURNITURE = TagKey.create(Registries.BLOCK, McFriend.id("furniture"));
+
+    public static boolean furniture(BlockState state) {
+        return state.is(FURNITURE);
     }
 
     public static boolean natural(BlockState state) {

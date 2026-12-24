@@ -132,6 +132,8 @@ on the loaders where the mod exists; exceptions are marked below.
   them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
   that already hold the item or are locked to it; not the creative bin) (Forge 1.20.1, NeoForge 1.21.1).
+- **Handcrafted and Macaw's Furniture:** he never breaks furniture on his way, and chairs, benches and sofas are not
+  beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him

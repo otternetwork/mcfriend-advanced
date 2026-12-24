@@ -1932,7 +1932,7 @@ public final class Moves {
         }
 
         public boolean lets(BlockPos cell, BlockState state) {
-            return !this.foreign.contains(cell) && (this.only.lets(state) || this.own.contains(cell));
+            return !Terrain.furniture(state) && !this.foreign.contains(cell) && (this.only.lets(state) || this.own.contains(cell));
         }
     }
 
