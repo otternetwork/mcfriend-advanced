@@ -21,6 +21,7 @@ public final class IntegrationOptions {
         "gravestone",
         "corpse",
         "tombstone",
+        "vinery",
         "toughasnails"
     };
 

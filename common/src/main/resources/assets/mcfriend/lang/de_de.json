@@ -189,6 +189,7 @@
   "mcfriend.settings.integration.gravestone": "GraveStone",
   "mcfriend.settings.integration.corpse": "Corpse",
   "mcfriend.settings.integration.tombstone": "Corail Tombstone",
+  "mcfriend.settings.integration.vinery": "Let's Do Vinery",
   "mcfriend.settings.integration.restart": "Gilt nach einem Neustart des Spiels.",
   "mcfriend.settings.integration.none": "Diese Version hat keine Integrationseinstellungen.",
   "mcfriend.recovery.skill.first_aid": "Erste Hilfe",

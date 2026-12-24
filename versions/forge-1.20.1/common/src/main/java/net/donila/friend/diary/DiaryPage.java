@@ -59,6 +59,7 @@ final class DiaryPage {
         Map.entry("прыгнул в воду от огня", "fire_water"),
         Map.entry("собрал помидоры", "harvest"),
         Map.entry("собрал дикое растение", "harvest"),
+        Map.entry("собрал виноград", "harvest"),
         Map.entry("спрятался от дождя", "hid"),
         Map.entry("игрок дал", GIFTS)
     );

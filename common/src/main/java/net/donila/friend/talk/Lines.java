@@ -882,6 +882,7 @@ public final class Lines {
         McFriend.id("delight_stew"),
         McFriend.id("delight_soup"),
         McFriend.id("delight_meal"),
+        McFriend.id("vinery_grapes"),
         McFriend.id("exposure_blink"),
         McFriend.id("exposure_after"),
         McFriend.id("exposure_displayed"),

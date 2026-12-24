@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.delight.DelightModule;
+import net.donila.friend.module.vinery.VineryModule;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.BranchPerks;
@@ -58,6 +59,7 @@ public final class Farming implements Task {
         WITH_TAKE,
         PICK_TOMATO,
         GATHER_WILD,
+        PICK_GRAPES,
         FRUIT,
         REEDS,
         PLANTED,
@@ -73,6 +75,7 @@ public final class Farming implements Task {
     private int wait;
     private int made;
     private int tomatoes;
+    private int grapes;
     private final java.util.Set<BlockPos> rejected = new java.util.HashSet<>();
     /** Клетки, до которых не дошёл, и до какого тика их не брать. */
     private final Map<BlockPos, Long> later = new HashMap<>();
@@ -132,6 +135,7 @@ public final class Farming implements Task {
     public void begin(BoryaEntity who) {
         this.made = 0;
         this.tomatoes = 0;
+        this.grapes = 0;
         this.rejected.clear();
         this.wait = 0;
         this.willSay = false;
@@ -173,7 +177,9 @@ public final class Farming implements Task {
         }
 
         Vec3 centerBlock = Vec3.atCenterOf(p);
-        if (who.distanceToSqr(centerBlock) > TOOK_OUT) {
+        // Виноград на стебле и решётке висит выше ног: до грозди он тянется рукой от глаз, как игрок.
+        Vec3 reachFrom = this.goals2.task2() == Task.PICK_GRAPES ? who.getEyePosition() : who.position();
+        if (reachFrom.distanceToSqr(centerBlock) > TOOK_OUT) {
             this.parcel.toward(who, p, centerBlock, 1.5);
             if (this.parcel.hopeless()) {
                 McFriend.LOGGER.info("Боря: до грядки {} не дойти, берусь за другую", p.toShortString());
@@ -195,7 +201,13 @@ public final class Farming implements Task {
             return;
         }
 
-        if (this.goals2.task2() == Task.PICK_TOMATO || this.goals2.task2() == Task.GATHER_WILD) {
+        if (this.goals2.task2() == Task.PICK_GRAPES) {
+            if (!this.pickGrapes(world3, who, p)) {
+                this.rejected.add(p.immutable());
+                this.nextGoals(world3, who);
+                return;
+            }
+        } else if (this.goals2.task2() == Task.PICK_TOMATO || this.goals2.task2() == Task.GATHER_WILD) {
             if (!this.harvestDelight(world3, who, this.goals2)) {
                 this.rejected.add(p.immutable());
                 this.nextGoals(world3, who);
@@ -225,6 +237,9 @@ public final class Farming implements Task {
             this.toChest.closes2(world3);
             if (this.tomatoes > 0) {
                 who.diary().write(world3.getGameTime(), "собрал помидоры", "Кусты оставил расти", "", this.tomatoes, "Farmer’s Delight");
+            }
+            if (this.grapes > 0) {
+                who.diary().write(world3.getGameTime(), "собрал виноград", "Лозу оставил расти", "", this.grapes, "Let’s Do Vinery");
             }
             this.rejected.clear();
             int lvl = SkillTiers.tier(OpenSkills.GARDEN);
@@ -302,6 +317,9 @@ public final class Farming implements Task {
                 } else if (DelightModule.wild(st) && (!DelightModule.knifeRequired(st)
                         || HouseholdChests.existsInSack(who, DelightModule::knife))) {
                     delight = new Goal(toward.immutable(), Task.GATHER_WILD);
+                    delightDistance = d;
+                } else if (VineryModule.ripeGrapes(st)) {
+                    delight = new Goal(toward.immutable(), Task.PICK_GRAPES);
                     delightDistance = d;
                 }
             }
@@ -480,6 +498,7 @@ public final class Farming implements Task {
         return switch (ts.task2()) {
             case PICK_TOMATO -> DelightModule.ripeTomato(st);
             case GATHER_WILD -> DelightModule.wild(st);
+            case PICK_GRAPES -> VineryModule.ripeGrapes(st);
             case WITH_TAKE -> world3.getBlockState(p.below()).is(Blocks.FARMLAND) && ripeHarvest(st);
             case FRUIT -> (st.is(Blocks.MELON) || st.is(Blocks.PUMPKIN)) && nearbyStem(world3, p);
             case REEDS -> st.is(Blocks.SUGAR_CANE) && world3.getBlockState(p.below()).is(Blocks.SUGAR_CANE);
@@ -540,6 +559,26 @@ public final class Farming implements Task {
                 });
             }
         }
+        return true;
+    }
+
+    // Виноград Vinery обирает сам блок (VineryModule.pick: его use пустой рукой): мод роняет гроздь и сбрасывает
+    // возраст, куст или лоза остаются - сажать заново нечего. Боря подбирает только то, что выпало от этого.
+    private boolean pickGrapes(ServerLevel level, BoryaEntity who, BlockPos pos) {
+        BlockState before = level.getBlockState(pos);
+        var bounds = new net.minecraft.world.phys.AABB(pos).inflate(1.0);
+        var existingDrops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds);
+        if (!VineryModule.pick(who, level, pos) || level.getBlockState(pos) == before) return false;
+        if (this.grapes == 0) {
+            VineryModule.say(who, "vinery_grapes");
+        }
+        for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds)) {
+            if (existingDrops.contains(drop) || !drop.isAlive()) continue;
+            this.grapes += drop.getItem().getCount();
+            HouseholdChests.placedThing(who, drop.getItem().copy());
+            drop.discard();
+        }
+        who.swing(InteractionHand.MAIN_HAND);
         return true;
     }
 

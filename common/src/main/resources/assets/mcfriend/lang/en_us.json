@@ -222,6 +222,7 @@
   "mcfriend.settings.integration.gravestone": "GraveStone",
   "mcfriend.settings.integration.corpse": "Corpse",
   "mcfriend.settings.integration.tombstone": "Corail Tombstone",
+  "mcfriend.settings.integration.vinery": "Let's Do Vinery",
   "mcfriend.settings.integration.restart": "Applies after the game is restarted.",
   "mcfriend.settings.integration.none": "No integration settings on this version.",
   "mcfriend.build.branch": "Building",
