@@ -45,6 +45,8 @@ final class JadeBorya {
     private static final String SATIETY_MAX = "mcfriendSatietyMax";
     private static final String MOOD = "mcfriendMood";
     private static final String STATE = "mcfriendState";
+    /** As Sollarix CompanionTooltip cuts its task line (#287). */
+    private static final int TASK_LIMIT = 120;
 
     private static Method entityOfAccessor;
     private static Method serverDataOfAccessor;
@@ -92,7 +94,7 @@ final class JadeBorya {
     private static void serverData(Object[] arguments) {
         CompoundTag data = (CompoundTag) arguments[0];
         if (!(invoke(entityOfAccessor, arguments[1]) instanceof BoryaEntity borya)) return;
-        data.putString(TASK, TaskLine.from(borya).lines());
+        data.putString(TASK, capped(TaskLine.from(borya).lines()));
         Meter sated = borya.meters().get(Meters.SATIETY);
         if (sated != null) {
             data.putInt(SATIETY, (int) Math.round(sated.value()));
@@ -114,6 +116,18 @@ final class JadeBorya {
         return "";
     }
 
+    /**
+     * The task line at most {@link #TASK_LIMIT} characters, the last one an ellipsis when cut: a task named by another
+     * mod or a long item name must not stretch the tooltip across the screen. Cut on the server to keep the data
+     * small and again on the client, since a translation can be longer than the Russian.
+     */
+    private static String capped(String task) {
+        if (task.length() <= TASK_LIMIT) return task;
+        int end = TASK_LIMIT - 1;
+        if (Character.isHighSurrogate(task.charAt(end - 1))) end--;
+        return task.substring(0, end) + "…";
+    }
+
     /** Angry, exhausted and tired are the words the wheel says when it refuses for these reasons. */
     private static String mood(BoryaEntity borya) {
         if (borya.angry()) return "Боря злится";
@@ -131,7 +145,7 @@ final class JadeBorya {
         if (!state.isEmpty()) invoke(addToTooltip, tooltip, Component.literal(Language.tr(state)));
         // In a faint or asleep in bed the task line often says the same words as the state: one line is enough.
         if (!data.getString(TASK).equals(state)) {
-            invoke(addToTooltip, tooltip, Component.literal(Language.tr(data.getString(TASK))));
+            invoke(addToTooltip, tooltip, Component.literal(capped(Language.tr(data.getString(TASK)))));
         }
         if (data.contains(SATIETY)) {
             invoke(addToTooltip, tooltip, Component.literal(Language.tr("Сытость") + ": " + data.getInt(SATIETY) + "/" + data.getInt(SATIETY_MAX)));
