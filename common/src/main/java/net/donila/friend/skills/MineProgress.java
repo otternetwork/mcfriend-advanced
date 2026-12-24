@@ -46,8 +46,9 @@ public final class MineProgress {
         return points() > 0 && OpenSkills.mine();
     }
 
+    // Узлов «Скоро» сейчас нет: «находки» работают (task/MiningFinds).
     public static boolean soon(String id) {
-        return "находки".equals(id);
+        return false;
     }
 
     public static synchronized boolean take2(String id) {

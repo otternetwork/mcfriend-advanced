@@ -279,7 +279,7 @@ public final class Mines implements Task {
                                         world3,
                                         who.getBoundingBox().inflate(VEIN_DROPS, 3.0, VEIN_DROPS),
                                         world3.getGameTime() - oreVein.tick2,
-                                        Underground::ore2
+                                        s -> Underground.ore2(s) || MiningFinds.ITEMS.contains(s.getItem())
                                     );
                                     return;
                                 }
@@ -691,8 +691,10 @@ public final class Mines implements Task {
                         McFriend.LOGGER.info("Боря: удача {} — двойная добыча в {}", luck, b.toShortString());
                     }
 
+                    MiningFinds.Find find = MiningFinds.maybe(who, world3, b);
                     world3.destroyBlock(b, true, who);
                     who.underBack(b);
+                    MiningFinds.picked(who, find);
                     oreVein.mines++;
                     if (toward.self() && who.ownMine().floor2(b)) {
                         toward.floorKnockedOut.add(b.immutable());

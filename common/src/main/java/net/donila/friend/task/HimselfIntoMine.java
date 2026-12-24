@@ -2338,8 +2338,10 @@ public final class HimselfIntoMine implements Task {
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, middle.x, middle.y, middle.z, 14, 0.45, 0.45, 0.45, 0.0);
             }
 
+            MiningFinds.Find find = MiningFinds.maybe(who, world3, b);
             world3.destroyBlock(b, true, who);
             who.underBack(b);
+            MiningFinds.picked(who, find);
             if (pickaxe.isDamageableItem()) {
                 pickaxe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
             }

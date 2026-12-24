@@ -60,6 +60,9 @@ public final class McFriendNeoForge {
         if (platform.isModLoaded("plasmovoice")) {
             net.donila.friend.module.voice.McFriendPlasmoVoice.load();
         }
+        // Teleporting to Borya posts the same event as /tp, so a teleport mod's /back can remember the spot left.
+        net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
+            !net.neoforged.neoforge.event.EventHooks.onEntityTeleportCommand(player, x, y, z).isCanceled());
         modBus.addListener(TaczBoryaAmmoSlots::register);
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,

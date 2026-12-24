@@ -152,6 +152,9 @@ public final class Lines {
     public static final ResourceLocation BED_OCCUPIED = McFriend.id("bed_taken");
     public static final ResourceLocation YIELDS = McFriend.id("bed_yield");
     public static final ResourceLocation GO_BEHIND_BY_YOU = McFriend.id("follow_me");
+    // A player teleported to him; he was called over from afar (task/BoryaTeleport).
+    public static final ResourceLocation TPA_ARRIVED = McFriend.id("tpa_arrived");
+    public static final ResourceLocation CALLED_OVER = McFriend.id("come_called");
     // Mining order from a sample block (task/MineOrderTask).
     public static final ResourceLocation MINE_ORDER_START = McFriend.id("mine_order_start");
     public static final ResourceLocation MINE_ORDER_DONE = McFriend.id("mine_order_done");
@@ -1283,6 +1286,8 @@ public final class Lines {
         DREAM_ONE_FAR,
         DREAM_YOU_NOT_FAR,
         DREAM_YOU_THERE,
+        TPA_ARRIVED,
+        CALLED_OVER,
         MINE_ORDER_START,
         MINE_ORDER_DONE,
         MINE_ORDER_NONE,

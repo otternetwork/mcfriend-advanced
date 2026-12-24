@@ -840,6 +840,7 @@ public final class Wheel {
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
+                net.donila.friend.task.BoryaTeleport.wheel(player, far, answer);
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }
         } else {
@@ -864,6 +865,10 @@ public final class Wheel {
         }
         if ("актив".equals(id)) {
             ActiveSearch.toggle(player);
+            return true;
+        }
+        // Far-wheel items: Borya is not near, so before the lookup below.
+        if (net.donila.friend.task.BoryaTeleport.wheelChoice(player, id)) {
             return true;
         }
 

@@ -550,7 +550,7 @@ public final class Teleport {
         return true;
     }
 
-    private static BlockPos whereTo(ServerLevel world3, BoryaEntity who, Player you) {
+    static BlockPos whereTo(ServerLevel world3, BoryaEntity who, Player you) {
         RandomSource lot = who.getRandom();
         Heat heat = Heat.of(world3);
         double towardBorya = Math.atan2(who.getZ() - you.getZ(), who.getX() - you.getX());
