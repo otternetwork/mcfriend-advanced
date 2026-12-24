@@ -176,6 +176,8 @@
   "mcfriend.sign.back_soon": "すぐ戻る",
   "mcfriend.sign.no_fish": "魚に触るな",
   "mcfriend.sign.borya": "ボリャ",
+  "mcfriend.settings.behavior.theft": "ボリャのつまみ食い",
+  "mcfriend.settings.behavior.theft.hint": "食べようとすると、ときどきボリャが背後に現れてひと口持っていく（5%、ボリャが近くにいると15%、1分に1回まで。空腹のプレイヤーの最後の食べ物は取らない）。サーバーではサーバーの設定が使われます。",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

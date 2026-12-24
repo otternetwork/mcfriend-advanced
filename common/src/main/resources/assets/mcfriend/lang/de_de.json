@@ -176,6 +176,8 @@
   "mcfriend.sign.back_soon": "Bin gleich da",
   "mcfriend.sign.no_fish": "Fisch bleibt da",
   "mcfriend.sign.borya": "Borja",
+  "mcfriend.settings.behavior.theft": "Borja klaut Essen",
+  "mcfriend.settings.behavior.theft.hint": "Manchmal, wenn du isst, taucht Borja hinter dir auf und schnappt sich den Bissen (5 %, mit Borja in der Nähe 15 %, höchstens einmal pro Minute; nie das letzte Essen eines Hungrigen). Auf einem Server gilt die Einstellung des Servers.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

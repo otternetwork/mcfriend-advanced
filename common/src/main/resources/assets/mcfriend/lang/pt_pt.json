@@ -176,6 +176,8 @@
   "mcfriend.sign.back_soon": "Volto já",
   "mcfriend.sign.no_fish": "Não mexas no peixe",
   "mcfriend.sign.borya": "Borya",
+  "mcfriend.settings.behavior.theft": "Borya rouba comida",
+  "mcfriend.settings.behavior.theft.hint": "Às vezes, quando comes, o Borya aparece atrás de ti e leva o pedaço para ele (5%, 15% com o Borya perto, no máximo uma vez por minuto; nunca a última comida de quem tem fome). Num servidor conta a definição do servidor.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

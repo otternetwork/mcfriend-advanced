@@ -208,6 +208,8 @@
   "mcfriend.sign.back_soon": "Back soon",
   "mcfriend.sign.no_fish": "Leave my fish",
   "mcfriend.sign.borya": "Borya",
+  "mcfriend.settings.behavior.theft": "Borya steals food",
+  "mcfriend.settings.behavior.theft.hint": "Sometimes when you eat, Borya appears behind you and takes the bite for himself (5%, 15% with Borya near, at most once a minute; never the last food of a hungry player). On a server this is the server's setting.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

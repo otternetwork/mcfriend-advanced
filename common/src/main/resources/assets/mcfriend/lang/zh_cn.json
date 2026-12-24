@@ -176,6 +176,8 @@
   "mcfriend.sign.back_soon": "马上回来",
   "mcfriend.sign.no_fish": "别动我的鱼",
   "mcfriend.sign.borya": "鲍里亚",
+  "mcfriend.settings.behavior.theft": "鲍里亚偷吃",
+  "mcfriend.settings.behavior.theft.hint": "你吃东西时，鲍里亚偶尔会出现在你身后把这一口拿走（5%，鲍里亚在附近时 15%，最多每分钟一次；饥饿玩家的最后一份食物不拿）。在服务器上以服务器的设置为准。",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",
