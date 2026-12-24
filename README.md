@@ -136,6 +136,8 @@ on the loaders where the mod exists; exceptions are marked below.
   beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it).
 - **Cobblemon:** he never attacks, fears or breeds Pokémon and calls you to look the first time he sees one (Fabric and
   NeoForge 1.21.1, Forge 1.20.1).
+- **Cooking for Blockheads:** fridges, counters and cabinets are home storage where he looks for food; into an empty
+  kitchen slot he puts only food, and he never breaks kitchen blocks on his way.
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him

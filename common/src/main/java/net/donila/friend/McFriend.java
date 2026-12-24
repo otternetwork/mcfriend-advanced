@@ -113,6 +113,7 @@ public class McFriend {
             net.donila.friend.box.Storage.register();
             net.donila.friend.box.StorageDrawersModule.register();
             net.donila.friend.box.MekanismStorage.register();
+            net.donila.friend.box.KitchenStorage.register();
             net.donila.friend.task.Ae2Module.register();
             net.donila.friend.task.TaczCombat.register();
             net.donila.friend.task.BoryaTeleport.register();
