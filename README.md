@@ -124,6 +124,8 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Bosses:** he never fights the bosses of L_Ender's Cataclysm and Mowzie's Mobs (Ignis, the Leviathan, the
   Netherite Monstrosity, Frostmaw, the Ferrous Wroughtnaut, Umvuthi and others, plus any mod's boss in the common
   bosses tag), backs away from them and warns you the first time (Forge 1.20.1, NeoForge 1.21.1).
+- **Quark:** tamed shibas and foxhounds are friends like tamed wolves; he doesn't fight wraiths and backs away from
+  them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
   the drops he is about to pick up (not on Fabric), a player's TeleportCraft `/sethome` helps him find home *(1.20.1
   only)*, his debug items are hidden in JEI, and he has a few new remarks (a whole tree felled at once, being
