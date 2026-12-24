@@ -49,6 +49,8 @@
   форк mcfriend-advanced от Sollarix на GitHub. Его собирают и проверяют для сервера друзей на Forge 1.20.1 с одним
   общим Борей. Ветка `otter` — это `main` от Sollarix плюс изменения ниже; `main` от Sollarix регулярно вливается
   сюда, а исправления отправляются обратно в Sollarix как pull request-ы.
+- Очередь заказов, запасы, `/borya tree add`, болтовня и шутки сделаны по мотивам
+  [Borya Plus](https://github.com/andrermakov2013-ctrl/Borya-plus) с разрешения его автора. Спасибо!
 - История, авторство и все кредиты сохранены.
 
 ## Что есть сверх версии Sollarix

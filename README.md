@@ -49,6 +49,8 @@ theirs and gets none of this fork's changes.
   GitHub fork of Sollarix's mcfriend-advanced. It is built and tested for a friends' Forge 1.20.1 server with one
   shared Borya. The `otter` branch is Sollarix's `main` plus the changes below; Sollarix's `main` is merged in
   regularly, and fixes are offered back to Sollarix as pull requests.
+- The order queue, supplies, `/borya tree add`, ambient talk and jokes are based on
+  [Borya Plus](https://github.com/andrermakov2013-ctrl/Borya-plus), with its author's permission. Thank you!
 - History, authorship and all credits are preserved.
 
 ## What it has on top of Sollarix's port
