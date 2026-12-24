@@ -80,9 +80,6 @@ are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless mar
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
   for everyone.
-  Orders can be queued in the order window (add, move up or down, remove); the queue survives a restart.
-- **Supplies:** `/borya supplies` shows how much food, wood, stone, ingots and torches the home has, and he warns you
-  when something runs low; `/borya tree add <points>` lets an admin give him points for his own branch.
 - **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
   smoker near home.
 - **Home:** repairs after explosions (exactly the destroyed blocks, after a player agrees), filling a pit you point at,
