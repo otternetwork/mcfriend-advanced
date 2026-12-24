@@ -133,6 +133,23 @@ Forge 1.20.1 и все загрузчики 1.21.1 (Cooking for Blockheads 16.0.
 Все блоки кухни (холодильники, тумбы, шкафчики, плиты, раковины, соединители, кухонный пол, стойки и прочее) в
 теге `mcfriend:furniture`, по дороге он их не ломает. Выключатель правила кухни - `cookingforblockheads.storage`.
 
+## Biomes O' Plenty и Croptopia
+
+Отдельного кода нет, деревья и культуры узнаются по ванильным тегам и классам. Проверено по тегам Biomes O'
+Plenty 19.0.0.96 (Forge 1.20.1) и 21.1.0.14 (1.21.1) и исходникам Croptopia (ветки `v3_1.20` и `v4-1.21.1`).
+
+- Biomes O' Plenty: брёвна всех пород в `minecraft:logs_that_burn` (через `#biomesoplenty:*_logs`), адская кора
+  (hellbark) - в `minecraft:logs`, вся листва в `minecraft:leaves`, все 20 саженцев в `minecraft:saplings`. Боря
+  рубит эти деревья и сажает их саженцы. Саженцы Незера и Края (hellbark, umbran, empyreal) растут только на своей
+  почве, её проверяет сам блок саженца.
+- Croptopia: культуры - `CroptopiaCropBlock extends CropBlock`, спелые на грядке Боря собирает как ванильные.
+  Семена Croptopia он пока не сажает: посадка знает только ванильные семена (`Farming.SOWING`), поэтому после
+  сбора грядка остаётся пустой до игрока. Фруктовые деревья - ванильные дубовые брёвна с листвой-урожаем
+  (`LeafCropBlock`, в `minecraft:leaves`) и саженцы `CroptopiaSaplingBlock extends SaplingBlock` в
+  `minecraft:saplings`, поэтому для Бори это обычные деревья (рубка по общим правилам), урожай с листвы он не
+  собирает.
+  Корица (`#croptopia:cinnamon_logs`) в `minecraft:logs_that_burn`.
+
 ## From The Fog
 
 Боря может испугаться видимого появления или нового достижения о встрече
