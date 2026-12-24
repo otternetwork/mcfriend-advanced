@@ -288,6 +288,17 @@ jobs:
           probe=(versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
           python3 -u tools/ci/butchercraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/butchercraft"
 
+      # Заказы на вещь: петля рецептов, поршень с досками, булыжник в ячейках для блоков, перезапуск посреди
+      # плавки. Проверочный jar собран в шаге «Exercise packaged integrations».
+      - name: Verify crafting orders across a restart
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          test -n "$jar"
+          probe=(versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/craft_orders.py "$jar" "${probe[0]}" "$RUNNER_TEMP/craft-orders"
+
       - name: Boot the server with Applied Energistics 2
         if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
         run: |
