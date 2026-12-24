@@ -328,6 +328,43 @@ public final class OwnMine {
         return this.step.isEmpty() ? null : this.step.get(this.step.size() - 1);
     }
 
+    // Ждёт перед походом: дождь, железную кирку, факелы из сундука или от игрока
+    public boolean preparing() {
+        return this.trip == null && this.preparationGoal() != null;
+    }
+
+    private OwnMine.Goal preparationGoal() {
+        if (this.waitRain()) {
+            return this.afterRainGoal;
+        }
+
+        if (this.awaitingPickaxe()) {
+            return this.pickaxeWaitTarget;
+        }
+
+        if (this.fetchingTorches()) {
+            return this.torchChestTarget;
+        }
+
+        return this.requestingTorches() ? this.torchRequestTarget : null;
+    }
+
+    // Строка похода для колеса и окна H: что сейчас и за чем; пусто - похода нет и он к нему не готовится.
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), OwnMine.status.
+    public String status() {
+        OwnMine.Goal goal = this.trip != null ? this.trip.goals2 : this.preparationGoal();
+        if (goal == null) {
+            return "";
+        }
+
+        String phase = this.trip == null ? "Готовится к шахте" : switch (this.trip.step2) {
+            case PLACE -> "Ищет вход в шахту";
+            case DOWN -> "В шахте";
+            case UP, FROM_GIVE, AT_MET -> "Возвращается с вылазки";
+        };
+        return phase + " · " + goal.label();
+    }
+
     public OwnMine.Expedition trip() {
         return this.trip;
     }
@@ -1226,6 +1263,15 @@ public final class OwnMine {
 
         Goal(String savedName) {
             this.savedName = savedName;
+        }
+
+        // Как цель названа в колесе
+        public String label() {
+            return switch (this) {
+                case ALL -> "За разной рудой";
+                case TOP -> "За углём и железом";
+                case DIAMOND -> "За алмазами";
+            };
         }
 
         // Какая руда идёт в счёт похода. Копает и несёт домой он всё, что видит; чужая цели руда - сверх счёта.

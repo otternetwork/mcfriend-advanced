@@ -92,6 +92,7 @@ public final class Wheel {
     public static final String NOT_CONDUCT = "не_провожу";
     public static final String MINE_I_WILL_GO = "шахта_пошли";
     public static final String MINE_NO = "шахта_нет";
+    public static final String MINE_STATUS = "шахта_статус";
     public static final String GIVING_ORE = "отдай_руду";
     public static final String IN_MINE = "в_шахту";
     public static final String INTERACTION = "Действие…";
@@ -244,6 +245,12 @@ public final class Wheel {
                     );
                 }
             }
+        }
+
+        // Что с походом в шахту: строка без действия
+        String mineStatus = borya.ownMine().status();
+        if (!mineStatus.isEmpty()) {
+            answer.add(new WheelShow.Answer(MINE_STATUS, mineStatus, false, ""));
         }
 
         if (borya.ownMine().inTrip()) {

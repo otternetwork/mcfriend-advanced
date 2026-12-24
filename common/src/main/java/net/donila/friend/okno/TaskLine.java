@@ -1,6 +1,7 @@
 package net.donila.friend.okno;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Task;
@@ -116,6 +117,8 @@ public final class TaskLine {
     );
     private static final TaskLine.Manner COMMAND_ORDER = thing2("Выполняет приказ", Items.MAP);
     private static final TaskLine.Manner NOTHING = DOES.get("nothing to do");
+    // Дела, вместо которых окно показывает строку похода в шахту
+    private static final Set<String> MINING_LINE = Set.of("в своей шахте", "подготовка к шахте", "nothing to do", "дома");
 
     private TaskLine() {
     }
@@ -147,6 +150,13 @@ public final class TaskLine {
 
     public static TaskLine.Task from(BoryaEntity b) {
         net.donila.friend.task.Task task2 = b.tasks().current();
+        // Поход в шахту: что сейчас и за чем (OwnMine.status) - пока он в походе, готовится к нему или ждёт без дела.
+        // Другое дело (сон, драка, кирка к походу) показывается как есть.
+        String mining = b.ownMine().status();
+        if (!mining.isEmpty() && !b.ordered() && (task2 == null || MINING_LINE.contains(task2.name()))) {
+            return new TaskLine.Task(mining, new ItemStack(b.ownMine().trip() != null ? Items.IRON_PICKAXE : Items.TORCH), WITHOUT);
+        }
+
         TaskLine.Manner how = b.ordered() ? COMMAND_ORDER : (task2 == null ? NOTHING : DOES.get(task2.name()));
         if (how == null) {
             String name = task2.name();
