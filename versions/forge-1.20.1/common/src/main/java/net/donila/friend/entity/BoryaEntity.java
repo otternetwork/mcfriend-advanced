@@ -2968,6 +2968,16 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    @Override
+    protected boolean mayGoPart(BlockPos from, BlockPos where) {
+        // Дальше 32 блоков и не под землёй: в шахте кусок дороги часто ведёт в тупик. Цель в незагруженном куске
+        // не проверяем (карта высот загрузила бы его) и считаем, что она не под землёй.
+        return !this.mustReach()
+            && from.distSqr(where) > 1024.0
+            && !underGround(this.level(), from)
+            && (!this.level().hasChunkAt(where) || !underGround(this.level(), where));
+    }
+
     public void freed() {
         this.byHomeCheck();
     }
