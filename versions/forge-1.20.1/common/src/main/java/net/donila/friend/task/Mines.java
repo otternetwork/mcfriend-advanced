@@ -259,7 +259,7 @@ public final class Mines implements Task {
                             var6.throwName2(world3, "кирки нет");
                             this.ended = true;
                         } else {
-                            if (this.goals2 == null || !Pickaxe.oreWhether(world3, this.goals2, oreVein.which)) {
+                            if (this.goals2 == null || !world3.isLoaded(this.goals2) || !Pickaxe.oreWhether(world3, this.goals2, oreVein.which)) {
                                 this.goals2 = var6.next(world3, who, this.goals2);
                                 this.place3 = null;
                                 this.building = false;
@@ -271,7 +271,7 @@ public final class Mines implements Task {
                                 this.wasThere.clear();
                                 this.screen = null;
                                 this.sentOffWhereTo = null;
-                                this.beat2 = null;
+                                this.unbeat(world3, who);
                                 if (this.goals2 == null) {
                                     McFriend.LOGGER.info("Боря: добыча — жила кончилась, добыл блоков {}", oreVein.mines);
                                     var6.dugTo(world3);
@@ -324,7 +324,7 @@ public final class Mines implements Task {
 
             this.beat(who, world3, toward, b);
         } else {
-            this.beat2 = null;
+            this.unbeat(world3, who);
             if (this.screen != null) {
                 if (who.onGround() && new AABB(this.screen).distanceToSqr(who.getEyePosition()) <= 20.25) {
                     this.towardGoalsWith = who.tickCount;
@@ -646,6 +646,7 @@ public final class Mines implements Task {
 
             BlockState s = light(world3, b, world3.getBlockState(b));
             if (!b.equals(this.beat2)) {
+                this.unbeat(world3, who);
                 this.beat2 = b;
                 this.made = 0.0;
                 this.swing = 0;
@@ -657,7 +658,7 @@ public final class Mines implements Task {
 
             ItemStack pickaxe = who.getMainHandItem();
             if (!pickaxe.isCorrectToolForDrops(s)) {
-                this.beat2 = null;
+                this.unbeat(world3, who);
             } else {
                 Vec3 middle = Vec3.atCenterOf(b);
                 Gaze.eye3(who, middle);
@@ -847,6 +848,15 @@ public final class Mines implements Task {
         this.beat2 = null;
         this.hand = null;
         this.trip = -1;
+    }
+
+    // Бросил недобитый блок - убрать с него трещину, иначе она висит, пока клиент сам её не забудет.
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg).
+    private void unbeat(ServerLevel world3, BoryaEntity who) {
+        if (this.beat2 != null) {
+            world3.destroyBlockProgress(who.getId(), this.beat2, -1);
+            this.beat2 = null;
+        }
     }
 
     private record FirstTime(Item piece3, BooleanSupplier was, Runnable willSay, ResourceLocation kind) {

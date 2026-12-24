@@ -135,6 +135,9 @@ final class CraftOrderTest {
         Map<Item, List<CraftPlanner.Way>> ways = CraftPlanner.index(world.getRecipeManager(), world.registryAccess());
         require(hasWay(ways, Items.ECHO_SHARD, "cycle_self") && hasWay(ways, Items.HEART_OF_THE_SEA, "cycle_a")
             && hasWay(ways, Items.NAUTILUS_SHELL, "cycle_b"), "cycle recipes of the probe are loaded");
+        // 1.20.1: tool and armour results carry Damage:0, they still count as plain results.
+        require(CraftPlanner.knows(ways, Items.IRON_PICKAXE) && CraftPlanner.knows(ways, Items.NETHERITE_PICKAXE)
+            && CraftPlanner.knows(ways, Items.IRON_CHESTPLATE), "tools and armour are in the recipe index");
         Map<Item, Integer> bag = new HashMap<>(Map.of(Items.PRISMARINE_SHARD, 3));
         Map<Item, Integer> stored = new HashMap<>(Map.of(Items.CLAY_BALL, 2));
         require(new CraftPlanner(ways, bag, stored, true, true).plan(Items.ECHO_SHARD, 1) == null,

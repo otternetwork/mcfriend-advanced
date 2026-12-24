@@ -174,7 +174,8 @@ public final class CraftPlanner {
 
         boolean smelt = station == Station.FURNACE;
         ItemStack result = recipe.getResultItem(access);
-        if (result.isEmpty() || result.hasTag()) {
+        // У инструмента и брони в 1.20.1 выход рецепта всегда с Damage:0 - это ещё «без NBT».
+        if (result.isEmpty() || !CraftStock.unworn(result)) {
             return null;
         }
 

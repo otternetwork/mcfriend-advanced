@@ -126,7 +126,8 @@ public final class Gifts {
             this.reason(DAYS, null, day);
         }
 
-        HomeMemory.Home home = who.home().home();
+        // Только главный дом: home() у времянки возвращает её, и «Нет, это времянка» выглядело бы переездом.
+        HomeMemory.Home home = who.home().primaryHome();
         if (home != null && (Double.isNaN(this.homeX) || Math.hypot(home.x() - this.homeX, home.z() - this.homeZ) > MOVED)) {
             if (!Double.isNaN(this.homeX)) {
                 this.reason(HOME, null, day);

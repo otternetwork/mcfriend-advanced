@@ -27,3 +27,42 @@ def resolved = resolveModVersion()
 project.ext.mod_version = resolved
 project.version = resolved
 logger.lifecycle("mod_version=${resolved}")
+
+// Строка сборки для лога «ВЕРСИЯ» (debug/BetaLog): assets/mcfriend/beta.txt пишется при каждой сборке любой цели -
+// версия, короткий коммит (git, без него - GITHUB_SHA из CI), есть ли правки вне коммита, дата и время сборки.
+// В git этого файла нет, устареть он не может. Нет ни git, ни GITHUB_SHA (архив исходников) - «коммит неизвестен».
+def buildInfoDir = layout.buildDirectory.dir('generated/buildinfo').get().asFile
+
+def gitOutput(List<String> args) {
+    try {
+        def process = new ProcessBuilder(['git'] + args).directory(project.projectDir).redirectErrorStream(true).start()
+        def text = process.inputStream.getText('UTF-8').trim()
+        return process.waitFor() == 0 ? text : null
+    } catch (Exception ignored) {
+        return null
+    }
+}
+
+def generateBuildInfo = tasks.register('generateBuildInfo') {
+    outputs.dir buildInfoDir
+    outputs.upToDateWhen { false }
+    doLast {
+        def commit = gitOutput(['rev-parse', '--short=7', 'HEAD'])
+        def changed = commit != null && gitOutput(['status', '--porcelain', '--untracked-files=no'])
+        def fromCi = System.getenv('GITHUB_SHA')
+        if (commit == null && fromCi) {
+            commit = fromCi.take(7)
+        }
+
+        def built = java.time.ZonedDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern('dd.MM.yyyy HH:mm xxx'))
+        def line = "${resolved}, " + (commit == null ? 'коммит неизвестен' : "коммит ${commit}" + (changed ? ' и правки вне коммита' : '')) + ", собрано ${built}"
+        def file = new File(buildInfoDir, 'assets/mcfriend/beta.txt')
+        file.parentFile.mkdirs()
+        file.setText(line + '\n', 'UTF-8')
+    }
+}
+
+tasks.matching { it.name == 'processResources' }.configureEach { task ->
+    task.dependsOn generateBuildInfo
+    task.from(buildInfoDir)
+}

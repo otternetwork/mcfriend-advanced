@@ -1240,6 +1240,8 @@ public final class OwnMine {
         public String throwName = "";
         public long notEarly = -1L;
         public boolean guest;
+        /** Уже сказал, что выхода наверх пока не видит (до перезапуска, раз за вылазку). */
+        boolean reportedBlockedExit;
         public int droveAway2;
         public final int[] kind2 = new int[3 * OwnMine.KIND];
 
