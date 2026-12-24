@@ -10,7 +10,9 @@ import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 
 /**
  * A player's pets, summons and familiars leave Borya alone (see {@link OwnedMobs}). Their owner-hurt goals copy
- * whatever the owner hit last, so a single punch or a stray spell on Borya would set them all on him.
+ * whatever the owner hit last, so a single punch or a stray spell on Borya would set them all on him. Mobs from
+ * mcfriend:friendly (colony citizens, Guard Villagers guards) don't take him as a target either: a guard copies the
+ * target of the hero player and answers Borya's stray arrows.
  */
 final class OwnedMobsTruce {
     private OwnedMobsTruce() {
@@ -23,7 +25,8 @@ final class OwnedMobsTruce {
 
     /** Covers both {@code Mob.setTarget} and the brain's attack target. */
     private static void targetChanged(LivingChangeTargetEvent event) {
-        if (event.getNewTarget() instanceof BoryaEntity && OwnedMobs.byPlayer(event.getEntity())) {
+        if (event.getNewTarget() instanceof BoryaEntity
+            && (OwnedMobs.byPlayer(event.getEntity()) || OwnedMobs.friendly(event.getEntity()))) {
             event.setCanceled(true);
         }
     }
