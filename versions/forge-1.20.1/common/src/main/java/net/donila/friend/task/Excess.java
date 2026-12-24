@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import net.donila.friend.McFriend;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.ItemsInside;
@@ -12,11 +13,14 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.food.Food;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +33,8 @@ public final class Excess {
     static final int STOCK = 2;
     static final int OTHER_STUFF = 3;
     static final int NEVER = -1;
+    /** Ценности других модов (покеболы, конфеты, ягоды Pixelmon): не выбрасывает, только в сундук. Датапак дополнит. */
+    private static final TagKey<Item> NEVER_TOSS = TagKey.create(Registries.ITEM, McFriend.id("never_toss"));
 
     private Excess() {
     }
@@ -109,10 +115,11 @@ public final class Excess {
         return true;
     }
 
-    // -1 - не выбрасывать вовсе: еда, ценное, кровать и вещь с вещами внутри (рюкзак, шалкер) - они только в сундук.
+    // -1 - не выбрасывать вовсе: еда, ценное, кровать, вещь с вещами внутри (рюкзак, шалкер) и mcfriend:never_toss -
+    // они только в сундук.
     static int tier(ItemStack s) {
         if (s.getItem().getFoodProperties() != null || Valuables.mark(s) != null || s.is(ItemTags.BEDS)
-            || ItemsInside.holds(s)) {
+            || ItemsInside.holds(s) || s.is(NEVER_TOSS)) {
             return -1;
         } else if (s.is(Items.GRAVEL)
             || s.is(Items.SAND)
