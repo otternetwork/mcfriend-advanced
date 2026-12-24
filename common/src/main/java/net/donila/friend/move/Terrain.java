@@ -155,6 +155,11 @@ public final class Terrain {
     }
 
     private static boolean holds(BlockGetter level, BlockPos pos, BlockState state) {
+        // Створка двери - не пол: на нижней половине не стоят в верхней, а край подъёма через дверь - её порог.
+        if (state.getBlock() instanceof DoorBlock) {
+            return false;
+        }
+
         if (unknown(state) || CreateTerrain.dangerous(level, pos, state)) {
             return false;
         } else if (state.isAir() || hurts(state) || burns(state)) {
