@@ -13,6 +13,7 @@ import net.donila.friend.entity.FakePlayers;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.move.Snapshot;
+import net.donila.friend.wood.Trees;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -82,9 +83,9 @@ public final class Colonies implements FriendModule {
         return !closed.isEmpty() && closed.contains(ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4));
     }
 
-    /** Блок, который Боря не ломает: из mcfriend:never_break или в закрытой для него колонии. */
+    /** Блок, который Боря не ломает: из mcfriend:never_break, плодового дерева (Trees.fruitTree), в закрытой колонии. */
     public static boolean untouchable(BlockGetter level, BlockPos pos, BlockState state) {
-        return state.is(NEVER_BREAK) || closed(level, pos);
+        return state.is(NEVER_BREAK) || Trees.fruitTree(state) || closed(level, pos);
     }
 
     /** Дело, которое меняет блоки или трогает хозяйство вокруг: в закрытой колонии Боря за него не берётся. */

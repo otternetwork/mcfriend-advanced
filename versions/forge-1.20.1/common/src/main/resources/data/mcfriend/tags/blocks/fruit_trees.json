@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "pixelmon:apricorn_log", "required": false},
+    {"id": "pixelmon:berry_log", "required": false},
+    {"id": "pixelmon:berry_log_aguav", "required": false},
+    {"id": "pixelmon:berry_log_apicot", "required": false},
+    {"id": "pixelmon:berry_log_aspear", "required": false}
+  ]
+}
