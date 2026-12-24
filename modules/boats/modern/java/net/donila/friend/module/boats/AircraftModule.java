@@ -2,7 +2,6 @@ package net.donila.friend.module.boats;
 
 import java.lang.reflect.Method;
 import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -10,10 +9,8 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
-import net.donila.friend.platform.Platform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -30,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * empty or armed aircraft (a mob in the last seat would take the gunner's place) and never takes the last free seat
  * from a player standing by. He leaves only when the aircraft rests on the ground or water, onto a standable cell,
  * never in the air. When the pilot bails out, the engine and the controls are cut, as the mod does for an empty
- * aircraft, so it comes down and Borya waits seated until it settles. Upstream is reached only through reflection;
+ * aircraft, so it comes down and Borya waits seated until it settles. A logout or a server stop with him aboard is
+ * {@link SeatOnLogout}'s job. Upstream is reached only through reflection;
  * a mismatch logs once and turns the module off.
  */
 public final class AircraftModule implements FriendModule {
@@ -43,7 +41,6 @@ public final class AircraftModule implements FriendModule {
     private static final int STILL_TICKS = 20;
     private static final int LANDING_REACH = 6;
     private static AircraftModule active;
-    private static boolean listening;
 
     private final WeakHashMap<BoryaEntity, Hull> hulls = new WeakHashMap<>();
     private Class<?> vehicleClass;
@@ -69,16 +66,6 @@ public final class AircraftModule implements FriendModule {
     @Override
     public String id() {
         return ID;
-    }
-
-    @Override
-    public void init() {
-        if (listening) return;
-        listening = true;
-        Platform.get().events().playerDisconnect((player, server) -> {
-            AircraftModule module = active;
-            if (module != null) module.disconnects(player);
-        });
     }
 
     @Override
@@ -120,7 +107,15 @@ public final class AircraftModule implements FriendModule {
             }
             hulls.remove(borya);
             String tag = withTag(borya);
-            if (tag != null) borya.removeTag(tag);
+            if (tag != null) {
+                borya.removeTag(tag);
+                // 1.21.1 takes riders through a portal with the vehicle; he may not change worlds, so he is left at
+                // the portal, maybe high up, while you are gone. (A wrecked aircraft leaves you here: he falls as you do.)
+                Player player = borya.level().getPlayerByUUID(UUID.fromString(tag.substring(WITH.length())));
+                if (player == null && !borya.onGround() && !borya.isInWater()) {
+                    SeatOnLogout.toSafeGround(borya, borya.blockPosition(), "аппарат ушёл в портал без него");
+                }
+            }
             if (vehicle == null) board(borya);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
             unavailable(error);
@@ -188,20 +183,10 @@ public final class AircraftModule implements FriendModule {
         if (tag != null) borya.removeTag(tag);
     }
 
-    /**
-     * Vanilla saves a vehicle with a single player aboard into that player's data on logout, with every passenger.
-     * Borya is shared, so on the ground he steps out first; in the air he stays and comes back with the aircraft.
-     */
-    private void disconnects(ServerPlayer player) {
-        Entity aircraft = player.getVehicle();
-        if (!vehicleClass.isInstance(aircraft) || !nearGround(aircraft)) return;
-        for (Entity passenger : List.copyOf(aircraft.getPassengers())) {
-            if (!(passenger instanceof BoryaEntity borya)) continue;
-            BlockPos landing = landing(borya, aircraft);
-            if (landing == null) continue;
-            leave(borya);
-            borya.setPos(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
-        }
+    /** Off the aircraft by other means ({@link SeatOnLogout}): nothing left for the next tick to handle. */
+    static void forget(BoryaEntity borya) {
+        String tag = withTag(borya);
+        if (tag != null) borya.removeTag(tag);
     }
 
     private static String withTag(BoryaEntity borya) {
@@ -252,8 +237,11 @@ public final class AircraftModule implements FriendModule {
         return !aircraft.level().noCollision(aircraft, below) || aircraft.level().containsAnyLiquid(below);
     }
 
-    /** The nearest dry standable cell around the aircraft, outside its hull, that Borya can see from his seat. */
-    private static BlockPos landing(BoryaEntity borya, Entity aircraft) {
+    /**
+     * The nearest dry standable cell around the vehicle (at most 2 blocks below it), outside its hull, that Borya can
+     * see from his seat.
+     */
+    static BlockPos landing(BoryaEntity borya, Entity aircraft) {
         Level level = borya.level();
         BlockPos origin = aircraft.blockPosition();
         AABB hull = aircraft.getBoundingBox().inflate(0.3);
