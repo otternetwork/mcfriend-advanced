@@ -1,7 +1,10 @@
 package net.donila.friend.task;
 
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -27,6 +30,9 @@ public final class ForSaplings implements Task {
     private int began;
     private int gather;
     private final Parcel parcel = new Parcel();
+    // Саженцы, до которых за этот поход не дойти, и тот, к которому идёт сейчас.
+    private final Set<UUID> skipped = new HashSet<>();
+    private UUID towardOne;
     private final Planter planter = new Planter();
     private final GroveToHome home2 = new GroveToHome();
 
@@ -84,6 +90,8 @@ public final class ForSaplings implements Task {
         this.began = who.tickCount;
         this.gather = Math.min(3600, 1200 + Math.max(0, this.goals2.size() - 1) * 600);
         this.parcel.reset();
+        this.skipped.clear();
+        this.towardOne = null;
         this.planter.reset();
         if (!this.ended && who.level() instanceof ServerLevel world3) {
             who.grove().release2();
@@ -126,10 +134,26 @@ public final class ForSaplings implements Task {
                     }
                     break;
                 default:
-                    List<ItemEntity> lying = this.goals2.stream().flatMap(with -> Grove.lying(world3, with).stream()).distinct().toList();
+                    List<ItemEntity> lying = this.goals2.stream()
+                        .flatMap(with -> Grove.lying(world3, with).stream())
+                        .distinct()
+                        .filter(one -> !this.skipped.contains(one.getUUID()))
+                        .toList();
                     if (!lying.isEmpty() && who.tickCount - this.began <= this.gather) {
                         ItemEntity nearest = lying.stream().min(Comparator.comparingDouble(who::distanceToSqr)).orElseThrow();
+                        // Неудачи считаются по одному саженцу: подобрал этот - следующий начинает с нуля.
+                        if (!nearest.getUUID().equals(this.towardOne)) {
+                            this.towardOne = nearest.getUUID();
+                            this.parcel.reset();
+                        }
+
                         this.parcel.toward(who, nearest.blockPosition(), nearest.position(), 1.5);
+                        if (this.parcel.hopeless()) {
+                            McFriend.LOGGER.info("Боря: роща — до саженца у {} не дойти, оставляю", nearest.blockPosition().toShortString());
+                            this.skipped.add(nearest.getUUID());
+                            this.parcel.reset();
+                        }
+
                         return;
                     }
 

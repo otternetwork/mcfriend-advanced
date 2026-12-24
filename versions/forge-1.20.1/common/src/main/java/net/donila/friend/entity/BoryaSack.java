@@ -118,6 +118,18 @@ public final class BoryaSack extends SimpleContainer {
         return s.is(Items.COBBLESTONE) || s.is(Items.DIRT);
     }
 
+    // Простой камень и земля, которые он и так приносит из шахты и с прогулок: идут на мост и столб, когда булыжника и
+    // земли в его ячейках нет. Только то, что при разборе падает само собой (без шёлкового касания), и не дерево.
+    private static final Set<Item> PLAIN_BRICK = Set.of(
+        Items.COBBLED_DEEPSLATE, Items.TUFF, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.CALCITE, Items.DRIPSTONE_BLOCK,
+        Items.BASALT, Items.BLACKSTONE, Items.NETHERRACK, Items.END_STONE, Items.SANDSTONE, Items.RED_SANDSTONE,
+        Items.COARSE_DIRT, Items.ROOTED_DIRT
+    );
+
+    public static boolean plainBrick(ItemStack s) {
+        return PLAIN_BRICK.contains(s.getItem());
+    }
+
     public static boolean shovelNotAlongStrength(ItemStack s) {
         return ToolKind.shovel(s) && !alongStrength(s);
     }

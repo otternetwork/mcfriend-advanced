@@ -843,6 +843,14 @@ public class WalkerEntity extends PathfinderMob {
                 }
             }
 
+            // В ячейках для блоков пусто (или там нужное делу) - простой камень из мешка; какой можно, решает brick(stack).
+            for (int slot = 0; slot < this.bag.getContainerSize(); slot++) {
+                ItemStack stack = this.bag.getItem(slot);
+                if (this.brick(stack)) {
+                    return stack;
+                }
+            }
+
             return ItemStack.EMPTY;
         }
     }
