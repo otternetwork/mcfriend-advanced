@@ -90,7 +90,10 @@ public final class OrderScreen extends Screen {
         this.search.setResponder(text -> this.filter());
         this.addRenderableWidget(this.search);
         int right = this.left + 8 + COLUMNS * CELL + 10;
-        this.count = new EditBox(this.font, right + 40, this.top + 86, 36, 16, Component.literal(Language.tr("Сколько")));
+        // Поле - сразу за подписью «Сколько» (в переводах она длиннее: «How many», «Wie viele»), но в ширине
+        // колонки кнопок (102): раньше стояло на +40 и закрывало конец подписи.
+        int countLeft = Math.min(Math.max(40, this.font.width(Language.tr("Сколько")) + 4), 102 - 36);
+        this.count = new EditBox(this.font, right + countLeft, this.top + 86, 36, 16, Component.literal(Language.tr("Сколько")));
         this.count.setValue(counted);
         this.count.setFilter(text -> text.isEmpty() || text.matches("\\d{1,2}"));
         this.count.setResponder(text -> this.refresh());

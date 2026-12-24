@@ -118,15 +118,22 @@ final class HouseholdChests {
         bag.setChanged();
     }
 
+    // Хранилище с тем, что подходит под filter (семена, мотыга, корм, ножницы, земля для ямы). Дома - то же правило,
+    // что у Blocks.chestHome, Excess и StockOrder: любое хранилище (Storage) в доме, Борины (с лапкой) - первыми,
+    // потом ближайшее, где бы ни был сам Боря. Раньше дома был ещё предел 32 бл от Бори: с охоты он не видел
+    // сундуков своего дома, хотя носил в них лишнее. Без дома - вокруг Бори, не дальше 32 бл, как было.
     static BlockPos foundChest(BoryaEntity who, ServerLevel world3, Predicate<ItemStack> filter) {
         HomeMemory.Home home = who.home().home();
         BlockPos center = home != null ? BlockPos.containing(home.x(), who.getY(), home.z()) : who.blockPosition();
         int radius = home != null ? 24 : 16;
         int minY = home != null ? home.lower() - 1 : Mth.floor(who.getY()) - 4;
         int maxY = home != null ? home.top() + 1 : Mth.floor(who.getY()) + 4;
+        boolean marksInHome = home != null && StockOrder.marksInHome(world3, who);
 
         BlockPos best2 = null;
-        double nearest = 32.0 * 32.0;
+        double far = home != null ? Double.MAX_VALUE : 32.0 * 32.0;
+        double nearest = Double.MAX_VALUE;
+        int bestRank = Integer.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(
             center.getX() - radius, minY, center.getZ() - radius,
             center.getX() + radius, maxY, center.getZ() + radius
@@ -141,11 +148,13 @@ final class HouseholdChests {
                 continue;
             }
             double d = who.distanceToSqr(Vec3.atCenterOf(p));
-            if (d < nearest) {
+            int rank = StockOrder.notHis(world3, p, marksInHome);
+            if (d < far && (rank < bestRank || rank == bestRank && d < nearest)) {
                 Container boxN = Box.at(world3, p);
                 if (boxN != null && Box.has(boxN, filter)) {
                     best2 = p.immutable();
                     nearest = d;
+                    bestRank = rank;
                 }
             }
         }

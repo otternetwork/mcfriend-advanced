@@ -381,8 +381,10 @@ public final class Tools {
 
         List<Tools.Gift> loud = new ArrayList<>();
 
+        // Перерыв рода (минута после фразы о том же инструменте) глушит только «спасибо»: вещь, которую он бросает
+        // обратно, без слова не возвращается (тест T5: третья удочка через полминуты после второй летела молча).
         for (Tools.Gift p : batch) {
-            if (result2.containsKey(p) && !this.onPrepBreakTime(p.genus(), now2)) {
+            if (result2.containsKey(p) && (!this.onPrepBreakTime(p.genus(), now2) || result2.get(p).back())) {
                 loud.add(p);
             }
         }
@@ -663,6 +665,11 @@ public final class Tools {
 
         boolean hold() {
             return this == THIRD || this == BEST_STOCK || this == NOT_ALONG_STRENGTH || this == ROD_N || this == NOWHERE;
+        }
+
+        // Вещь идёт обратно дарителю (choice: back.add).
+        boolean back() {
+            return this == THIRD || this == NOT_ALONG_STRENGTH || this == ROD_N || this == NOWHERE;
         }
     }
 
