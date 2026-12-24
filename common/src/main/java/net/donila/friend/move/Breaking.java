@@ -53,6 +53,11 @@ public final class Breaking {
             return 1000000.0;
         }
 
+        // Земля колонии MineColonies, где ему работать нельзя, и метки стройки колонии: для Бори не ломаются.
+        if (net.donila.friend.task.Colonies.untouchable(level, pos, state)) {
+            return 1000000.0;
+        }
+
         double hardness = state.getDestroySpeed(level, pos);
         if (hardness < 0.0) {
             return 1000000.0;

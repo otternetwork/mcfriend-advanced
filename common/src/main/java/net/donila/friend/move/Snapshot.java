@@ -26,13 +26,17 @@ public final class Snapshot implements BlockGetter {
     private long recentKey = Long.MIN_VALUE;
     // Клетки с голыми проводами Immersive Engineering на момент снимка (ImmersiveWires): путь ищется в другом потоке.
     private final LongSet shockingWires;
+    // Куски закрытых для Бори колоний MineColonies на момент снимка (task/Colonies).
+    private final LongSet closedColonies;
 
-    private Snapshot(Map<Long, LevelChunk> chunks, int minY, int height, boolean ultraWarm, LongSet shockingWires) {
+    private Snapshot(Map<Long, LevelChunk> chunks, int minY, int height, boolean ultraWarm, LongSet shockingWires,
+                     LongSet closedColonies) {
         this.chunks = chunks;
         this.minY = minY;
         this.height = height;
         this.ultraWarm = ultraWarm;
         this.shockingWires = shockingWires;
+        this.closedColonies = closedColonies;
     }
 
     public boolean ultraWarm() {
@@ -41,6 +45,10 @@ public final class Snapshot implements BlockGetter {
 
     public LongSet shockingWires() {
         return this.shockingWires;
+    }
+
+    public LongSet closedColonies() {
+        return this.closedColonies;
     }
 
     public LevelChunkSection section(int sectionX, int sectionY, int sectionZ) {
@@ -77,7 +85,7 @@ public final class Snapshot implements BlockGetter {
         }
 
         return new Snapshot(taken, level.getMinBuildHeight(), level.getHeight(), level.dimensionType().ultraWarm(),
-            ImmersiveWires.cells(level));
+            ImmersiveWires.cells(level), net.donila.friend.task.Colonies.closedChunks(level));
     }
 
     public int unknown() {

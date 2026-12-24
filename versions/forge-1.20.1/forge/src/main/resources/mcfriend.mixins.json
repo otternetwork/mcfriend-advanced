@@ -15,6 +15,7 @@
 		"FireworkGameEvent",
 		"ChunkBlockChange",
 		"SecurityCraftBreakGuard",
+		"ColonyBreakGuard",
 		"BiomeForced",
 		"SkipNightWithBorya",
 		"TimeAddLived",

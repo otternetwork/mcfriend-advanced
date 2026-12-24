@@ -135,6 +135,9 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Refined Storage:** like an AE2 network, an RS network at home takes his surplus through an interface or grid
   and gives you food and tools with `/mcfriend_rs take`, with your Security Manager rights; RS blocks themselves are
   not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and Fabric 1.21.1 with RS 2).
+- **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the player with him
+  break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
+  and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him

@@ -1330,7 +1330,8 @@ public final class Wood implements Task {
         List<Trees.Tree> fit = new ArrayList<>();
 
         for (Trees.Tree d3 : found) {
-            if (!r2.cannot.contains(d3.lower().asLong()) && d3.log2().stream().noneMatch(b -> r2.cannot.contains(b.asLong())) && r2.inArea(d3.lower())) {
+            if (!r2.cannot.contains(d3.lower().asLong()) && d3.log2().stream().noneMatch(b -> r2.cannot.contains(b.asLong())) && r2.inArea(d3.lower())
+                    && d3.log2().stream().noneMatch(b -> Colonies.closed(world3, b))) {
                 fit.add(d3);
             }
         }
@@ -1891,6 +1892,12 @@ public final class Wood implements Task {
         boolean dynamicBranch = DynamicTreesModule.branch(s);
         if ((dynamicBranch || DynamicTreesModule.active() && Trees.log(s))
                 && !DynamicTreesModule.trunkBase(world3, where, s)) {
+            this.cannotReach2.add(where);
+            this.choppedWood2 = null;
+            return false;
+        }
+        // Бревно в закрытой для него колонии MineColonies или из mcfriend:never_break: не рубит.
+        if (Colonies.untouchable(world3, where, s)) {
             this.cannotReach2.add(where);
             this.choppedWood2 = null;
             return false;
