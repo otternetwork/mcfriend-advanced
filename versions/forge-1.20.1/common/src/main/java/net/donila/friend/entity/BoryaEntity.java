@@ -4041,7 +4041,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             McFriend.LOGGER.info("Боря: {} — иду за блоками: прокапываю природное, твоё не трогаю", why);
             return true;
         } else if (!this.stuck()) {
-            McFriend.LOGGER.info("Боря: {} — но я не застрял, копать не стану", why);
+            if (this.sayAgain("не застрял: " + why)) {
+                McFriend.LOGGER.info("Боря: {} — но я не застрял, копать не стану", why);
+            }
+
             return false;
         } else {
             this.digging = true;

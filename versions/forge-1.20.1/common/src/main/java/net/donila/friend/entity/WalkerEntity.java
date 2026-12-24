@@ -170,6 +170,9 @@ public class WalkerEntity extends PathfinderMob {
     private static final double RUN_FROM = 10.0;
     private static final double DETOUR_LIMIT = 2.0;
     private long nearestTick;
+    // Когда какая повторяющаяся строка лога выведена последний раз (ключ - строка без чисел).
+    private final Map<String, Long> repeatedSaid = new HashMap<>();
+    protected static final long REPEAT_GAP = 200L;
     private boolean usuallyEmpty;
     protected static final long LONG_NOT_NEAREST = 3600L;
     private boolean usuallyExhausted;
@@ -966,6 +969,19 @@ public class WalkerEntity extends PathfinderMob {
         return false;
     }
 
+    // Пока до игрока не дойти, следование пересчитывает путь каждые полсекунды и упирается в то же самое:
+    // одну и ту же строку (по ключу) пишем в лог не чаще раза в REPEAT_GAP тиков.
+    protected final boolean sayAgain(String key) {
+        long now = this.level().getGameTime();
+        Long said = this.repeatedSaid.get(key);
+        if (said != null && now >= said && now - said < REPEAT_GAP) {
+            return false;
+        }
+
+        this.repeatedSaid.put(key, now);
+        return true;
+    }
+
     protected boolean afterLast() {
         return false;
     }
@@ -1724,7 +1740,10 @@ public class WalkerEntity extends PathfinderMob {
                 return;
             }
 
-            McFriend.LOGGER.info(this.label() + "Ходок: ближе {} блоков не подобраться, стою", String.format("%.0f", now));
+            if (this.sayAgain("ближе не подобраться, стою")) {
+                McFriend.LOGGER.info(this.label() + "Ходок: ближе {} блоков не подобраться, стою", String.format("%.0f", now));
+            }
+
             this.stop();
             return;
         }
