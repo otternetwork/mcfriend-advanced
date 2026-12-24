@@ -32,7 +32,12 @@ final class StuckGuard {
             this.told = false;
             return false;
         }
-        if (!walks || this.told) {
+        // Без цели пути счёт с нуля: короткие попытки пройти, разбросанные по безделью дома, - не застревание.
+        if (!walks) {
+            this.walkTicks = 0;
+            return false;
+        }
+        if (this.told) {
             return false;
         }
         if (++this.walkTicks >= LONG) {
