@@ -61,7 +61,10 @@ public final class BoryaBed {
     private BlockPos where;
     private boolean assigned;
     private BlockPos unreachable;
-    private long nightsUnreachable = -1L;
+    private long unreachableTo = -1L;
+    // Неудачный поход к кровати запрещает её ненадолго, а не до утра: иначе одна сбитая дорога держала ночь
+    // (NightSkip писал «Боря не нашёл кровать», и игроки не могли проспать ночь).
+    public static final long UNREACHABLE_RETRY = 600L;
     private Block carry;
     private BlockPos takeFromHere;
     private BlockPos carryIn;
@@ -134,11 +137,11 @@ public final class BoryaBed {
 
     public void unreachable(BlockPos bed, ServerLevel world3) {
         this.unreachable = bed.immutable();
-        this.nightsUnreachable = world3.getDayTime() / 24000L;
+        this.unreachableTo = world3.getGameTime() + UNREACHABLE_RETRY;
     }
 
     public boolean reachable(BlockPos bed, ServerLevel world3) {
-        return !bed.equals(this.unreachable) || world3.getDayTime() / 24000L != this.nightsUnreachable;
+        return !bed.equals(this.unreachable) || world3.getGameTime() >= this.unreachableTo;
     }
 
     public boolean assigned() {
@@ -148,6 +151,13 @@ public final class BoryaBed {
     public void assigned2(BoryaEntity who, BlockPos headboard) {
         this.where = headboard.immutable();
         this.assigned = true;
+        this.unreachable = null;
+        this.unreachableTo = -1L;
+        Sleep sleep = who.tasks().find(Sleep.class);
+        if (sleep != null) {
+            sleep.forgetFailure(this.where);
+        }
+
         this.newSay = false;
         McFriend.LOGGER.info("Боря: моя кровать — {} (назначили)", this.where.toShortString());
         written2(who, "моя кровать", "назначили");
