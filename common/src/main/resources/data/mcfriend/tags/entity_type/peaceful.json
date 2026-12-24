@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    {"id": "cobblemon:pokemon", "required": false}
+    {"id": "cobblemon:pokemon", "required": false},
+    {"id": "pixelmon:pixelmon", "required": false}
   ]
 }

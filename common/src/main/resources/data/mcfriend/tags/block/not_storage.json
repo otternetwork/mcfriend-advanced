@@ -78,6 +78,24 @@
     {"id": "#another_furniture:shelves", "required": false},
     {"id": "another_furniture:small_shelf", "required": false},
     {"id": "#another_furniture:flower_boxes", "required": false},
-    {"id": "#mcfriend:travelers_backpacks", "required": false}
+    {"id": "#mcfriend:travelers_backpacks", "required": false},
+    {"id": "pixelmon:cooking_pot", "required": false},
+    {"id": "pixelmon:washing_machine", "required": false},
+    {"id": "pixelmon:infuser", "required": false},
+    {"id": "pixelmon:fossil_cleaner", "required": false},
+    {"id": "pixelmon:fossil_machine", "required": false},
+    {"id": "pixelmon:cloning_machine", "required": false},
+    {"id": "pixelmon:reassembly_unit", "required": false},
+    {"id": "pixelmon:mower", "required": false},
+    {"id": "pixelmon:trash_can", "required": false},
+    {"id": "pixelmon:oven", "required": false},
+    {"id": "pixelmon:poke_chest", "required": false},
+    {"id": "pixelmon:master_chest", "required": false},
+    {"id": "pixelmon:beast_chest", "required": false},
+    {"id": "pixelmon:ultra_chest", "required": false},
+    {"id": "pixelmon:mystery_box", "required": false},
+    {"id": "pixelmon:poke_display", "required": false},
+    {"id": "pixelmon:poke_ball_stand", "required": false},
+    {"id": "#pixelmon:vending_machines", "required": false}
   ]
 }

@@ -17,10 +17,12 @@ import net.donila.friend.talk.Remark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
@@ -39,6 +41,9 @@ public final class Farming implements Task {
     static final int RANK = 2;
     private static final double TOOK_OUT = 6.25;
     private static final long LATER = 6000L;
+    // Грядки, которые Боря не убирает: мята Pixelmon (обычный CropBlock) даёт одну случайную мяту без семян -
+    // собрал бы и не пересадил, а на пустую грядку посадил бы пшеницу. Датапак дополнит.
+    private static final TagKey<Block> NEVER_HARVEST = TagKey.create(Registries.BLOCK, McFriend.id("never_harvest"));
 
     static final Map<Item, Block> SOWING = Map.of(
         Items.WHEAT_SEEDS, Blocks.WHEAT,
@@ -550,7 +555,7 @@ public final class Farming implements Task {
     }
 
     private static boolean ripeHarvest(BlockState st) {
-        if (DelightModule.tomato(st)) return false;
+        if (DelightModule.tomato(st) || st.is(NEVER_HARVEST)) return false;
         if (st.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(st);
         }

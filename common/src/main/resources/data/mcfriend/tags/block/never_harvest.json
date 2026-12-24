@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "pixelmon:mint", "required": false},
+    {"id": "pixelmon:mint_crop", "required": false}
+  ]
+}
