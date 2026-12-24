@@ -438,7 +438,7 @@ public final class MineOrderTask implements Task {
         }
 
         MineOrder order = who.mineOrder();
-        if (this.unloadTrips < UNLOAD_TRIES && who.inventory().roomForOrder(who, world3, now2)) {
+        if (this.unloadTrips < UNLOAD_TRIES && who.inventory().roomForOrder(who, world3, now2, "заказ добычи")) {
             this.unloadTrips++;
         } else {
             McFriend.LOGGER.info("Боря: заказ добычи — мешок забит, сундука с местом нет, кончаю ({} из {})", order.mined(), order.want());
