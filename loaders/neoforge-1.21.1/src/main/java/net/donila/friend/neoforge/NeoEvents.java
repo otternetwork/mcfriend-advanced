@@ -335,4 +335,16 @@ public final class NeoEvents implements Events {
                 }
             });
     }
+
+    @Override
+    public void playerDeathDrops(java.util.function.BiConsumer<ServerPlayer, List<net.minecraft.world.entity.item.ItemEntity>> callback) {
+        // Lowest priority and only when not cancelled: a grave or corpse mod (GraveStone, Corpse) that took the items
+        // cancels the event or empties the list. With keepInventory the list is empty.
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+            net.neoforged.neoforge.event.entity.living.LivingDropsEvent.class, event -> {
+                if (event.getEntity() instanceof ServerPlayer player && !event.getDrops().isEmpty()) {
+                    callback.accept(player, List.copyOf(event.getDrops()));
+                }
+            });
+    }
 }
