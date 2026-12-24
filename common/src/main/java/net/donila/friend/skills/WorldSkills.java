@@ -13,6 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -70,8 +71,23 @@ public final class WorldSkills extends SavedData {
     volatile boolean reactionHerdOpens;
     volatile int reactionGardenTier;
     volatile int reactionHerdTier;
+    /** Минимумы запасов от игроков ({@code task/Supplies}): категория - сколько; нет - по умолчанию. */
+    private volatile CompoundTag supplyMinimums = new CompoundTag();
 
     private WorldSkills() {
+    }
+
+    /** Минимум запаса категории, заданный игроками, или {@code fallback}, если его не задавали. */
+    public int supplyMinimum(String category, int fallback) {
+        CompoundTag minimums = this.supplyMinimums;
+        return minimums.contains(category, Tag.TAG_INT) ? minimums.getInt(category) : fallback;
+    }
+
+    public void setSupplyMinimum(String category, int minimum) {
+        CompoundTag minimums = this.supplyMinimums.copy();
+        minimums.putInt(category, minimum);
+        this.supplyMinimums = minimums;
+        this.changed();
     }
 
     private static WorldSkills newName() {
@@ -150,6 +166,7 @@ public final class WorldSkills extends SavedData {
         p.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
         p.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
         p.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
+        p.supplyMinimums = TAG.getCompound("supplyMinimums").copy();
         return p;
     }
 
@@ -231,6 +248,7 @@ public final class WorldSkills extends SavedData {
         nbt.putBoolean("реакцияСтадаОткрыт", this.reactionHerdOpens);
         nbt.putInt("реакцияСадаСтупень", this.reactionGardenTier);
         nbt.putInt("реакцияСтадаСтупень", this.reactionHerdTier);
+        nbt.put("supplyMinimums", this.supplyMinimums.copy());
         return nbt;
     }
 

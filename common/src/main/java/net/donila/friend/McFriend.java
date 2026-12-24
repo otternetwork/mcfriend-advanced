@@ -238,6 +238,8 @@ public class McFriend {
         Appearance.register();
         Departure.register();
         net.donila.friend.entity.BringBack.register();
+        net.donila.friend.task.Supplies.register();
+        net.donila.friend.skills.TreeCommand.register();
         BoryaTab.register();
         Replay.register();
         HomePlots.register();
@@ -267,6 +269,8 @@ public class McFriend {
         SkillSync.register();
         // Заказы (order_ask, order_state) - в конец.
         net.donila.friend.task.Orders.register();
+        // Очередь заказов (order_queue); шлётся только окну, которое о ней знает.
+        net.donila.friend.task.Orders.registerQueue();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

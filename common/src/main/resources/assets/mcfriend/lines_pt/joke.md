@@ -1,0 +1,18 @@
+# Piadas
+взгляд радость
+1. Por que o mineiro nunca se perde? Ele sempre tem um plano de escavação. [взгляд радость]
+2. Um creeper quis ser jardineiro, mas o paisagismo dele saiu barulhento demais. [взгляд радость]
+3. Por que o engenheiro de redstone está sempre calmo? Ele só segue a corrente. [взгляд радость]
+4. Perguntei as horas a um aldeão. Ele respondeu: "Hmm". Deve ser hora de negociar. [взгляд прищур]
+5. Um enderman se mudou para uma casa nova. Diz que arrumou os móveis sozinho. [взгляд радость]
+6. Eu queria contar uma piada sobre obsidiana. Mas ela é pesada demais. [взгляд прищур]
+7. Por que a tocha é uma boa vizinha? Ela sempre ilumina a conversa. [взгляд радость]
+8. Por que o baú fica quieto? Ele guarda tudo para si. [взгляд радость]
+9. Um repetidor de redstone contou uma história. E depois repetiu tudo de novo. [взгляд радость]
+10. Por que a picareta não discute com a pedra? A relação delas é dura demais. [взгляд радость]
+11. Por que a bússola nunca entra em pânico? Ela sempre sabe para onde ir. [взгляд радость]
+12. Perguntei à bigorna como ela está. Ela diz: "Pesado, mas aguentando". [взгляд радость]
+13. Por que o sinalizador é tão confiante? Ele tem o melhor ponto de vista. [взгляд радость]
+14. Eu queria fazer uma piada sobre areia. Mas a ideia desmoronou. [взгляд прищур]
+15. Um zumbi foi aprender a ler. Agora ele soletra: "c-c-cérebro". [взгляд радость]
+16. Nós, gatos, e os creepers somos parecidos: os dois chiam. Só que eu não explodo depois. [взгляд радость]

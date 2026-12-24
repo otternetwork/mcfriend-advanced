@@ -397,6 +397,11 @@ public final class Lines {
     public static final ResourceLocation FISHING_GO = McFriend.id("fishing_go");
     // Готовка (Cooking) - ждёт у печки, пока жарится еда.
     public static final ResourceLocation COOK_WAIT = McFriend.id("cook_wait");
+    // Запасы дома ниже минимума (Supplies) - просит пополнить.
+    public static final ResourceLocation SUPPLIES_LOW = McFriend.id("supplies_low");
+    // Реплики и шутки между делом (AmbientTalk) - вместо мысли вслух.
+    public static final ResourceLocation AMBIENT = McFriend.id("ambient");
+    public static final ResourceLocation JOKE = McFriend.id("joke");
     public static final ResourceLocation HUSBANDRY = McFriend.id("breed_help");
     public static final ResourceLocation HUSBANDRY_NO = McFriend.id("breed_need");
     public static final ResourceLocation GARDEN_OPENS = McFriend.id("garden_unlock");
@@ -1166,6 +1171,9 @@ public final class Lines {
         FARMING_NO,
         FISHING_GO,
         COOK_WAIT,
+        SUPPLIES_LOW,
+        AMBIENT,
+        JOKE,
         HUSBANDRY,
         HUSBANDRY_NO,
         GARDEN_OPENS,
@@ -1342,7 +1350,7 @@ public final class Lines {
     private static final String FOLDER = "assets/mcfriend/lines/";
     /** Папка переводов реплик: {@code lines_<код>/}, код — из {@link Язык#LANGUAGES}. */
     private static final String TRANSLATED_FOLDER = "assets/mcfriend/lines_%s/";
-    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe", "кто", "who", "сколько", "count");
+    private static final Map<String, String> ENGLISH_MARK = Map.of("где", "where", "вещь", "item", "руда", "ore", "кирка", "pickaxe", "кто", "who", "сколько", "count", "чего", "what");
     private static final Pattern WITH_NUMBER = Pattern.compile("^\\d+\\.\\s*(.*)$");
     private static final Pattern PRIORITY_LINES = Pattern.compile("^приоритет\\s+(-?\\d+)$");
     private static final Pattern GAZE_LINES = Pattern.compile("^взгляд\\s+(.+)$");

@@ -1,6 +1,8 @@
 package net.donila.friend.task;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -21,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
@@ -30,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Заказы для сервера: пункты колеса («Сделай вещь…», «Добудь блок…», «Отмени заказ»), окно заказа (что заказать,
  * что идёт, почему нельзя) и его сообщения. Заказ общий: смотреть и отменять может любой игрок рядом,
  * попросивший только получает сделанное. Сервер проверяет всё заново: Борю рядом, вещь, число, причины.
+ * Очередь заказов ({@link OrderQueue}) - тоже общая: ставить, убирать и двигать пункты может любой игрок.
  */
 public final class Orders {
     public static final String OPEN = "заказ_окно";
@@ -41,6 +45,8 @@ public final class Orders {
     private static final Map<UUID, Long> WATCHERS = new HashMap<>();
     private static final Map<UUID, Long> LAST_ACTION = new HashMap<>();
     private static final Map<UUID, String> REFUSAL = new HashMap<>();
+    // Окна, которые знают об очереди (новый клиент): только им шлётся OrderQueueState.
+    private static final Set<UUID> QUEUE_WATCHERS = new HashSet<>();
 
     private Orders() {
     }
@@ -54,7 +60,13 @@ public final class Orders {
             WATCHERS.remove(player.getUUID());
             LAST_ACTION.remove(player.getUUID());
             REFUSAL.remove(player.getUUID());
+            QUEUE_WATCHERS.remove(player.getUUID());
         });
+    }
+
+    /** Сообщение очереди (order_queue); в 1.21.1 сообщения различаются по id, порядок объявления не важен. */
+    public static void registerQueue() {
+        Platform.get().network().s2c(OrderQueueState.TYPE, OrderQueueState.CODEC);
     }
 
     /** Можно ли заказать добычу такого блока из окна: природный камень, земля, песок, гравий, глина и руда. */
@@ -115,9 +127,15 @@ public final class Orders {
         BoryaEntity borya = Wheel.nearest2(player);
         long now2 = player.serverLevel().getGameTime();
         switch (ask.action()) {
-            case OrderAsk.WATCH -> WATCHERS.put(player.getUUID(), now2);
+            case OrderAsk.WATCH -> {
+                WATCHERS.put(player.getUUID(), now2);
+                if (OrderQueueState.ASKS.equals(ask.item())) {
+                    QUEUE_WATCHERS.add(player.getUUID());
+                }
+            }
             case OrderAsk.CLOSE -> {
                 WATCHERS.remove(player.getUUID());
+                QUEUE_WATCHERS.remove(player.getUUID());
                 return;
             }
             default -> {
@@ -136,13 +154,37 @@ public final class Orders {
                 } else if (ask.action() == OrderAsk.CANCEL) {
                     cancel(player, borya);
                     REFUSAL.remove(player.getUUID());
+                } else if (ask.action() == OrderAsk.QUEUE_CRAFT || ask.action() == OrderAsk.QUEUE_MINE) {
+                    REFUSAL.put(player.getUUID(), enqueue(player, borya, ask.action() == OrderAsk.QUEUE_CRAFT, ask.item(), ask.count()));
+                } else if (ask.action() == OrderAsk.QUEUE_REMOVE) {
+                    dequeue(player, borya, ask.count());
+                    REFUSAL.remove(player.getUUID());
+                } else if (ask.action() == OrderAsk.QUEUE_EARLIER || ask.action() == OrderAsk.QUEUE_LATER) {
+                    borya.orderQueue().move(ask.count(), ask.action() == OrderAsk.QUEUE_EARLIER ? -1 : 1);
+                    REFUSAL.remove(player.getUUID());
                 }
             }
         }
 
         if (borya != null) {
-            Platform.get().sendToPlayer(player, state(player, borya, false, 0));
+            send(player, borya);
         }
+    }
+
+    private static void send(ServerPlayer player, BoryaEntity borya) {
+        Platform.get().sendToPlayer(player, state(player, borya, false, 0));
+        if (QUEUE_WATCHERS.contains(player.getUUID())) {
+            Platform.get().sendToPlayer(player, queueState(player, borya));
+        }
+    }
+
+    static OrderQueueState queueState(ServerPlayer player, BoryaEntity borya) {
+        List<OrderQueueState.Entry> items = new ArrayList<>();
+        for (OrderQueue.Entry entry : borya.orderQueue().entries()) {
+            items.add(new OrderQueueState.Entry(entry.number(), entry.kind(), entry.item(), entry.count(), entry.askedName()));
+        }
+
+        return new OrderQueueState(OrderQueue.MOST, items);
     }
 
     private static void tick(MinecraftServer server) {
@@ -155,8 +197,9 @@ public final class Orders {
             BoryaEntity borya = player == null ? null : Wheel.nearest2(player);
             if (borya == null) {
                 WATCHERS.remove(watcher);
+                QUEUE_WATCHERS.remove(watcher);
             } else {
-                Platform.get().sendToPlayer(player, state(player, borya, false, 0));
+                send(player, borya);
             }
         }
     }
@@ -207,9 +250,12 @@ public final class Orders {
     }
 
     private static String busy(ServerPlayer player, BoryaEntity borya) {
-        if (player.distanceTo(borya) > FAR) {
-            return "Подойди к Боре поближе";
-        } else if (borya.conduct() == BoryaEntity.SeeOff.CONDUCT) {
+        return player.distanceTo(borya) > FAR ? "Подойди к Боре поближе" : notFree(borya);
+    }
+
+    /** Почему Боря сейчас не возьмётся за заказ, где бы ни были игроки (и за пункт очереди), или пустая строка. */
+    static String notFree(BoryaEntity borya) {
+        if (borya.conduct() == BoryaEntity.SeeOff.CONDUCT) {
             return "Сначала проводи Борю";
         } else if (borya.mine().locked()) {
             return "Сначала выйдите из шахты";
@@ -301,6 +347,54 @@ public final class Orders {
         borya.answer2(Lines.MINE_ORDER_START, player);
         McFriend.LOGGER.info("Боря: окно заказа — добыча {} × {}, попросил {}", new Object[]{id, count, player.getName().getString()});
         return "";
+    }
+
+    // ---- очередь ----
+
+    // Поставить в очередь: пустая строка - поставлен, иначе почему нет (по-русски). Боря может быть занят или далеко:
+    // за пункт он возьмётся сам, когда освободится (OrderQueue.next); здесь проверяется только сама вещь.
+    private static String enqueue(ServerPlayer player, BoryaEntity borya, boolean craft, String id, int count) {
+        Item item = CraftOrder.item(id);
+        OrderQueue queue = borya.orderQueue();
+        if (queue.full()) {
+            return "Очередь полна";
+        }
+
+        if (craft) {
+            ServerLevel world3 = player.serverLevel();
+            if (item == Items.AIR || count < 1 || count > CraftOrder.MOST) {
+                return "Такую вещь не заказать";
+            } else if (!CraftPlanner.knows(CraftPlanner.index(world3.getRecipeManager(), world3.registryAccess()), item)) {
+                return "Боря не знает, как это сделать";
+            }
+        } else if (!(item instanceof BlockItem blockItem) || count < 1 || count > MINE_MOST || MineOrder.unfit(blockItem.getBlock().defaultBlockState()) != null) {
+            return "Такой блок Боря не добывает";
+        }
+
+        String kind = craft ? OrderQueue.CRAFT : OrderQueue.MINE;
+        if (!queue.add(kind, item, count, player.getUUID(), player.getName().getString(), player.blockPosition())) {
+            return craft ? "Такую вещь не заказать" : "Такой блок Боря не добывает";
+        }
+
+        McFriend.LOGGER.info("Боря: очередь заказов — {} поставил {} {} × {}", new Object[]{player.getName().getString(), kind, id, count});
+        return "";
+    }
+
+    /** Убрать пункт очереди: может любой игрок. Попросивший узнаёт, кто убрал. */
+    private static void dequeue(ServerPlayer player, BoryaEntity borya, int number) {
+        OrderQueue.Entry removed = borya.orderQueue().remove(number);
+        if (removed == null) {
+            return;
+        }
+
+        McFriend.LOGGER.info("Боря: очередь заказов — {} убрал {} × {}", new Object[]{player.getName().getString(), removed.item(), removed.count()});
+        ServerPlayer you = player.server.getPlayerList().getPlayer(removed.askedBy());
+        if (you != null && !removed.askedBy().equals(player.getUUID())) {
+            you.sendSystemMessage(
+                Component.literal(PlayerLanguage.tr(you, "Боря, твой заказ из очереди убрал игрок") + " " + player.getName().getString() + ": ")
+                    .append(new ItemStack(CraftOrder.item(removed.item())).getHoverName())
+            );
+        }
     }
 
     /** Отменить заказ: может любой игрок. Попросивший узнаёт, кто отменил. */

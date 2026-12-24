@@ -16,7 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
  *
  * <p>Fabric has no channel protocol version: each payload id is negotiated on its own, so a changed payload
  * format gets a new id instead (protocol 2 on Forge/NeoForge = {@code skills_snapshot_v2} here). Protocols 3
- * (storage_paws), 4 (order_ask, order_state) and 5 (home_on_map) only added new ids, so nothing changes here.
+ * (storage_paws), 4 (order_ask, order_state), 5 (home_on_map) and 6 (order_queue) only added new ids, so nothing
+ * changes here; the new order_ask actions 5-9 are skipped by an older server.
  */
 public final class FabricNetwork implements Network {
 
