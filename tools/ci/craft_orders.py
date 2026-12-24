@@ -35,7 +35,7 @@ def main():
     (directory / "mods").mkdir(parents=True, exist_ok=True)
     (directory / "eula.txt").write_text("eula=true\n", encoding="ascii")
     (directory / "server.properties").write_text(
-        "online-mode=false\nserver-ip=127.0.0.1\nserver-port=0\nlevel-type=flat\n"
+        "online-mode=false\nserver-ip=127.0.0.1\nlevel-type=flat\n"
         "view-distance=4\nsimulation-distance=5\nspawn-monsters=false\n",
         encoding="ascii",
     )
@@ -45,6 +45,7 @@ def main():
     with running(directory, command, "orders") as server:
         scenario(server, "cycle", "CYCLE")
         scenario(server, "piston", "PISTON")
+        scenario(server, "blocks", "BLOCKS")
         scenario(server, "prepare", "PREPARED")
     # Stopping saves the world with the raw iron still in the furnace; the order has to pick it up again.
     with running(directory, command, "orders-restart") as server:

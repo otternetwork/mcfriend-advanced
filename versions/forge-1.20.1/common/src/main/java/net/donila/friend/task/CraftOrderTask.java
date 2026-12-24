@@ -118,6 +118,12 @@ public final class CraftOrderTask implements Task {
         return NAME;
     }
 
+    /** Вход и выход плана ({@link CraftOrder#uses}) и сама заказанная вещь. */
+    @Override
+    public boolean reserves(BoryaEntity who, ItemStack stack) {
+        return who.craftOrder().reserves(stack);
+    }
+
     @Override
     public String doing() {
         CraftOrder order = this.order;
@@ -769,8 +775,9 @@ public final class CraftOrderTask implements Task {
         return Made.DONE;
     }
 
+    // Общие клетки, потом ячейки для блоков (CraftStock.stockSlots): там тоже запас заказа.
     static int slotWith(Container bag, Item item, Map<Integer, Integer> used) {
-        for (int i = 0; i < Math.min(BoryaSack.USUALLY2, bag.getContainerSize()); i++) {
+        for (int i : CraftStock.stockSlots(bag)) {
             ItemStack stack = bag.getItem(i);
             if (CraftStock.plain(stack) && stack.is(item) && stack.getCount() > used.getOrDefault(i, 0)) {
                 return i;

@@ -496,6 +496,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.swimmingTo = Long.MIN_VALUE;
         this.upWaitWith = -1L;
         this.circleNearestTick = Long.MIN_VALUE;
+        if (this.bag() instanceof BoryaSack sack) {
+            sack.reserved(this::reservedForWork);
+        }
     }
 
     @Override
@@ -3860,8 +3863,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return false;
         }
 
+        return !this.reservedForWork(stack);
+    }
+
+    /** Нужно заказу (CraftOrder.reserves) или нынешнему делу (Task.reserves): ни на мост, ни в ячейки для блоков. */
+    private boolean reservedForWork(ItemStack stack) {
         Task now2 = this.tasks.current();
-        return !this.craftOrder().reserves(stack) && !(now2 != null && now2.reserves(this, stack));
+        return this.craftOrder().reserves(stack) || now2 != null && now2.reserves(this, stack);
     }
 
     @Override

@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
@@ -55,8 +56,10 @@ import org.slf4j.LoggerFactory;
  * gives up («Не выходит») or waits for the shell («Ждёт»), and not one item in the bag or the chest moves.</li>
  * <li>{@code piston}: redstone in the bag, a log, cobblestone and iron in the chest. He makes planks on the way and
  * puts the piston in the chest; afterwards there is exactly one piston and one plank, nothing else. His block
- * slots are empty, as on a new Borya, so fetched cobblestone is what {@code BoryaSack.collectMoreBlock} would move
- * there.</li>
+ * slots are empty, as on a new Borya: the fetched cobblestone must stay where the order finds it, not go to the block
+ * slots ({@code BoryaSack.collectMoreBlock}).</li>
+ * <li>{@code blocks}: the same piston, but eight cobblestone already lie in his block slot: he uses four of them
+ * instead of waiting for cobblestone, and keeps the other four.</li>
  * <li>{@code prepare} / {@code verify}: a {@code CraftOrder} and {@code OrderQueue} NBT round trip, then an order for
  * two iron ingots left smelting in the home furnace. The harness restarts the server in between; after the restart
  * the order is still there, with the same furnace, and ends with exactly two ingots in the chest.</li>
@@ -85,6 +88,7 @@ final class CraftOrderTest {
             .requires(source -> source.hasPermission(4))
             .then(Commands.literal("cycle").executes(context -> run(context, "CYCLE", CraftOrderTest::cycle)))
             .then(Commands.literal("piston").executes(context -> run(context, "PISTON", CraftOrderTest::piston)))
+            .then(Commands.literal("blocks").executes(context -> run(context, "BLOCKS", CraftOrderTest::pistonFromBlockSlot)))
             .then(Commands.literal("prepare").executes(context -> run(context, "PREPARED", CraftOrderTest::prepare)))
             .then(Commands.literal("verify").executes(context -> run(context, "RESUMED", CraftOrderTest::verify))));
     }
@@ -210,6 +214,44 @@ final class CraftOrderTest {
                 Map<Item, Integer> after = count(level, fixture, watched);
                 require(after.equals(Map.of(Items.PISTON, 1, Items.OAK_PLANKS, 1)),
                     "one piston and the spare plank, nothing duped or lost: " + after);
+                require(countIn(chest(level, fixture), Items.PISTON) == 1, "the piston is in the home chest");
+                remove(level, fixture);
+                return true;
+            }
+
+            @Override
+            public String state(ServerLevel level) {
+                return describe(order) + ", " + count(level, fixture, watched);
+            }
+        };
+    }
+
+    /** The cobblestone is already in his block slot when the order starts: he must use it, not wait for more. */
+    private static Step pistonFromBlockSlot(ServerLevel world) {
+        Fixture fixture = fixture(world, false);
+        Container chest = chest(world, fixture);
+        fixture.who().bag().setItem(0, new ItemStack(Items.REDSTONE));
+        fixture.who().bag().setItem(BoryaSack.BLOCK_1, new ItemStack(Items.COBBLESTONE, 8));
+        chest.setItem(0, new ItemStack(Items.OAK_LOG));
+        chest.setItem(1, new ItemStack(Items.IRON_INGOT));
+        Set<Item> watched = Set.of(Items.OAK_LOG, Items.OAK_PLANKS, Items.STICK, Items.COBBLESTONE, Items.IRON_INGOT,
+            Items.REDSTONE, Items.PISTON);
+        Map<Item, Integer> before = count(world, fixture, watched);
+        require(before.equals(Map.of(Items.OAK_LOG, 1, Items.COBBLESTONE, 8, Items.IRON_INGOT, 1, Items.REDSTONE, 1)),
+            "fixture holds the materials: " + before);
+        CraftOrder order = fixture.who().craftOrder();
+        require(order.start(null, "", Items.PISTON, 1), "piston order accepted");
+        return new Step() {
+            @Override
+            public boolean passed(ServerLevel level) {
+                require(!order.waiting() || order.waitFor() != Items.COBBLESTONE, "waits for cobblestone he carries");
+                if (order.active()) {
+                    return false;
+                }
+
+                Map<Item, Integer> after = count(level, fixture, watched);
+                require(after.equals(Map.of(Items.PISTON, 1, Items.OAK_PLANKS, 1, Items.COBBLESTONE, 4)),
+                    "one piston, the spare plank and the other four cobblestone: " + after);
                 require(countIn(chest(level, fixture), Items.PISTON) == 1, "the piston is in the home chest");
                 remove(level, fixture);
                 return true;
