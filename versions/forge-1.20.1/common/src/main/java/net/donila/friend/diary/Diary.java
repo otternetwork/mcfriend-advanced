@@ -23,6 +23,15 @@ public final class Diary {
     public boolean rememberWildlife(String key) {
         return wildlife.add(key);
     }
+
+    /** Сколько запомненных наблюдений начинается с prefix: для предела реплик о новых видах. */
+    public int wildlifeCount(String prefix) {
+        int count = 0;
+        for (String key : wildlife) {
+            if (key.startsWith(prefix)) count++;
+        }
+        return count;
+    }
     public static final long DAY_LENGTH = 24000L;
     private static final Map<String, Diary.Category> CATEGORY = new ConcurrentHashMap<>();
     private Supplier<Diary.Situation> situation = () -> Diary.Situation.NOT_KNOW;
