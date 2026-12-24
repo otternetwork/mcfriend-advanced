@@ -33,6 +33,7 @@ public final class CarryOnTest {
     public CarryOnTest() {
         MinecraftForge.EVENT_BUS.addListener(this::register);
         ItemHandlerTest.attach();
+        CraftOrderTest.attach();
     }
 
     private void register(RegisterCommandsEvent event) {
@@ -49,6 +50,7 @@ public final class CarryOnTest {
         IceAndFireTest.register(event);
         FogTest.register(event);
         CreateTest.register(event);
+        CraftOrderTest.register(event);
         event.getDispatcher().register(Commands.literal("mcfriend_carryon_test")
             .requires(source -> source.hasPermission(4))
             .executes(context -> {

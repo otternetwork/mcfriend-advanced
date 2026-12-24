@@ -1,6 +1,7 @@
 package net.donila.friend.entity;
 
 import java.util.Set;
+import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.item.FormerOwnerPickaxe;
 import net.donila.friend.item.Enchantments;
@@ -45,6 +46,11 @@ public final class BoryaSack extends SimpleContainer {
     private static final int[] ONE_THING = new int[]{27, 28, 29, 30, 31, 32, 34};
     public static final int[] STOCK = new int[]{37, 38, 39, 40, 41, 42, 43};
     private static final int[] USUALLY = new int[27];
+    /**
+     * Нужное заказу или нынешнему делу (у Бори - {@code BoryaEntity.reservedForWork}): в ячейки для блоков не
+     * перекладывается, остаётся в общих клетках, где его ищет заказ. У мешка в окне - ничего.
+     */
+    private Predicate<ItemStack> reserved = stack -> false;
 
     public static int stock(int cellN) {
         for (int toward = 0; toward < ONE_THING.length; toward++) {
@@ -68,6 +74,10 @@ public final class BoryaSack extends SimpleContainer {
 
     public BoryaSack() {
         super(44);
+    }
+
+    public void reserved(Predicate<ItemStack> forWork) {
+        this.reserved = forWork;
     }
 
     public static ResourceLocation outline(int place3) {
@@ -378,7 +388,7 @@ public final class BoryaSack extends SimpleContainer {
 
             for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
                 ItemStack s = (ItemStack)this.getItem(i);
-                if (block(s)) {
+                if (block(s) && !this.reserved.test(s)) {
                     int was = s.getCount();
                     ItemStack rem = this.in(BLOCK, s);
                     this.setItem(i, rem);
@@ -404,7 +414,7 @@ public final class BoryaSack extends SimpleContainer {
                 if (((ItemStack)this.getItem(ya)).isEmpty()) {
                     for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
                         ItemStack s = (ItemStack)this.getItem(i);
-                        if (s.is(what)) {
+                        if (s.is(what) && !this.reserved.test(s)) {
                             this.setItem(ya, s);
                             this.setItem(i, ItemStack.EMPTY);
                             movedOver = true;
@@ -420,7 +430,7 @@ public final class BoryaSack extends SimpleContainer {
             if (block(there2)) {
                 for (int i = 0; i < 27 && there2.getCount() < there2.getMaxStackSize(); i++) {
                     ItemStack s = (ItemStack)this.getItem(i);
-                    if (!s.isEmpty() && ItemStack.isSameItemSameTags(there2, s)) {
+                    if (!s.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && !this.reserved.test(s)) {
                         int n = Math.min(there2.getMaxStackSize() - there2.getCount(), s.getCount());
                         there2.grow(n);
                         s.shrink(n);

@@ -52,11 +52,14 @@ final class CraftStock {
         return found;
     }
 
-    /** Вещи без NBT в общих клетках мешка (инструменты в своих клетках - не запас); из unworn - и неношеные. */
+    /**
+     * Вещи без NBT в клетках запаса ({@link #stockSlots}; инструменты в своих клетках - не запас); из unworn - и
+     * неношеные.
+     */
     static Map<Item, Integer> bag(BoryaEntity who, Set<Item> unworn) {
         Map<Item, Integer> counts = new HashMap<>();
         Container sack = who.bag();
-        for (int i = 0; i < Math.min(BoryaSack.USUALLY2, sack.getContainerSize()); i++) {
+        for (int i : stockSlots(sack)) {
             ItemStack stack = sack.getItem(i);
             if (material(stack, unworn)) {
                 counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
@@ -64,6 +67,26 @@ final class CraftStock {
         }
 
         return counts;
+    }
+
+    /**
+     * Клетки мешка, из которых заказ берёт: общие, потом ячейки для блоков. Булыжник и земля, которые уже лежали в
+     * ячейках для блоков, - тоже запас: иначе заказ ждал бы булыжник, который Боря носит. Сделанное по-прежнему
+     * ложится только в общие клетки ({@code CraftOrderTask.intoBag}).
+     */
+    static List<Integer> stockSlots(Container sack) {
+        List<Integer> slots = new ArrayList<>();
+        for (int i = 0; i < Math.min(BoryaSack.USUALLY2, sack.getContainerSize()); i++) {
+            slots.add(i);
+        }
+
+        if (sack instanceof BoryaSack) {
+            for (int i : BoryaSack.BLOCK) {
+                slots.add(i);
+            }
+        }
+
+        return slots;
     }
 
     static Map<Item, Integer> stored(ServerLevel world3, List<BlockPos> storages, Set<Item> unworn) {
