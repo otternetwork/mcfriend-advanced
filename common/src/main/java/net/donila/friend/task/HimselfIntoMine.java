@@ -2530,6 +2530,10 @@ public final class HimselfIntoMine implements Task {
                                         if (who.choiceUp()) {
                                             this.trip = who.trip();
                                             this.sentOffIn = who.tickCount;
+                                        } else if (!p.reportedBlockedExit) {
+                                            // Дороги наверх нет: один раз за вылазку сказать, что он не бросил добычу.
+                                            p.reportedBlockedExit = true;
+                                            who.bubble().say2("Пока не вижу безопасного выхода. Добыча при мне.");
                                         }
                                     }
 
