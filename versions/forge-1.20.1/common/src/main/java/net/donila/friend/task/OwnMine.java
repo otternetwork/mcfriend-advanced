@@ -1218,6 +1218,16 @@ public final class OwnMine {
             this.savedName = savedName;
         }
 
+        // Какая руда идёт в счёт похода. Копает и несёт домой он всё, что видит; чужая цели руда - сверх счёта.
+        // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), Goal.accepts.
+        public boolean counts(Underground.Ore which) {
+            return switch (this) {
+                case ALL -> true;
+                case TOP -> which == Underground.Ore.COAL || which == Underground.Ore.IRON;
+                case DIAMOND -> which == Underground.Ore.DIAMOND;
+            };
+        }
+
         public static Goal fromSavedName(String name) {
             for (Goal value : values()) {
                 if (value.savedName.equals(name)) {
@@ -1260,11 +1270,12 @@ public final class OwnMine {
         }
 
         public boolean inTally(int belt, Underground.Ore which) {
-            if (!this.must(belt)) {
+            if (!this.must(belt) || !this.goals2.counts(which)) {
                 return false;
             }
 
-            if (belt == 2 || this.goals2 == OwnMine.Goal.TOP) {
+            // Разнообразие руды нужно только походу «за разной рудой»
+            if (belt == 2 || this.goals2 != OwnMine.Goal.ALL) {
                 return true;
             }
 
