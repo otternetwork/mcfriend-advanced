@@ -19,7 +19,8 @@ public final class HandLightModule implements FriendModule {
         boolean needsHand = !borya.isAlive() || borya.perished() || borya.isSleeping()
                 || borya.inFaint() || borya.fightHimNow() || borya.getTarget() != null
                 || borya.runsAwayNow() || borya.isInWater() || borya.isPassenger();
-        if (needsHand || light > 5 || !held.isEmpty() || lightItem(borya.getMainHandItem())) {
+        boolean handBusy = !held.isEmpty() && !held.is(Items.SHIELD) || borya.isUsingItem();
+        if (needsHand || light > 5 || handBusy || lightItem(borya.getMainHandItem())) {
             borya.setHandLight(ItemStack.EMPTY);
             return;
         }

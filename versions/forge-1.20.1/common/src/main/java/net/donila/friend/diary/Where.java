@@ -265,6 +265,12 @@ public final class Where {
     }
 
     private static int pit(ServerLevel world3, BlockPos feet) {
+        // Природную высоту считает генератор мира, это долго: спрашиваем её, только если стенки вокруг и сейчас высокие.
+        int standsHigher = higherSides(world3, feet, false);
+        return standsHigher < PIT_SIDES ? standsHigher : higherSides(world3, feet, true);
+    }
+
+    private static int higherSides(ServerLevel world3, BlockPos feet, boolean natural) {
         int higher = 0;
 
         for (int dx = -1; dx <= 1; dx++) {
@@ -274,8 +280,7 @@ public final class Where {
                     int z = feet.getZ() + dz * 3;
                     if (world3.hasChunkAt(new BlockPos(x, feet.getY(), z))) {
                         boolean stands = world3.getHeight(Types.MOTION_BLOCKING_NO_LEAVES, x, z) >= feet.getY() + 2;
-                        boolean terrain = terrain(world3, x, z, Types.WORLD_SURFACE_WG) >= feet.getY() + 2;
-                        if (stands && terrain) {
+                        if (stands && (!natural || terrain(world3, x, z, Types.WORLD_SURFACE_WG) >= feet.getY() + 2)) {
                             higher++;
                         }
                     }
