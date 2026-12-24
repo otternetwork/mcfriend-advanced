@@ -3,6 +3,8 @@
   "values": [
     {"id": "minecolonies:citizen", "required": false},
     {"id": "minecolonies:visitor", "required": false},
-    {"id": "minecolonies:mercenary", "required": false}
+    {"id": "minecolonies:mercenary", "required": false},
+    {"id": "guardvillagers:guard", "required": false},
+    {"id": "minecraft:copper_golem", "required": false}
   ]
 }

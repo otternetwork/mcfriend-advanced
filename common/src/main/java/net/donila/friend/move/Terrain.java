@@ -294,8 +294,8 @@ public final class Terrain {
         return around >= 3;
     }
 
-    // Мебель и кухня (тег mcfriend:furniture: Handcrafted, Macaw's Furniture, Cooking for Blockheads) - вещи
-    // игрока: по дороге Боря их не ломает, даже когда ему велено пройти любой ценой. Кровать Handcrafted -
+    // Мебель и кухня (тег mcfriend:furniture: Handcrafted, Macaw's Furniture, Another Furniture, Cooking for
+    // Blockheads) - вещи игрока: по дороге Боря их не ломает, даже когда ему велено пройти любой ценой. Кровать Handcrafted -
     // настоящая BedBlock и для сна остаётся кроватью; стулья и диваны кроватью не считаются (не BedBlock).
     private static final TagKey<Block> FURNITURE = TagKey.create(Registries.BLOCK, McFriend.id("furniture"));
 

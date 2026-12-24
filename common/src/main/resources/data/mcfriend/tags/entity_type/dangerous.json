@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    { "id": "quark:wraith", "required": false }
+    { "id": "quark:wraith", "required": false },
+    { "id": "minecraft:creaking", "required": false }
   ]
 }

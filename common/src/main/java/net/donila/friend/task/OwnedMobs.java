@@ -26,7 +26,10 @@ public final class OwnedMobs {
     private static final OwnerGetter OCCULTISM_FAMILIAR =
         new OwnerGetter("occultism", "com.klikli_dev.occultism.common.entity.familiar.IFamiliar", "getFamiliarOwner");
 
-    /** Always friends, whatever they target: MineColonies citizens, visitors and mercenaries. A datapack may add more. */
+    /**
+     * Always friends, whatever they target: MineColonies citizens, visitors and mercenaries, Guard Villagers guards,
+     * the Vanilla Backport copper golem. A datapack may add more.
+     */
     private static final TagKey<EntityType<?>> FRIENDLY = TagKey.create(Registries.ENTITY_TYPE, McFriend.id("friendly"));
 
     private OwnedMobs() {
