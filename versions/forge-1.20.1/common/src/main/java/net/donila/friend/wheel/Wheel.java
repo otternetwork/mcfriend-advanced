@@ -293,6 +293,8 @@ public final class Wheel {
                 cannot = "Дома нет";
             } else if (!BoryaBed.inHome(home, bed) && !nearHome) {
                 cannot = "Кровать не в доме";
+            } else if (BoryaBed.campBed(player.serverLevel().getBlockState(bed))) {
+                cannot = "Это спальник или гамак";
             } else if (bed.equals(borya.bed().where())) {
                 cannot = "Она и так его";
             } else {

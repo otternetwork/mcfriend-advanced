@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "#comforts:sleeping_bags", "required": false},
+    {"id": "#comforts:hammocks", "required": false}
+  ]
+}

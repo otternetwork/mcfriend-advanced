@@ -121,6 +121,8 @@ on the loaders where the mod exists; exceptions are marked below.
   down don't count as "a player built here".
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
+- **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
+  in the mine and brings it back to you in the morning.
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
   the drops he is about to pick up (not on Fabric), a player's TeleportCraft `/sethome` helps him find home *(1.20.1
   only)*, his debug items are hidden in JEI, and he has a few new remarks (a whole tree felled at once, being
