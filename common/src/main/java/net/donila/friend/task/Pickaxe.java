@@ -895,7 +895,9 @@ public final class Pickaxe {
 
         for (BlockPos b : this.oreVein.block2) {
             double d3 = Vec3.atCenterOf(b).distanceToSqr(eye2);
+            // Блок в незагруженном куске не читается: getBlockState загрузил бы кусок.
             if (!(d3 >= nearest)
+                && world3.isLoaded(b)
                 && oreWhether(world3, b, this.oreVein.which)
                 && opens(world3, b)
                 && !this.notTouchesIt.containsKey(b)
@@ -920,7 +922,7 @@ public final class Pickaxe {
         int n = 0;
 
         for (BlockPos b : this.oreVein.block2) {
-            if (oreWhether(world3, b, this.oreVein.which)) {
+            if (world3.isLoaded(b) && oreWhether(world3, b, this.oreVein.which)) {
                 n++;
             }
         }
