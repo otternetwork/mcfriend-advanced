@@ -77,7 +77,10 @@ public final class RefinedStorageModule implements FriendModule {
         if (!enabled("deposit") || who.tickCount % 100 != 0 || !HouseholdChests.mayWork(who)
             || !(who.level() instanceof ServerLevel level)) return;
         HomeMemory.Home home = who.home().home();
-        if (home == null || !who.byHome() || !(who.tasks().boatCompanion() instanceof ServerPlayer player)) return;
+        // Боря в доме вместе с игроком, за которым идёт. Не byHome(): тот означает «у дома без игрока» и сбрасывается,
+        // как только игрок рядом или включено «Иди за мной», - с Follow он никогда не истинен.
+        if (home == null || !BoryaBed.inHome(home, who.blockPosition())
+            || !(who.tasks().boatCompanion() instanceof ServerPlayer player)) return;
         if (Excess.place(who) == 0) return;
 
         BlockPos pos = who.blockPosition();

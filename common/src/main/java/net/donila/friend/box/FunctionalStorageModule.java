@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 //   (ender drawer) - общий запас на несколько мест, ящики со сжатием (compacting) - один запас в 2-3 слотах сразу:
 //   не хранилище (иначе содержимое считалось бы дважды). Они же в теге mcfriend:not_storage.
 // - Оружейный шкаф (armory cabinet) - по общему правилу ядра.
+// API мода не нашлось (другая версия) - его блоки не хранилище вовсе: по общему правилу Боря брал бы из творческого
+// ящика и считал бы запас ящиков со сжатием и ящика края.
 // Выключатель functionalstorage.storage=false: ящики - по общему правилу ядра (SAME_ITEM).
 public final class FunctionalStorageModule implements FriendModule {
     private static final String ID = "functionalstorage.storage";
@@ -47,7 +49,8 @@ public final class FunctionalStorageModule implements FriendModule {
         try {
             api = new Api();
         } catch (ReflectiveOperationException | LinkageError error) {
-            McFriend.LOGGER.warn("Functional Storage API unavailable, drawers follow the generic storage rule", error);
+            McFriend.LOGGER.warn("Functional Storage API unavailable, its drawers are left alone", error);
+            Storage.slots(FunctionalStorageModule::drawersBlock, (entity, plain) -> null);
             return;
         }
 
