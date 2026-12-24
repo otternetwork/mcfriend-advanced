@@ -115,6 +115,13 @@ public final class MakesThings implements Task, Crafts {
         return this.step2 == MakesThings.Step.MAKES && this.workshop != null ? this.workshop.master() : ItemStack.EMPTY;
     }
 
+    // Булыжник на каменные инструменты по дороге к верстаку на мост и столб не тратит.
+    @Override
+    public boolean reserves(BoryaEntity who, ItemStack stack) {
+        boolean stoneTools = this.stoneMust > 0 || this.does.stream().anyMatch(order -> order.tier() == WoodenThings.Tier.STONE);
+        return stoneTools && WoodenThings.stone2(stack);
+    }
+
     static boolean makesNearbyWithYou(BoryaEntity who) {
         return who.tasks().current() instanceof MakesThings d3 && d3.youStands != null;
     }
