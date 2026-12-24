@@ -19,7 +19,11 @@ public final class PlantsGrove implements Task {
     static final int LOOK_EVERY = 100;
     static final int WILL_REACH = 2400;
     static final double ARRIVED_HE = 8.0;
+    static final long LATER = 6000L;
     private PlantsGrove.Step step2 = PlantsGrove.Step.TAKE;
+    // Роща, до которой не дошёл, и до какого тика туда не ходить (иначе после возврата саженцев шёл туда же снова).
+    private BlockPos noRoad;
+    private long noRoadTo = -1L;
     private BlockPos decision;
     private boolean ended;
     private boolean backBegan;
@@ -61,6 +65,11 @@ public final class PlantsGrove implements Task {
                 this.lookIn = now2;
                 this.decision = null;
                 HomeMemory.Home home = who.home().home();
+                BlockPos ts = grove.middle();
+                if (ts != null && ts.equals(this.noRoad) && now2 < this.noRoadTo) {
+                    return false;
+                }
+
                 if (home != null && grove.nearby(who) && grove.timeToPlanted(world3, who)) {
                     boolean fromChest = Grove.inChest(world3, home) > 0 && grove.must(world3) > Grove.cellInSack(who);
                     this.decision = fromChest ? Grove.chestSapling(world3, home) : CHEST_NOT_NEED;
@@ -150,8 +159,14 @@ public final class PlantsGrove implements Task {
                         return;
                     }
 
-                    if (who.tickCount - this.began > 2400) {
-                        McFriend.LOGGER.info("Боря: роща — до рощи не дошёл, несу саженцы назад");
+                    if (who.tickCount - this.began > 2400 || this.parcel.hopeless()) {
+                        McFriend.LOGGER.info("Боря: роща — до рощи {} не дошёл, несу саженцы назад", ts.toShortString());
+                        this.noRoad = ts.immutable();
+                        this.noRoadTo = world3.getGameTime() + LATER;
+                        if (this.parcel.go2(who)) {
+                            who.stop();
+                        }
+
                         this.back();
                         return;
                     }

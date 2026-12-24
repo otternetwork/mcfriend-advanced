@@ -1,8 +1,9 @@
 package net.donila.friend.task;
 
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -102,8 +103,8 @@ public final class Sleep implements Task {
     private boolean ended;
     private int trip = -1;
     private int went;
-    private final Set<BlockPos> bad = new HashSet<>();
-    private long nightsBad = -1L;
+    // Кровать, до которой не дошёл, - до какого тика её не брать (BoryaBed.UNREACHABLE_RETRY), а не до утра.
+    private final Map<BlockPos, Long> bad = new HashMap<>();
     static final int NEARBY_TIE = 24;
     static final int SLEEP_LONG = 100;
     private boolean cannotLieDown;
@@ -1049,8 +1050,9 @@ public final class Sleep implements Task {
                     .getMemory(MemoryModuleType.HOME)
                     .filter(home -> home.pos().equals(this.bed) && home.dimension() == world3.dimension())
                     .ifPresent(home -> {
+                        // Место в кровати не освобождается, а остаётся за Борей до утра: свободное житель занял бы снова сразу.
                         villager.getBrain().eraseMemory(MemoryModuleType.HOME);
-                        world3.getPoiManager().release(this.bed);
+                        who.bed().keeps(world3, this.bed);
                     });
                 this.drives = -1;
                 this.notLook(who);
@@ -1250,9 +1252,11 @@ public final class Sleep implements Task {
     private void notSteppedTo(BoryaEntity who, String whySo) {
         this.notLook(who);
         this.ended = true;
-        this.bad.add(this.bed);
-        if (who.level() instanceof ServerLevel world3 && this.bed.equals(who.bed().where())) {
-            who.bed().unreachable(this.bed, world3);
+        if (who.level() instanceof ServerLevel world3) {
+            this.bad.put(this.bed.immutable(), world3.getGameTime() + BoryaBed.UNREACHABLE_RETRY);
+            if (this.bed.equals(who.bed().where())) {
+                who.bed().unreachable(this.bed, world3);
+            }
         }
 
         McFriend.LOGGER.info("Боря: до кровати {} не дошёл — {}", this.bed.toShortString(), whySo);
@@ -1349,13 +1353,14 @@ public final class Sleep implements Task {
     }
 
     private Set<BlockPos> bad(ServerLevel world3) {
-        long nightsNow = world3.getDayTime() / 24000L;
-        if (nightsNow != this.nightsBad) {
-            this.bad.clear();
-            this.nightsBad = nightsNow;
-        }
+        long now2 = world3.getGameTime();
+        this.bad.values().removeIf(to -> now2 >= to);
+        return this.bad.keySet();
+    }
 
-        return this.bad;
+    /** Кровать назначили заново - прошлый неудачный поход к ней больше не в счёт. */
+    public void forgetFailure(BlockPos bed) {
+        this.bad.remove(bed);
     }
 
     BlockPos anyNearby(ServerLevel world3, BoryaEntity who) {

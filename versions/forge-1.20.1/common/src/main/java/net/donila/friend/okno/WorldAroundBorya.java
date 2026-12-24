@@ -35,6 +35,8 @@ public final class WorldAroundBorya {
     static final long FLOOD_TIME_N_IN = 20L;
     static final Map<Integer, WorldAroundBorya.Seen> SAW = new HashMap<>();
     static final int POUR_MORE_TO = 32768;
+    static final int CELLS_A_TICK = 30000;
+    static final int TURNS = 5;
 
     private WorldAroundBorya() {
     }
@@ -48,68 +50,82 @@ public final class WorldAroundBorya {
         return what.isAir() || !what.getFluidState().isEmpty() || !what.isSolidRender(world3, where);
     }
 
-    static WorldAroundBorya.Seen flood(ServerLevel world3, BoryaEntity borya, int sx, int sy, int sz) {
-        int x0 = sx - 2 << 4;
-        int y0 = sy - 1 << 4;
-        int z0 = sz - 2 << 4;
-        WorldAroundBorya.Seen in = new WorldAroundBorya.Seen(x0, y0, z0, 80, 48);
-        LevelChunkSection[] sections = new LevelChunkSection[75];
+    /** Заливка видимого от Бори, по части за тик: вся сразу (до 300 тыс. клеток) - заметная заминка сервера. */
+    static final class Pouring {
+        private static final int[][] SIDES = new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+        final WorldAroundBorya.Seen in;
+        private final ServerLevel world3;
+        private final LevelChunkSection[] sections = new LevelChunkSection[75];
+        private final int[] queue;
+        private int head;
+        private int tail;
 
-        for (int dx = 0; dx <= 4; dx++) {
-            for (int dz = 0; dz <= 4; dz++) {
-                LevelChunk chunk = world3.getChunkSource().getChunkNow(sx - 2 + dx, sz - 2 + dz);
+        Pouring(ServerLevel world3, BoryaEntity borya, int sx, int sy, int sz, WorldAroundBorya.Sent was) {
+            this.world3 = world3;
+            this.in = new WorldAroundBorya.Seen(sx - 2 << 4, sy - 1 << 4, sz - 2 << 4, 80, 48);
+            int cells = this.in.width * this.in.height * this.in.width;
+            // Очередь одна на окно: новая на каждую заливку - 1.2 МБ мусора.
+            if (was.queue == null || was.queue.length < cells) {
+                was.queue = new int[cells];
+            }
 
-                for (int dy = 0; dy <= 2; dy++) {
-                    int y = sy - 1 + dy;
-                    if (chunk != null && y >= world3.getMinSection() && y < world3.getMaxSection()) {
-                        sections[(dx * 3 + dy) * 5 + dz] = chunk.getSection(chunk.getSectionIndexFromSectionY(y));
+            this.queue = was.queue;
+
+            for (int dx = 0; dx <= 4; dx++) {
+                for (int dz = 0; dz <= 4; dz++) {
+                    LevelChunk chunk = world3.getChunkSource().getChunkNow(sx - 2 + dx, sz - 2 + dz);
+
+                    for (int dy = 0; dy <= 2; dy++) {
+                        int y = sy - 1 + dy;
+                        if (chunk != null && y >= world3.getMinSection() && y < world3.getMaxSection()) {
+                            this.sections[(dx * 3 + dy) * 5 + dz] = chunk.getSection(chunk.getSectionIndexFromSectionY(y));
+                        }
                     }
+                }
+            }
+
+            for (BlockPos with : List.of(borya.blockPosition(), BlockPos.containing(borya.getEyePosition()))) {
+                int i = this.in.where(with.getX(), with.getY(), with.getZ());
+                if (i >= 0 && !this.in.flood2.get(i)) {
+                    this.in.flood2.set(i);
+                    this.queue[this.tail++] = i;
                 }
             }
         }
 
-        int[] queue = new int[in.width * in.height * in.width];
-        int head = 0;
-        int tail = 0;
-        MutableBlockPos p = new MutableBlockPos();
+        /** Разливает ещё до {@code cells} клеток; {@code true} - разливать больше нечего. */
+        boolean pour(int cells) {
+            WorldAroundBorya.Seen in = this.in;
+            MutableBlockPos p = new MutableBlockPos();
 
-        for (BlockPos with : List.of(borya.blockPosition(), BlockPos.containing(borya.getEyePosition()))) {
-            int i = in.where(with.getX(), with.getY(), with.getZ());
-            if (i >= 0 && !in.flood2.get(i)) {
-                in.flood2.set(i);
-                queue[tail++] = i;
-            }
-        }
+            for (int n = 0; n < cells && this.head < this.tail; n++) {
+                int i = this.queue[this.head++];
+                int dz = i % in.width;
+                int dy = i / in.width % in.height;
+                int dx = i / (in.width * in.height);
 
-        int[][] sides = new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-
-        while (head < tail) {
-            int i = queue[head++];
-            int dz = i % in.width;
-            int dy = i / in.width % in.height;
-            int dx = i / (in.width * in.height);
-
-            for (int[] st : sides) {
-                int nx = dx + st[0];
-                int ny = dy + st[1];
-                int nz = dz + st[2];
-                if (nx >= 0 && ny >= 0 && nz >= 0 && nx < in.width && ny < in.height && nz < in.width) {
-                    int j = (nx * in.height + ny) * in.width + nz;
-                    if (!in.flood2.get(j)) {
-                        LevelChunkSection section = sections[((nx >> 4) * 3 + (ny >> 4)) * 5 + (nz >> 4)];
-                        if (section != null) {
-                            BlockState what = section.getBlockState(nx & 15, ny & 15, nz & 15);
-                            if (opens(world3, what, p.set(x0 + nx, y0 + ny, z0 + nz))) {
-                                in.flood2.set(j);
-                                queue[tail++] = j;
+                for (int[] st : SIDES) {
+                    int nx = dx + st[0];
+                    int ny = dy + st[1];
+                    int nz = dz + st[2];
+                    if (nx >= 0 && ny >= 0 && nz >= 0 && nx < in.width && ny < in.height && nz < in.width) {
+                        int j = (nx * in.height + ny) * in.width + nz;
+                        if (!in.flood2.get(j)) {
+                            LevelChunkSection section = this.sections[((nx >> 4) * 3 + (ny >> 4)) * 5 + (nz >> 4)];
+                            if (section != null) {
+                                BlockState what = section.getBlockState(nx & 15, ny & 15, nz & 15);
+                                if (opens(this.world3, what, p.set(in.x0 + nx, in.y0 + ny, in.z0 + nz))) {
+                                    in.flood2.set(j);
+                                    this.queue[this.tail++] = j;
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        return in;
+            return this.head >= this.tail;
+        }
     }
 
     static boolean pourMore(ServerLevel world3, WorldAroundBorya.Seen in, SectionPos sp) {
@@ -209,11 +225,8 @@ public final class WorldAroundBorya {
     }
 
     private static PalettedContainer<BlockState> own2(PalettedContainer<BlockState> was) {
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(was.getSerializedSize()));
-        was.write(buf);
-        PalettedContainer<BlockState> became = was.recreate();
-        became.read(buf);
-        return became;
+        // Своя копия блоков секции - прямым копированием, а не записью в буфер и чтением обратно.
+        return was.copy();
     }
 
     public static BoryaWindowWorld what(WorldAroundBorya.Sent was, BoryaEntity borya) {
@@ -224,63 +237,70 @@ public final class WorldAroundBorya {
                 was.piece2.clear();
                 was.borya = borya.getId();
                 was.world3 = world3.dimension();
+                was.saw22 = null;
+                was.pouring = null;
+                was.snapshot.clear();
             }
 
-            int sx = SectionPos.blockToSectionCoord(borya.getBlockX());
-            int sy = SectionPos.blockToSectionCoord(borya.getBlockY());
-            int sz = SectionPos.blockToSectionCoord(borya.getBlockZ());
             long now2 = world3.getGameTime();
             long stands = borya.blockPosition().asLong();
-            boolean flooded = was.saw22 == null || was.sawWhere != stands || now2 - was.sawIn >= 20L || now2 < was.sawIn;
-            if (flooded) {
-                was.saw22 = flood(world3, borya, sx, sy, sz);
+            if (was.pouring == null && (was.saw22 == null || was.sawWhere != stands || now2 - was.sawIn >= 20L || now2 < was.sawIn)) {
+                was.pouring = new WorldAroundBorya.Pouring(
+                    world3,
+                    borya,
+                    SectionPos.blockToSectionCoord(borya.getBlockX()),
+                    SectionPos.blockToSectionCoord(borya.getBlockY()),
+                    SectionPos.blockToSectionCoord(borya.getBlockZ()),
+                    was
+                );
                 was.sawWhere = stands;
                 was.sawIn = now2;
-                was.sawNumber++;
-                SAW.put(borya.getId(), was.saw22);
             }
 
-            Map<Long, BoryaWindowWorld.Piece> raw = new HashMap<>();
-            boolean poured = false;
-
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    LevelChunk chunk = world3.getChunkSource().getChunkNow(sx + dx, sz + dz);
-                    if (chunk != null) {
-                        for (int dy = -1; dy <= 1; dy++) {
-                            int y = sy + dy;
-                            if (y >= world3.getMinSection() && y < world3.getMaxSection()) {
-                                long where = SectionPos.asLong(sx + dx, y, sz + dz);
-                                BoryaWindowWorld.Piece how = tookOff(world3, where, chunk.getSection(chunk.getSectionIndexFromSectionY(y)));
-                                raw.put(where, how);
-                                WorldAroundBorya.Snapshot previous = was.snapshot.get(where);
-                                if (!flooded && was.saw22 != null && previous != null && previous.raw() != print(how)) {
-                                    poured |= pourMore(world3, was.saw22, SectionPos.of(where));
-                                }
-                            }
-                        }
-                    }
+            if (was.pouring != null && was.pouring.pour(CELLS_A_TICK)) {
+                // Та же заливка, что была, - не новая: иначе все секции заново прятались бы каждую секунду.
+                if (!was.pouring.in.same(was.saw22)) {
+                    was.saw22 = was.pouring.in;
+                    was.sawNumber++;
+                    SAW.put(borya.getId(), was.saw22);
                 }
+
+                was.pouring = null;
             }
 
-            if (poured) {
-                was.sawNumber++;
+            if (was.saw22 == null) {
+                return null;
             }
 
+            // Секции берутся по очереди, пятая часть за тик: каждая - раз в TURNS тиков, как прежде все разом.
+            int sx = (was.saw22.x0 >> 4) + 2;
+            int sy = (was.saw22.y0 >> 4) + 1;
+            int sz = (was.saw22.z0 >> 4) + 2;
             Set<Long> need2 = new HashSet<>();
             List<BoryaWindowWorld.Piece> piece2 = new ArrayList<>();
             int size = 0;
+            int turn = was.turn;
+            was.turn = (turn + 1) % TURNS;
+            int number = 0;
 
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     LevelChunk chunk = world3.getChunkSource().getChunkNow(sx + dx, sz + dz);
-                    if (chunk != null) {
-                        for (int dy = -1; dy <= 1; dy++) {
-                            int y = sy + dy;
-                            if (y >= world3.getMinSection() && y < world3.getMaxSection()) {
-                                long where = SectionPos.asLong(sx + dx, y, sz + dz);
-                                need2.add(where);
-                                BoryaWindowWorld.Piece toward = tookOffForWindow(world3, chunk, where, was, raw.get(where));
+
+                    for (int dy = -1; dy <= 1; dy++) {
+                        int y = sy + dy;
+                        boolean itsTurn = number++ % TURNS == turn;
+                        if (chunk != null && y >= world3.getMinSection() && y < world3.getMaxSection()) {
+                            long where = SectionPos.asLong(sx + dx, y, sz + dz);
+                            need2.add(where);
+                            if (itsTurn) {
+                                BoryaWindowWorld.Piece how = tookOff(world3, where, chunk.getSection(chunk.getSectionIndexFromSectionY(y)));
+                                WorldAroundBorya.Snapshot before = was.snapshot.get(where);
+                                if (before != null && before.raw() != print(how) && pourMore(world3, was.saw22, SectionPos.of(where))) {
+                                    was.sawNumber++;
+                                }
+
+                                BoryaWindowWorld.Piece toward = tookOffForWindow(world3, chunk, where, was, how);
                                 int print = print(toward);
                                 Integer previous = was.piece2.get(where);
                                 if (previous == null || previous != print) {
@@ -410,6 +430,10 @@ public final class WorldAroundBorya {
             this.flood2 = new BitSet(width * height * width);
         }
 
+        boolean same(WorldAroundBorya.Seen other) {
+            return other != null && this.x0 == other.x0 && this.y0 == other.y0 && this.z0 == other.z0 && this.flood2.equals(other.flood2);
+        }
+
         int where(int x, int y, int z) {
             int dx = x - this.x0;
             int dy = y - this.y0;
@@ -445,6 +469,9 @@ public final class WorldAroundBorya {
         long sawWhere = Long.MIN_VALUE;
         long sawIn = Long.MIN_VALUE;
         int sawNumber;
+        WorldAroundBorya.Pouring pouring;
+        int[] queue;
+        int turn;
         final Map<Long, WorldAroundBorya.Snapshot> snapshot = new HashMap<>();
     }
 
