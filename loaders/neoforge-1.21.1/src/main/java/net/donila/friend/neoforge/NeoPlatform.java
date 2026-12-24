@@ -118,4 +118,9 @@ public final class NeoPlatform implements Platform {
     public boolean canPerformAction(ItemStack stack, String action) {
         return stack.canPerformAction(ItemAbility.get(action));
     }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who) {
+        return who.getPersistentData();
+    }
 }

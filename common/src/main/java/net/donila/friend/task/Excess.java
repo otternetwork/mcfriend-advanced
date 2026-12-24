@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
+import net.donila.friend.drop.ItemsInside;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -109,8 +110,10 @@ public final class Excess {
         return true;
     }
 
+    // -1 - не выбрасывать вовсе: еда, ценное, кровать и вещь с вещами внутри (рюкзак, шалкер) - они только в сундук.
     static int tier(ItemStack s) {
-        if (s.has(DataComponents.FOOD) || Valuables.mark(s) != null || s.is(ItemTags.BEDS)) {
+        if (s.has(DataComponents.FOOD) || Valuables.mark(s) != null || s.is(ItemTags.BEDS)
+            || ItemsInside.holds(s)) {
             return -1;
         } else if (s.is(Items.GRAVEL)
             || s.is(Items.SAND)

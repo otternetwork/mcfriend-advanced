@@ -94,4 +94,10 @@ public final class FabricPlatform implements Platform {
     public boolean canPerformAction(ItemStack stack, String action) {
         return false;
     }
+
+    /** Fabric has no free-form entity data that other mods read: WaitedDrops has nothing to mark there. */
+    @Override
+    public net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who) {
+        return null;
+    }
 }

@@ -34,7 +34,7 @@
 
 | Интерфейс | Что обещает | Кто реализует |
 |---|---|---|
-| `Platform` | `gameDir`, `configDir`, `isDevelopment`, `isModLoaded`, `modVersion`, доступ к остальным пяти, `sendToPlayer`, `sendToServer`, `canSend*`, `canPerformAction` (Forge `ToolAction`, Neo `ItemAbility`, Fabric - false) | каждая обёртка |
+| `Platform` | `gameDir`, `configDir`, `isDevelopment`, `isModLoaded`, `modVersion`, доступ к остальным пяти, `sendToPlayer`, `sendToServer`, `canSend*`, `canPerformAction` (Forge `ToolAction`, Neo `ItemAbility`, Fabric - false), `persistentData` (Forge/Neo `getPersistentData`, Fabric - null: таких данных нет) | каждая обёртка |
 | `Registry` | `register(Registry, id, value)`, `entityAttributes`, `creativeTab`, `conventionalOres` | Fabric `Registry.register`, Forge/Neo `DeferredRegister` |
 | `Network` | `s2c`/`c2s` — объявить пакет и кодек; `onServer`/`onClient` — обработчик; `Context` с `server()`, `player()`, `client()`, `execute()` | Fabric `PayloadTypeRegistry` + `ServerPlayNetworking`, Forge `SimpleChannel`, Neo `RegisterPayloadHandlersEvent` |
 | `Events` | ~20 хуков: тики, старт/стоп сервера, вход/выход игрока, загрузка/выгрузка сущности, ломание блока, удар по сущности, использование предмета, урон, смерть, смена мира, регистрация команд | события лоадера → вызовы колбэков |
