@@ -110,9 +110,10 @@ public final class AircraftModule implements FriendModule {
             if (tag != null) {
                 borya.removeTag(tag);
                 // 1.21.1 takes riders through a portal with the vehicle; he may not change worlds, so he is left at
-                // the portal, maybe high up, while you are gone. (A wrecked aircraft leaves you here: he falls as you do.)
+                // the portal, maybe high up or over water, while you are gone: onto dry land. (A wrecked aircraft
+                // leaves you here: he falls as you do.)
                 Player player = borya.level().getPlayerByUUID(UUID.fromString(tag.substring(WITH.length())));
-                if (player == null && !borya.onGround() && !borya.isInWater()) {
+                if (player == null && (!borya.onGround() || borya.isInWater())) {
                     SeatOnLogout.toSafeGround(borya, borya.blockPosition(), "аппарат ушёл в портал без него");
                 }
             }
@@ -159,8 +160,15 @@ public final class AircraftModule implements FriendModule {
             leave(borya);
             borya.setPos(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
         } else if (!playerAboard && aircraft.isInWater()) {
-            // Left afloat with no shore in reach: into the water beside it, he swims after you on his own.
+            // Left afloat with no shore in reach. You are in this world: into the water beside it, he swims after you
+            // on his own. Nobody to swim to (you are gone, or it was never his flight): dry land or home, never water.
+            String tag = withTag(borya);
+            boolean companionHere = tag != null
+                    && borya.level().getPlayerByUUID(UUID.fromString(tag.substring(WITH.length()))) != null;
             leave(borya);
+            if (!companionHere) {
+                SeatOnLogout.toSafeGround(borya, aircraft.blockPosition(), "аппарат на воде, тебя в этом мире нет");
+            }
         }
     }
 
