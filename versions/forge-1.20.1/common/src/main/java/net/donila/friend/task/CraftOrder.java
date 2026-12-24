@@ -1,6 +1,8 @@
 package net.donila.friend.task;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -44,6 +46,12 @@ public final class CraftOrder {
     // в сундук, не выкидывают и не съедают.
     private String phase = "";
     private final Set<Item> uses = new HashSet<>();
+    /**
+     * Тоже только в памяти: что заказ взял из хранилищ дома. Заказ отменили - Боря относит это обратно
+     * ({@code CraftOrderTask.giveBack}), а пока не отнёс, мешок это не надевает и не тратит ({@link #reserves}).
+     * Заказ выполнен ({@link #forgetFetched}) - забывается; clear и новый заказ его не трогают.
+     */
+    private final Map<Item, Integer> fetched = new LinkedHashMap<>();
     private int revision;
     private int number;
     private static int started;
@@ -218,9 +226,27 @@ public final class CraftOrder {
         this.uses.addAll(items);
     }
 
-    /** Нужна ли вещь заказу: её нельзя убирать в сундук, выкидывать и есть, пока заказ идёт. */
+    /**
+     * Нужна ли вещь заказу: её нельзя убирать в сундук, выкидывать и есть, пока заказ идёт, - и взятое из хранилищ,
+     * пока Боря его не вернул.
+     */
     public boolean reserves(ItemStack stack) {
-        return this.active() && !stack.isEmpty() && (stack.is(this.item) || this.uses.contains(stack.getItem()));
+        return !stack.isEmpty()
+            && (this.active() && (stack.is(this.item) || this.uses.contains(stack.getItem())) || this.fetched.containsKey(stack.getItem()));
+    }
+
+    /** Заказ взял из хранилища дома столько этой вещи. */
+    public void fetched(Item item, int howMany) {
+        this.fetched.merge(item, howMany, Integer::sum);
+    }
+
+    /** Взятое из хранилищ и ещё не возвращённое: вещь - сколько (меняет {@code CraftOrderTask}). */
+    public Map<Item, Integer> fetched() {
+        return this.fetched;
+    }
+
+    public void forgetFetched() {
+        this.fetched.clear();
     }
 
     /** Меняется при каждом изменении заказа: окно шлёт состояние заново. */

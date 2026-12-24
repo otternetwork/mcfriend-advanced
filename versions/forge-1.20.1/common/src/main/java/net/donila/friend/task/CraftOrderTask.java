@@ -1,11 +1,14 @@
 package net.donila.friend.task;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
@@ -110,7 +113,9 @@ public final class CraftOrderTask implements Task {
         FETCH,
         STEP,
         TIDY,
-        DELIVER
+        DELIVER,
+        /** Заказ отменили: взятое из хранилищ - обратно ({@link #giveBack}). */
+        GIVE_BACK
     }
 
     @Override
@@ -127,6 +132,10 @@ public final class CraftOrderTask implements Task {
     @Override
     public String doing() {
         CraftOrder order = this.order;
+        if (this.phase == Phase.GIVE_BACK) {
+            return "возвращает в сундук взятое для заказа";
+        }
+
         return order == null || !order.active() ? "" : order.itemId() + " " + Math.min(order.made(), order.count()) + "/" + order.count() + ", " + order.phase();
     }
 
@@ -138,8 +147,13 @@ public final class CraftOrderTask implements Task {
     @Override
     public boolean claims(BoryaEntity who) {
         CraftOrder order = who.craftOrder();
-        if (!order.active() || !(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.mine().locked()) {
+        if (!(who.level() instanceof ServerLevel world3) || !HouseholdChests.mayWork(who) || who.mine().locked()) {
             return false;
+        }
+
+        if (!order.active()) {
+            // Заказ отменили, а взятое из хранилищ ещё у него: отнести обратно.
+            return !order.fetched().isEmpty();
         }
 
         if (!order.sub().isEmpty()) {
@@ -192,7 +206,7 @@ public final class CraftOrderTask implements Task {
 
         this.ended = false;
         this.skipAsker = false;
-        this.phase = order.furnace() != null ? Phase.FURNACE_BACK : Phase.PLAN;
+        this.phase = !order.active() ? Phase.GIVE_BACK : order.furnace() != null ? Phase.FURNACE_BACK : Phase.PLAN;
         this.plan = null;
         this.atChest = false;
         this.table = null;
@@ -221,6 +235,7 @@ public final class CraftOrderTask implements Task {
             case STEP -> this.step(who, world3, order, now2);
             case TIDY -> this.tidy(who, world3, order, now2);
             case DELIVER -> this.deliver(who, world3, order, now2);
+            case GIVE_BACK -> this.giveBack(who, world3, order);
         }
 
         if (this.unreachable) {
@@ -520,7 +535,7 @@ public final class CraftOrderTask implements Task {
         }
 
         int before = this.leftToFetch();
-        ToTheChest.Result result = this.chest.tick(world3, who, box -> this.takeFrom(box, who.bag()));
+        ToTheChest.Result result = this.chest.tick(world3, who, box -> this.takeFrom(box, who.bag(), order));
         if (result == ToTheChest.Result.READY) {
             this.atChest = false;
             this.emptyVisits = this.leftToFetch() < before ? 0 : this.emptyVisits + 1;
@@ -535,11 +550,11 @@ public final class CraftOrderTask implements Task {
         return this.fetchLeft.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    // У сундука: взять всё из плана, что в нём есть, ровно столько, сколько переложилось.
-    private void takeFrom(Container box, Container bag) {
+    // У сундука: взять всё из плана, что в нём есть, ровно столько, сколько переложилось; запомнить взятое.
+    private void takeFrom(Container box, Container bag, CraftOrder order) {
         for (Item item : List.copyOf(this.fetchLeft.keySet())) {
             int want = this.fetchLeft.get(item);
-            int moved = Box.move(box, bag, stack -> CraftStock.material(stack, this.unworn) && stack.is(item), want);
+            int moved = fromStorage(box, bag, stack -> CraftStock.material(stack, this.unworn) && stack.is(item), want);
             if (moved >= want) {
                 this.fetchLeft.remove(item);
             } else if (moved > 0) {
@@ -547,9 +562,126 @@ public final class CraftOrderTask implements Task {
             }
 
             if (moved > 0) {
+                order.fetched(item, moved);
                 McFriend.LOGGER.info("Боря: заказ — взял из сундука {} × {}", item, moved);
             }
         }
+    }
+
+    /**
+     * Из хранилища - только в общие клетки мешка ({@link #intoBag}), как и сделанное: взятая для кузнечного стола
+     * алмазная кирка - вход заказа, а не его снаряжение. Сколько переложилось; что не влезло, осталось в хранилище.
+     */
+    static int fromStorage(Container box, Container bag, Predicate<ItemStack> fits, int howMany) {
+        int moved = 0;
+        for (int slot = 0; slot < box.getContainerSize() && moved < howMany; slot++) {
+            ItemStack stack = box.getItem(slot);
+            if (stack.isEmpty() || !fits.test(stack)) {
+                continue;
+            }
+
+            ItemStack part = stack.copyWithCount(Math.min(stack.getCount(), howMany - moved));
+            int want = part.getCount();
+            int went = want - intoBag(bag, part).getCount();
+            if (went == 0) {
+                break;
+            }
+
+            stack.shrink(went);
+            box.setItem(slot, stack.isEmpty() ? ItemStack.EMPTY : stack);
+            moved += went;
+        }
+
+        if (moved > 0) {
+            box.setChanged();
+        }
+
+        return moved;
+    }
+
+    /**
+     * Заказ отменили: что он взял из хранилищ дома ({@link CraftOrder#fetched}) и что ещё лежит в клетках запаса
+     * мешка, - в хранилище дома, не больше взятого. Одна попытка: не влезло или не дойти - остаётся в мешке, и
+     * взятое забывается. Пока шёл, дали новый заказ - отдаёт ему (вернётся то, что останется после него).
+     */
+    private void giveBack(BoryaEntity who, ServerLevel world3, CraftOrder order) {
+        if (order.active()) {
+            this.ended = true;
+            return;
+        }
+
+        Map<Item, Integer> back = stillInBag(who, order.fetched());
+        if (back.isEmpty()) {
+            order.forgetFetched();
+            this.ended = true;
+            return;
+        }
+
+        if (!this.atChest) {
+            BlockPos where = WoodenThings.chestWhereTo(who, world3, stack -> back.containsKey(stack.getItem()) && CraftStock.unworn(stack));
+            if (where == null) {
+                McFriend.LOGGER.info("Боря: заказ отменён — взятое из сундуков {} класть некуда, оставляю в мешке", back);
+                order.forgetFetched();
+                this.ended = true;
+                return;
+            }
+
+            this.chest.began2(who, where);
+            this.atChest = true;
+        }
+
+        ToTheChest.Result result = this.chest.tick(world3, who, box -> {
+            for (Map.Entry<Item, Integer> entry : back.entrySet()) {
+                int moved = toStorage(who.bag(), box, entry.getKey(), entry.getValue());
+                if (moved > 0) {
+                    McFriend.LOGGER.info("Боря: заказ отменён — вернул в сундук {} × {}", entry.getKey(), moved);
+                }
+            }
+        });
+        if (result == ToTheChest.Result.READY || result == ToTheChest.Result.NOT_STEPPED_TO) {
+            if (result == ToTheChest.Result.NOT_STEPPED_TO) {
+                this.chest.closes2(world3);
+                McFriend.LOGGER.info("Боря: заказ отменён — до сундука не дошёл, взятое остаётся в мешке");
+            }
+
+            this.atChest = false;
+            order.forgetFetched();
+            this.ended = true;
+        }
+    }
+
+    // Сколько взятого ещё в клетках запаса мешка (неношеное, без NBT), не больше взятого.
+    private static Map<Item, Integer> stillInBag(BoryaEntity who, Map<Item, Integer> fetched) {
+        Map<Item, Integer> back = new LinkedHashMap<>();
+        Container bag = who.bag();
+        for (Map.Entry<Item, Integer> entry : fetched.entrySet()) {
+            int there = 0;
+            for (int i : CraftStock.stockSlots(bag)) {
+                ItemStack stack = bag.getItem(i);
+                if (stack.is(entry.getKey()) && CraftStock.unworn(stack)) {
+                    there += stack.getCount();
+                }
+            }
+
+            if (Math.min(there, entry.getValue()) > 0) {
+                back.put(entry.getKey(), Math.min(there, entry.getValue()));
+            }
+        }
+
+        return back;
+    }
+
+    /**
+     * Из клеток запаса мешка (общие и для блоков) - в хранилище: снаряжение в клетках инструментов не трогается, даже
+     * если это такая же вещь. Box.move берёт только стопки этих клеток (сравнение по самой стопке, не по виду).
+     */
+    private static int toStorage(Container bag, Container box, Item item, int howMany) {
+        Set<ItemStack> stockStacks = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (int i : CraftStock.stockSlots(bag)) {
+            stockStacks.add(bag.getItem(i));
+        }
+
+        return Box.move(bag, box, stack -> stockStacks.contains(stack) && stack.is(item) && CraftStock.unworn(stack), howMany);
     }
 
     // ---- шаги ----
@@ -1133,6 +1265,8 @@ public final class CraftOrderTask implements Task {
         this.dropTemp(who, world3);
         Remark.say2(who, Lines.CRAFT_ORDER_DONE, this);
         tell(who, world3, order, "Боря, заказ готов:", new ItemStack(order.item(), Math.max(1, Math.min(64, made))), made);
+        // Заказ выполнен: оставшееся от взятого - его запас, как и раньше, возвращать нечего.
+        order.forgetFetched();
         order.clear();
         this.ended = true;
     }
@@ -1233,7 +1367,7 @@ public final class CraftOrderTask implements Task {
 
     @Override
     public boolean done(BoryaEntity who) {
-        return this.ended || !who.craftOrder().active() || !HouseholdChests.mayWork(who);
+        return this.ended || !who.craftOrder().active() && this.phase != Phase.GIVE_BACK || !HouseholdChests.mayWork(who);
     }
 
     @Override
