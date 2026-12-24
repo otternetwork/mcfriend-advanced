@@ -40,6 +40,8 @@ public final class LearnsToDig implements Task {
     private boolean learned;
     private boolean window;
     private Vec3 hand;
+    private ItemStack wasLeft = ItemStack.EMPTY;
+    private boolean hold2;
     public static volatile int effect;
 
     @Override
@@ -76,6 +78,8 @@ public final class LearnsToDig implements Task {
         this.ended = false;
         this.learned = false;
         this.window = false;
+        this.wasLeft = ItemStack.EMPTY;
+        this.hold2 = false;
         this.you = who.level() instanceof ServerLevel world3 ? Pickaxe.you(world3, who, 28.0) : null;
         who.stop();
         ItemStack pickaxe = foundPickaxe(who);
@@ -86,6 +90,8 @@ public final class LearnsToDig implements Task {
                 who.setItemInHand(InteractionHand.MAIN_HAND, NOT.isEmpty() ? ItemStack.EMPTY : NOT);
             }
 
+            this.wasLeft = who.getOffhandItem();
+            this.hold2 = true;
             who.setItemSlot(EquipmentSlot.OFFHAND, pickaxe.copyWithCount(1));
             who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
             who.show2(true);
@@ -216,6 +222,13 @@ public final class LearnsToDig implements Task {
     public void end(BoryaEntity who) {
         who.show2(false);
         Received.byTakeFromHand(who);
+        if (this.hold2) {
+            this.hold2 = false;
+            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
+            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+            this.wasLeft = ItemStack.EMPTY;
+        }
+
         who.toolFor(Blocks.COAL_ORE.defaultBlockState());
         Gaze.release2(who, this.hand);
         if (this.learned && !this.window) {
