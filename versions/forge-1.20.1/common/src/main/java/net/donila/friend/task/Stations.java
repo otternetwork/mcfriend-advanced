@@ -28,7 +28,6 @@ import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraft.world.item.crafting.StonecutterRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -91,26 +90,17 @@ final class Stations {
 
     /** Ближняя свободная плавильная печь у места; null - нет. */
     static BlockPos freeBlastFurnace(ServerLevel world3, BlockPos where) {
-        return nearest(world3, where, state -> state.is(Blocks.BLAST_FURNACE), p -> freeOven(world3, p));
+        return nearest(world3, where, AnyFurnace::block, p -> blast(world3, p) && freeOven(world3, p));
     }
 
-    /** Печь заказа: обычная или плавильная. */
-    static AbstractFurnaceBlockEntity oven(ServerLevel world3, BlockPos p) {
-        if (p == null) {
-            return null;
-        }
-
-        BlockState state = world3.getBlockState(p);
-        if (!state.is(Blocks.FURNACE) && !state.is(Blocks.BLAST_FURNACE)) {
-            return null;
-        }
-
-        return world3.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity furnace ? furnace : null;
+    /** Печь заказа: обычная или плавильная, и модовая, что жарит как они ({@link AnyFurnace}). */
+    static Container oven(ServerLevel world3, BlockPos p) {
+        return AnyFurnace.at(world3, p, RecipeType.SMELTING, RecipeType.BLASTING);
     }
 
     /** Пустые вход и выход, без воронок рядом (как {@link Furnace#free}, и для плавильной печи). */
     static boolean freeOven(ServerLevel world3, BlockPos p) {
-        AbstractFurnaceBlockEntity furnace = oven(world3, p);
+        Container furnace = oven(world3, p);
         if (furnace == null || !furnace.getItem(Furnace.ENTRANCE).isEmpty() || !furnace.getItem(Furnace.EXIT).isEmpty()) {
             return false;
         }
@@ -125,7 +115,7 @@ final class Stations {
     }
 
     static boolean blast(ServerLevel world3, BlockPos p) {
-        return p != null && world3.isLoaded(p) && world3.getBlockState(p).is(Blocks.BLAST_FURNACE);
+        return p != null && world3.isLoaded(p) && AnyFurnace.at(world3, p, RecipeType.BLASTING) != null;
     }
 
     static SoundEvent sound(CraftPlanner.Station station) {

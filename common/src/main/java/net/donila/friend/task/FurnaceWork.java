@@ -10,7 +10,6 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -31,8 +30,9 @@ import net.minecraft.world.phys.Vec3;
  * не трогает. Сколько он положил, помнит само дело (Cooking): забирать отсюда можно не больше своего.
  *
  * <p>В отличие от {@link Smeltery}/{@link Furnace}, тут нет учёта железа (IronStock), долгов и своей печки: любая
- * свободная печь (FURNACE) или коптильня (SMOKER) у дома, рецепт - по типу печки из RecipeManager, топливо - уголь,
- * потом доски (брёвна в мешке пилит на доски). Слоты печки те же: 0 - сырьё, 1 - топливо, 2 - готовое.
+ * свободная печь (FURNACE) или коптильня (SMOKER) у дома, и модовая, если жарит как они ({@link AnyFurnace}), рецепт -
+ * по типу печки из RecipeManager, топливо - уголь, потом доски (брёвна в мешке пилит на доски). Слоты печки те же:
+ * 0 - сырьё, 1 - топливо, 2 - готовое.
  */
 final class FurnaceWork {
     static final int ENTRANCE = 0;
@@ -46,13 +46,14 @@ final class FurnaceWork {
     private FurnaceWork() {
     }
 
+    // Блок, который может быть печью или коптильней; что он правда жарит, смотрит at (AnyFurnace).
     static boolean cooker(BlockState s) {
-        return s.is(Blocks.FURNACE) || s.is(Blocks.SMOKER);
+        return AnyFurnace.block(s);
     }
 
-    static AbstractFurnaceBlockEntity at(ServerLevel world3, BlockPos p) {
-        if (p != null && world3.isLoaded(p) && cooker(world3.getBlockState(p))) {
-            return world3.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity furnace2 ? furnace2 : null;
+    static Container at(ServerLevel world3, BlockPos p) {
+        if (p != null && world3.isLoaded(p)) {
+            return AnyFurnace.at(world3, p, RecipeType.SMELTING, RecipeType.SMOKING);
         } else {
             return null;
         }
@@ -65,7 +66,7 @@ final class FurnaceWork {
 
         for (ServerPlayer player : world3.players()) {
             if (!player.isSpectator()
-                && player.containerMenu instanceof AbstractFurnaceMenu
+                && AnyFurnace.menu(player.containerMenu)
                 && player.distanceToSqr(center) <= PLAYER_AT_IT * PLAYER_AT_IT) {
                 return true;
             }
@@ -76,7 +77,7 @@ final class FurnaceWork {
 
     /** Свободна: сырья и готового нет, воронок рядом нет, никто ею сейчас не пользуется. Топливо в ней может быть. */
     static boolean free(ServerLevel world3, BlockPos p) {
-        AbstractFurnaceBlockEntity furnace2 = at(world3, p);
+        Container furnace2 = at(world3, p);
         if (furnace2 == null || !furnace2.getItem(ENTRANCE).isEmpty() || !furnace2.getItem(EXIT).isEmpty()) {
             return false;
         }
@@ -134,19 +135,16 @@ final class FurnaceWork {
         return best;
     }
 
-    private static RecipeType<? extends AbstractCookingRecipe> recipeType(AbstractFurnaceBlockEntity furnace2) {
-        return furnace2 instanceof SmokerBlockEntity ? RecipeType.SMOKING : RecipeType.SMELTING;
-    }
-
     /** Что из raw выйдет в этой печке; пусто - эта печка его не жарит. */
-    static ItemStack result(ServerLevel world3, AbstractFurnaceBlockEntity furnace2, ItemStack raw) {
-        if (raw.isEmpty()) {
+    static ItemStack result(ServerLevel world3, Container furnace2, ItemStack raw) {
+        RecipeType<? extends AbstractCookingRecipe> type = AnyFurnace.kind(furnace2);
+        if (raw.isEmpty() || type == null) {
             return ItemStack.EMPTY;
         }
 
         SingleRecipeInput entrance = new SingleRecipeInput(raw.copyWithCount(1));
         return world3.getRecipeManager()
-            .getRecipeFor(recipeType(furnace2), entrance, world3)
+            .getRecipeFor(type, entrance, world3)
             .map(recipe -> recipe.value().getResultItem(world3.registryAccess()).copy())
             .orElse(ItemStack.EMPTY);
     }
@@ -160,8 +158,8 @@ final class FurnaceWork {
     }
 
     /** Сколько ещё прогорит, в тиках обычной печки: остаток огня и топливо в слоте. */
-    static int fire(AbstractFurnaceBlockEntity furnace2) {
-        int burns = furnace2.getLevel() == null ? 0 : furnace2.saveWithoutMetadata(furnace2.getLevel().registryAccess()).getShort("BurnTime");
+    static int fire(Container furnace2) {
+        int burns = AnyFurnace.burning(furnace2);
         if (furnace2 instanceof SmokerBlockEntity) {
             burns *= 2;
         }
@@ -174,7 +172,7 @@ final class FurnaceWork {
      * Подложить топлива из мешка, чтобы хватило на items вещей: сперва уголь, потом доски (брёвна пилит на доски).
      * Чужое топливо в слоте не вынимает: добавляет только такое же. Хватило ли теперь огня.
      */
-    static boolean heat(BoryaEntity who, ServerLevel world3, AbstractFurnaceBlockEntity furnace2, int items) {
+    static boolean heat(BoryaEntity who, ServerLevel world3, Container furnace2, int items) {
         int must = items * PER_ITEM - fire(furnace2);
         if (must <= 0) {
             return true;
@@ -214,9 +212,10 @@ final class FurnaceWork {
         return null;
     }
 
-    private static int addFuel(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, Item what, int howMany) {
+    private static int addFuel(BoryaEntity who, Container furnace2, Item what, int howMany) {
         ItemStack firebox = furnace2.getItem(FUEL);
-        if (!firebox.isEmpty() && (!firebox.is(what) || !firebox.getComponentsPatch().isEmpty())) {
+        if (!firebox.isEmpty() && (!firebox.is(what) || !firebox.getComponentsPatch().isEmpty())
+            || !furnace2.canPlaceItem(FUEL, new ItemStack(what))) {
             return 0;
         }
 
@@ -237,9 +236,10 @@ final class FurnaceWork {
     }
 
     /** Положить до howMany своих kind из мешка в сырьё: только в пустой слот или к таким же. Сколько легло. */
-    static int putIn(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, Item kind, int howMany) {
+    static int putIn(BoryaEntity who, Container furnace2, Item kind, int howMany) {
         ItemStack entrance = furnace2.getItem(ENTRANCE);
-        if (!entrance.isEmpty() && (!entrance.is(kind) || !entrance.getComponentsPatch().isEmpty())) {
+        if (!entrance.isEmpty() && (!entrance.is(kind) || !entrance.getComponentsPatch().isEmpty())
+            || !furnace2.canPlaceItem(ENTRANCE, new ItemStack(kind))) {
             return 0;
         }
 
@@ -260,16 +260,16 @@ final class FurnaceWork {
     }
 
     /** Забрать из готового до howMany вещей kind (только их, сколько влезет в мешок). Сколько взял. */
-    static int takeOut(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, Item kind, int howMany) {
+    static int takeOut(BoryaEntity who, Container furnace2, Item kind, int howMany) {
         return takeFrom(who, furnace2, EXIT, kind, howMany);
     }
 
     /** Вернуть из сырья в мешок до howMany своих kind, которые ещё не прожарились. Сколько взял. */
-    static int takeBack(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, Item kind, int howMany) {
+    static int takeBack(BoryaEntity who, Container furnace2, Item kind, int howMany) {
         return takeFrom(who, furnace2, ENTRANCE, kind, howMany);
     }
 
-    private static int takeFrom(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, int slot, Item kind, int howMany) {
+    private static int takeFrom(BoryaEntity who, Container furnace2, int slot, Item kind, int howMany) {
         ItemStack there = furnace2.getItem(slot);
         if (howMany <= 0 || there.isEmpty() || !there.is(kind)) {
             return 0;

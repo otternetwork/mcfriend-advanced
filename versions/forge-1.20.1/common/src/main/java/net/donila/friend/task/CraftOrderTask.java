@@ -34,9 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -1010,7 +1008,7 @@ public final class CraftOrderTask implements Task {
                 return;
             }
 
-            AbstractFurnaceBlockEntity furnace = Stations.oven(world3, this.furnacePos);
+            Container furnace = Stations.oven(world3, this.furnacePos);
             if (furnace == null || !Stations.freeOven(world3, this.furnacePos)) {
                 this.furnacePos = null;
                 return;
@@ -1065,7 +1063,7 @@ public final class CraftOrderTask implements Task {
     // Ждать у печки, пока выплавится; -1 - ещё плавится (или идёт), иначе сколько забрал.
     private int atFurnace(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         BlockPos where = order.furnace();
-        AbstractFurnaceBlockEntity furnace = Stations.oven(world3, where);
+        Container furnace = Stations.oven(world3, where);
         if (furnace == null) {
             McFriend.LOGGER.info("Боря: заказ — печки {} больше нет", where.toShortString());
             order.furnace(null, Items.AIR, 0);
@@ -1084,7 +1082,7 @@ public final class CraftOrderTask implements Task {
 
         Item output = order.furnaceItem();
         int ready = Smelting.ready(furnace, output);
-        boolean lit = world3.getBlockState(where).getValue(AbstractFurnaceBlock.LIT);
+        boolean lit = AnyFurnace.lit(world3, where, furnace);
         int waiting = Smelting.waiting(furnace);
         if (ready < order.furnaceCount() && waiting > 0) {
             if (!lit && Furnace.fire(world3, furnace) <= 0 && !Smelting.fuel(who, world3, furnace, waiting * 200)) {
@@ -1093,7 +1091,7 @@ public final class CraftOrderTask implements Task {
             } else {
                 // Печка плавит (готового стало больше или плавка продвинулась) - ожидание не в счёт тиков без
                 // продвижения. Стоит (выход занят чужим, огонь не берётся) - считается, как и было.
-                int progress = ready * 1000 + furnace.saveWithoutMetadata().getShort("CookTime");
+                int progress = ready * 1000 + AnyFurnace.cooking(furnace);
                 if (progress != this.furnaceProgress) {
                     this.furnaceProgress = progress;
                     this.operations = 0;

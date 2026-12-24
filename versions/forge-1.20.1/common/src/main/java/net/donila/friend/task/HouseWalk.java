@@ -36,7 +36,6 @@ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -45,7 +44,6 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrappedChestBlock;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
@@ -409,7 +407,7 @@ public final class HouseWalk implements Task {
             return dark(world, p) && BoryaBed.inHome(home, p) ? Kind.DARK : null;
         } else if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
             return Kind.CROPS;
-        } else if (state.getBlock() instanceof AbstractFurnaceBlock) {
+        } else if (AnyFurnace.block(state)) {
             return coldFurnace(world, p) ? Kind.FURNACE : null;
         } else if (chestLike(state)) {
             Container box = Storage.container(world, p);
@@ -580,7 +578,8 @@ public final class HouseWalk implements Task {
     // ---- дела ----
 
     private String feedFurnace(BoryaEntity who, ServerLevel world, BlockPos p) {
-        if (!(world.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity furnace) || FurnaceWork.playerAtIt(world, p)) {
+        Container furnace = AnyFurnace.at(world, p, RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.BLASTING);
+        if (furnace == null || FurnaceWork.playerAtIt(world, p)) {
             return "";
         }
 
@@ -683,7 +682,7 @@ public final class HouseWalk implements Task {
 
         BlockState state = world.getBlockState(p);
         return switch (what.kind()) {
-            case FURNACE -> state.getBlock() instanceof AbstractFurnaceBlock && coldFurnace(world, p);
+            case FURNACE -> coldFurnace(world, p);
             case FENCE -> hole(world, p) != null;
             case CROPS -> true;
             case DARK -> state.isAir() && dark(world, p);
@@ -694,22 +693,22 @@ public final class HouseWalk implements Task {
         };
     }
 
-    // Сырьё лежит, огня нет, топлива нет, выход не забит; и печь его правда плавит (обычная, коптильня, плавильная).
+    // Сырьё лежит, огня нет, топлива нет, выход не забит; и печь его правда плавит (обычная, коптильня, плавильная,
+    // модовая, что жарит как они - AnyFurnace).
     private static boolean coldFurnace(ServerLevel world, BlockPos p) {
-        if (!(world.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity furnace)) {
+        Container furnace = AnyFurnace.at(world, p, RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.BLASTING);
+        if (furnace == null) {
             return false;
         }
 
-        BlockState state = world.getBlockState(p);
         ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
         ItemStack exit = furnace.getItem(Furnace.EXIT);
-        if (entrance.isEmpty() || !furnace.getItem(Furnace.FUEL).isEmpty() || state.getOptionalValue(AbstractFurnaceBlock.LIT).orElse(false)
+        if (entrance.isEmpty() || !furnace.getItem(Furnace.FUEL).isEmpty() || AnyFurnace.lit(world, p, furnace)
             || !exit.isEmpty() && exit.getCount() >= exit.getMaxStackSize()) {
             return false;
         }
 
-        RecipeType<? extends AbstractCookingRecipe> type = state.is(Blocks.FURNACE) ? RecipeType.SMELTING
-            : state.is(Blocks.SMOKER) ? RecipeType.SMOKING : state.is(Blocks.BLAST_FURNACE) ? RecipeType.BLASTING : null;
+        RecipeType<? extends AbstractCookingRecipe> type = AnyFurnace.kind(furnace);
         return type != null && world.getRecipeManager().getRecipeFor(type, new SimpleContainer(entrance.copyWithCount(1)), world).isPresent();
     }
 

@@ -18,7 +18,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -109,7 +108,7 @@ public final class Cooking implements Task {
         // Сундук, до которого недавно не дошёл, claims не берёт - не считается и тут, иначе сырое ждало бы зря.
         Cooking cooking = who.tasks().find(Cooking.class);
         BlockPos noRoad = cooking == null ? null : cooking.chestNoRoad(world3);
-        AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, FurnaceWork.freeNear(world3, center(home), FAR));
+        Container furnace2 = FurnaceWork.at(world3, FurnaceWork.freeNear(world3, center(home), FAR));
         boolean yes = furnace2 != null
             && (FurnaceWork.fuelInBag(who) || FurnaceWork.fire(furnace2) >= FurnaceWork.PER_ITEM
                 || WoodenThings.chestWith(who, world3, FurnaceWork::fuel, noRoad) != null);
@@ -169,7 +168,7 @@ public final class Cooking implements Task {
         }
 
         BlockPos found = FurnaceWork.freeNear(world3, center(home), FAR);
-        AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, found);
+        Container furnace2 = FurnaceWork.at(world3, found);
         ItemStack result = furnace2 == null ? ItemStack.EMPTY : FurnaceWork.result(world3, furnace2, new ItemStack(kind));
         if (result.isEmpty()) {
             this.lookTo = now2 + NOTHING_AGAIN;
@@ -226,7 +225,7 @@ public final class Cooking implements Task {
         }
 
         long now2 = world3.getGameTime();
-        AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, this.furnace);
+        Container furnace2 = FurnaceWork.at(world3, this.furnace);
         if (furnace2 == null) {
             this.end2("печки нет");
             return;
@@ -301,7 +300,7 @@ public final class Cooking implements Task {
         return Math.hypot(dx, dz) <= 2.0 && Math.abs(who.getY() - this.furnace.getY()) < 2.5;
     }
 
-    private void put(BoryaEntity who, ServerLevel world3, AbstractFurnaceBlockEntity furnace2, long now2) {
+    private void put(BoryaEntity who, ServerLevel world3, Container furnace2, long now2) {
         // Перед тем как класть - заново: печка могла занять игрок, пока Боря шёл.
         if (!FurnaceWork.free(world3, this.furnace)) {
             this.end2("печка занята");
@@ -327,7 +326,7 @@ public final class Cooking implements Task {
         this.stepWith = now2;
     }
 
-    private void waits(BoryaEntity who, ServerLevel world3, AbstractFurnaceBlockEntity furnace2, long now2) {
+    private void waits(BoryaEntity who, ServerLevel world3, Container furnace2, long now2) {
         // Игрок у печки с открытым окном - ничего не трогает, ждёт.
         if (FurnaceWork.playerAtIt(world3, this.furnace)) {
             if (now2 - this.stepWith > WAIT_LONG) {
@@ -399,7 +398,7 @@ public final class Cooking implements Task {
     // положил. У печки игрок - не трогает: вещи остаются в печке, игрок их видит.
     private void collect(BoryaEntity who, ServerLevel world3) {
         int mine = this.put - this.taken;
-        AbstractFurnaceBlockEntity furnace2 = FurnaceWork.at(world3, this.furnace);
+        Container furnace2 = FurnaceWork.at(world3, this.furnace);
         if (mine <= 0 || furnace2 == null) {
             return;
         }
