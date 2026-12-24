@@ -10,7 +10,7 @@ public final class BoryaProgress {
         "и1", "и2", "и3", "и4", "и5", "бой", "шахта", "добыча", BoryaSkills.BED, BoryaSkills.BEAST, BoryaSkills.BAG_II, BoryaSkills.BAG_III, BoryaSkills.BUILD_UNLOCK,
         BoryaSkills.FIRST_AID, BoryaSkills.RETURN_ITEMS, BoryaSkills.TACZ_SINGLE, BoryaSkills.TACZ_RELOAD, BoryaSkills.TACZ_SEQUENCE,
         BoryaSkills.THICK_FUR, BoryaSkills.GENEROUS, BoryaSkills.FISHING, BoryaSkills.RICH_CATCH, BoryaSkills.GO_TO_BLOCK,
-        BoryaSkills.SLEEP_GUARD
+        BoryaSkills.SLEEP_GUARD, BoryaSkills.HOUSE_WALK
     };
 
     private BoryaProgress() {

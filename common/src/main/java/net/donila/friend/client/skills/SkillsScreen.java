@@ -19,6 +19,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -80,6 +81,9 @@ public class SkillsScreen extends Screen {
     private static boolean waitRelease;
     private boolean keyRelease;
     public static volatile boolean mineAtOnceNow;
+    /** Сколько времени кадра отдать картинкам про запас (4 мс). */
+    private static final long STOCK_NANOS = 4_000_000L;
+    private final ArrayDeque<Runnable> stock = new ArrayDeque<>();
     private SkillArt art;
     private SkillClip clip;
     private SkillUpgrades promotion;
@@ -205,53 +209,67 @@ public class SkillsScreen extends Screen {
         }
     }
 
+    /**
+     * Все картинки разом при открытии - заметная заминка. Нужное прямо сейчас делается, когда рисуется (картинки
+     * кэшируются по ключу), остальное - понемногу за кадр.
+     * По мотивам Velcheor137/borya_ai SkillsScreen.stocks (85356ac).
+     */
+    private void stocks() {
+        long until = System.nanoTime() + STOCK_NANOS;
+        while (!this.stock.isEmpty() && System.nanoTime() < until) {
+            this.stock.poll().run();
+        }
+    }
+
     private void stockUp() {
         for (SkillBranches.Branch in : SkillBranches.ALL) {
             for (int tier = SkillTiers.show2(in.id()); tier <= SkillTiers.tier(in.id()); tier++) {
                 SkillBranches.Tier with = in.step().get(tier - 1);
                 String key = in.id() + tier;
-                SkillArt.Picture toward = this.pictureIcon(with, tier);
-                this.iconAlongPoint(key, toward);
-                this.iconLarge(key, toward);
+                int growth = tier;
+                this.stock.add(() -> this.iconAlongPoint(key, this.pictureIcon(with, growth)));
+                this.stock.add(() -> this.iconLarge(key, this.pictureIcon(with, growth)));
 
                 for (SkillBranches.Share d3 : with.loot()) {
                     if (!d3.what().equals("шерсть")) {
-                        this.object(d3.what());
+                        this.stock.add(() -> this.object(d3.what()));
                     }
                 }
 
                 if (in.id().equals("borya") && tier >= 2) {
-                    this.collar(tier);
+                    this.stock.add(() -> this.collar(growth));
                 }
             }
         }
 
         if (SkillTiers.tier("borya") > SkillTiers.show2("borya")) {
-            this.iconLarge("borya1", this.muzzle(1, false));
+            this.stock.add(() -> this.iconLarge("borya1", this.muzzle(1, false)));
         }
 
         for (int i = 0; i < 10; i++) {
-            this.stage(i);
+            int stage = i;
+            this.stock.add(() -> this.stage(stage));
         }
 
-        this.white2();
-        this.flared();
-        this.object("poisonous_potato");
+        this.stock.add(this::white2);
+        this.stock.add(this::flared);
+        this.stock.add(() -> this.object("poisonous_potato"));
 
         for (String WOOL : new String[]{"white_wool", "light_gray_wool", "gray_wool", "black_wool", "brown_wool", "pink_wool"}) {
-            this.cube(WOOL);
+            this.stock.add(() -> this.cube(WOOL));
         }
 
         if (this.clip != null) {
             for (int i = 0; i < this.clip.frame; i++) {
                 if (this.clip.effect[i]) {
-                    this.slash(i);
+                    int slash = i;
+                    this.stock.add(() -> this.slash(slash));
                 }
             }
         }
 
-        this.particleGame("heart");
-        this.particleGame("critical_hit");
+        this.stock.add(() -> this.particleGame("heart"));
+        this.stock.add(() -> this.particleGame("critical_hit"));
     }
 
     private SkillArt.Texture object(String name) {
@@ -396,6 +414,7 @@ public class SkillsScreen extends Screen {
         }
 
         this.backdrop(context, now);
+        this.stocks();
         this.scale();
         SkillsScreen.Arrangement L = this.arrangement();
         double[] mouse = this.mouse();
@@ -1544,6 +1563,7 @@ public class SkillsScreen extends Screen {
             }
 
             if (this.art != null) {
+                this.stock.clear();
                 this.art.close();
                 this.art = null;
             }

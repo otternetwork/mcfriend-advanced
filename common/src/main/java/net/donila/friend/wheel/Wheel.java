@@ -32,6 +32,7 @@ import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.DungeonLoot;
 import net.donila.friend.task.Foe;
+import net.donila.friend.task.HouseWalk;
 import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.task.GoToBlock;
@@ -315,6 +316,7 @@ public final class Wheel {
         }
 
         GoToBlock.wheel(player, borya, answer, wait);
+        HouseWalk.wheel(borya, answer);
 
         HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
         if (homeQuestion != HomeMemory.Question.NO) {
@@ -899,6 +901,7 @@ public final class Wheel {
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.id())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
             if (GoToBlock.isChoice(answer.id())) return GoToBlock.choice(player, borya, answer.id());
+            if (HouseWalk.isChoice(answer.id())) return HouseWalk.choice(player, borya, answer.id());
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
