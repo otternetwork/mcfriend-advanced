@@ -1050,8 +1050,9 @@ public final class Sleep implements Task {
                     .getMemory(MemoryModuleType.HOME)
                     .filter(home -> home.pos().equals(this.bed) && home.dimension() == world3.dimension())
                     .ifPresent(home -> {
+                        // Место в кровати не освобождается, а остаётся за Борей до утра: свободное житель занял бы снова сразу.
                         villager.getBrain().eraseMemory(MemoryModuleType.HOME);
-                        world3.getPoiManager().release(this.bed);
+                        who.bed().keeps(world3, this.bed);
                     });
                 this.drives = -1;
                 this.notLook(who);
