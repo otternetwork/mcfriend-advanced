@@ -60,12 +60,15 @@ section. The mod integrations below are developed here.
 - **For server owners:** the log line at startup names the exact build.
 - **Fixes offered to Sollarix:** he doesn't lie down in a bed through a wall, a monster behind a wall doesn't keep him
   awake, and "Иди домой" stops ore mining near you.
+- **Sollarix's 1.21.1 features brought to 1.20.1:** he answers chat messages addressed to him ("Боря, ..."), notices
+  placed dynamite and TNT minecarts and catches the fuse earlier, Plasmo Voice, dialogue choices in each player's
+  language and an English prompt for AI replies, the Building and TaCZ buttons in the Borya skill branch header.
 
-### New things Borya does (Minecraft 1.20.1, Forge and NeoForge)
+### New things Borya does (Minecraft 1.20.1 and 1.21.1)
 
 Many of these come from other Borya forks that share DoNila's licence (Serj-Kir's mcfriend-remake, MrGlany's
-myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137); they were rewritten for this codebase. Not in the
-1.21.1 builds yet.
+myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137); they were rewritten for this codebase. All of them
+are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless marked *(1.20.1 only)*.
 
 - **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
@@ -75,8 +78,9 @@ myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137); they were re
   repairing trampled garden plots, no trampling of farmland by himself, bringing loot home from never-opened loot chests.
 - **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
   where he took them, and a hungry Borya takes a little food from other home chests.
-- **Mining:** finds (enchanted books, golden apples), up to 32 torches placed a bit less often, torch preparation
-  for postponed trips, a one-line report after an asked-for trip or wood order, picking up drops after the work.
+- **Mining:** finds (enchanted books, golden apples), a one-line report after an asked-for trip or wood order, picking
+  up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips *(1.20.1
+  only)*.
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
   from activity.
@@ -85,9 +89,10 @@ myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137); they were re
   greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door.
 - **Settings:** a "Light graphics" option for weak PCs.
 
-### Integrations with other mods (Minecraft 1.20.1, Forge and NeoForge)
+### Integrations with other mods (Minecraft 1.20.1 and 1.21.1)
 
-Made for our modpack; each one switches itself on only when that mod is installed. Not in the 1.21.1 builds yet.
+Made for our modpack (Forge 1.20.1); each one switches itself on only when that mod is installed. On 1.21.1 they work
+on the loaders where the mod exists; exceptions are marked below.
 
 - **Storage:** iron chests (Iron Chests) and barrels count as his home storage everywhere; he also uses Storage
   Drawers (only drawers that already hold the item, locks and void upgrades respected), Occultism dimensional storage
@@ -96,25 +101,28 @@ Made for our modpack; each one switches itself on only when that mod is installe
 - **Can't be captured:** the Ars Nouveau containment jar, Occultism soul gem, Forbidden & Arcanus quantum catcher and
   the Sophisticated Backpacks mob catcher no longer take Borya.
 - **Magic:** players' damage spells pass him by while heals and buffs still land (Ars Nouveau, Iron's Spells); Iron's
-  priests heal him; player-owned summons, familiars and tamed wolves are friends, not enemies, and don't attack him;
-  Blood Magic can't sacrifice him.
+  priests heal him; player-owned summons, familiars and tamed wolves are friends, not enemies, and don't attack him
+  (on Fabric 1.21.1 tamed animals are friends but may still target him); Blood Magic can't sacrifice him *(1.20.1
+  only)*.
 - **Mining and tools:** he digs through modded ore and rock in his mine and brings modded ore home (dangerous blocks
-  such as stella arcanum stay untouched); he recognises and uses Tinkers' Construct and Forbidden & Arcanus tools and
-  armor, and treats a broken Tinkers tool as broken.
+  such as stella arcanum stay untouched); he recognises and uses modded tools and armor (Tinkers' Construct, Forbidden
+  & Arcanus); Tinkers' mining level and broken-tool flag are read on 1.20.1 only.
 - **Trees:** tomCraft trees count as trees; Twilight Forest magic saplings are never planted by him.
 - **Worlds and travel:** every portal is a hazard he walks around, mods can't pull him into other dimensions, and if
   he ends up there anyway he returns home on his own. With Waystones he comes along on warps in the same world when
   he follows you. With TeleportCraft: `/tpa borya` (also `/borya tp`) takes you to him, `/borya come` calls him to
-  you, and `/back` works after it.
+  you, and `/back` works after it. On 1.21.1 this works when the server has a teleport mod or another `/tpa`
+  command (there `/back` doesn't see it on Fabric).
 - **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
-  gets it back.
-- **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood.
+  gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1.
+- **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood
+  (no Jade on Forge 1.21.1).
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
-  the drops he is about to pick up, a player's TeleportCraft `/sethome` helps him find home, his debug items are
-  hidden in JEI, and he has a few new remarks (a whole tree felled at once, being teleported by a spell, some
-  Additional Structures buildings).
+  the drops he is about to pick up (not on Fabric), a player's TeleportCraft `/sethome` helps him find home *(1.20.1
+  only)*, his debug items are hidden in JEI, and he has a few new remarks (a whole tree felled at once, being
+  teleported by a spell - not on Fabric, some Additional Structures buildings).
 
 ## What Sollarix added on top of norwenkenji's port
 
