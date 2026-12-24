@@ -73,6 +73,7 @@
     {"id": "structurize:blocksubstitution", "required": false},
     {"id": "structurize:blocksolidsubstitution", "required": false},
     {"id": "structurize:blockfluidsubstitution", "required": false},
-    {"id": "structurize:blocktagsubstitution", "required": false}
+    {"id": "structurize:blocktagsubstitution", "required": false},
+    {"id": "alexscaves:nuclear_bomb", "required": false}
   ]
 }

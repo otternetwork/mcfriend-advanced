@@ -802,14 +802,15 @@ public final class Boom implements Task {
     }
 
     private static boolean active(Entity who2) {
-        return who2.isAlive() && (who2 instanceof PrimedTnt || (who2 instanceof MinecartTNT minecart && minecart.isPrimed()));
+        return who2.isAlive() && (who2 instanceof PrimedTnt || (who2 instanceof MinecartTNT minecart && minecart.isPrimed()))
+            || NuclearBombs.primed(who2);
     }
 
     private static int fuseTicks(Entity who2) {
         if (who2 instanceof PrimedTnt tr) {
             return tr.getFuse();
         }
-        return who2 instanceof MinecartTNT m ? m.getFuse() : 80;
+        return who2 instanceof MinecartTNT m ? m.getFuse() : NuclearBombs.fuse(who2, 80);
     }
 
     private static boolean urgentFuse(BoryaEntity who, Entity tnt) {
@@ -858,11 +859,12 @@ public final class Boom implements Task {
             }
         }
 
-        return nearest2;
+        return nearest2 != null ? nearest2 : NuclearBombs.nearest(who);
     }
 
     private static boolean isTnt(BoryaEntity who, BlockPos where) {
-        return where != null && who.level().getBlockState(where).is(Blocks.TNT);
+        return where != null && (who.level().getBlockState(where).is(Blocks.TNT)
+            || NuclearBombs.bombBlock(who.level().getBlockState(where)));
     }
 
     private static boolean isPlacedTnt(BoryaEntity who, Ears.Sound z2) {
@@ -1014,7 +1016,7 @@ public final class Boom implements Task {
         }
 
         BlockPos whereTo = this.away(who);
-        this.wait2 = 120;
+        this.wait2 = NuclearBombs.runTicks(this.tnt, 120);
         if (whereTo == null) {
             McFriend.LOGGER.info("Боря: грохот — бежать от динамита некуда");
             this.move2 = Boom.Move.FUSE_WAIT;
@@ -1029,6 +1031,13 @@ public final class Boom implements Task {
     }
 
     private BlockPos away(BoryaEntity who) {
+        // От ядерного заряда Alex's Caves - сначала намного дальше.
+        for (double[] range : NuclearBombs.runFrom(this.tnt)) {
+            BlockPos far = this.away(who, range[0], range[1]);
+            if (far != null) {
+                return far;
+            }
+        }
         BlockPos whereTo = this.away(who, 15.0, 20.0);
         if (whereTo != null) {
             return whereTo;
