@@ -79,6 +79,11 @@ public final class Inventory {
                 for (ItemEntity e : world3.getEntitiesOfClass(ItemEntity.class, box, ex -> ex.isAlive() && TAKE.test(ex) && !sack.canAddItem(ex.getItem()))) {
                     if (e != this.nowhereAboutIt || now2 >= this.nowhereTo) {
                         boolean gift2 = e.getOwner() instanceof Player;
+                        // Украшение для его слотов Curios в мешке не останется: ради него ни сундук, ни выкидывание.
+                        if (gift2 && who.jewelleryFromGround(e)) {
+                            return;
+                        }
+
                         if (gift2 || Excess.needDoes(who, e)) {
                             this.notFits(who, world3, e, gift2, now2);
                             return;
