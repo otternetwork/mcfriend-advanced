@@ -50,6 +50,7 @@ public final class McFriendForge {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
             BoryaChat.onMessage(event.getPlayer(), event.getRawText()));
         OwnedMobsTruce.register();
+        SpectatorEvents.register();
 
         // Client-side payload handlers are declared here, so the channel must be built after it.
         if (client) {

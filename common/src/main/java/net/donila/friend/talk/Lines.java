@@ -187,6 +187,9 @@ public final class Lines {
     public static final ResourceLocation CRAFT_ORDER_CANCEL = McFriend.id("craft_order_cancel");
     // "Руби тут": how many trees he sees in the shown place (task/Wood).
     public static final ResourceLocation CHOP_HERE_COUNT = McFriend.id("chop_here_count");
+    // A player felled a whole tree at once next to him; a player's spell moved him (talk/Spectator).
+    public static final ResourceLocation TREE_FELLED = McFriend.id("tree_felled");
+    public static final ResourceLocation SPELL_MOVED = McFriend.id("spell_moved");
     public static final ResourceLocation BEHIND_ME_GRIP = McFriend.id("follow_release");
     public static final ResourceLocation GAVE_CHANGE_DUE = McFriend.id("hit_back");
     public static final ResourceLocation ANGRY = McFriend.id("angry_refuse");
@@ -1317,7 +1320,9 @@ public final class Lines {
         CRAFT_ORDER_MISSING,
         CRAFT_ORDER_STUCK,
         CRAFT_ORDER_CANCEL,
-        CHOP_HERE_COUNT
+        CHOP_HERE_COUNT,
+        TREE_FELLED,
+        SPELL_MOVED
     );
     private static final Map<ResourceLocation, Integer> PRIORITY = new LinkedHashMap<>();
     private static final double NEARBY = 16.0;

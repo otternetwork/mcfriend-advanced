@@ -67,6 +67,7 @@ public final class McFriendNeoForge {
         DelightInteraction.register();
         BackpackCaptureGuard.register();
         OwnedMobsTruce.register();
+        SpectatorEvents.register();
 
         // Обработчики клиентских пакетов объявляются здесь, поэтому канал закрывается после них.
         if (client) {
