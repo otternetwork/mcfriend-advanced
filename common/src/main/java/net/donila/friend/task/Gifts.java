@@ -22,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Подарки по поводу, только с навыком «Щедрый»: каждая сотня дней мира, новоселье (дом переехал дальше
+ * Подарки по поводу, только с навыком «Щедрый»: каждая сотня дней вместе (пустой сервер не в счёт), новоселье (дом переехал дальше
  * {@link #MOVED} блоков) и тяжёлый бой рядом с игроком (после драки сам Боря или игрок изранен). Не чаще раза в
  * {@link #APART} дней; повод ждёт подходящей минуты {@link #WAITS} дня и забывается. Дарит одну вещь из своего мешка,
  * ничего не создаёт: цветок, саженец или мелочь (осколок аметиста, перо, соты). Еду, инструменты, броню и то, что
@@ -63,13 +63,38 @@ public final class Gifts {
     private UUID forWhom;
     private long since;
     private long last = -APART;
-    private long marked;
+    /** Сколько сотен дней вместе уже отмечено подарком. */
+    private long hundreds;
+    /** Тики, прожитые вместе: Боря в загруженном мире и на сервере есть игрок; ночь, проспанная игроками, - тоже. */
+    private long together;
+    private long dayClockWas = -1L;
+    private long gameClockWas = -1L;
     private double homeX = Double.NaN;
     private double homeZ;
 
-    /** Мирный день: часы дня верхнего мира, как у {@code /time query day}. */
-    static long day(ServerLevel level) {
-        return level.getServer().overworld().getDayTime() / 24000L;
+    /** День вместе: пустой сервер в счёт не идёт, в отличие от дней мира ({@code /time query day}). */
+    private long day() {
+        return this.together / 24000L;
+    }
+
+    /**
+     * Прибавляет время с прошлого раза, если на сервере кто-то есть. Считаются тики мира, прошедшие на самом деле, и
+     * сверх них ночь, пропущенная сном (до суток); прочие скачки часов дня ({@code /time set}, {@code /time add})
+     * не в счёт.
+     */
+    private void countTogether(ServerLevel level) {
+        ServerLevel overworld = level.getServer().overworld();
+        long dayClock = overworld.getDayTime();
+        long gameClock = overworld.getGameTime();
+        boolean anybody = level.getServer().getPlayerCount() > 0;
+        if (anybody && this.gameClockWas >= 0L) {
+            long ticks = Math.max(0L, gameClock - this.gameClockWas);
+            long slept = dayClock - this.dayClockWas - ticks;
+            this.together += ticks + (slept > 0L && slept <= 24000L ? slept : 0L);
+        }
+
+        this.dayClockWas = dayClock;
+        this.gameClockWas = gameClock;
     }
 
     private void reason(String why, UUID whom, long day) {
@@ -84,8 +109,8 @@ public final class Gifts {
     /** Драка кончилась рядом с игроком ({@code BoryaEntity.afterBrawl}): тяжёлая - повод для подарка. */
     public void afterBrawl(BoryaEntity who, Player you) {
         boolean hard = who.getHealth() <= who.getMaxHealth() * 0.6F || you.getHealth() <= you.getMaxHealth() * 0.5F;
-        if (hard && who.level() instanceof ServerLevel level) {
-            this.reason(FIGHT, you.getUUID(), day(level));
+        if (hard) {
+            this.reason(FIGHT, you.getUUID(), this.day());
         }
     }
 
@@ -94,14 +119,10 @@ public final class Gifts {
             return;
         }
 
-        long day = day(level);
-        if (day < this.last) {
-            // Время мира отмотали назад: считаем, что подарка давно не было.
-            this.last = day - APART;
-        }
-
-        if (day > 0L && day % 100L == 0L && this.marked != day) {
-            this.marked = day;
+        this.countTogether(level);
+        long day = this.day();
+        if (day / 100L > this.hundreds) {
+            this.hundreds = day / 100L;
             this.reason(DAYS, null, day);
         }
 
@@ -214,7 +235,8 @@ public final class Gifts {
 
         gifts.putLong("Since", this.since);
         gifts.putLong("Last", this.last);
-        gifts.putLong("Marked", this.marked);
+        gifts.putLong("Hundreds", this.hundreds);
+        gifts.putLong("Together", this.together);
         if (!Double.isNaN(this.homeX)) {
             gifts.putDouble("HomeX", this.homeX);
             gifts.putDouble("HomeZ", this.homeZ);
@@ -229,7 +251,10 @@ public final class Gifts {
         this.forWhom = gifts.hasUUID("ForWhom") ? gifts.getUUID("ForWhom") : null;
         this.since = gifts.getLong("Since");
         this.last = gifts.contains("Last") ? gifts.getLong("Last") : -APART;
-        this.marked = gifts.getLong("Marked");
+        this.hundreds = gifts.getLong("Hundreds");
+        this.together = gifts.getLong("Together");
+        this.dayClockWas = -1L;
+        this.gameClockWas = -1L;
         this.homeX = gifts.contains("HomeX") ? gifts.getDouble("HomeX") : Double.NaN;
         this.homeZ = gifts.getDouble("HomeZ");
     }

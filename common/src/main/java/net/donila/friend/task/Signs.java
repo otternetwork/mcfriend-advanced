@@ -225,7 +225,7 @@ public final class Signs {
             return;
         }
 
-        String second = Gifts.day(level) % 2L == 0L ? "mcfriend.sign.no_fish" : "mcfriend.sign.back_soon";
+        String second = level.getServer().overworld().getDayTime() / 24000L % 2L == 0L ?"mcfriend.sign.no_fish" : "mcfriend.sign.back_soon";
         SignText text = new SignText()
             .setMessage(0, Component.translatable(goalNow))
             .setMessage(1, Component.translatable(second))
