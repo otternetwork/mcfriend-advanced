@@ -3654,7 +3654,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         List<Vec3> where = new ArrayList<>();
 
-        for (Mob m : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(48.0), mX -> mX instanceof Enemy && mX.isAlive())) {
+        for (Mob m : this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(48.0),
+            mX -> mX instanceof Enemy && mX.isAlive() && !net.donila.friend.task.OwnedMobs.truce(mX))) {
             boolean hit = m == this.getLastHurtByMob() && this.tickCount - this.getLastHurtByMobTimestamp() <= 40;
             if (this.enemy.know(m) || m.getTarget() == this || hit) {
                 where.add(m.position());
