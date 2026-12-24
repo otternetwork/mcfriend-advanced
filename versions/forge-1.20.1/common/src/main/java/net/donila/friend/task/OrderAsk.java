@@ -5,7 +5,11 @@ import net.donila.friend.platform.Network;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-/** Окно заказа - серверу: смотрю (присылай состояние), закрыл, закажи вещь, закажи добычу, отмени заказ. */
+/**
+ * Окно заказа - серверу: смотрю (присылай состояние; item {@link OrderQueueState#ASKS} - и очередь), закрыл, закажи
+ * вещь, закажи добычу, отмени заказ; поставь вещь или добычу в очередь, убери пункт очереди, подвинь его раньше или
+ * позже (у пунктов очереди count - номер пункта). Старый сервер новые действия просто не знает и пропускает.
+ */
 public record OrderAsk(int action, String item, int count) implements Network.Payload {
     public static final ResourceLocation ID = McFriend.id("order_ask");
     public static final int WATCH = 0;
@@ -13,6 +17,11 @@ public record OrderAsk(int action, String item, int count) implements Network.Pa
     public static final int CRAFT = 2;
     public static final int MINE = 3;
     public static final int CANCEL = 4;
+    public static final int QUEUE_CRAFT = 5;
+    public static final int QUEUE_MINE = 6;
+    public static final int QUEUE_REMOVE = 7;
+    public static final int QUEUE_EARLIER = 8;
+    public static final int QUEUE_LATER = 9;
     static final int ID_LENGTH = 256;
 
     @Override
