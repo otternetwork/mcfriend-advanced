@@ -1025,7 +1025,11 @@ public final class Moves {
         BlockPos ahead = at.relative(side);
         if (Terrain.climbSafe(level, at) || Terrain.climbSafe(level, ahead)) {
             rungStep(level, at, ahead, side, body, out);
-        } else if (!Terrain.door(level, ahead) && !Terrain.door(level, at) && !Terrain.shutGate(level, ahead) && !Terrain.shutGate(level, at)) {
+            return;
+        }
+
+        stepFromLowBlock(level, at, ahead, side, body, out);
+        if (!Terrain.door(level, ahead) && !Terrain.door(level, at) && !Terrain.shutGate(level, ahead) && !Terrain.shutGate(level, at)) {
             if (Terrain.standable(level, ahead, body.height()) && headroom(level, at, ahead, body)) {
                 offer(out, classify(level, at, ahead, side, body, body.walkCost(), Move.Kind.WALK));
                 stair(level, at, ahead, side, body, out);
@@ -1061,6 +1065,21 @@ public final class Moves {
                 dig(level, at, ahead, side, body, out);
                 stair(level, at, ahead, side, body, out);
             }
+        }
+    }
+
+    // С тропинки или пашни (ноги на 15/16 своей клетки) верх соседнего блока-ступеньки - на две клетки выше,
+    // а подняться надо всего на 17/16: обычный подъём на клетку выше его не видит.
+    private static void stepFromLowBlock(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
+        BlockPos higher = ahead.above(2);
+        if (Terrain.footHeight(level, at) <= at.getY() + 0.75 || rise(level, at, higher) > 1.25 || !Terrain.standable(level, higher, body.height())) {
+            return;
+        }
+
+        if (Terrain.door(level, higher) || Terrain.door(level, at) || Terrain.shutGate(level, higher) || Terrain.shutGate(level, at)) {
+            door(level, at, higher, side, body, out);
+        } else if (headroom(level, at, higher, body)) {
+            offer(out, classify(level, at, higher, side, body, body.walkCost(), Move.Kind.WALK));
         }
     }
 
