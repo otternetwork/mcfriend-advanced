@@ -18,7 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Jade tooltip for Borya: what he is doing (the same line as «Что делает:» in his window), how sated he is and his
  * mood. Jade can switch it off in its plugin settings («Borya: task, satiety, mood»). Mood is one of the words the
- * wheel already says when it refuses: angry, exhausted, tired, otherwise calm.
+ * wheel already says when it refuses: angry, exhausted, tired, otherwise calm. Above them, when he is down or asleep,
+ * a state line (unconscious, fainted, sleeping) for everyone who looks at him.
  *
  * <p>Jade looks for plugins by its {@code @WailaPlugin} annotation (NeoForge) or its {@code jade} entrypoint
  * (Fabric), both of which need Jade at compile time. Here both providers are {@link Proxy} objects for Jade's
@@ -38,6 +39,9 @@ public final class JadeBorya {
     private static final String SATIETY = "mcfriendSatiety";
     private static final String SATIETY_MAX = "mcfriendSatietyMax";
     private static final String MOOD = "mcfriendMood";
+    private static final String STATE = "mcfriendState";
+    /** As Sollarix CompanionTooltip cuts its task line (#287). */
+    private static final int TASK_LIMIT = 120;
 
     private static Method entityOfAccessor;
     private static Method serverDataOfAccessor;
@@ -81,13 +85,38 @@ public final class JadeBorya {
     private static void serverData(Object[] arguments) {
         CompoundTag data = (CompoundTag) arguments[0];
         if (!(invoke(entityOfAccessor, arguments[1]) instanceof BoryaEntity borya)) return;
-        data.putString(TASK, TaskLine.from(borya).lines());
+        data.putString(TASK, capped(TaskLine.from(borya).lines()));
         Meter sated = borya.meters().get(Meters.SATIETY);
         if (sated != null) {
             data.putInt(SATIETY, (int) Math.round(sated.value()));
             data.putInt(SATIETY_MAX, (int) Math.round(sated.max()));
         }
         data.putString(MOOD, mood(borya));
+        String state = state(borya);
+        if (!state.isEmpty()) data.putString(STATE, state);
+    }
+
+    /**
+     * Down or asleep, so whoever looks at him knows to come and help or to let him sleep; empty while he is up.
+     * Same order as Sollarix CompanionTooltip.stateKey: unconscious, fainted, sleeping.
+     */
+    private static String state(BoryaEntity borya) {
+        if (borya.perished()) return "Без сознания";
+        if (borya.inFaint()) return "В обмороке";
+        if (borya.isSleeping()) return "Спит";
+        return "";
+    }
+
+    /**
+     * The task line at most {@link #TASK_LIMIT} characters, the last one an ellipsis when cut: a task named by another
+     * mod or a long item name must not stretch the tooltip across the screen. Cut on the server to keep the data
+     * small and again on the client, since a translation can be longer than the Russian.
+     */
+    private static String capped(String task) {
+        if (task.length() <= TASK_LIMIT) return task;
+        int end = TASK_LIMIT - 1;
+        if (Character.isHighSurrogate(task.charAt(end - 1))) end--;
+        return task.substring(0, end) + "…";
     }
 
     /** Angry, exhausted and tired are the words the wheel says when it refuses for these reasons. */
@@ -103,7 +132,12 @@ public final class JadeBorya {
         Object tooltip = arguments[0];
         CompoundTag data = (CompoundTag) invoke(serverDataOfAccessor, arguments[1]);
         if (data == null || !data.contains(TASK)) return;
-        invoke(addToTooltip, tooltip, Component.literal(Language.tr(data.getString(TASK))));
+        String state = data.getString(STATE);
+        if (!state.isEmpty()) invoke(addToTooltip, tooltip, Component.literal(Language.tr(state)));
+        // In a faint or asleep in bed the task line often says the same words as the state: one line is enough.
+        if (!data.getString(TASK).equals(state)) {
+            invoke(addToTooltip, tooltip, Component.literal(capped(Language.tr(data.getString(TASK)))));
+        }
         if (data.contains(SATIETY)) {
             invoke(addToTooltip, tooltip, Component.literal(Language.tr("Сытость") + ": " + data.getInt(SATIETY) + "/" + data.getInt(SATIETY_MAX)));
         }
