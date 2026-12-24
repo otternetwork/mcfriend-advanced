@@ -16,11 +16,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,6 +44,11 @@ import net.minecraft.world.phys.Vec3;
 
 public final class BoryaBed {
     public static final String MY = "моя кровать";
+    /**
+     * Comforts sleeping bags and hammocks extend BedBlock but are a player's camp bed: Borya may lie in one a player
+     * put down for him (the mine sleep), it is never his own bed. They are not in the vanilla HOME POI either.
+     */
+    public static final TagKey<Block> CAMP_BEDS = TagKey.create(Registries.BLOCK, McFriend.id("camp_beds"));
     public static final String OCCUPIED = "ты лёг в мою кровать";
     public static final String BROKE = "сломали мою кровать";
     private static final Object WHERE_WAS = new Object();
@@ -157,6 +164,8 @@ public final class BoryaBed {
                     if (noticedWillVanish(who, this.where, this.wholeSaw)) {
                         this.lost(who, "сломали мою кровать", "сломали");
                     }
+                } else if (campBed(world3.getBlockState(this.where))) {
+                    this.lost(who, null, "спальник или гамак - не моя кровать");
                 } else if (!this.assigned && bedInHome(world3, home) < 2) {
                     this.lost(who, null, "кровать в доме одна — твоя");
                 }
@@ -354,6 +363,10 @@ public final class BoryaBed {
         }
 
         return all;
+    }
+
+    public static boolean campBed(BlockState state) {
+        return state.is(CAMP_BEDS);
     }
 
     public static boolean headboard(ServerLevel world3, BlockPos where) {

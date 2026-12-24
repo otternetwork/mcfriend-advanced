@@ -17,6 +17,7 @@ import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.home.XaeroWaypoint;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.skills.BoryaProgress;
@@ -293,6 +294,8 @@ public final class Wheel {
                 cannot = "Дома нет";
             } else if (!BoryaBed.inHome(home, bed) && !nearHome) {
                 cannot = "Кровать не в доме";
+            } else if (BoryaBed.campBed(player.serverLevel().getBlockState(bed))) {
+                cannot = "Это спальник или гамак";
             } else if (bed.equals(borya.bed().where())) {
                 cannot = "Она и так его";
             } else {
@@ -322,6 +325,8 @@ public final class Wheel {
                 }
             }
         }
+
+        XaeroWaypoint.wheel(borya, answer);
 
         int skillPoints = (BoryaProgress.existsOnPrepWhatSpend() ? BoryaProgress.points() : 0)
             + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
@@ -890,6 +895,7 @@ public final class Wheel {
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
             if (DungeonLoot.LOOT.equals(answer.id())) return DungeonLoot.asked(borya, player);
             if (DiaryBook.GIVE_BACK.equals(answer.id())) return DiaryBook.giveBack(borya, player);
+            if (XaeroWaypoint.WHEEL.equals(answer.id())) return XaeroWaypoint.send(player, borya);
             if (PitFill.isChoice(answer.id())) return PitFill.choice(player, borya, answer.id());
             if (Orders.isChoice(answer.id())) return Orders.choice(player, borya, answer.id());
             if (ChopHere.isChoice(answer.id())) {
@@ -1021,9 +1027,11 @@ public final class Wheel {
                     if (!assignHome(player, borya)) {
                         return false;
                     }
+                    XaeroWaypoint.send(player, borya);
                     break;
                 case "дом_да":
                     borya.home().answerQuestion(borya, true, player.serverLevel().getGameTime());
+                    XaeroWaypoint.send(player, borya);
                     break;
                 case "дом_времянка":
                     borya.home().answerQuestion(borya, false, player.serverLevel().getGameTime());

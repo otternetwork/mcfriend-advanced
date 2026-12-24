@@ -206,6 +206,7 @@
   "mcfriend.settings.integration.playerrevive": "PlayerRevive",
   "mcfriend.settings.integration.gravestone": "GraveStone",
   "mcfriend.settings.integration.corpse": "Corpse",
+  "mcfriend.settings.integration.tombstone": "Corail Tombstone",
   "mcfriend.settings.integration.restart": "Заработает после перезапуска игры.",
   "mcfriend.settings.integration.none": "На этой версии нет настроек интеграций.",
   "mcfriend.build.branch": "Строительство",

@@ -32,7 +32,7 @@ record RecoveryTarget(String provider, UUID owner, UUID death, ResourceLocation 
             if (!(entry instanceof CompoundTag saved) || !saved.hasUUID("owner") || !saved.hasUUID("death")) continue;
             String provider = saved.getString("provider");
             ResourceLocation dimension = ResourceLocation.tryParse(saved.getString("dimension"));
-            if (dimension == null || (!provider.equals("corpse") && !provider.equals("gravestone"))) continue;
+            if (dimension == null || (!provider.equals("corpse") && !provider.equals("gravestone") && !provider.equals("tombstone"))) continue;
             UUID owner = saved.getUUID("owner");
             UUID entity = saved.hasUUID("entity") ? saved.getUUID("entity") : null;
             if (provider.equals("corpse") && entity == null) continue;

@@ -119,7 +119,8 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
   gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1.
 - **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood
-  (no Jade on Forge 1.21.1).
+  (no Jade on Forge 1.21.1). If the server turns on `xaero.homeWaypoint`, the wheel shares his home as a Xaero's
+  Minimap waypoint you can add.
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
 - **Immersive Engineering:** he walks around razor wire, Tesla coils, conveyors and bare (uninsulated) wires, and
@@ -131,6 +132,10 @@ on the loaders where the mod exists; exceptions are marked below.
   them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
   that already hold the item or are locked to it; not the creative bin) (Forge 1.20.1, NeoForge 1.21.1).
+- **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
+  and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
+- **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
+  in the mine and brings it back to you in the morning.
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
   the drops he is about to pick up (not on Fabric), a player's TeleportCraft `/sethome` helps him find home *(1.20.1
   only)*, his debug items are hidden in JEI, and he has a few new remarks (a whole tree felled at once, being

@@ -116,6 +116,7 @@ public class McFriend {
             net.donila.friend.task.Ae2Module.register();
             net.donila.friend.task.TaczCombat.register();
             net.donila.friend.task.BoryaTeleport.register();
+            net.donila.friend.home.XaeroWaypoint.register();
             net.donila.friend.task.ModdedRock.register();
             net.donila.friend.move.ImmersiveWires.register();
             net.donila.friend.task.Bosses.register();

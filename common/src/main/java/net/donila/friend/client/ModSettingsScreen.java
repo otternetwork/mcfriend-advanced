@@ -644,6 +644,7 @@ public final class ModSettingsScreen extends Screen {
             case "playerrevive" -> Component.translatable("mcfriend.settings.integration.playerrevive");
             case "gravestone" -> Component.translatable("mcfriend.settings.integration.gravestone");
             case "corpse" -> Component.translatable("mcfriend.settings.integration.corpse");
+            case "tombstone" -> Component.translatable("mcfriend.settings.integration.tombstone");
             case "toughasnails" -> Component.translatable("mcfriend.settings.integration.toughasnails");
             default -> Component.translatable("mcfriend.settings.integration.none");
         };

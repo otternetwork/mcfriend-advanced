@@ -22,9 +22,11 @@ from cached_download import download_bytes
 
 MODS = {
     "neoforge": {"playerrevive": "2.1.3", "creativecore": "2.13.54",
-                 "gravestone-mod": "neoforge-1.21.1-1.0.40", "corpse": "neoforge-1.21.1-1.1.22"},
+                 "gravestone-mod": "neoforge-1.21.1-1.0.40", "corpse": "neoforge-1.21.1-1.1.22",
+                 "corail-tombstone": "neoforge-1.21.1-9.5.6"},
     "forge": {"playerrevive": "2.0.31", "creativecore": "2.12.42",
-              "gravestone-mod": "forge-1.20.1-1.0.35", "corpse": "forge-1.20.1-1.0.23"},
+              "gravestone-mod": "forge-1.20.1-1.0.35", "corpse": "forge-1.20.1-1.0.23",
+              "corail-tombstone": "forge-1.20.1-9.1.5"},
 }
 
 
@@ -180,27 +182,33 @@ def main():
     }
 
     scenarios = [
-        ([], "auto", False, False, False, "none"),
-        (["playerrevive", "creativecore"], "auto", True, False, False, "none"),
-        (["gravestone-mod"], "auto", False, True, False, "gravestone"),
-        (["corpse"], "auto", False, False, True, "corpse"),
-        (["gravestone-mod"], "corpse", False, True, False, "none"),
-        (list(addons), "auto", True, True, True, "gravestone"),
-        (list(addons), "corpse", True, True, True, "corpse"),
+        ([], "auto", False, False, False, False, "none"),
+        (["playerrevive", "creativecore"], "auto", True, False, False, False, "none"),
+        (["gravestone-mod"], "auto", False, True, False, False, "gravestone"),
+        (["corpse"], "auto", False, False, True, False, "corpse"),
+        (["gravestone-mod"], "corpse", False, True, False, False, "none"),
+        (["corail-tombstone"], "auto", False, False, False, True, "tombstone"),
+        (["corail-tombstone", "corpse"], "tombstone", False, False, True, True, "tombstone"),
+        (list(addons), "auto", True, True, True, True, "gravestone"),
+        (list(addons), "corpse", True, True, True, True, "corpse"),
     ]
-    for index, (names, preference, revive, grave, corpse, provider) in enumerate(scenarios):
-        flags = f"playerrevive={str(revive).lower()}, gravestone={str(grave).lower()}, corpse={str(corpse).lower()}"
+    for index, (names, preference, revive, grave, corpse, tombstone, provider) in enumerate(scenarios):
+        flags = (f"playerrevive={str(revive).lower()}, gravestone={str(grave).lower()}, corpse={str(corpse).lower()}, "
+                 f"tombstone={str(tombstone).lower()}")
         old_skills_file(root / f"smoke-{index}" / "data", 3465 if args.loader == "forge" else 3955)
         jars = [probe, *(addons[name] for name in names)]
         expected = f"Borya recovery: {flags}, provider={provider}"
         boot(root, args.jar.resolve(), jars, {"recovery.provider": preference}, expected,
              index, int(revive) | (2 if provider != "none" else 0), "buy")
     boot(root, args.jar.resolve(), [probe, *addons.values()], {"recovery.provider": "corpse"},
-         "Borya recovery: playerrevive=true, gravestone=true, corpse=true, provider=corpse", len(scenarios) - 1, 3, "persist")
+         "Borya recovery: playerrevive=true, gravestone=true, corpse=true, tombstone=true, provider=corpse",
+         len(scenarios) - 1, 3, "persist")
     old_skills_file(root / f"smoke-{len(scenarios)}" / "data", 3465 if args.loader == "forge" else 3955)
     boot(root, args.jar.resolve(), [probe, *addons.values()],
-         {"recovery.provider": "auto", "gravestone.guide": "false", "gravestone.marker": "false"},
-         "Borya recovery: playerrevive=true, gravestone=true, corpse=true, provider=corpse", len(scenarios), 3, "buy")
+         {"recovery.provider": "auto", "gravestone.guide": "false", "gravestone.marker": "false",
+          "tombstone.guide": "false", "tombstone.marker": "false"},
+         "Borya recovery: playerrevive=true, gravestone=true, corpse=true, tombstone=true, provider=corpse",
+         len(scenarios), 3, "buy")
 
 
 if __name__ == "__main__":

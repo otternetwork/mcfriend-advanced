@@ -47,6 +47,10 @@ public final class OptionalMixins implements IMixinConfigPlugin {
                 && present("net.donila.friend.mixin.RecoveryCorpseCreated")) {
             mixins.add("RecoveryCorpseCreated");
         }
+        if (present("ovh.corail.tombstone.block.entity.BlockEntityPlayerGrave")
+                && present("net.donila.friend.mixin.RecoveryTombstonePlaced")) {
+            mixins.add("RecoveryTombstonePlaced");
+        }
         return mixins;
     }
 

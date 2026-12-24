@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 public final class RecoveryModule {
     public static final String GRAVESTONE = "gravestone";
     public static final String CORPSE = "corpse";
+    public static final String TOMBSTONE = "tombstone";
     private static final String RECOVERY = "recovery";
     private static final String LEAD = "recovery_lead/";
     private static final String YES = "recovery_yes/";
@@ -69,30 +70,36 @@ public final class RecoveryModule {
         FriendModules.define(GRAVESTONE + ".guide", "true");
         FriendModules.define(GRAVESTONE + ".guard", "true");
         FriendModules.define(GRAVESTONE + ".marker", "true");
+        FriendModules.define(TOMBSTONE + ".guide", "true");
+        FriendModules.define(TOMBSTONE + ".guard", "true");
+        FriendModules.define(TOMBSTONE + ".marker", "true");
         FriendModules.define(CORPSE + ".guard", "true");
         FriendModules.define(CORPSE + ".transfer", "true");
-        for (String id : List.of(PlayerReviveModule.ID, GRAVESTONE, CORPSE)) {
+        for (String id : List.of(PlayerReviveModule.ID, GRAVESTONE, TOMBSTONE, CORPSE)) {
             FriendModules.define(id + ".remarks", "true");
             FriendModules.define(id + ".diary", "true");
         }
         FriendModules.register(PlayerReviveModule.ID, PlayerReviveModule.ID, PlayerReviveModule::new);
         FriendModules.register(GRAVESTONE, GRAVESTONE, () -> new Provider(GRAVESTONE));
         FriendModules.register(CORPSE, CORPSE, () -> new Provider(CORPSE));
+        FriendModules.register(TOMBSTONE, TOMBSTONE, () -> new Provider(TOMBSTONE));
         String preference = FriendModules.text("recovery.provider", "auto").trim().toLowerCase(java.util.Locale.ROOT);
         selected = switch (preference) {
             case "auto" -> {
                 Provider grave = enabledProvider(GRAVESTONE);
+                if (grave == null) grave = enabledProvider(TOMBSTONE);
                 yield grave != null ? grave : enabledProvider(CORPSE);
             }
-            case GRAVESTONE, CORPSE -> enabledProvider(preference);
+            case GRAVESTONE, TOMBSTONE, CORPSE -> enabledProvider(preference);
             default -> null;
         };
         if (selected == null && !preference.equals("auto")) {
             McFriend.LOGGER.warn("Recovery provider '{}' is unavailable. Item recovery is disabled.", preference);
         }
         Platform.get().events().serverStarted(server -> McFriend.LOGGER.info(
-            "Borya recovery: playerrevive={}, gravestone={}, corpse={}, provider={}", PlayerReviveModule.available(),
-            providers.containsKey(GRAVESTONE), providers.containsKey(CORPSE),
+            "Borya recovery: playerrevive={}, gravestone={}, corpse={}, tombstone={}, provider={}",
+            PlayerReviveModule.available(), providers.containsKey(GRAVESTONE), providers.containsKey(CORPSE),
+            providers.containsKey(TOMBSTONE),
             selected != null && selected.enabled() ? selected.id : "none"));
         for (DiaryWords event : diary.values()) {
             Diary.category2(event.russian(), Diary.Category.YOU_AND_HE);
@@ -137,7 +144,15 @@ public final class RecoveryModule {
     }
 
     public static void gravePlaced(BlockEntity grave) {
-        if (selected == null || !selected.id.equals(GRAVESTONE) || !selected.enabled()
+        placed(grave, GRAVESTONE);
+    }
+
+    public static void tombstonePlaced(BlockEntity grave) {
+        placed(grave, TOMBSTONE);
+    }
+
+    private static void placed(BlockEntity grave, String provider) {
+        if (selected == null || !selected.id.equals(provider) || !selected.enabled()
                 || !(grave.getLevel() instanceof ServerLevel level) || level.getBlockEntity(grave.getBlockPos()) != grave) return;
         remember(level, grave.getBlockPos(), grave, null);
     }
@@ -181,9 +196,9 @@ public final class RecoveryModule {
             BlockPos marker = null;
             if (target != null && player.isAlive() && !player.isSpectator()) {
                 boolean sameWorld = target.dimension().equals(player.level().dimension().location());
-                if (sameWorld && target.provider().equals(GRAVESTONE) && option(GRAVESTONE, "marker")) marker = target.pos();
+                if (sameWorld && grave(target.provider()) && option(target.provider(), "marker")) marker = target.pos();
                 if (!target.death().equals(announced.put(player.getUUID(), target.death()))) {
-                    if (sameWorld) say(player, target.provider(), target.provider().equals(GRAVESTONE) ? "grave_offer" : "corpse_offer");
+                    if (sameWorld) say(player, target.provider(), grave(target.provider()) ? "grave_offer" : "corpse_offer");
                     else say(player, target.provider(), "other_dimension", target.dimension().toString());
                 }
             }
@@ -254,8 +269,8 @@ public final class RecoveryModule {
             return;
         }
         if (route != null || routes.values().stream().anyMatch(other -> other.owner.equals(player.getUUID()))) return;
-        boolean grave = target.provider().equals(GRAVESTONE);
-        if (grave && !option(GRAVESTONE, "guide") || !grave && !option(CORPSE, "guard") && !option(CORPSE, "transfer")) return;
+        boolean grave = grave(target.provider());
+        if (grave && !option(target.provider(), "guide") || !grave && !option(CORPSE, "guard") && !option(CORPSE, "transfer")) return;
         String label = grave ? text(player, "Проводи меня к могиле", "Lead me to my grave")
             : text(player, "Помоги вернуться к телу", "Help me return to my body");
         answers.add(new WheelShow.Answer(LEAD + target.death(), label, true, ""));
@@ -325,7 +340,7 @@ public final class RecoveryModule {
         RecoveryTarget target = current(player);
         if (target == null || !route.death.equals(target.death()) || !target.dimension().equals(level.dimension().location())
                 || danger(borya, borya.blockPosition())) return null;
-        boolean grave = target.provider().equals(GRAVESTONE);
+        boolean grave = grave(target.provider());
         if (grave && (!player.isAlive() || player.level() != level)) return null;
         if (!level.hasChunkAt(target.pos())) {
             route.arrived = false;
@@ -338,7 +353,7 @@ public final class RecoveryModule {
                 say(player, target.provider(), grave ? "grave_arrived" : "corpse_arrived");
                 note(borya, player, target.provider(), grave ? "grave_arrived" : "corpse_arrived");
             }
-            if (grave && !option(GRAVESTONE, "guard")) {
+            if (grave && !option(target.provider(), "guard")) {
                 routes.remove(borya.getUUID());
                 return null;
             }
@@ -347,6 +362,11 @@ public final class RecoveryModule {
         route.arrived = false;
         if (grave && player.distanceToSqr(borya) > 144) return borya.blockPosition();
         return target.pos();
+    }
+
+    /** GraveStone and Tombstone graves: Borya guides and guards, the items stay for the owner to take. */
+    private static boolean grave(String provider) {
+        return provider.equals(GRAVESTONE) || provider.equals(TOMBSTONE);
     }
 
     static boolean able(BoryaEntity borya) {
@@ -427,7 +447,7 @@ public final class RecoveryModule {
         }
 
         boolean enabled() {
-            return adapter.available() && (id.equals(GRAVESTONE) ? option(id, "guide") || option(id, "marker")
+            return adapter.available() && (grave(id) ? option(id, "guide") || option(id, "marker")
                 : option(id, "guard") || option(id, "transfer"));
         }
     }
