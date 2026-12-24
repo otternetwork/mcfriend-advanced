@@ -758,7 +758,7 @@ public final class CraftOrderTask implements Task {
 
         bag.setChanged();
         for (ItemStack result : results) {
-            ItemStack remainder = who.stow(result);
+            ItemStack remainder = intoBag(bag, result);
             if (!remainder.isEmpty()) {
                 // Не должно случиться: место проверено на копии мешка.
                 Toss.underFeet(who, remainder, who.position());
@@ -794,12 +794,41 @@ public final class CraftOrderTask implements Task {
         }
 
         for (ItemStack result : results) {
-            if (!copy.addItem(result.copy()).isEmpty()) {
+            if (!intoBag(copy, result.copy()).isEmpty()) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * Сделанное заказом - только в общие клетки мешка, а не в клетки инструментов, как {@code stow}: там его
+     * снаряжение, которое заказ не тратит. Так сделанная по дороге алмазная кирка остаётся запасом заказа: следующий
+     * шаг (кузнечный стол) её находит, а новый план считает её в мешке и не делает вторую. Вернёт, что не влезло.
+     */
+    static ItemStack intoBag(Container bag, ItemStack stack) {
+        int general = Math.min(BoryaSack.USUALLY2, bag.getContainerSize());
+        for (int i = 0; i < general && !stack.isEmpty(); i++) {
+            ItemStack there = bag.getItem(i);
+            if (!there.isEmpty() && ItemStack.isSameItemSameComponents(there, stack) && bag.canPlaceItem(i, stack)) {
+                int put = Math.min(stack.getCount(), Math.min(there.getMaxStackSize(), bag.getMaxStackSize()) - there.getCount());
+                if (put > 0) {
+                    there.grow(put);
+                    stack.shrink(put);
+                }
+            }
+        }
+
+        for (int i = 0; i < general && !stack.isEmpty(); i++) {
+            if (bag.getItem(i).isEmpty() && bag.canPlaceItem(i, stack)) {
+                int put = Math.min(stack.getCount(), Math.min(stack.getMaxStackSize(), bag.getMaxStackSize()));
+                bag.setItem(i, stack.split(put));
+            }
+        }
+
+        bag.setChanged();
+        return stack;
     }
 
     private boolean placeTable(BoryaEntity who, ServerLevel world3) {
