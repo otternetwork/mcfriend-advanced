@@ -116,7 +116,8 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
   gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1.
 - **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood
-  (no Jade on Forge 1.21.1).
+  (no Jade on Forge 1.21.1). If the server turns on `xaero.homeWaypoint`, the wheel shares his home as a Xaero's
+  Minimap waypoint you can add.
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
