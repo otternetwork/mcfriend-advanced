@@ -165,6 +165,8 @@
   "mcfriend.settings.behavior.lay.hint": "Quand tu demandes à Borya d’aller quelque part, il peut poser des blocs de son sac pour y arriver.",
   "mcfriend.settings.behavior.hits": "Réaction aux coups",
   "mcfriend.settings.behavior.hits.hint": "Borya réagit quand un joueur le frappe.",
+  "mcfriend.settings.behavior.ambient": "Bavardage et blagues",
+  "mcfriend.settings.behavior.ambient.hint": "Sans tâche près d'un joueur, Borya dit quelque chose ou raconte une blague toutes les 1,5 à 3 minutes. Désactivé : seulement ses pensées à voix haute, toutes les 3 minutes. Sur un serveur, c'est le réglage du serveur.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

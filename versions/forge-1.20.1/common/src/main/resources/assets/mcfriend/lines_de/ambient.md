@@ -1,0 +1,16 @@
+# Plaudern zwischendurch
+взгляд обычный
+1. Na, wohin geht's heute? [взгляд вопрос]
+2. Ich hab mich umgesehen. Interessanter Ort. [взгляд обычный]
+3. Ruhig hier. Verdächtig ruhig. [взгляд прищур]
+4. Wenn du was brauchst, ich bin da. [взгляд обычный]
+5. Sieht aus, als kämen wir gut voran. [взгляд радость]
+6. Den Ort merk ich mir. Kann nützlich sein. [взгляд обычный]
+7. Heute ist eindeutig kein langweiliger Tag. [взгляд радость]
+8. Hast du schon einen Plan, oder improvisieren wir? [взгляд вопрос]
+9. Nicht hetzen. Lieber ordentlich machen. [взгляд прищур]
+10. Wir zwei sind ein ganz gutes Team. [взгляд радость]
+11. Hier gibt es so viel zu entdecken. [взгляд радость]
+12. Die Arbeit läuft, wenn alles an seinem Platz liegt. [взгляд обычный]
+13. Lass uns eine Sache fertig machen, bevor wir drei neue anfangen. [взгляд прищур]
+14. Bauen braucht Geduld. Und viele Blöcke. [взгляд радость]

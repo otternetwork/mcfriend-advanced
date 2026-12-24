@@ -95,6 +95,29 @@ public final class BoryaProgress {
         return Math.max(0, earned() - WorldSkills.get().pointsBoryaTake);
     }
 
+    /**
+     * 1.20.1, {@code /borya tree add}: ещё {@code howMany} очков ветки Бори - прожитое поднимается до них, доля к
+     * следующему очку остаётся. Дальше - как у очка, заработанного временем: Боря его объявит, клиенты получат
+     * снимок ({@link SkillSync}). По мотивам Borya Plus (andrermakov2013-ctrl/Borya-plus, 1ce94286), с разрешения
+     * автора. Вернёт, сколько очков теперь свободно.
+     */
+    public static synchronized int addPoints(int howMany) {
+        WorldSkills p = WorldSkills.get();
+        if (howMany <= 0) {
+            return points();
+        }
+
+        if (p.livedThrough < 0L) {
+            p.livedThrough = 0L;
+        }
+
+        int earned = earned();
+        long beyond = Math.max(0L, p.livedThrough - need(earned));
+        p.livedThrough = need(earned + howMany) + beyond;
+        p.changed();
+        return points();
+    }
+
     public static boolean existsWhatTake() {
         for (String id : BEHIND_POINTS) {
             if (reachable(id)) {

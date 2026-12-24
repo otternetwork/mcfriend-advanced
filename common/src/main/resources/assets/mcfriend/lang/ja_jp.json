@@ -165,6 +165,8 @@
   "mcfriend.settings.behavior.lay.hint": "移動を指示すると、ボーリャは目的地までの道にカバンのブロックを置くことがあります。",
   "mcfriend.settings.behavior.hits": "攻撃への反応",
   "mcfriend.settings.behavior.hits.hint": "プレイヤーに殴られると、ボリャが反応します。",
+  "mcfriend.settings.behavior.ambient": "おしゃべりとジョーク",
+  "mcfriend.settings.behavior.ambient.hint": "やることがなくプレイヤーの近くにいると、ボリャは1.5～3分ごとに何か話したりジョークを言ったりします。オフ：3分ごとの独り言だけ。サーバーではサーバーの設定が使われます。",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",

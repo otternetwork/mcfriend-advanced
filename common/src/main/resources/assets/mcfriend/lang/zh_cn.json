@@ -165,6 +165,8 @@
   "mcfriend.settings.behavior.lay.hint": "你让鲍里亚去某个地方时，他可以沿途放置背包里的方块来抵达目的地。",
   "mcfriend.settings.behavior.hits": "受击反应",
   "mcfriend.settings.behavior.hits.hint": "玩家打到鲍里亚时，他会有反应。",
+  "mcfriend.settings.behavior.ambient": "闲聊和笑话",
+  "mcfriend.settings.behavior.ambient.hint": "没事做又在玩家身边时，鲍里亚每 1.5-3 分钟说点什么或讲个笑话。关闭：只有每 3 分钟一次的自言自语。在服务器上以服务器的设置为准。",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",
