@@ -396,6 +396,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final net.donila.friend.task.MineOrder mineOrder = new net.donila.friend.task.MineOrder();
     private final net.donila.friend.task.CraftOrder craftOrder = new net.donila.friend.task.CraftOrder();
     private final net.donila.friend.task.OrderQueue orderQueue = new net.donila.friend.task.OrderQueue();
+    // 1.20.1: своя жизнь помимо дел (task/Life) - вещи погибшего игрока.
+    private final net.donila.friend.task.Life life = new net.donila.friend.task.Life();
     private UUID foundFood;
     private long foundFoodWith;
     private boolean foundFoodBehindMe;
@@ -767,6 +769,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         super.tick();
         this.noticeBreakage();
+        if (!this.level().isClientSide) this.life.tick(this);
         if (this.level().isClientSide || OtherWorld.top(this.level()) || this.otherWorld.netherTrip().there(this)) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
@@ -2397,6 +2400,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean causedByPlayer) {
         super.dropCustomDeathLoot(source, looting, causedByPlayer);
         this.diaryBook.dropOnDeath(this);
+        this.life.dropOnDeath(this);
     }
 
     private void perished2() {
@@ -2738,7 +2742,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.sinceGathered = 0;
                 double reach = Settings.get().pickupReach();
                 AABB box = this.getBoundingBox().inflate(reach, 0.5, reach);
-                Predicate<ItemEntity> TAKE = Drops.AGED.and(item -> !this.tasks.reservesCarcass(item.getItem()))
+                // Вещи погибшего игрока - не в мешок: их собирает SavesThings для хозяина.
+                Predicate<ItemEntity> TAKE = Drops.AGED.and(item -> !this.tasks.reservesCarcass(item.getItem()) && !this.life.rescue().waits(item))
                     .and(
                         lying -> this.askedTask(lying)
                             || Drops.notFrom(this).test(lying)
@@ -2883,6 +2888,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public net.donila.friend.task.OrderQueue orderQueue() {
         return this.orderQueue;
+    }
+
+    public net.donila.friend.task.Life life() {
+        return this.life;
     }
 
     public long helpNotMust() {
@@ -4220,6 +4229,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.mineOrder.load(nbt);
         this.craftOrder.load(nbt);
         this.orderQueue.load(nbt);
+        this.life.load(nbt);
         this.inventory.load(nbt.getCompound("Инвентарь"));
         this.byHome = nbt.getBoolean("УДома");
         this.homeAlongButton = nbt.getBoolean("ДомойПоКнопке");
@@ -4328,6 +4338,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.mineOrder.save(nbt);
         this.craftOrder.save(nbt);
         this.orderQueue.save(nbt);
+        this.life.save(nbt);
 
         nbt.put("Инвентарь", this.inventory.save());
         nbt.putBoolean("УДома", this.byHome);

@@ -56,6 +56,7 @@ public final class Tasks {
                 new PitFill(),
                 new Unload(),
                 new RecoveryTask(),
+                new SavesThings(),
                 new WalkHome(),
                 new FogRetreat(),
                 new LearnsToDig(),
