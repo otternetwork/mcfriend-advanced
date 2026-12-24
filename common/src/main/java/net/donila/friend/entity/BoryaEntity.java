@@ -396,6 +396,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final net.donila.friend.drop.WaitedDrops waitedDrops = new net.donila.friend.drop.WaitedDrops();
     private final net.donila.friend.task.CraftOrder craftOrder = new net.donila.friend.task.CraftOrder();
     private final net.donila.friend.task.OrderQueue orderQueue = new net.donila.friend.task.OrderQueue();
+    // Своя жизнь помимо дел (task/Life) - вещи погибшего игрока, подарки, записка у двери.
+    private final net.donila.friend.task.Life life = new net.donila.friend.task.Life();
     private Request firewood;
     private final net.donila.friend.task.MineOrder mineOrder = new net.donila.friend.task.MineOrder();
     private UUID foundFood;
@@ -770,6 +772,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
 
         super.tick();
+        if (!this.level().isClientSide) this.life.tick(this);
         if (this.level().isClientSide || OtherWorld.top(this.level()) || this.otherWorld.netherTrip().there(this)) {
             if (!this.level().isClientSide && this.tickCount > this.inspectsTo && (Boolean)this.entityData.get(LOOKS)) {
                 this.entityData.set(LOOKS, false);
@@ -1598,6 +1601,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.afterBrawlWith = this.level().getGameTime();
             this.afterBrawlArrived = -1L;
             this.afterBrawlSay = true;
+            // Тяжёлый бой - повод для подарка (task/Gifts).
+            this.life.gifts().afterBrawl(this, you);
         }
     }
 
@@ -2362,6 +2367,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean causedByPlayer) {
         super.dropCustomDeathLoot(world, source, causedByPlayer);
         this.diaryBook.dropOnDeath(this);
+        this.life.dropOnDeath(this);
     }
 
     private void perished2() {
@@ -2696,7 +2702,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.sinceGathered = 0;
                 double reach = Settings.get().pickupReach();
                 AABB box = this.getBoundingBox().inflate(reach, 0.5, reach);
-                Predicate<ItemEntity> TAKE = Drops.AGED.and(item -> !this.tasks.reservesCarcass(item.getItem()))
+                // Вещи погибшего игрока - не в мешок: их собирает SavesThings для хозяина.
+                Predicate<ItemEntity> TAKE = Drops.AGED.and(item -> !this.tasks.reservesCarcass(item.getItem()) && !this.life.rescue().waits(item))
                     .and(
                         lying -> this.askedTask(lying)
                             || Drops.notFrom(this).test(lying)
@@ -2829,6 +2836,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public net.donila.friend.task.OrderQueue orderQueue() {
         return this.orderQueue;
+    }
+
+    public net.donila.friend.task.Life life() {
+        return this.life;
     }
 
     public Request firewood() {
@@ -4109,6 +4120,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             OwnLoading.release2(this, reason);
             if (reason.shouldDestroy()) {
                 this.otherWorld.release2(this);
+                this.life.removed(this);
             }
         }
 
@@ -4181,6 +4193,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.said.load(nbt, this.level().getGameTime());
         this.craftOrder.load(nbt);
         this.orderQueue.load(nbt);
+        this.life.load(nbt, this.registryAccess());
         this.firewood = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
         this.mineOrder.load(nbt);
         this.inventory.load(nbt.getCompound("Инвентарь"));
@@ -4286,6 +4299,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.said.save(nbt);
         this.craftOrder.save(nbt);
         this.orderQueue.save(nbt);
+        this.life.save(nbt, this.registryAccess());
         if (this.firewood != null) {
             nbt.put("Дрова", this.firewood.save());
         }

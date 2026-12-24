@@ -1,5 +1,6 @@
 package net.donila.friend.fabric;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.donila.friend.platform.Events;
@@ -23,9 +24,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 
 /** Fabric implementation of the server events used by the shared code. */
 public final class FabricEvents implements Events {
+    /** Death drops spawn at the player's eyes and have not moved yet when AFTER_DEATH runs. */
+    private static final double DROPS_AROUND = 2.0;
 
     @Override
     public void serverTickStart(Consumer<MinecraftServer> callback) {
@@ -145,6 +149,23 @@ public final class FabricEvents implements Events {
                 callback.accept(serverPlayer, sleepingPos);
             }
             return null;
+        });
+    }
+
+    @Override
+    public void playerDeathDrops(BiConsumer<ServerPlayer, List<ItemEntity>> callback) {
+        // Fabric has no drops event. AFTER_DEATH for a player runs at the end of ServerPlayer.die, after
+        // dropAllDeathLoot: what the death dropped are the item entities at the body that have not ticked yet. A grave
+        // mod that took the items (Universal Graves and the like) leaves none; so does keepInventory.
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(entity instanceof ServerPlayer player)) {
+                return;
+            }
+            List<ItemEntity> drops = player.serverLevel().getEntitiesOfClass(ItemEntity.class,
+                player.getBoundingBox().inflate(DROPS_AROUND), item -> item.isAlive() && item.tickCount == 0 && !item.getItem().isEmpty());
+            if (!drops.isEmpty()) {
+                callback.accept(player, List.copyOf(drops));
+            }
         });
     }
 }

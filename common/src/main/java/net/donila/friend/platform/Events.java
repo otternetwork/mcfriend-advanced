@@ -1,6 +1,7 @@
 package net.donila.friend.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandBuildContext;
@@ -17,6 +18,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -106,6 +108,14 @@ public interface Events {
      * {@code CanPlayerSleepEvent} after them, passed on only when they allow it or refuse for monsters nearby).
      */
     void playerSleepAttempt(BiConsumer<ServerPlayer, BlockPos> callback);
+
+    /**
+     * A player died and these item entities are about to lie in the world (Forge/NeoForge {@code LivingDropsEvent} at
+     * the lowest priority, only when no grave or corpse mod cancelled it; Fabric has no drops event, so after the
+     * death the fresh item entities at the body are passed on). Never called with an empty list. Listeners must
+     * still check next tick which of them really lie in the world.
+     */
+    void playerDeathDrops(BiConsumer<ServerPlayer, List<ItemEntity>> callback);
 
     @FunctionalInterface
     interface AttackEntityHandler {

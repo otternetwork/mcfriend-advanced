@@ -60,6 +60,7 @@ public final class Tasks {
                 building,
                 new PitFill(),
                 new Unload(),
+                new SavesThings(),
                 new WalkHome(),
                 new FogRetreat(),
                 new LearnsToDig(),
