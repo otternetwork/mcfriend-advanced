@@ -3,6 +3,7 @@
   "values": [
     {"id": "minecolonies:citizen", "required": false},
     {"id": "minecolonies:visitor", "required": false},
-    {"id": "minecolonies:mercenary", "required": false}
+    {"id": "minecolonies:mercenary", "required": false},
+    {"id": "pixelmon:npc", "required": false}
   ]
 }

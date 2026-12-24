@@ -3,6 +3,15 @@
   "values": [
     {"id": "minecolonies:citizen", "required": false},
     {"id": "minecolonies:visitor", "required": false},
-    {"id": "minecolonies:mercenary", "required": false}
+    {"id": "minecolonies:mercenary", "required": false},
+    {"id": "pixelmon:npc_trainer", "required": false},
+    {"id": "pixelmon:npc_nursejoy", "required": false},
+    {"id": "pixelmon:npc_shopkeeper", "required": false},
+    {"id": "pixelmon:npc_trader", "required": false},
+    {"id": "pixelmon:npc_tutor", "required": false},
+    {"id": "pixelmon:npc_relearner", "required": false},
+    {"id": "pixelmon:npc_chatting", "required": false},
+    {"id": "pixelmon:npc_oldfisherman", "required": false},
+    {"id": "pixelmon:quest_giver", "required": false}
   ]
 }
