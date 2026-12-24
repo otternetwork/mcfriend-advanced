@@ -98,7 +98,7 @@ public final class RecoveryModule {
         }
         Platform.get().events().serverStarted(server -> McFriend.LOGGER.info(
             "Borya recovery: playerrevive={}, gravestone={}, corpse={}, tombstone={}, provider={}",
-            PlayerReviveModule.available(), providers.containsKey(GRAVESTONE), providers.containsKey(CORPSE),
+            DownedPlayerModule.available(PlayerReviveModule.ID), providers.containsKey(GRAVESTONE), providers.containsKey(CORPSE),
             providers.containsKey(TOMBSTONE),
             selected != null && selected.enabled() ? selected.id : "none"));
         for (DiaryWords event : diary.values()) {
@@ -127,7 +127,7 @@ public final class RecoveryModule {
 
     public static boolean available(String skill) {
         return switch (skill) {
-            case BoryaSkills.FIRST_AID -> PlayerReviveModule.available();
+            case BoryaSkills.FIRST_AID -> DownedPlayerModule.available();
             case BoryaSkills.RETURN_ITEMS -> selected != null && selected.enabled();
             default -> false;
         };
@@ -138,7 +138,7 @@ public final class RecoveryModule {
     }
 
     public static String revivalBlock(Player player) {
-        if (!PlayerReviveModule.downed(player)) return "";
+        if (!DownedPlayerModule.downed(player)) return "";
         return PlayerLanguage.code(player).equals("ru_ru")
             ? "Сначала тебя должны поднять" : "You need to be revived first";
     }
@@ -331,7 +331,7 @@ public final class RecoveryModule {
 
     static BlockPos destination(BoryaEntity borya) {
         if (!(borya.level() instanceof ServerLevel level) || !able(borya)) return null;
-        BlockPos firstAid = PlayerReviveModule.destination(borya);
+        BlockPos firstAid = DownedPlayerModule.destination(borya);
         if (firstAid != null) return firstAid;
         Route route = routes.get(borya.getUUID());
         if (route == null) return null;
