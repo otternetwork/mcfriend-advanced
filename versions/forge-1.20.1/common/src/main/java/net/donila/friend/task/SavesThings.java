@@ -43,6 +43,8 @@ public final class SavesThings implements Task {
     private ServerPlayer owner;
     private int with;
     private long visitNotBefore;
+    /** До этого дела Боря был без дел: собрав всё, можно сходить к хозяину. */
+    private boolean free;
     private boolean ended;
 
     @Override
@@ -66,14 +68,47 @@ public final class SavesThings implements Task {
             return !this.ended;
         }
 
-        if (!(who.level() instanceof ServerLevel level) || who.isSleeping() || who.inFaint() || who.perished() || who.ordered()) {
+        if (!(who.level() instanceof ServerLevel level) || who.isSleeping() || who.inFaint() || who.perished() || who.ordered() || targeted(who)) {
             return false;
         }
 
+        this.free = who.tasks().withoutDoes();
+        this.choose(who, level, this.free);
+        return this.aim != null || this.owner != null;
+    }
+
+    /** Злой моб нацелился на Борю: за вещами не бежит, пока не отстанет (иначе дело и «враг атакует» скачут). */
+    private static boolean targeted(BoryaEntity who) {
+        return who.enemy().aim(who) != null;
+    }
+
+    /** Боря идёт за вещами погибшего или несёт их хозяину: просто заметить злого вдали - не повод бросать. */
+    static boolean walking(BoryaEntity who) {
+        return who.tasks().current() instanceof SavesThings task && !task.ended && (task.aim != null || task.owner != null);
+    }
+
+    // Следующая вещь, а всё собрано - хозяин, к которому сходить (free - Боря без других дел).
+    private void choose(BoryaEntity who, ServerLevel level, boolean free) {
         Rescue rescue = who.life().rescue();
         this.aim = rescue.anyLying() ? this.next(who, level, rescue) : null;
-        this.owner = this.aim == null && level.getGameTime() >= this.visitNotBefore && who.tasks().withoutDoes() ? rescue.toVisit(who, level) : null;
-        return this.aim != null || this.owner != null;
+        this.owner = this.aim == null && level.getGameTime() >= this.visitNotBefore && free ? rescue.toVisit(who, level) : null;
+    }
+
+    /**
+     * Та вещь кончилась (поднял, пропала, не дошёл): в том же деле - следующая или хозяин. Между вещами дело не
+     * кончается, и «ходить за мной» не влезает на тик. К хозяину - только если до вещей Боря был без дел.
+     */
+    private void onward(BoryaEntity who, ServerLevel level) {
+        if (targeted(who) || who.ordered()) {
+            this.ended = true;
+            return;
+        }
+
+        this.choose(who, level, this.free);
+        this.with = who.tickCount;
+        this.parcel.reset();
+        who.hurry(this.aim != null);
+        this.ended = this.aim == null && this.owner == null;
     }
 
     /** Ближняя безопасная вещь, броня и инструменты - первыми. */
@@ -143,7 +178,7 @@ public final class SavesThings implements Task {
     private void fetch(BoryaEntity who, ServerLevel level) {
         Rescue rescue = who.life().rescue();
         if (!this.aim.isAlive() || !rescue.waits(this.aim)) {
-            this.ended = true;
+            this.onward(who, level);
         } else if (who.distanceTo(this.aim) <= REACH) {
             who.stop();
             if (rescue.take(who, this.aim)) {
@@ -151,13 +186,13 @@ public final class SavesThings implements Task {
                 level.playSound(null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.4F, 1.4F);
             }
 
-            this.ended = true;
+            this.onward(who, level);
         } else if (this.parcel.hopeless() || who.tickCount - this.with > LONGEST) {
             McFriend.LOGGER.info("Боря: до вещи погибшего {} не дошёл - оставляю", this.aim.getItem().getHoverName().getString());
             this.skipped.add(this.aim.getUUID());
-            this.ended = true;
-        } else if (who.tickCount % 20 == 0 && !safe(level, this.aim)) {
-            this.ended = true;
+            this.onward(who, level);
+        } else if (who.tickCount % 20 == 0 && (!safe(level, this.aim) || targeted(who))) {
+            this.onward(who, level);
         } else {
             this.parcel.toward(who, this.aim.blockPosition(), this.aim.position(), 1.0);
         }
