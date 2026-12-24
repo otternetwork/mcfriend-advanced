@@ -48,7 +48,7 @@ public final class Drops {
         return took;
     }
 
-    private static void pop(LivingEntity who) {
+    public static void pop(LivingEntity who) {
         float pitch = ((who.getRandom().nextFloat() - who.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F;
         who.level().playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.2F, pitch);
     }

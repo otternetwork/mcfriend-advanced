@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
@@ -14,6 +15,7 @@ import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,16 +72,44 @@ public final class Jewellery {
         }
 
         ItemStack one = taken.what().copyWithCount(1);
-        if (!forHim(who, one)) {
+        if (!fits(who, one)) {
             return;
         }
 
         for (int i = 0; i < taken.what().getCount(); i++) {
-            putOn(who, one, from);
+            putOn(who, one, from, () -> Toss.take(who.bag(), one, 1));
         }
     }
 
-    private static boolean forHim(BoryaEntity who, ItemStack one) {
+    /** Подарок - украшение для его слотов, и надевать подаренное включено. */
+    public static boolean forHim(BoryaEntity who, ItemStack gift) {
+        return on() && fits(who, gift.copyWithCount(1));
+    }
+
+    /**
+     * Мешок забит, а игрок кинул украшение для его слотов ({@link #forHim}): оно уйдёт в слот Curios или обратно
+     * дарителю, в мешке не останется - значит, и место в мешке ради него не делают. Надевает или отдаёт прямо с земли,
+     * по одной штуке. Ответ - что надел (пусто, если отдал обратно).
+     */
+    public static ItemStack fromGround(BoryaEntity who, ItemEntity lying, Player from) {
+        ItemStack one = lying.getItem().copyWithCount(1);
+        return putOn(who, one, from, () -> takeOne(who, lying));
+    }
+
+    private static ItemStack takeOne(BoryaEntity who, ItemEntity lying) {
+        who.take(lying, 1);
+        Drops.pop(who);
+        ItemStack one = lying.getItem().split(1);
+        if (lying.getItem().isEmpty()) {
+            lying.discard();
+        } else {
+            lying.setItem(lying.getItem().copy());
+        }
+
+        return one;
+    }
+
+    private static boolean fits(BoryaEntity who, ItemStack one) {
         for (CurioSlot slot : Platform.get().curios(who)) {
             if (Platform.get().curioFits(who, slot, one)) {
                 return true;
@@ -89,13 +119,14 @@ public final class Jewellery {
         return false;
     }
 
-    private static void putOn(BoryaEntity who, ItemStack one, Player from) {
+    /** source отдаёт одну такую вещь оттуда, где она лежит (мешок или земля). Ответ - что надел, пусто - не надел. */
+    private static ItemStack putOn(BoryaEntity who, ItemStack one, Player from, Supplier<ItemStack> source) {
         // 1.21: проклятия - эффекты чар (несъёмность - prevent_armor_change, исчезновение - prevent_equipment_drop)
         if (one.is(NEVER_WEARS)
             || EnchantmentHelper.has(one, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
             || EnchantmentHelper.has(one, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
-            handBack(who, one, from, REFUSES, "не надену");
-            return;
+            handBack(who, one, from, REFUSES, "не надену", source);
+            return ItemStack.EMPTY;
         }
 
         CurioSlot free = null;
@@ -107,14 +138,14 @@ public final class Jewellery {
         }
 
         if (free == null) {
-            handBack(who, one, from, NO_ROOM, "некуда надеть");
-            return;
+            handBack(who, one, from, NO_ROOM, "некуда надеть", source);
+            return ItemStack.EMPTY;
         }
 
-        ItemStack worn = Toss.take(who.bag(), one, 1);
+        ItemStack worn = source.get();
         if (worn.isEmpty()) {
-            McFriend.LOGGER.info("Боря: украшение {} — в мешке уже нет, не надел", one.getHoverName().getString());
-            return;
+            McFriend.LOGGER.info("Боря: украшение {} — уже нет, не надел", one.getHoverName().getString());
+            return ItemStack.EMPTY;
         }
 
         Platform.get().setCurio(who, free, worn);
@@ -124,10 +155,11 @@ public final class Jewellery {
             "Боря: украшение {} от {} — надел в слот {} #{}",
             worn.getHoverName().getString(), from.getName().getString(), free.type(), free.index()
         );
+        return worn;
     }
 
-    private static void handBack(BoryaEntity who, ItemStack one, Player from, String[] lines, String why) {
-        ItemStack back = Toss.take(who.bag(), one, 1);
+    private static void handBack(BoryaEntity who, ItemStack one, Player from, String[] lines, String why, Supplier<ItemStack> source) {
+        ItemStack back = source.get();
         if (back.isEmpty()) {
             return;
         }

@@ -2707,14 +2707,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void take(Drops.Taken taken) {
-        long whenName = this.level().getGameTime();
-        this.noteGift(taken.what(), taken.from());
-        this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age());
-        this.picksUp.addLast(this.pickedUp);
-        if (this.picksUp.size() > 32) {
-            this.picksUp.removeFirst();
-        }
-
+        this.remembers(taken);
         this.flowers.pickedUp(this, taken);
         this.underGround.pickedUp(this, taken);
         this.fish.pickedUp(this, taken);
@@ -2722,6 +2715,34 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.valuable.pickedUp(this, taken);
         net.donila.friend.task.Jewellery.pickedUp(this, taken);
         DiaryBook.pickedUp(this, taken);
+    }
+
+    private void remembers(Drops.Taken taken) {
+        long whenName = this.level().getGameTime();
+        this.noteGift(taken.what(), taken.from());
+        this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age());
+        this.picksUp.addLast(this.pickedUp);
+        if (this.picksUp.size() > 32) {
+            this.picksUp.removeFirst();
+        }
+    }
+
+    /**
+     * Мешок забит, а подарок - украшение для его слотов Curios: надевает (или отдаёт) прямо с земли, место в мешке
+     * для этого не делает. false - не такой подарок.
+     */
+    public boolean jewelleryFromGround(ItemEntity lying) {
+        if (!(lying.getOwner() instanceof Player from) || !net.donila.friend.task.Jewellery.forHim(this, lying.getItem())) {
+            return false;
+        }
+
+        int age = lying.getAge();
+        ItemStack worn = net.donila.friend.task.Jewellery.fromGround(this, lying, from);
+        if (!worn.isEmpty()) {
+            this.remembers(new Drops.Taken(worn, from, age));
+        }
+
+        return true;
     }
 
     public boolean pull(ItemEntity lying) {
