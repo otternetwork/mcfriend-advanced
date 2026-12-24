@@ -84,10 +84,11 @@ public final class BoryaCommand {
     /**
      * Brigadier checks the root before its children and keeps the requirement of the root registered first, so the op
      * check is on each child too. The root is open while players have {@code /borya tp} and {@code /borya come}
-     * ({@link BoryaTeleport}); a non-op then sees only those two.
+     * ({@link BoryaTeleport}); a non-op then sees only those two. 1.20.1: {@code /borya supplies} is for every
+     * player (shared minimums), so the root is open to any player and a non-op sees that one too.
      */
     public static boolean rootAllowed(CommandSourceStack who2) {
-        return FOR_KIDS || who2.hasPermission(2) || BoryaTeleport.commands();
+        return FOR_KIDS || who2.hasPermission(2) || BoryaTeleport.commands() || who2.isPlayer();
     }
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T place2(T node, boolean withNumber) {

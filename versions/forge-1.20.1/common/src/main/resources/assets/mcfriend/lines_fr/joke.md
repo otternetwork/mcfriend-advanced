@@ -1,0 +1,18 @@
+# Blagues
+взгляд радость
+1. Pourquoi un mineur ne se perd jamais ? Il a toujours un plan de creusage. [взгляд радость]
+2. Un creeper voulait devenir jardinier, mais ses aménagements étaient bien trop bruyants. [взгляд радость]
+3. Pourquoi un ingénieur redstone reste toujours calme ? Il suit simplement le courant. [взгляд радость]
+4. J'ai demandé l'heure à un villageois. Il a répondu : « Hmm ». Sûrement l'heure du commerce. [взгляд прищур]
+5. Un enderman a emménagé dans une nouvelle maison. Il dit qu'il a déplacé les meubles lui-même. [взгляд радость]
+6. Je voulais raconter une blague sur l'obsidienne. Mais elle est trop lourde. [взгляд прищур]
+7. Pourquoi une torche est une bonne voisine ? Elle met toujours la conversation en lumière. [взгляд радость]
+8. Pourquoi le coffre se tait ? Il garde tout pour lui. [взгляд радость]
+9. Un répéteur de redstone a raconté une histoire. Puis il l'a répétée encore une fois. [взгляд радость]
+10. Pourquoi la pioche ne se dispute pas avec la pierre ? Leur relation est trop dure. [взгляд радость]
+11. Pourquoi une boussole ne panique jamais ? Elle sait toujours où aller. [взгляд радость]
+12. J'ai demandé à l'enclume comment ça va. Elle dit : « Lourd, mais je tiens ». [взгляд радость]
+13. Pourquoi une balise est si sûre d'elle ? Elle a le meilleur point de vue. [взгляд радость]
+14. Je voulais faire une blague sur le sable. Mais l'idée s'est effritée. [взгляд прищур]
+15. Un zombie est allé apprendre à lire. Maintenant il épelle : « c-c-cerveau ». [взгляд радость]
+16. Nous, les chats, on ressemble aux creepers : on crache tous les deux. Sauf que moi, je n'explose pas après. [взгляд радость]

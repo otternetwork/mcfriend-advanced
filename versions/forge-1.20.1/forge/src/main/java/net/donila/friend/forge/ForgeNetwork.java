@@ -46,8 +46,9 @@ public final class ForgeNetwork implements Network {
      * "4": new message storage_paws (paw marks on Borya's storage), declared last.
      * "5": new messages order_ask and order_state (orders window), declared last, after storage_paws.
      * "6": new message chat_reply (Borya's answer to "Borya, ..." in chat), declared last, after order_state.
+     * "7": new message order_queue (order queue tab), declared last, after chat_reply; order_ask got actions 5-9.
      */
-    private static final String PROTOCOL_VERSION = "6";
+    private static final String PROTOCOL_VERSION = "7";
 
     /**
      * Version check for the channel.

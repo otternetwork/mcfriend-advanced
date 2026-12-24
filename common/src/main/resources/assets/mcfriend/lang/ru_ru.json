@@ -197,6 +197,8 @@
   "mcfriend.settings.behavior.lay.hint": "Когда ты отправляешь Борю куда-то, он может класть блоки из сумки, чтобы туда добраться.",
   "mcfriend.settings.behavior.hits": "Реакция на удар",
   "mcfriend.settings.behavior.hits.hint": "Боря реагирует, когда игрок его бьёт.",
+  "mcfriend.settings.behavior.ambient": "Болтовня и шутки",
+  "mcfriend.settings.behavior.ambient.hint": "Без дел рядом с игроком Боря раз в 1,5-3 минуты что-нибудь говорит или шутит. Выключено - только мысли вслух раз в 3 минуты. На сервере это настройка сервера.",
   "mcfriend.settings.integration.carryon": "Carry On",
   "mcfriend.settings.integration.delight": "Farmer's Delight",
   "mcfriend.settings.integration.dynamictrees": "Dynamic Trees",
