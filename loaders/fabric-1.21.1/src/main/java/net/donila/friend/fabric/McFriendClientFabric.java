@@ -21,5 +21,7 @@ public final class McFriendClientFabric implements ClientModInitializer {
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) ->
             net.donila.friend.module.exposure.ExposureModule.tooltip(stack, lines));
         ReplayCamera.init(client);
+        // Jade sorts its registries on client start, after every initializer.
+        net.donila.friend.okno.JadeBorya.registerTooltip();
     }
 }

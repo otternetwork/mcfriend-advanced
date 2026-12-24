@@ -65,6 +65,13 @@ public final class McFriendNeoForge {
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept), "neoforge");
         DelightInteraction.register();
+        // Jade sorts its registries in FMLLoadCompleteEvent; setup comes before it.
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
+            event.enqueueWork(net.donila.friend.okno.JadeBorya::registerServerData));
+        if (client) {
+            modBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) ->
+                event.enqueueWork(net.donila.friend.okno.JadeBorya::registerTooltip));
+        }
 
         // Обработчики клиентских пакетов объявляются здесь, поэтому канал закрывается после них.
         if (client) {
