@@ -486,9 +486,14 @@ public final class WoodenThings {
     }
 
     public static BlockPos chestWith(BoryaEntity who, ServerLevel world3, Predicate<ItemStack> what) {
+        return chestWith(who, world3, what, null);
+    }
+
+    // noRoad - сундук, до которого недавно не дошёл (MakesThings): его не брать, как будто его нет.
+    public static BlockPos chestWith(BoryaEntity who, ServerLevel world3, Predicate<ItemStack> what, BlockPos noRoad) {
         for (BlockPos p : chestHome(who, world3)) {
             Container boxN = Box.at(world3, p);
-            if (boxN != null && Box.has(boxN, what)) {
+            if (!p.equals(noRoad) && boxN != null && Box.has(boxN, what)) {
                 return p;
             }
         }
@@ -497,11 +502,15 @@ public final class WoodenThings {
     }
 
     public static BlockPos chestWhereTo(BoryaEntity who, ServerLevel world3, Predicate<ItemStack> what) {
+        return chestWhereTo(who, world3, what, null);
+    }
+
+    public static BlockPos chestWhereTo(BoryaEntity who, ServerLevel world3, Predicate<ItemStack> what, BlockPos noRoad) {
         Container sack = who.bag();
 
         for (BlockPos p : chestHome(who, world3)) {
             Container boxN = Box.at(world3, p);
-            if (boxN != null) {
+            if (!p.equals(noRoad) && boxN != null) {
                 for (int i = 0; i < sack.getContainerSize(); i++) {
                     ItemStack s = sack.getItem(i);
                     if (what.test(s) && fits(boxN, s)) {
