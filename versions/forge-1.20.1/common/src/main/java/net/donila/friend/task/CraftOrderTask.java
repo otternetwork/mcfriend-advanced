@@ -443,7 +443,7 @@ public final class CraftOrderTask implements Task {
             return;
         }
 
-        if (this.unloadTrips < UNLOAD_TRIES && who.inventory().roomForOrder(who, world3, now2)) {
+        if (this.unloadTrips < UNLOAD_TRIES && who.inventory().roomForOrder(who, world3, now2, "заказ")) {
             this.unloadTrips++;
             McFriend.LOGGER.info("Боря: заказ — мешок полон, схожу разгрузиться");
             this.ended = true;
