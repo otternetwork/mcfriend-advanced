@@ -15,8 +15,10 @@ import net.minecraft.world.entity.Mob;
 
 // Опасные мобы других модов по тегам (обобщение списка dangerousSpecies у Ice and Fire): тег mcfriend:bosses -
 // боссы (L_Ender's Cataclysm, Mowzie's Mobs и всё из c:bosses, на 1.20.1 forge:bosses), mcfriend:dangerous - те, от
-// кого он отходит вблизи, как от опасных зверей. С ними Боря не дерётся (Fight, Confidence), от босса отступает за
-// FLEE блоков, от опасного - как от опасного зверя (7 блоков), через ту же задачу укрытия (IntegrationWorld.retreatFrom).
+// кого он отходит вблизи, как от опасных зверей (призрак Quark; скрипун Vanilla Backport - id minecraft:creaking, его
+// не ранить, пока цело его сердце, и драка с ним бесконечна). С ними Боря не дерётся (Fight, Confidence), от босса
+// отступает за FLEE блоков, от опасного - как от опасного зверя (7 блоков), через ту же задачу укрытия
+// (IntegrationWorld.retreatFrom).
 // Увидев босса впервые, говорит игроку держаться подальше (wildlife_danger, один раз на вид). Ванильные боссы из
 // c:bosses (иссушитель, дракон) - по своим правилам (Confidence.weight), не по этому. Приручённых не боится.
 // Выключатель bosses=false; теги дополняются датапаком.
