@@ -9,6 +9,7 @@ import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -58,11 +59,29 @@ public final class XaeroWaypoint {
             return false;
         }
 
-        BlockPos where = BlockPos.containing(home.x(), home.lower(), home.z());
+        BlockPos where = standing(player.server.overworld(), home);
         String name = PlayerLanguage.tr(player, "Дом Бори");
         player.sendSystemMessage(Component.literal(line(name, name.substring(0, 1), where)));
         McFriend.LOGGER.info("Боря: метка дома для Xaero игроку {} - {}", player.getGameProfile().getName(), where.toShortString());
         return true;
+    }
+
+    // Where a player stands in the middle of the home: the lowest spot from the bottom of the home zone up with a solid
+    // block underfoot and room for feet and head. The bottom itself (home.lower()) is the floor or below it, so as a
+    // waypoint it pointed into the floor. Chunk not loaded or no such spot - one block above the bottom.
+    static BlockPos standing(ServerLevel level, HomeMemory.Home home) {
+        BlockPos bottom = BlockPos.containing(home.x(), home.lower(), home.z());
+        if (level.isLoaded(bottom)) {
+            for (int y = home.lower(); y <= home.top(); y++) {
+                BlockPos feet = bottom.atY(y);
+                if (level.getBlockState(feet.below()).blocksMotion() && !level.getBlockState(feet).blocksMotion()
+                    && !level.getBlockState(feet.above()).blocksMotion()) {
+                    return feet;
+                }
+            }
+        }
+
+        return bottom.above();
     }
 
     static String line(String name, String initials, BlockPos where) {
