@@ -67,6 +67,9 @@ public final class RecoveryModule {
         FriendModules.define(PlayerReviveModule.ID + ".assist", "true");
         FriendModules.define(PlayerReviveModule.ID + ".durationTicks", "100");
         FriendModules.define(PlayerReviveModule.ID + ".successChance", "100");
+        FriendModules.define(HardcoreRevivalModule.ID + ".assist", "true");
+        FriendModules.define(HardcoreRevivalModule.ID + ".revive", "true");
+        FriendModules.define(HardcoreRevivalModule.ID + ".successChance", "100");
         FriendModules.define(GRAVESTONE + ".guide", "true");
         FriendModules.define(GRAVESTONE + ".guard", "true");
         FriendModules.define(GRAVESTONE + ".marker", "true");
@@ -75,11 +78,12 @@ public final class RecoveryModule {
         FriendModules.define(TOMBSTONE + ".marker", "true");
         FriendModules.define(CORPSE + ".guard", "true");
         FriendModules.define(CORPSE + ".transfer", "true");
-        for (String id : List.of(PlayerReviveModule.ID, GRAVESTONE, TOMBSTONE, CORPSE)) {
+        for (String id : List.of(PlayerReviveModule.ID, HardcoreRevivalModule.ID, GRAVESTONE, TOMBSTONE, CORPSE)) {
             FriendModules.define(id + ".remarks", "true");
             FriendModules.define(id + ".diary", "true");
         }
         FriendModules.register(PlayerReviveModule.ID, PlayerReviveModule.ID, PlayerReviveModule::new);
+        FriendModules.register(HardcoreRevivalModule.ID, HardcoreRevivalModule.ID, HardcoreRevivalModule::new);
         FriendModules.register(GRAVESTONE, GRAVESTONE, () -> new Provider(GRAVESTONE));
         FriendModules.register(CORPSE, CORPSE, () -> new Provider(CORPSE));
         FriendModules.register(TOMBSTONE, TOMBSTONE, () -> new Provider(TOMBSTONE));
@@ -97,10 +101,11 @@ public final class RecoveryModule {
             McFriend.LOGGER.warn("Recovery provider '{}' is unavailable. Item recovery is disabled.", preference);
         }
         Platform.get().events().serverStarted(server -> McFriend.LOGGER.info(
-            "Borya recovery: playerrevive={}, gravestone={}, corpse={}, tombstone={}, provider={}",
+            "Borya recovery: playerrevive={}, gravestone={}, corpse={}, tombstone={}, provider={}, hardcorerevival={}",
             DownedPlayerModule.available(PlayerReviveModule.ID), providers.containsKey(GRAVESTONE), providers.containsKey(CORPSE),
             providers.containsKey(TOMBSTONE),
-            selected != null && selected.enabled() ? selected.id : "none"));
+            selected != null && selected.enabled() ? selected.id : "none",
+            DownedPlayerModule.available(HardcoreRevivalModule.ID)));
         for (DiaryWords event : diary.values()) {
             Diary.category2(event.russian(), Diary.Category.YOU_AND_HE);
             Diary.category2(event.english(), Diary.Category.YOU_AND_HE);

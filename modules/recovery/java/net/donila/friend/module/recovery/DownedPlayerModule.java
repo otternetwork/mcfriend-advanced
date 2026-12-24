@@ -19,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * First aid for a player a revive mod knocked down instead of killing: Borya runs to them, calls for help when enemies
- * are near and revives them through the mod. The adapter of each mod knows what "down", "helped" and "revive" mean.
+ * are near and revives them through the mod, or guards them while the others are called. The adapter of each mod knows what "down", "helped" and "revive" mean.
  */
 abstract class DownedPlayerModule implements FriendModule {
     private static final List<DownedPlayerModule> adapters = new ArrayList<>();
@@ -62,6 +62,11 @@ abstract class DownedPlayerModule implements FriendModule {
     abstract double reach() throws ReflectiveOperationException;
 
     abstract void revive(ServerPlayer player) throws ReflectiveOperationException;
+
+    /** False: Borya only stands guard next to the player and calls the others for help. */
+    boolean revives() {
+        return true;
+    }
 
     private boolean ready() {
         return ready && FriendModules.option(id() + ".assist", true);
@@ -168,7 +173,18 @@ abstract class DownedPlayerModule implements FriendModule {
             }
             if (attempt.startedAt < 0) {
                 attempt.startedAt = now;
-                RecoveryModule.say(player, id(), "revive_start");
+                RecoveryModule.say(player, id(), revives() ? "revive_start" : "revive_guard");
+                return;
+            }
+            if (!revives()) {
+                if (now >= attempt.callsAgain) {
+                    for (ServerPlayer nearby : level.players()) {
+                        if (nearby != player && !nearby.isSpectator() && nearby.distanceToSqr(player) <= 64 * 64) {
+                            RecoveryModule.say(nearby, id(), "revive_call");
+                        }
+                    }
+                    attempt.callsAgain = now + 200;
+                }
                 return;
             }
             if (now - attempt.startedAt < duration()) return;

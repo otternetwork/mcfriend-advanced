@@ -386,23 +386,26 @@ Ping Wheel работает на сервере и клиентах, котор�
 
 ## Первая помощь и возврат за вещами
 
-Оба навыка покупаются за очки в ветке «Боря». Для «Первой помощи» нужен PlayerRevive,
+Оба навыка покупаются за очки в ветке «Боря». Для «Первой помощи» нужен PlayerRevive или Hardcore Revival,
 для «Вернуться за вещами» — один активный мод возврата. Старые миры начинают с закрытыми
 навыками. В сетевой игре наличие модулей, доступность очков и покупку определяет сервер.
 
 | Для приёмки | NeoForge 1.21.1 | Forge 1.20.1 |
 |---|---|---|
 | PlayerRevive + CreativeCore | 2.1.3 + 2.13.54 | 2.0.31 + 2.12.42 |
+| Hardcore Revival + Balm | 21.1.22 | 20.1.19 |
 | GraveStone | neoforge-1.21.1-1.0.40 | forge-1.20.1-1.0.35 |
 | Corpse | neoforge-1.21.1-1.1.22 | forge-1.20.1-1.0.23 |
 | Corail Tombstone | neoforge-1.21.1-9.5.6 | forge-1.20.1-9.1.5 |
 
 Интеграции доступны на двух указанных сборках. На других целях навыки недоступны.
-JAR сторонних модов и CreativeCore устанавливаются отдельно.
+JAR сторонних модов, CreativeCore и Balm устанавливаются отдельно. Hardcore Revival есть и для Fabric 1.20.1/1.21.1
+и Forge 1.21.1, но там, как и PlayerRevive, «Первая помощь» недоступна; NeoForge 1.20.1 у мода нет.
 
 | Мод | Настройки в `mcfriend-server.properties` |
 |---|---|
 | PlayerRevive | `playerrevive`, `playerrevive.assist`, `playerrevive.remarks`, `playerrevive.diary`, `playerrevive.durationTicks` (100, допустимо 20–600), `playerrevive.successChance` (100%, допустимо 0–100) |
+| Hardcore Revival | `hardcorerevival`, `hardcorerevival.assist`, `hardcorerevival.revive`, `hardcorerevival.remarks`, `hardcorerevival.diary`, `hardcorerevival.successChance` (100%, допустимо 0–100). Время и дальность подъёма берутся из настроек мода (`rescueActionTicks`, `rescueDistance`). |
 | GraveStone | `gravestone`, `gravestone.guide`, `gravestone.guard`, `gravestone.marker`, `gravestone.remarks`, `gravestone.diary` |
 | Corpse | `corpse`, `corpse.guard`, `corpse.transfer`, `corpse.remarks`, `corpse.diary` |
 | Corail Tombstone | `tombstone`, `tombstone.guide`, `tombstone.guard`, `tombstone.marker`, `tombstone.remarks`, `tombstone.diary` |
@@ -416,6 +419,16 @@ JAR сторонних модов и CreativeCore устанавливаются
 загруженные точки. Перед прибытием он проверяет объект и владельца. Вещи из Corpse
 перекладываются только после ответа «Да» в колесе, в пределах места в рюкзаке Бори.
 Остаток можно забрать из тела вручную.
+
+Hardcore Revival укладывает игрока при 0 HP; поднимает его другой игрок, удерживая «использовать» на нём
+`rescueActionTicks` тиков (по умолчанию 40) в пределах `rescueDistance` (3). Этот подъём хранится в данных
+самого спасающего игрока, поэтому не-игрок (Боря) пройти его не может. Боря подходит на `rescueDistance`, ждёт
+то же время и будит игрока публичным `HardcoreRevivalAPI.wakeup(player, true)` - с теми же здоровьем, голодом
+и эффектами, что и при подъёме игроком (событие `PlayerRescuedEvent` мод при этом не шлёт: оно требует
+игрока-спасателя). Данные мода Боря не пишет. С `hardcorerevival.revive=false` Боря не поднимает, а стоит рядом,
+охраняет и раз в 10 секунд зовёт игроков в 64 блоках. Пока игрока поднимает другой игрок
+(`PlayerHardcoreRevivalManager.getRescueTarget` в 1.21.1, `HardcoreRevivalData.getRescueTargetId` в 1.20.1),
+Боря не вмешивается. Отдельного правила «кто может поднимать» у мода нет.
 
 Corail Tombstone работает как GraveStone: сопровождение, охрана и метка, вещи из могилы Боря
 не берёт (открыть её может только владелец, пока она заперта). API у мода нет: после смерти
