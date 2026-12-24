@@ -16,6 +16,14 @@
     {
       "id": "twilightforest:sorting_sapling",
       "required": false
+    },
+    {
+      "id": "vinery:apple_tree_sapling",
+      "required": false
+    },
+    {
+      "id": "vinery:dark_cherry_sapling",
+      "required": false
     }
   ]
 }
