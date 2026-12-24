@@ -29,6 +29,7 @@ public final class McFriendFabric implements ModInitializer {
         }
         net.donila.friend.module.exposure.ExposureModule.register(null, "fabric");
         VineryInteraction.register();
+        OwnedMobsTruce.register();
         SpectatorEvents.register();
         // Jade sorts its registries on client / server start, after every initializer.
         net.donila.friend.okno.JadeBorya.registerServerData();

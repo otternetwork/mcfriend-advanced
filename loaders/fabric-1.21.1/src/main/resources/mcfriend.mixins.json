@@ -19,6 +19,7 @@
 		"TimeAddLived",
 		"MobTargetsBorya",
 		"TargetGoalSwitch",
+		"FriendlyMobTargetsBorya",
 		"MobVoice",
 		"SynchedEntityDataAccess",
 		"FallingBlockAccess",

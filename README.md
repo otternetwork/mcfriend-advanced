@@ -180,7 +180,7 @@ on the loaders where the mod exists; exceptions are marked below.
   break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
 - **Guard Villagers:** guards are friends: their stray arrows don't hurt Borya or make him angry, they never target
-  him, he never fights them (on Fabric and Forge 1.21.1 a guard may still target him).
+  him, he never fights them (Forge 1.20.1, NeoForge and Fabric 1.21.1).
 - **Handcrafted, Macaw's Furniture and Another Furniture:** he never breaks furniture on his way, and chairs, benches
   and sofas are not beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it); Another Furniture
   drawers are storage, its shelves and flower boxes are not.

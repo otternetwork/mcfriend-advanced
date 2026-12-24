@@ -11,7 +11,9 @@ import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 /**
  * A player's pets leave Borya alone (see {@link OwnedMobs}). Their owner-hurt goals copy whatever the owner hit last,
  * so a single punch on Borya would set them all on him. On Forge 1.21.1 this is vanilla tamed animals: Iron's
- * Spells, Occultism and Ars Nouveau have no Forge build there.
+ * Spells, Occultism and Ars Nouveau have no Forge build there. Mobs from mcfriend:friendly don't take him as a
+ * target either, as on NeoForge (Guard Villagers and MineColonies have no Forge 1.21.1 build, but a datapack may add
+ * mobs to the tag).
  */
 final class OwnedMobsTruce {
     private OwnedMobsTruce() {
@@ -24,7 +26,8 @@ final class OwnedMobsTruce {
 
     /** Covers both {@code Mob.setTarget} and the brain's attack target. */
     private static void targetChanged(LivingChangeTargetEvent event) {
-        if (event.getNewTarget() instanceof BoryaEntity && OwnedMobs.byPlayer(event.getEntity())) {
+        if (event.getNewTarget() instanceof BoryaEntity
+            && (OwnedMobs.byPlayer(event.getEntity()) || OwnedMobs.friendly(event.getEntity()))) {
             event.setCanceled(true);
         }
     }
