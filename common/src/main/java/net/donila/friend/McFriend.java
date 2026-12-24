@@ -117,6 +117,8 @@ public class McFriend {
             net.donila.friend.task.ModdedRock.register();
             net.donila.friend.task.ToolKind.register();
             net.donila.friend.diary.DiaryBook.register();
+            // Waystones fires its events through Balm on all three loaders: one hook here.
+            net.donila.friend.task.WaystonesTravel.register();
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);

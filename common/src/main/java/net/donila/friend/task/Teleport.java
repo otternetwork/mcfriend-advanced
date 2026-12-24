@@ -644,7 +644,7 @@ public final class Teleport {
         return (own2 ? 200.0 : 100.0) + lot.nextDouble();
     }
 
-    private static boolean withoutDangerous(ServerLevel world3, BlockPos feet, Heat heat) {
+    static boolean withoutDangerous(ServerLevel world3, BlockPos feet, Heat heat) {
         BlockState there = world3.getBlockState(feet);
         return !Terrain.painStands(world3, feet)
             && !Terrain.byThorns(world3, feet)
