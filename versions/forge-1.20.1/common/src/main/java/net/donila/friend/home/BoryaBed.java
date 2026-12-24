@@ -9,6 +9,7 @@ import net.donila.friend.perception.Weather;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.task.NothingToDo;
+import net.donila.friend.task.OtherWorld;
 import net.donila.friend.task.Sights;
 import net.donila.friend.task.Sleep;
 import net.donila.friend.task.Task;
@@ -89,9 +90,32 @@ public final class BoryaBed {
     private BlockPos replacement;
     private long nightsReplacement = -1L;
     private long nightsGrumbling = -1L;
+    // Кровать, из которой Боря прогнал жителя: её место (POI HOME) держится занятым до утра, иначе житель тут же брал его снова.
+    private BlockPos kept;
+    private long nightsKept = -1L;
 
     public BlockPos where() {
         return this.where;
+    }
+
+    /** Житель прогнан из кровати bed: его место в ней не освобождается, а остаётся за Борей до утра. */
+    public void keeps(ServerLevel world3, BlockPos bed) {
+        if (!bed.equals(this.kept)) {
+            this.lets(world3);
+        }
+
+        this.kept = bed.immutable();
+        this.nightsKept = world3.getDayTime() / 24000L;
+    }
+
+    private void lets(ServerLevel world3) {
+        if (this.kept != null && world3.getPoiManager().exists(this.kept, type -> type.is(PoiTypes.HOME))) {
+            world3.getPoiManager().release(this.kept);
+            McFriend.LOGGER.info("Боря: утро — место в кровати {} снова свободно для жителей", this.kept.toShortString());
+        }
+
+        this.kept = null;
+        this.nightsKept = -1L;
     }
 
     public void yields2(BlockPos where, long to) {
@@ -201,6 +225,12 @@ public final class BoryaBed {
     }
 
     public void look(BoryaEntity who) {
+        // Кровати только в обычном мире (Sleep.timeToSleep): из ада место не отпускается, подождёт возвращения.
+        if (this.kept != null && who.level() instanceof ServerLevel world && OtherWorld.top(world)
+            && world.getDayTime() / 24000L != this.nightsKept) {
+            this.lets(world);
+        }
+
         if (who.level() instanceof ServerLevel world3 && this.where != null && this.carry == null) {
             if (headboard(world3, this.where)) {
                 if (sawPlace(who, this.where)) {
@@ -621,8 +651,13 @@ public final class BoryaBed {
     }
 
     public void save(CompoundTag tag) {
-        if (this.where != null || this.carry != null) {
+        if (this.where != null || this.carry != null || this.kept != null) {
             CompoundTag toward = new CompoundTag();
+            if (this.kept != null) {
+                toward.putLong("держу", this.kept.asLong());
+                toward.putLong("держу_сутки", this.nightsKept);
+            }
+
             if (this.where != null) {
                 toward.putLong("где", this.where.asLong());
                 toward.putBoolean("назначена", this.assigned);
@@ -649,6 +684,8 @@ public final class BoryaBed {
             CompoundTag toward = tag.getCompound("Кровать");
             this.where = toward.contains("где") ? BlockPos.of(toward.getLong("где")) : null;
             this.assigned = toward.getBoolean("назначена");
+            this.kept = toward.contains("держу") ? BlockPos.of(toward.getLong("держу")) : null;
+            this.nightsKept = this.kept == null ? -1L : toward.getLong("держу_сутки");
             if (toward.contains("несу")) {
                 Block which = (Block)BuiltInRegistries.BLOCK.get(new ResourceLocation(toward.getString("несу")));
                 this.carry = which instanceof BedBlock ? which : Blocks.RED_BED;
