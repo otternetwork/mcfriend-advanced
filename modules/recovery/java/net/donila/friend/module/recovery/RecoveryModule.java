@@ -40,6 +40,7 @@ public final class RecoveryModule {
     private static final String YES = "recovery_yes/";
     private static final String NO = "recovery_no/";
     private static boolean supported;
+    private static boolean hardcoreRevivalOnly;
     private static Provider selected;
     private static final Map<String, Provider> providers = new HashMap<>();
     private static final Map<UUID, Route> routes = new HashMap<>();
@@ -60,45 +61,63 @@ public final class RecoveryModule {
         supported = true;
     }
 
+    /**
+     * Fabric and Forge 1.21.1: only first aid with Hardcore Revival. That mod (Balm) has the same public API on every
+     * 1.21.1 loader and is read only through it; PlayerRevive and the grave mods are wired only on the platforms that
+     * call {@link #enablePlatform} (NeoForge 1.21.1, Forge 1.20.1).
+     */
+    public static void enableHardcoreRevival() {
+        hardcoreRevivalOnly = true;
+    }
+
     public static void register() {
         RecoveryNetwork.register();
-        if (!supported) return;
-        FriendModules.define("recovery.provider", "auto");
-        FriendModules.define(PlayerReviveModule.ID + ".assist", "true");
-        FriendModules.define(PlayerReviveModule.ID + ".durationTicks", "100");
-        FriendModules.define(PlayerReviveModule.ID + ".successChance", "100");
+        if (!supported && !hardcoreRevivalOnly) return;
+        List<String> integrations = supported
+            ? List.of(PlayerReviveModule.ID, HardcoreRevivalModule.ID, GRAVESTONE, TOMBSTONE, CORPSE)
+            : List.of(HardcoreRevivalModule.ID);
+        if (supported) {
+            FriendModules.define("recovery.provider", "auto");
+            FriendModules.define(PlayerReviveModule.ID + ".assist", "true");
+            FriendModules.define(PlayerReviveModule.ID + ".durationTicks", "100");
+            FriendModules.define(PlayerReviveModule.ID + ".successChance", "100");
+        }
         FriendModules.define(HardcoreRevivalModule.ID + ".assist", "true");
         FriendModules.define(HardcoreRevivalModule.ID + ".revive", "true");
         FriendModules.define(HardcoreRevivalModule.ID + ".successChance", "100");
-        FriendModules.define(GRAVESTONE + ".guide", "true");
-        FriendModules.define(GRAVESTONE + ".guard", "true");
-        FriendModules.define(GRAVESTONE + ".marker", "true");
-        FriendModules.define(TOMBSTONE + ".guide", "true");
-        FriendModules.define(TOMBSTONE + ".guard", "true");
-        FriendModules.define(TOMBSTONE + ".marker", "true");
-        FriendModules.define(CORPSE + ".guard", "true");
-        FriendModules.define(CORPSE + ".transfer", "true");
-        for (String id : List.of(PlayerReviveModule.ID, HardcoreRevivalModule.ID, GRAVESTONE, TOMBSTONE, CORPSE)) {
+        if (supported) {
+            FriendModules.define(GRAVESTONE + ".guide", "true");
+            FriendModules.define(GRAVESTONE + ".guard", "true");
+            FriendModules.define(GRAVESTONE + ".marker", "true");
+            FriendModules.define(TOMBSTONE + ".guide", "true");
+            FriendModules.define(TOMBSTONE + ".guard", "true");
+            FriendModules.define(TOMBSTONE + ".marker", "true");
+            FriendModules.define(CORPSE + ".guard", "true");
+            FriendModules.define(CORPSE + ".transfer", "true");
+        }
+        for (String id : integrations) {
             FriendModules.define(id + ".remarks", "true");
             FriendModules.define(id + ".diary", "true");
         }
-        FriendModules.register(PlayerReviveModule.ID, PlayerReviveModule.ID, PlayerReviveModule::new);
+        if (supported) FriendModules.register(PlayerReviveModule.ID, PlayerReviveModule.ID, PlayerReviveModule::new);
         FriendModules.register(HardcoreRevivalModule.ID, HardcoreRevivalModule.ID, HardcoreRevivalModule::new);
-        FriendModules.register(GRAVESTONE, GRAVESTONE, () -> new Provider(GRAVESTONE));
-        FriendModules.register(CORPSE, CORPSE, () -> new Provider(CORPSE));
-        FriendModules.register(TOMBSTONE, TOMBSTONE, () -> new Provider(TOMBSTONE));
-        String preference = FriendModules.text("recovery.provider", "auto").trim().toLowerCase(java.util.Locale.ROOT);
-        selected = switch (preference) {
-            case "auto" -> {
-                Provider grave = enabledProvider(GRAVESTONE);
-                if (grave == null) grave = enabledProvider(TOMBSTONE);
-                yield grave != null ? grave : enabledProvider(CORPSE);
+        if (supported) {
+            FriendModules.register(GRAVESTONE, GRAVESTONE, () -> new Provider(GRAVESTONE));
+            FriendModules.register(CORPSE, CORPSE, () -> new Provider(CORPSE));
+            FriendModules.register(TOMBSTONE, TOMBSTONE, () -> new Provider(TOMBSTONE));
+            String preference = FriendModules.text("recovery.provider", "auto").trim().toLowerCase(java.util.Locale.ROOT);
+            selected = switch (preference) {
+                case "auto" -> {
+                    Provider grave = enabledProvider(GRAVESTONE);
+                    if (grave == null) grave = enabledProvider(TOMBSTONE);
+                    yield grave != null ? grave : enabledProvider(CORPSE);
+                }
+                case GRAVESTONE, TOMBSTONE, CORPSE -> enabledProvider(preference);
+                default -> null;
+            };
+            if (selected == null && !preference.equals("auto")) {
+                McFriend.LOGGER.warn("Recovery provider '{}' is unavailable. Item recovery is disabled.", preference);
             }
-            case GRAVESTONE, TOMBSTONE, CORPSE -> enabledProvider(preference);
-            default -> null;
-        };
-        if (selected == null && !preference.equals("auto")) {
-            McFriend.LOGGER.warn("Recovery provider '{}' is unavailable. Item recovery is disabled.", preference);
         }
         Platform.get().events().serverStarted(server -> McFriend.LOGGER.info(
             "Borya recovery: playerrevive={}, gravestone={}, corpse={}, tombstone={}, provider={}, hardcorerevival={}",

@@ -17,6 +17,7 @@ public final class McFriendFabric implements ModInitializer {
     public void onInitialize() {
         Platform.install(new FabricPlatform());
         FabricItemSlots.install();
+        net.donila.friend.module.recovery.RecoveryModule.enableHardcoreRevival();
         McFriend.init(() -> {
             EmotecraftBridge.register();
             net.donila.friend.module.voice.BoryaVoice.register();

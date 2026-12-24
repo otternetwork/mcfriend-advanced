@@ -475,9 +475,11 @@ Seasons для этой грядки больше нуля (с учётом ег
 | Corpse | neoforge-1.21.1-1.1.22 | forge-1.20.1-1.0.23 |
 | Corail Tombstone | neoforge-1.21.1-9.5.6 | forge-1.20.1-9.1.5 |
 
-Интеграции доступны на двух указанных сборках. На других целях навыки недоступны.
-JAR сторонних модов, CreativeCore и Balm устанавливаются отдельно. Hardcore Revival есть и для Fabric 1.20.1/1.21.1
-и Forge 1.21.1, но там, как и PlayerRevive, «Первая помощь» недоступна; NeoForge 1.20.1 у мода нет.
+Интеграции доступны на двух указанных сборках. На других целях навыки недоступны, кроме одного:
+на Fabric 1.21.1 и Forge 1.21.1 (Hardcore Revival 21.1.22, тот же публичный API Balm) «Первая помощь» работает с
+Hardcore Revival (`RecoveryModule.enableHardcoreRevival`); PlayerRevive и моды могил там не подключены.
+JAR сторонних модов, CreativeCore и Balm устанавливаются отдельно. Hardcore Revival есть и для Fabric 1.20.1, но
+там «Первая помощь» недоступна; NeoForge 1.20.1 у мода нет.
 
 | Мод | Настройки в `mcfriend-server.properties` |
 |---|---|
