@@ -7,9 +7,11 @@ import java.util.WeakHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.food.Food;
+import net.donila.friend.module.FabricSeasonsAccess;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.module.SeasonAccess;
+import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wood.Request;
 import net.minecraft.core.BlockPos;
@@ -26,6 +28,9 @@ import net.minecraft.world.level.block.Block;
 
 public final class SeasonalWork implements FriendModule {
     private static final String ID = "sereneseasons";
+    /** Fabric Seasons (1.21.1 Fabric) is the second calendar, used only when Serene Seasons is not installed. */
+    private static final String FABRIC_SEASONS = "seasons";
+    private static String module = ID;
     private static final String MEMORY = "McFriendSeasons";
     private static final int RESERVE = 8;
     private static final Map<BoryaEntity, Mind> minds = new WeakHashMap<>();
@@ -34,14 +39,33 @@ public final class SeasonalWork implements FriendModule {
     private static final TagKey<Biome> TROPICAL = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath(ID, "tropical_biomes"));
 
     public static void register() {
+        module = !Platform.get().isModLoaded(ID) && Platform.get().isModLoaded(FABRIC_SEASONS) ? FABRIC_SEASONS : ID;
         for (String part : new String[]{"behavior", "crops", "remarks", "diary"}) {
-            FriendModules.define(ID + "." + part, "true");
+            FriendModules.define(module + "." + part, "true");
         }
-        FriendModules.register(ID, ID, SeasonalWork::new);
+        FriendModules.register(module, module, SeasonalWork::new);
     }
 
-    @Override public String id() { return ID; }
-    @Override public void serverStarted() { SeasonAccess.reset(); }
+    @Override public String id() { return module; }
+
+    @Override
+    public void serverStarted() {
+        SeasonAccess.reset();
+        FabricSeasonsAccess.reset();
+    }
+
+    private static boolean fabricSeasons() {
+        return FABRIC_SEASONS.equals(module);
+    }
+
+    private static SeasonAccess.Calendar calendar(ServerLevel world) {
+        return fabricSeasons() ? FabricSeasonsAccess.calendar(world)
+            : SeasonAccess.calendar(world, world.dimension(), world.getGameTime(), false);
+    }
+
+    private static String source() {
+        return fabricSeasons() ? "Fabric Seasons" : "Serene Seasons";
+    }
 
     @Override
     public void tick(BoryaEntity who) {
@@ -49,7 +73,7 @@ public final class SeasonalWork implements FriendModule {
         ServerLevel world = (ServerLevel)who.level();
         Mind mind = minds.computeIfAbsent(who, ignored -> new Mind());
         mind.local = "";
-        SeasonAccess.Calendar calendar = SeasonAccess.calendar(world, world.dimension(), world.getGameTime(), false);
+        SeasonAccess.Calendar calendar = calendar(world);
         if (calendar == null) return;
         var biome = world.getBiome(who.blockPosition());
         if (biome.is(BLACKLISTED)) return;
@@ -66,7 +90,7 @@ public final class SeasonalWork implements FriendModule {
         if (!previous.isEmpty() && !previous.equals(mind.local)) {
             memory.pending = mind.local;
             if (option("diary")) {
-                who.diary().write(world.getGameTime(), "смена сезона", label(mind.local), "", 1, "Serene Seasons");
+                who.diary().write(world.getGameTime(), "смена сезона", label(mind.local), "", 1, source());
             }
         }
         memory.clock = calendar.clock;
@@ -141,7 +165,7 @@ public final class SeasonalWork implements FriendModule {
 
     public static boolean season(BoryaEntity who, String season) {
         Mind mind = minds.get(who);
-        return FriendModules.enabled(ID) && mind != null && season.equals(mind.local) && option("behavior");
+        return FriendModules.enabled(module) && mind != null && season.equals(mind.local) && option("behavior");
     }
 
     public static boolean earlyHome(BoryaEntity who) {
@@ -151,17 +175,18 @@ public final class SeasonalWork implements FriendModule {
     }
 
     static void firstSnow(BoryaEntity who, long now) {
-        if (!FriendModules.enabled(ID)) return;
+        if (!FriendModules.enabled(module)) return;
         Mind mind = minds.get(who);
         if (mind == null || mind.current == null || mind.local.isEmpty() || mind.current.snow) return;
         mind.current.snow = true;
-        if (option("diary")) who.diary().write(now, "первый снег", "Увидел первый снег", "", 1, "Serene Seasons");
+        if (option("diary")) who.diary().write(now, "первый снег", "Увидел первый снег", "", 1, source());
     }
 
     static boolean canPlant(ServerLevel world, BlockPos pos, Block crop) {
-        if (!FriendModules.enabled(ID) || !option("crops")
-                || SeasonAccess.calendar(world, world.dimension(), world.getGameTime(), false) == null
-                || SeasonAccess.fertile(BuiltInRegistries.BLOCK.getKey(crop).toString(), crop.defaultBlockState(), world, pos, false)) return true;
+        if (!FriendModules.enabled(module) || !option("crops") || calendar(world) == null) return true;
+        // Fabric Seasons already counts its greenhouses and caves in the crop's growth multiplier.
+        if (fabricSeasons()) return FabricSeasonsAccess.fertile(crop.defaultBlockState(), world, pos);
+        if (SeasonAccess.fertile(BuiltInRegistries.BLOCK.getKey(crop).toString(), crop.defaultBlockState(), world, pos, false)) return true;
         Object tag = SeasonAccess.greenhouseTag(false);
         if (tag == null) return false;
         for (int height = 1; height <= 16; height++) {
@@ -171,7 +196,7 @@ public final class SeasonalWork implements FriendModule {
     }
 
     private static boolean option(String part) {
-        return FriendModules.option(ID + "." + part, true);
+        return FriendModules.option(module + "." + part, true);
     }
 
     private static String label(String phase) {
