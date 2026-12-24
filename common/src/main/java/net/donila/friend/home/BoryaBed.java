@@ -495,6 +495,15 @@ public final class BoryaBed {
             this.carryIn(whereTo, look3);
             this.where = null;
             this.assigned = false;
+            // Левая рука (обычно щит) - в мешок, а не затирается кроватью: несёт её долго, и ноша переживает сохранение мира.
+            ItemStack wasLeft = who.getOffhandItem();
+            if (!wasLeft.isEmpty() && !(wasLeft.getItem() instanceof BedItem)) {
+                ItemStack rest = who.stow(wasLeft);
+                if (!rest.isEmpty()) {
+                    who.spawnAtLocation(rest);
+                }
+            }
+
             who.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(this.carry));
             who.setDropChance(EquipmentSlot.OFFHAND, 2.0F);
             who.swing(InteractionHand.MAIN_HAND);
