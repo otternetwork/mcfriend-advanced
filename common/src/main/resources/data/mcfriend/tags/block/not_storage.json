@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "supplementaries:safe", "required": false},
+    {"id": "functionalstorage:storage_controller", "required": false},
+    {"id": "functionalstorage:framed_storage_controller", "required": false},
+    {"id": "functionalstorage:controller_extension", "required": false},
+    {"id": "functionalstorage:framed_controller_extension", "required": false},
+    {"id": "functionalstorage:ender_drawer", "required": false},
+    {"id": "toms_storage:inventory_connector", "required": false},
+    {"id": "toms_storage:storage_terminal", "required": false},
+    {"id": "toms_storage:crafting_terminal", "required": false},
+    {"id": "toms_storage:inventory_cable_connector", "required": false},
+    {"id": "toms_storage:inventory_cable_connector_framed", "required": false},
+    {"id": "toms_storage:inventory_interface", "required": false},
+    {"id": "toms_storage:inventory_proxy", "required": false},
+    {"id": "toms_storage:open_crate", "required": false},
+    {"id": "toms_storage:basic_inventory_hopper", "required": false},
+    {"id": "toms_storage:level_emitter", "required": false}
+  ]
+}
