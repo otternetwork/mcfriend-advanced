@@ -9,10 +9,10 @@
 #   DIST_DIR              каталог с jar (по умолчанию dist). Если нужного
 #                         файла нет, скрипт скачает ассеты через gh.
 #   CHANGELOG_FILE        готовый текст заметок; иначе тело GitHub-релиза
-#   MODRINTH_PROJECT_ID   по умолчанию xRYHBcAy
+#   MODRINTH_PROJECT_ID   id проекта; если пусто — предупреждение и выход 0
 #   MODRINTH_TOKEN        если пусто — предупреждение и выход 0
 #   MODRINTH_API_BASE     по умолчанию https://api.modrinth.com/v2
-#   GH_REPO               по умолчанию Sollarix-Software/mcfriend-advanced
+#   GH_REPO               по умолчанию otternetwork/mcfriend-advanced
 #   DRY_RUN=1             только показать, что было бы загружено
 #
 # Зависимости: bash, jq, curl, sha1sum, sha512sum, gh (если нужно скачать
@@ -27,11 +27,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/publish-common.sh"
 
 API_BASE="${MODRINTH_API_BASE:-https://api.modrinth.com/v2}"
-PROJECT_ID="${MODRINTH_PROJECT_ID:-xRYHBcAy}"
+PROJECT_ID="${MODRINTH_PROJECT_ID:-}"
 FABRIC_API_ID="${FABRIC_API_PROJECT_ID:-P7dR8mSH}"
-USER_AGENT="${MODRINTH_USER_AGENT:-Sollarix-Software/mcfriend-advanced (https://github.com/Sollarix-Software/mcfriend-advanced)}"
+USER_AGENT="${MODRINTH_USER_AGENT:-otternetwork/mcfriend-advanced (https://github.com/otternetwork/mcfriend-advanced)}"
 DIST_DIR="${DIST_DIR:-dist}"
-REPO="${GH_REPO:-Sollarix-Software/mcfriend-advanced}"
+REPO="${GH_REPO:-otternetwork/mcfriend-advanced}"
 DRY_RUN="${DRY_RUN:-0}"
 
 modrinth_version_type() {
@@ -339,6 +339,10 @@ publish_all() {
 
   if [ -z "${MODRINTH_TOKEN:-}" ] && [ "$DRY_RUN" != "1" ]; then
     echo "::warning::MODRINTH_TOKEN не задан, публикацию на Modrinth пропускаем"
+    return 0
+  fi
+  if [ -z "$PROJECT_ID" ]; then
+    echo "::warning::MODRINTH_PROJECT_ID не задан, публикацию на Modrinth пропускаем"
     return 0
   fi
 

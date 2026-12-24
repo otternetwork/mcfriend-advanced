@@ -12,7 +12,7 @@
 #   CURSEFORGE_PROJECT_ID  числовой id проекта; если пусто — предупреждение и выход 0
 #   CURSEFORGE_TOKEN       токен Author Upload API; если пусто — предупреждение и выход 0
 #   CURSEFORGE_API_BASE    по умолчанию https://minecraft.curseforge.com
-#   GH_REPO                по умолчанию Sollarix-Software/mcfriend-advanced
+#   GH_REPO                по умолчанию otternetwork/mcfriend-advanced
 #   DRY_RUN=1              только показать, что было бы загружено
 #
 # Зависимости: bash, jq, curl, sha1sum, sha256sum, gh (если нужно скачать
@@ -29,9 +29,9 @@ source "${SCRIPT_DIR}/publish-common.sh"
 API_BASE="${CURSEFORGE_API_BASE:-https://minecraft.curseforge.com}"
 PROJECT_ID="${CURSEFORGE_PROJECT_ID:-}"
 FABRIC_API_SLUG="${CURSEFORGE_FABRIC_API_SLUG:-fabric-api}"
-USER_AGENT="${CURSEFORGE_USER_AGENT:-Sollarix-Software/mcfriend-advanced (https://github.com/Sollarix-Software/mcfriend-advanced)}"
+USER_AGENT="${CURSEFORGE_USER_AGENT:-otternetwork/mcfriend-advanced (https://github.com/otternetwork/mcfriend-advanced)}"
 DIST_DIR="${DIST_DIR:-dist}"
-REPO="${GH_REPO:-Sollarix-Software/mcfriend-advanced}"
+REPO="${GH_REPO:-otternetwork/mcfriend-advanced}"
 DRY_RUN="${DRY_RUN:-0}"
 
 curseforge_release_type() {

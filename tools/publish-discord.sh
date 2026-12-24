@@ -8,9 +8,9 @@
 # Необязательные:
 #   DISCORD_WEBHOOK_URL     если пусто — предупреждение и выход 0
 #   GH_TOKEN                токен GitHub API (для gh / curl)
-#   GH_REPO                 по умолчанию Sollarix-Software/mcfriend-advanced
-#   MODRINTH_PROJECT_ID     по умолчанию xRYHBcAy
-#   CURSEFORGE_PROJECT_URL  если пусто — известная страница проекта
+#   GH_REPO                 по умолчанию otternetwork/mcfriend-advanced
+#   MODRINTH_PROJECT_ID     если пусто — без ссылки на Modrinth
+#   CURSEFORGE_PROJECT_URL  если пусто — без ссылки на CurseForge
 #   RELEASE_JSON            готовый JSON релиза GitHub; иначе запрос к API
 #   DRY_RUN=1               только показать JSON-пейлоад, без отправки
 #
@@ -24,11 +24,11 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=tools/publish-common.sh
 source "${SCRIPT_DIR}/publish-common.sh"
 
-REPO="${GH_REPO:-Sollarix-Software/mcfriend-advanced}"
-MODRINTH_ID="${MODRINTH_PROJECT_ID:-xRYHBcAy}"
-CURSEFORGE_URL="${CURSEFORGE_PROJECT_URL:-https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced}"
+REPO="${GH_REPO:-otternetwork/mcfriend-advanced}"
+MODRINTH_ID="${MODRINTH_PROJECT_ID:-}"
+CURSEFORGE_URL="${CURSEFORGE_PROJECT_URL:-}"
 DRY_RUN="${DRY_RUN:-0}"
-USER_AGENT="${DISCORD_USER_AGENT:-Sollarix-Software/mcfriend-advanced (https://github.com/Sollarix-Software/mcfriend-advanced)}"
+USER_AGENT="${DISCORD_USER_AGENT:-otternetwork/mcfriend-advanced (https://github.com/otternetwork/mcfriend-advanced)}"
 DESC_LIMIT=3800
 
 # Цвета embed: зелёный для стабильной версии, янтарный для пререлиза.
@@ -234,7 +234,7 @@ build_payload() {
     --argjson color "$color" \
     --arg links "$links" \
     --arg builds "$builds" \
-    --arg footer "Sollarix-Software/mcfriend-advanced · ${tag}" \
+    --arg footer "${REPO} · ${tag}" \
     '{
       embeds: [
         {
