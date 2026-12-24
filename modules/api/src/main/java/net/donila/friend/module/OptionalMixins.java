@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.MethodNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.MixinService;
@@ -33,7 +35,7 @@ public final class OptionalMixins implements IMixinConfigPlugin {
                 && present("net.donila.friend.mixin.PingWheelReceiver")) {
             mixins.add("PingWheelReceiver");
         }
-        if (present("net.nicguzzo.wands.wand.Wand")
+        if (wandFits("net.nicguzzo.wands.wand.Wand")
                 && present("net.donila.friend.mixin.WandPlacing")) {
             mixins.add("WandPlacing");
         }
@@ -46,6 +48,39 @@ public final class OptionalMixins implements IMixinConfigPlugin {
             mixins.add("RecoveryCorpseCreated");
         }
         return mixins;
+    }
+
+    /**
+     * WandPlacing shadows the fields {@code player} and {@code level} (a missing shadow fails the game whatever
+     * {@code require} says) and hooks a boolean {@code place_block}: another Building Wands build that renamed them
+     * is skipped here, with a line in the log.
+     */
+    private static boolean wandFits(String type) {
+        ClassNode node;
+        try {
+            node = MixinService.getService().getBytecodeProvider().getClassNode(type);
+        } catch (ClassNotFoundException absent) {
+            return false;
+        } catch (java.io.IOException failure) {
+            throw new IllegalStateException("Cannot read " + type, failure);
+        }
+
+        boolean player = false;
+        boolean level = false;
+        for (FieldNode field : node.fields) {
+            player |= "player".equals(field.name);
+            level |= "level".equals(field.name);
+        }
+        boolean placeBlock = false;
+        for (MethodNode method : node.methods) {
+            placeBlock |= "place_block".equals(method.name) && method.desc.endsWith(")Z");
+        }
+        if (!(player && level && placeBlock)) {
+            System.out.println("[mcfriend] Building Wands: " + type + " has no player/level/boolean place_block,"
+                + " wand-placed blocks are not marked as placed by a player");
+            return false;
+        }
+        return true;
     }
 
     private static boolean present(String type) {
