@@ -40,6 +40,9 @@ final class Branches {
                 "Боря получает на 20% меньше урона: густая шерсть смягчает удары."),
             more(BoryaSkills.SLEEP_GUARD, 0, 4, new ItemStack(Items.RED_BED), List.of(), "Охрана сна",
                 "Ночью Боря прогоняет мобов, из-за которых нельзя лечь спать."),
+            more(BoryaSkills.HOUSE_WALK, 0, 3, new ItemStack(Items.TORCH), List.of(), "Обход дома",
+                "Раз в день Боря обходит дом и предлагает поправить одно: тёмный угол, спелую грядку, печку без угля, "
+                    + "забитый сундук, дыру в заборе до 3 блоков. Делает только после «да» на колесе."),
             more(BoryaSkills.FISHING, 1, 3, new ItemStack(Items.FISHING_ROD), List.of(), "Рыбалка",
                 "Боря ловит рыбу у воды и приносит её тебе."),
             more(BoryaSkills.RICH_CATCH, 1, 4, new ItemStack(Items.COD), List.of(new Branches.Fan(new ItemStack(Items.SALMON), 38.0F)),
@@ -47,7 +50,8 @@ final class Branches {
             more(BoryaSkills.GO_TO_BLOCK, 2, 3, new ItemStack(Items.COMPASS), List.of(), "Иди к этому блоку",
                 "В колесе появляется «Иди к этому блоку»: Боря подходит к блоку под прицелом и ничего не ломает."),
             more(BoryaSkills.GENEROUS, 3, 3, new ItemStack(Items.POPPY), List.of(), "Щедрый",
-                "Боря вдвое чаще благодарит за подаренные цветы.")
+                "Боря вдвое чаще благодарит за подаренные цветы и сам дарит мелочи из мешка: "
+                    + "на сотый день, на новоселье, после тяжёлого боя - не чаще раза в 5 дней.")
         ),
         List.of("Защита", "Рыбалка", "Просьбы", "Щедрость"),
         Set.of(0)

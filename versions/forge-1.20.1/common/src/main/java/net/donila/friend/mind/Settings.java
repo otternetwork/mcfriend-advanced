@@ -29,6 +29,8 @@ public class Settings {
     public boolean reactToHits = true;
     /** 1.20.1: реплики и шутки между делом ({@code talk/AmbientTalk}); на сервере - одна на всех игроков. */
     public boolean ambientTalk = true;
+    /** 1.20.1: Боря иногда утаскивает еду, которую ест игрок ({@code task/StealsFood}); на сервере - одна на всех. */
+    public boolean foodTheft = true;
     public double hearingRange = 16.0;
     public boolean explain = true;
     public boolean showPaths = true;

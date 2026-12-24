@@ -1,5 +1,8 @@
 package net.donila.friend.task;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
@@ -23,6 +26,7 @@ public final class Tasks {
     private Task current;
     private Task pushesOut;
     private int broken;
+    private final StuckGuard stuck = new StuckGuard();
     private final Idle boatIdle = new Idle(true, 50.0F);
     private int boatTalkIn = -1;
 
@@ -56,6 +60,7 @@ public final class Tasks {
                 new PitFill(),
                 new Unload(),
                 new RecoveryTask(),
+                new SavesThings(),
                 new WalkHome(),
                 new FogRetreat(),
                 new LearnsToDig(),
@@ -108,6 +113,7 @@ public final class Tasks {
                 new Cooking(),
                 new Farming(),
                 new Husbandry(),
+                new HouseWalk(),
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
@@ -205,6 +211,7 @@ public final class Tasks {
     }
 
     public void tick(BoryaEntity who) {
+        this.watches(who);
         if (this.broken > 0) {
             this.broken--;
         } else {
@@ -219,6 +226,24 @@ public final class Tasks {
                 this.fault(who, fault);
             }
         }
+    }
+
+    /** Полминуты на одном месте, хотя хочет идти: одна строка в лог сервера, само дело не трогаем. */
+    private void watches(BoryaEntity who) {
+        boolean walks = who.goalsMove() != null && !who.isPassenger() && !who.isSleeping() && !who.inFaint()
+            && !who.getsOut();
+        if (!this.stuck.stuck(who.getX(), who.getY(), who.getZ(), walks) || !(who.level() instanceof ServerLevel world)) {
+            return;
+        }
+        BlockPos ahead = who.blockPosition().relative(who.getDirection());
+        McFriend.LOGGER.warn("Боря: застрял - {} с на одном месте, хотя идёт: {} в {}, дело «{}», цель {}, впереди {} / {}",
+            new Object[]{StuckGuard.LONG / 20, who.blockPosition().toShortString(), world.dimension().location(),
+                this.current == null ? "без дела" : this.current.name(), who.goalsMove().toShortString(),
+                blockName(world, ahead), blockName(world, ahead.above())});
+    }
+
+    private static String blockName(ServerLevel world, BlockPos cell) {
+        return BuiltInRegistries.BLOCK.getKey(world.getBlockState(cell).getBlock()).toString();
     }
 
     private void stepInBoat(BoryaEntity who) {

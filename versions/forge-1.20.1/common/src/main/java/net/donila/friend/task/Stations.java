@@ -1,0 +1,255 @@
+package net.donila.friend.task;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import net.donila.friend.McFriend;
+import net.donila.friend.drop.Toss;
+import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
+
+/**
+ * Станки заказа, кроме верстака и печи: камнерез, кузнечный стол (перековка в незерит) и плавильная печь. Все - только
+ * те, что уже стоят у дома (в 32 блоках от его середины, 24 по высоте): своих Боря не ставит и не делает. Плавильная
+ * печь идёт вместо обычной, если её рецепт из того же входа даёт то же самое (руда, сырой металл) - вдвое быстрее.
+ * Операция камнереза и кузнечного стола - как у верстака ({@link CraftOrderTask#craftOnce}), целиком в одном тике:
+ * рецепт по id, вход из мешка, проверка совпадения и места на копии мешка - и только потом списать вход и положить
+ * выход.
+ *
+ * <p>По мотивам Velcheor137/borya_ai 85356ac {@code task/Stations}; исходный код DoNila.
+ */
+final class Stations {
+    static final int FAR = 32;
+    static final int FAR_UP = 24;
+
+    private Stations() {
+    }
+
+    static Block block(CraftPlanner.Station station) {
+        return switch (station) {
+            case STONECUTTER -> Blocks.STONECUTTER;
+            case SMITHING -> Blocks.SMITHING_TABLE;
+            case FURNACE -> Blocks.FURNACE;
+            case CRAFT -> Blocks.CRAFTING_TABLE;
+        };
+    }
+
+    static boolean is(ServerLevel world3, BlockPos p, CraftPlanner.Station station) {
+        return p != null && world3.isLoaded(p) && world3.getBlockState(p).is(block(station));
+    }
+
+    /** Ближний камнерез или кузнечный стол у места; null - нет. */
+    static BlockPos nearest(ServerLevel world3, BlockPos where, CraftPlanner.Station station) {
+        Block kind = block(station);
+        return nearest(world3, where, state -> state.is(kind), p -> true);
+    }
+
+    /** Какие из станков, что сам не ставит, стоят у места: для планировщика. */
+    static Set<CraftPlanner.Station> near(ServerLevel world3, BlockPos where) {
+        Set<CraftPlanner.Station> found = EnumSet.noneOf(CraftPlanner.Station.class);
+        for (CraftPlanner.Station station : List.of(CraftPlanner.Station.STONECUTTER, CraftPlanner.Station.SMITHING)) {
+            if (nearest(world3, where, station) != null) {
+                found.add(station);
+            }
+        }
+
+        return found;
+    }
+
+    /** Плавильная печь из того же входа даёт то же, что обычная. */
+    static boolean blasts(ServerLevel world3, Item input, Item output) {
+        return world3.getRecipeManager()
+            .getRecipeFor(RecipeType.BLASTING, new SimpleContainer(new ItemStack(input)), world3)
+            .map(recipe -> recipe.getResultItem(world3.registryAccess()).is(output))
+            .orElse(false);
+    }
+
+    /** Ближняя свободная плавильная печь у места; null - нет. */
+    static BlockPos freeBlastFurnace(ServerLevel world3, BlockPos where) {
+        return nearest(world3, where, state -> state.is(Blocks.BLAST_FURNACE), p -> freeOven(world3, p));
+    }
+
+    /** Печь заказа: обычная или плавильная. */
+    static AbstractFurnaceBlockEntity oven(ServerLevel world3, BlockPos p) {
+        if (p == null) {
+            return null;
+        }
+
+        BlockState state = world3.getBlockState(p);
+        if (!state.is(Blocks.FURNACE) && !state.is(Blocks.BLAST_FURNACE)) {
+            return null;
+        }
+
+        return world3.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity furnace ? furnace : null;
+    }
+
+    /** Пустые вход и выход, без воронок рядом (как {@link Furnace#free}, и для плавильной печи). */
+    static boolean freeOven(ServerLevel world3, BlockPos p) {
+        AbstractFurnaceBlockEntity furnace = oven(world3, p);
+        if (furnace == null || !furnace.getItem(Furnace.ENTRANCE).isEmpty() || !furnace.getItem(Furnace.EXIT).isEmpty()) {
+            return false;
+        }
+
+        for (Direction d : Direction.values()) {
+            if (world3.getBlockState(p.relative(d)).is(Blocks.HOPPER)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static boolean blast(ServerLevel world3, BlockPos p) {
+        return p != null && world3.isLoaded(p) && world3.getBlockState(p).is(Blocks.BLAST_FURNACE);
+    }
+
+    static SoundEvent sound(CraftPlanner.Station station) {
+        return station == CraftPlanner.Station.SMITHING ? SoundEvents.SMITHING_TABLE_USE : SoundEvents.UI_STONECUTTER_TAKE_RESULT;
+    }
+
+    // Как Furnace.freeNearby: по загруженным кускам, только секции, где такой блок может быть.
+    private static BlockPos nearest(ServerLevel world3, BlockPos where, Predicate<BlockState> kind, Predicate<BlockPos> fits) {
+        BlockPos best = null;
+        double nearest = FAR * FAR;
+        for (int cx = SectionPos.blockToSectionCoord(where.getX() - FAR); cx <= SectionPos.blockToSectionCoord(where.getX() + FAR); cx++) {
+            for (int cz = SectionPos.blockToSectionCoord(where.getZ() - FAR); cz <= SectionPos.blockToSectionCoord(where.getZ() + FAR); cz++) {
+                LevelChunk chunk = world3.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
+                }
+
+                LevelChunkSection[] sections = chunk.getSections();
+                for (int i = 0; i < sections.length; i++) {
+                    LevelChunkSection section = sections[i];
+                    int low = SectionPos.sectionToBlockCoord(chunk.getMinSection() + i);
+                    if (section == null || section.hasOnlyAir() || Math.abs(low + 8 - where.getY()) > FAR_UP || !section.maybeHas(kind)) {
+                        continue;
+                    }
+
+                    for (int x = 0; x < 16; x++) {
+                        for (int y = 0; y < 16; y++) {
+                            for (int z = 0; z < 16; z++) {
+                                if (kind.test(section.getBlockState(x, y, z))) {
+                                    BlockPos p = new BlockPos(SectionPos.sectionToBlockCoord(cx) + x, low + y, SectionPos.sectionToBlockCoord(cz) + z);
+                                    double far = p.distSqr(where);
+                                    if (far <= nearest && fits.test(p)) {
+                                        nearest = far;
+                                        best = p;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /**
+     * Одна операция камнереза или кузнечного стола. Основа кузнечного стола берётся и неношеной (Damage:0), только из
+     * общих клеток мешка: инструменты в его клетках - его снаряжение, их заказ не тратит.
+     */
+    @SuppressWarnings("unchecked")
+    static CraftOrderTask.Made once(BoryaEntity who, ServerLevel world3, CraftPlanner.Step step) {
+        CraftPlanner.Way way = step.way();
+        Optional<? extends Recipe<?>> found = world3.getRecipeManager().byKey(way.id());
+        if (found.isEmpty() || !(found.get() instanceof StonecutterRecipe || found.get() instanceof SmithingTransformRecipe)) {
+            return CraftOrderTask.Made.CHANGED;
+        }
+
+        Recipe<Container> recipe = (Recipe<Container>)found.get();
+        Container bag = who.bag();
+        SimpleContainer input = new SimpleContainer(way.slots().size());
+        Map<Integer, Integer> used = new HashMap<>();
+        for (int k = 0; k < way.slots().size(); k++) {
+            boolean base = way.station() == CraftPlanner.Station.SMITHING && k == 1;
+            int slot = base ? baseSlot(bag, step.inputs().get(k), used) : CraftOrderTask.slotWith(bag, step.inputs().get(k), used);
+            if (slot < 0) {
+                return CraftOrderTask.Made.NO_INPUT;
+            }
+
+            used.merge(slot, 1, Integer::sum);
+            input.setItem(k, bag.getItem(slot).copyWithCount(1));
+        }
+
+        if (!recipe.matches(input, world3)) {
+            return CraftOrderTask.Made.CHANGED;
+        }
+
+        ItemStack output = recipe.assemble(input, world3.registryAccess());
+        if (output.isEmpty() || !output.is(way.output())) {
+            return CraftOrderTask.Made.CHANGED;
+        }
+
+        List<ItemStack> results = new ArrayList<>();
+        results.add(output);
+        for (ItemStack rest : recipe.getRemainingItems(input)) {
+            if (!rest.isEmpty()) {
+                results.add(rest);
+            }
+        }
+
+        if (!CraftOrderTask.roomAfter(bag, used, results)) {
+            return CraftOrderTask.Made.NO_ROOM;
+        }
+
+        for (Map.Entry<Integer, Integer> spent : used.entrySet()) {
+            ItemStack stack = bag.getItem(spent.getKey());
+            stack.shrink(spent.getValue());
+            if (stack.isEmpty()) {
+                bag.setItem(spent.getKey(), ItemStack.EMPTY);
+            }
+        }
+
+        bag.setChanged();
+        for (ItemStack result : results) {
+            ItemStack remainder = CraftOrderTask.intoBag(bag, result);
+            if (!remainder.isEmpty()) {
+                // Не должно случиться: место проверено на копии мешка.
+                Toss.underFeet(who, remainder, who.position());
+            }
+        }
+
+        McFriend.LOGGER.debug("Боря: заказ — {}: сделал {} × {}", way.station(), output.getCount(), output.getItem());
+        return CraftOrderTask.Made.DONE;
+    }
+
+    // Только общие клетки мешка: клетки инструментов - его снаряжение, не материал.
+    private static int baseSlot(Container bag, Item item, Map<Integer, Integer> used) {
+        for (int i = 0; i < Math.min(BoryaSack.USUALLY2, bag.getContainerSize()); i++) {
+            ItemStack stack = bag.getItem(i);
+            if (stack.is(item) && CraftStock.unworn(stack) && stack.getCount() > used.getOrDefault(i, 0)) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+}

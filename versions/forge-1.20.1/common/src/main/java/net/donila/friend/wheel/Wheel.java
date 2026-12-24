@@ -32,6 +32,7 @@ import net.donila.friend.task.BoryaTeleport;
 import net.donila.friend.task.DungeonLoot;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.GoToBlock;
+import net.donila.friend.task.HouseWalk;
 import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.MineOrderTask;
 import net.donila.friend.diary.DiaryBook;
@@ -306,6 +307,7 @@ public final class Wheel {
         }
 
         GoToBlock.wheel(player, borya, answer, wait);
+        HouseWalk.wheel(borya, answer);
 
         HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
         if (homeQuestion != HomeMemory.Question.NO) {
@@ -890,6 +892,7 @@ public final class Wheel {
         WheelShow.Answer answer = answer(player, borya, bed).stream().filter(o -> o.id().equals(choice.choice())).findFirst().orElse(null);
         if (answer != null && answer.may()) {
             if (GoToBlock.isChoice(answer.id())) return GoToBlock.choice(player, borya, answer.id());
+            if (HouseWalk.isChoice(answer.id())) return HouseWalk.choice(player, borya, answer.id());
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
@@ -1227,6 +1230,13 @@ public final class Wheel {
             );
         } else {
             newHome = HomeMemory.clusterArea(world3, craftingTable, player.getUUID(), now2, HomeGuess.Tier.HOME, 1.0);
+        }
+
+        HomeMemory.Home currentHome = borya.home().primaryHome();
+        if (currentHome != null && Math.hypot(currentHome.x() - newHome.x(), currentHome.z() - newHome.z()) > 16.0) {
+            borya.home().askToMove(newHome, now2);
+            borya.bubble().say2("Ого, мы переезжаем? Или это просто времянка?");
+            return true;
         }
 
         borya.home().assignManually(borya, newHome, now2);

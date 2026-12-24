@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.donila.friend.box.Box;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -50,13 +52,13 @@ final class CraftStock {
         return found;
     }
 
-    /** Вещи без NBT в общих клетках мешка (инструменты в своих клетках - не запас). */
-    static Map<Item, Integer> bag(BoryaEntity who) {
+    /** Вещи без NBT в общих клетках мешка (инструменты в своих клетках - не запас); из unworn - и неношеные. */
+    static Map<Item, Integer> bag(BoryaEntity who, Set<Item> unworn) {
         Map<Item, Integer> counts = new HashMap<>();
         Container sack = who.bag();
         for (int i = 0; i < Math.min(BoryaSack.USUALLY2, sack.getContainerSize()); i++) {
             ItemStack stack = sack.getItem(i);
-            if (plain(stack)) {
+            if (material(stack, unworn)) {
                 counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
             }
         }
@@ -64,7 +66,7 @@ final class CraftStock {
         return counts;
     }
 
-    static Map<Item, Integer> stored(ServerLevel world3, List<BlockPos> storages) {
+    static Map<Item, Integer> stored(ServerLevel world3, List<BlockPos> storages, Set<Item> unworn) {
         Map<Item, Integer> counts = new HashMap<>();
         for (BlockPos where : storages) {
             Container box = Box.at(world3, where);
@@ -74,7 +76,7 @@ final class CraftStock {
 
             for (int i = 0; i < box.getContainerSize(); i++) {
                 ItemStack stack = box.getItem(i);
-                if (plain(stack)) {
+                if (material(stack, unworn)) {
                     counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
                 }
             }
@@ -84,10 +86,10 @@ final class CraftStock {
     }
 
     /** Ближнее хранилище, где есть эта вещь. */
-    static BlockPos with(ServerLevel world3, List<BlockPos> storages, Item item) {
+    static BlockPos with(ServerLevel world3, List<BlockPos> storages, Item item, Set<Item> unworn) {
         for (BlockPos where : storages) {
             Container box = Box.at(world3, where);
-            if (box != null && Box.has(box, stack -> plain(stack) && stack.is(item))) {
+            if (box != null && Box.has(box, stack -> material(stack, unworn) && stack.is(item))) {
                 return where;
             }
         }
@@ -97,6 +99,17 @@ final class CraftStock {
 
     static boolean plain(ItemStack stack) {
         return !stack.isEmpty() && !stack.hasTag();
+    }
+
+    /** Годится в дело: без NBT, а из unworn - и неношеная (после загрузки мира у инструмента всегда Damage:0). */
+    static boolean material(ItemStack stack, Set<Item> unworn) {
+        return plain(stack) || unworn.contains(stack.getItem()) && unworn(stack);
+    }
+
+    /** Ни починок, ни чар, ни имени, ни износа: из NBT только Damage:0. */
+    static boolean unworn(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        return !stack.isEmpty() && (tag == null || tag.size() == 1 && tag.contains("Damage", 99) && tag.getInt("Damage") == 0);
     }
 
     /** Свободные общие клетки мешка. */

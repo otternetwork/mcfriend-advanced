@@ -52,6 +52,7 @@ public final class BoryaSkills {
     public static final String RICH_CATCH = "rich_catch";
     public static final String GO_TO_BLOCK = "go_to_block";
     public static final String SLEEP_GUARD = "sleep_guard";
+    public static final String HOUSE_WALK = "house_walk";
 
     /** Толстая шерсть: Боря получает меньше урона. */
     public static boolean thickFur() {
@@ -81,6 +82,11 @@ public final class BoryaSkills {
     /** Охрана сна: Боря разгоняет мобов, из-за которых игрокам нельзя лечь спать. */
     public static boolean sleepGuard() {
         return learned(SLEEP_GUARD);
+    }
+
+    /** Обход дома: раз в день Боря осматривает дом и предлагает поправить одно (task/HouseWalk). */
+    public static boolean houseWalk() {
+        return learned(HOUSE_WALK);
     }
 
     public static int bit(String id) {

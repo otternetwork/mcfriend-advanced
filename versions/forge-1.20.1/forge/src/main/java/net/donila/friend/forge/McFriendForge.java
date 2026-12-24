@@ -62,6 +62,7 @@ public final class McFriendForge {
         DelightInteraction.register();
         BackpackCaptureGuard.register();
         OwnedMobsTruce.register();
+        PlayerDropsRescue.register();
         DimensionGuard.register();
         SpectatorEvents.register();
         SleepGuardEvents.register();
