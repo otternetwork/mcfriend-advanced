@@ -150,6 +150,15 @@ public final class HomeMemory {
         }
     }
 
+    /** The player names another place their home: he asks first, the old one is not thrown away by one press. */
+    public void askToMove(HomeMemory.Home where, long now2) {
+        this.question = HomeMemory.Question.MOVE_HOUSE;
+        this.candidate = where;
+        this.questionUntil = now2 + 1200L;
+        this.askedX = where.x();
+        this.askedZ = where.z();
+    }
+
     public void setDown2(HomeMemory.Home home) {
         this.home = home;
         this.wait2 = null;

@@ -1238,6 +1238,13 @@ public final class Wheel {
             newHome = HomeMemory.clusterArea(world3, craftingTable, player.getUUID(), now2, HomeGuess.Tier.HOME, 1.0);
         }
 
+        HomeMemory.Home currentHome = borya.home().primaryHome();
+        if (currentHome != null && Math.hypot(currentHome.x() - newHome.x(), currentHome.z() - newHome.z()) > 16.0) {
+            borya.home().askToMove(newHome, now2);
+            borya.bubble().say2("Ого, мы переезжаем? Или это просто времянка?");
+            return true;
+        }
+
         borya.home().assignManually(borya, newHome, now2);
         String[] remarks = withWalls != null ? HOME_RECOGNIZED : WALLLESS_HOME;
         borya.bubble().say2(remarks[borya.getRandom().nextInt(remarks.length)]);
