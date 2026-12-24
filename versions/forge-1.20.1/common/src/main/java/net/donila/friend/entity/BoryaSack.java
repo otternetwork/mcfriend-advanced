@@ -47,8 +47,9 @@ public final class BoryaSack extends SimpleContainer {
     public static final int[] STOCK = new int[]{37, 38, 39, 40, 41, 42, 43};
     private static final int[] USUALLY = new int[27];
     /**
-     * Нужное заказу или нынешнему делу (у Бори - {@code BoryaEntity.reservedForWork}): в ячейки для блоков не
-     * перекладывается, остаётся в общих клетках, где его ищет заказ. У мешка в окне - ничего.
+     * Нужное заказу или нынешнему делу (у Бори - {@code BoryaEntity.reservedForWork}): из общих клеток не
+     * перекладывается ни в ячейки для блоков, ни в клетки инструментов (atTake), остаётся там, где его ищет заказ. У
+     * мешка в окне - ничего.
      */
     private Predicate<ItemStack> reserved = stack -> false;
 
@@ -338,7 +339,7 @@ public final class BoryaSack extends SimpleContainer {
 
         for (int i = 0; i < net.donila.friend.skills.BoryaSkills.bagSlots(); i++) {
             ItemStack s = (ItemStack)this.getItem(i);
-            if (own2(s) == 33) {
+            if (own2(s) == 33 && !this.reserved.test(s)) {
                 int was2 = s.getCount();
                 ItemStack rem = this.in(new int[]{33}, s);
                 this.setItem(i, rem);
@@ -362,7 +363,8 @@ public final class BoryaSack extends SimpleContainer {
             if (!availableSlot(i)) continue;
             if (i != whereTo) {
                 ItemStack s = (ItemStack)this.getItem(i);
-                if (own2(s) == genus) {
+                // Нужное заказу из общих клеток не надевается: заказ ищет вход и сделанное только там.
+                if (own2(s) == genus && (i >= USUALLY2 || !this.reserved.test(s))) {
                     int in = weight(genus, s);
                     if (in > bestWeight) {
                         best = i;
