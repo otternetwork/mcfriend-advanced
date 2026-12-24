@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -37,6 +38,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Farming implements Task {
     static final int RANK = 2;
     private static final double TOOK_OUT = 6.25;
+    private static final long LATER = 6000L;
 
     static final Map<Item, Block> SOWING = Map.of(
         Items.WHEAT_SEEDS, Blocks.WHEAT,
@@ -72,6 +74,8 @@ public final class Farming implements Task {
     private int made;
     private int tomatoes;
     private final java.util.Set<BlockPos> rejected = new java.util.HashSet<>();
+    /** Клетки, до которых не дошёл, и до какого тика их не брать. */
+    private final Map<BlockPos, Long> later = new HashMap<>();
     private int onPrepPoints;
     private long trackTimeN;
     private long noChestTo;
@@ -171,6 +175,12 @@ public final class Farming implements Task {
         Vec3 centerBlock = Vec3.atCenterOf(p);
         if (who.distanceToSqr(centerBlock) > TOOK_OUT) {
             this.parcel.toward(who, p, centerBlock, 1.5);
+            if (this.parcel.hopeless()) {
+                McFriend.LOGGER.info("Боря: до грядки {} не дойти, берусь за другую", p.toShortString());
+                this.later.put(p.immutable(), world3.getGameTime() + LATER);
+                who.stop();
+                this.nextGoals(world3, who);
+            }
             return;
         }
 
@@ -250,6 +260,8 @@ public final class Farming implements Task {
     }
 
     private Goal foundGoals(ServerLevel world3, BoryaEntity who, BlockPos center, boolean ask) {
+        long now2 = world3.getGameTime();
+        this.later.values().removeIf(to -> now2 >= to);
         int r = 5 + SkillTiers.tier(OpenSkills.GARDEN);
         boolean existsSeeds = HouseholdChests.existsInSack(who, THIS_SEEDS);
         boolean canDig2 = BranchPerks.exists(OpenSkills.GARDEN, BranchPerks.HOE_STONE);
@@ -283,7 +295,7 @@ public final class Farming implements Task {
             BlockState st = world3.getBlockState(toward);
             double d = who.distanceToSqr(Vec3.atCenterOf(toward));
 
-            if (d < delightDistance && !this.rejected.contains(toward)) {
+            if (d < delightDistance && !this.rejected.contains(toward) && !this.later.containsKey(toward)) {
                 if (DelightModule.ripeTomato(st)) {
                     delight = new Goal(toward.immutable(), Task.PICK_TOMATO);
                     delightDistance = d;
@@ -296,6 +308,10 @@ public final class Farming implements Task {
 
             if (st.is(Blocks.FARMLAND)) {
                 BlockPos above = toward.above();
+                if (this.later.containsKey(above)) {
+                    continue;
+                }
+
                 BlockState up = world3.getBlockState(above);
                 if (ripeHarvest(up) && d < dRipe) {
                     dRipe = d;
@@ -304,17 +320,19 @@ public final class Farming implements Task {
                     dEmpty = d;
                     empty = above.immutable();
                 }
-            } else if ((st.is(Blocks.MELON) || st.is(Blocks.PUMPKIN)) && nearbyStem(world3, toward) && d < dFruit) {
+            } else if ((st.is(Blocks.MELON) || st.is(Blocks.PUMPKIN)) && nearbyStem(world3, toward) && d < dFruit
+                && !this.later.containsKey(toward)) {
                 dFruit = d;
                 FRUIT = toward.immutable();
             } else if (st.is(Blocks.SUGAR_CANE) && world3.getBlockState(toward.below()).is(Blocks.SUGAR_CANE)) {
                 BlockPos top = topReeds(world3, toward);
                 double dv = who.distanceToSqr(Vec3.atCenterOf(top));
-                if (dv < dReeds) {
+                if (dv < dReeds && !this.later.containsKey(top)) {
                     dReeds = dv;
                     REEDS = top;
                 }
-            } else if ((st.is(Blocks.DIRT) || st.is(Blocks.GRASS_BLOCK)) && world3.getBlockState(toward.above()).isAir()) {
+            } else if ((st.is(Blocks.DIRT) || st.is(Blocks.GRASS_BLOCK)) && world3.getBlockState(toward.above()).isAir()
+                && !this.later.containsKey(toward)) {
                 if (GardenRepair.restores(world3, toward)) {
                     if (d < dRepair) {
                         dRepair = d;
