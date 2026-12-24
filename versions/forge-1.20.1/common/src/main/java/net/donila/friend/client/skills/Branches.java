@@ -40,6 +40,9 @@ final class Branches {
                 "Боря получает на 20% меньше урона: густая шерсть смягчает удары."),
             more(BoryaSkills.SLEEP_GUARD, 0, 4, new ItemStack(Items.RED_BED), List.of(), "Охрана сна",
                 "Ночью Боря прогоняет мобов, из-за которых нельзя лечь спать."),
+            more(BoryaSkills.HOUSE_WALK, 0, 3, new ItemStack(Items.TORCH), List.of(), "Обход дома",
+                "Раз в день Боря обходит дом и предлагает поправить одно: тёмный угол, спелую грядку, печку без угля, "
+                    + "забитый сундук, дыру в заборе до 3 блоков. Делает только после «да» на колесе."),
             more(BoryaSkills.FISHING, 1, 3, new ItemStack(Items.FISHING_ROD), List.of(), "Рыбалка",
                 "Боря ловит рыбу у воды и приносит её тебе."),
             more(BoryaSkills.RICH_CATCH, 1, 4, new ItemStack(Items.COD), List.of(new Branches.Fan(new ItemStack(Items.SALMON), 38.0F)),

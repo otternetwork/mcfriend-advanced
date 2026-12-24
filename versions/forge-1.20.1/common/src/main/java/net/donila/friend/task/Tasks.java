@@ -112,6 +112,7 @@ public final class Tasks {
                 new Cooking(),
                 new Farming(),
                 new Husbandry(),
+                new HouseWalk(),
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
