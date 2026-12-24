@@ -83,6 +83,14 @@
     {"id": "pixelmon:max_ether", "required": false},
     {"id": "pixelmon:elixir", "required": false},
     {"id": "pixelmon:max_elixir", "required": false},
-    {"id": "pixelmon:lure", "required": false}
+    {"id": "pixelmon:lure", "required": false},
+    {"id": "pixelmon:lure", "required": false},
+    {"id": "#vinery:large_bottle", "required": false},
+    {"id": "#vinery:small_bottle", "required": false},
+    {"id": "#vinery:grapejuice", "required": false},
+    {"id": "#vinery:grape_seeds", "required": false},
+    {"id": "vinery:apple_juice", "required": false},
+    {"id": "vinery:apple_tree_sapling", "required": false},
+    {"id": "vinery:dark_cherry_sapling", "required": false}
   ]
 }

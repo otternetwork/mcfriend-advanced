@@ -96,6 +96,7 @@ sourceSets {
         java.srcDir '../../../modules/emotecraft/modern/java'
         java.srcDir '../../../modules/create/java'
         java.srcDir '../../../modules/combat/modern/java'
+        java.srcDir '../../../modules/vinery/java'
         resources {
             srcDirs = ['src/main/resources', '../common/src/main/resources']
         }

@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "vinery:red_grape_bush", "required": false},
+    {"id": "vinery:white_grape_bush", "required": false},
+    {"id": "vinery:savanna_grape_bush_red", "required": false},
+    {"id": "vinery:savanna_grape_bush_white", "required": false},
+    {"id": "vinery:taiga_grape_bush_red", "required": false},
+    {"id": "vinery:taiga_grape_bush_white", "required": false},
+    {"id": "vinery:jungle_grape_bush_red", "required": false},
+    {"id": "vinery:jungle_grape_bush_white", "required": false},
+    {"id": "vinery:grapevine_stem", "required": false},
+    {"id": "vinery:oak_lattice", "required": false},
+    {"id": "vinery:dark_oak_lattice", "required": false},
+    {"id": "vinery:birch_lattice", "required": false},
+    {"id": "vinery:acacia_lattice", "required": false},
+    {"id": "vinery:spruce_lattice", "required": false},
+    {"id": "vinery:jungle_lattice", "required": false},
+    {"id": "vinery:cherry_lattice", "required": false},
+    {"id": "vinery:mangrove_lattice", "required": false},
+    {"id": "vinery:bamboo_lattice", "required": false},
+    {"id": "vinery:dark_cherry_lattice", "required": false}
+  ]
+}
