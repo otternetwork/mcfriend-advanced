@@ -70,13 +70,13 @@ section. The mod integrations below are developed here.
 
 Many of these come from other Borya forks that share DoNila's licence (Serj-Kir's mcfriend-remake, MrGlany's
 myfriend-Borya-reborn, Sovai-0, artemsavostin2932-wq, Velcheor137, andrermakov2013-ctrl's Borya Plus); they were
-rewritten for this codebase. All of them
-are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless marked *(1.20.1 only)*.
+rewritten for this codebase. All of them are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless
+marked *(1.20.1 only)*.
 
 - **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
-  A queue of up to 6 orders that he works through one by one, which anyone can reorder. Orders also use a stonecutter,
-  smithing table or blast furnace that already stands near home.
+  A queue of up to 6 orders that he works through one by one; anyone can add, reorder or remove them, and the queue
+  survives a restart.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
   for everyone.
@@ -90,9 +90,7 @@ are on 1.20.1 (Forge, NeoForge) and 1.21.1 (Fabric, Forge, NeoForge), unless mar
   up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips.
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
-  from activity. House walk: once a day he looks around the home and offers small fixes (fuel for a furnace, a hole
-  in an animal pen, ripe crops, a dark corner, a stuffed chest) and does them only after a player says yes. Admins can
-  give Borya-branch points with `/borya tree add`. The skills window opens without a hitch.
+  from activity. Admins can give Borya-branch points with `/borya tree add`.
 - **Life:** following you through Nether portals and back, a diary he writes in a book and quill, Borya's Bell (and
   `/borya return`) to bring him back after he left for good, making up after a grudge with food or a flower, a
   greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door, and now and then
