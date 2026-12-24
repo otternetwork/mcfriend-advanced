@@ -396,7 +396,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final net.donila.friend.drop.WaitedDrops waitedDrops = new net.donila.friend.drop.WaitedDrops();
     private final net.donila.friend.task.CraftOrder craftOrder = new net.donila.friend.task.CraftOrder();
     private final net.donila.friend.task.OrderQueue orderQueue = new net.donila.friend.task.OrderQueue();
-    // Своя жизнь помимо дел (task/Life) - вещи погибшего игрока.
+    // Своя жизнь помимо дел (task/Life) - вещи погибшего игрока, подарки.
     private final net.donila.friend.task.Life life = new net.donila.friend.task.Life();
     private Request firewood;
     private final net.donila.friend.task.MineOrder mineOrder = new net.donila.friend.task.MineOrder();
@@ -1598,6 +1598,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.afterBrawlWith = this.level().getGameTime();
             this.afterBrawlArrived = -1L;
             this.afterBrawlSay = true;
+            // Тяжёлый бой - повод для подарка (task/Gifts).
+            this.life.gifts().afterBrawl(this, you);
         }
     }
 
