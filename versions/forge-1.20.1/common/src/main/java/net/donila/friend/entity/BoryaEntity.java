@@ -670,6 +670,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (slot == EquipmentSlot.OFFHAND && equipped.isEmpty() && this.level().isClientSide() && this.isAlive()) {
             return this.entityData.get(HAND_LIGHT);
         }
+        // Опущенный щит после боя не прячет факел: в лапе виден свет, поднятый щит - снова щит.
+        if (slot == EquipmentSlot.OFFHAND && equipped.is(Items.SHIELD) && !this.isUsingItem() && this.level().isClientSide()
+                && this.isAlive() && !this.entityData.get(HAND_LIGHT).isEmpty()) {
+            return this.entityData.get(HAND_LIGHT);
+        }
         return equipped;
     }
 
