@@ -1,6 +1,6 @@
 [English](README.md) | **Русский**
 
-# mcfriend-advanced
+# Borya Packmate
 
 [![CI](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/ci.yml?branch=otter&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/codeql.yml?branch=otter&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/codeql.yml)
@@ -15,8 +15,10 @@
 > дом, один мешок, одно дерево навыков, и взаимодействовать с ним может любой игрок. Так лучше всего играть
 > компании друзей, которая живёт одним домом. Если нужен свой Боря у каждого игрока, это уже умеют другие моды про Борю.
 
-Это форк otternetwork от **mcfriend-advanced** команды [Sollarix Software](https://github.com/Sollarix-Software) —
-развития мода **«Боря»** (mcfriend) для Minecraft. Один общий код мода и обёртки
+**Borya Packmate** - форк otternetwork от **mcfriend-advanced** команды
+[Sollarix Software](https://github.com/Sollarix-Software), развития мода **«Боря»** (mcfriend) для Minecraft: один
+общий Боря на весь сервер, и он знает твои моды. Релизы до v1.3.1 назывались `-otter`, с v1.3.2 - `-packmate`.
+Идентификатор мода остаётся `mcfriend`. Один общий код мода и обёртки
 под Fabric, Forge и NeoForge для 1.21.1, а также ветка для 1.20.1 (Forge и NeoForge).
 
 Проект некоммерческий: по условию автора мод не монетизируется.
