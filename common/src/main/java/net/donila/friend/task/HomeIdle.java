@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
@@ -8,9 +9,11 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
+import net.donila.friend.move.Terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.Level;
 
 public final class HomeIdle implements Task {
     static final int RANK = 0;
@@ -150,7 +153,7 @@ public final class HomeIdle implements Task {
                     this.goNotEarly = 0L;
                 } else {
                     if (!go2 && world3.getGameTime() >= this.goNotEarly) {
-                        BlockPos whereTo = BlockPos.containing(home.x(), home.lower(), home.z());
+                        BlockPos whereTo = floor(world3, home, who.getBbHeight());
                         if (this.trip >= 0) {
                             this.notLeftPlace++;
                         }
@@ -170,6 +173,21 @@ public final class HomeIdle implements Task {
                 }
             }
         }
+    }
+
+    // Куда идти домой: низ дома (home.lower()) - на две клетки ниже ног, то есть в полу или под ним. Ищем в середине
+    // дома клетку, где можно стоять, от уровня ног вверх и вниз до 6 клеток; кусок не загружен или такой нет - низ дома.
+    static BlockPos floor(Level level, HomeMemory.Home home, double height) {
+        BlockPos middle = BlockPos.containing(home.x(), home.lower() + 2, home.z());
+        for (int off = 0; off <= 6; off++) {
+            for (BlockPos cell : List.of(middle.above(off), middle.below(off))) {
+                if (level.isLoaded(cell) && Terrain.standable(level, cell, height)) {
+                    return cell;
+                }
+            }
+        }
+
+        return BlockPos.containing(home.x(), home.lower(), home.z());
     }
 
     @Override

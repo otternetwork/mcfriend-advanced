@@ -3,8 +3,10 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.donila.friend.entity.BoryaSack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +34,8 @@ public final class Building {
 
     static boolean stands(Level world3, BlockPos where) {
         BlockState s = world3.getBlockState(where);
-        return s.is(Blocks.COBBLESTONE) || s.is(Blocks.DIRT);
+        // Простой камень (BoryaSack.plainBrick) он тоже кладёт на мост и столб, и потом разбирает его так же.
+        return s.is(Blocks.COBBLESTONE) || s.is(Blocks.DIRT) || BoryaSack.plainBrick(new ItemStack(s.getBlock()));
     }
 
     public void save(CompoundTag tag) {

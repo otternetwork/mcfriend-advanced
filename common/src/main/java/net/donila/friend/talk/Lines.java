@@ -201,6 +201,8 @@ public final class Lines {
     public static final ResourceLocation MINE_LEFT_PLACE = McFriend.id("follow_mine_out");
     public static final ResourceLocation NOT_CAUGHT_UP = McFriend.id("hit_back_missed");
     public static final ResourceLocation LAGGED = McFriend.id("left_behind");
+    // «Иди за мной» - снова пришёл не к игроку, дороги нет (Follow.cameInVain).
+    public static final ResourceLocation FOLLOW_NO_ROAD = McFriend.id("follow_no_road");
     public static final ResourceLocation NEW_BED = McFriend.id("bed_new");
     public static final String WHEEL = "колесом";
     public static final String SELF = "сам";
@@ -1035,6 +1037,7 @@ public final class Lines {
         FOOD_GOLD_IN_PLACE,
         NOT_CAUGHT_UP,
         LAGGED,
+        FOLLOW_NO_ROAD,
         NEW_BED,
         BED_SHIFT_N_IN_PATH,
         BED_ALREADY_NOT_MY,

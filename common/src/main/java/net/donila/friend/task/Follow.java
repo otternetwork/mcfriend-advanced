@@ -53,6 +53,11 @@ final class Follow implements Task {
     static final int NOT_WILL_REACH_TICK = 300;
     static final double NOT_WILL_REACH_SHIFT = 3.0;
     static final int NOT_WILL_REACH_LOOK = 20;
+    static final int IN_VAIN = 3;
+    // Сколько раз подряд пришёл в одно и то же место, а тебя рядом нет, и где был в прошлый раз.
+    private int inVain;
+    private Vec3 cameTo;
+    private boolean toldNoRoad;
     private long notWillReachWith = -1L;
     private Vec3 notWillReachWhere;
     private boolean notWillReachSurely;
@@ -602,17 +607,40 @@ final class Follow implements Task {
             this.rest--;
         } else if (this.nearby(who, away)) {
             this.notSteppedTo = 0;
+            this.inVain = 0;
+            this.cameTo = null;
+            this.toldNoRoad = false;
             this.arrived(who);
         } else if (this.walking && !this.mine(who) && this.aim != null && who.position().distanceTo(Vec3.atBottomCenterOf(this.aim)) > 1.5) {
             this.notWillReachFromHere(who);
             this.pause(who);
             if (++this.notSteppedTo >= 3) {
                 this.rest = 200;
+                this.cannotReach(who);
             }
         } else if (this.walking && this.mine(who)) {
             this.onTheWay(who);
+        } else if (this.walking && this.cameInVain(who)) {
+            this.notWillReachFromHere(who);
+            this.pause(who);
+            this.cannotReach(who);
         } else {
             this.aimAt(who);
+        }
+    }
+
+    // Дошёл, куда целился, а тебя рядом нет, и уже в третий раз на том же месте: прицел отсюда никуда не ведёт.
+    private boolean cameInVain(BoryaEntity who) {
+        this.inVain = this.cameTo != null && this.cameTo.distanceTo(who.position()) < 1.5 ? this.inVain + 1 : 1;
+        this.cameTo = who.position();
+        return this.inVain >= IN_VAIN;
+    }
+
+    private void cannotReach(BoryaEntity who) {
+        if (!this.toldNoRoad) {
+            this.toldNoRoad = true;
+            McFriend.LOGGER.info("Боря: снова не дошёл до тебя — дороги нет, говорю об этом");
+            Remark.say2(who, Lines.FOLLOW_NO_ROAD, this);
         }
     }
 

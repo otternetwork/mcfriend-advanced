@@ -359,6 +359,12 @@ public final class PitFill implements Task {
         return RANK;
     }
 
+    // Землю, набранную для ямы, по дороге на мост и столб не тратит.
+    @Override
+    public boolean reserves(BoryaEntity who, ItemStack stack) {
+        return this.cells != null && MATERIAL.test(stack);
+    }
+
     @Override
     public boolean claims(BoryaEntity who) {
         return this.cells != null && who.level() == this.level && HouseholdChests.mayWork(who) && !who.enemy().alert();

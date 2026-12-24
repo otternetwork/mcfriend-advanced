@@ -104,14 +104,8 @@ public final class BoryaWindowServer {
             if (player.containerMenu instanceof BoryaWindow window && window.whose() != null) {
                 Platform.get().sendToPlayer(player, BoryaWindowFigure.from(window.whose()));
                 Platform.get().sendToPlayer(player, BoryaWindowBeings.from(window.whose()));
-            }
-        }
-
-        if (server.getTickCount() % 5 == 0) {
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.containerMenu instanceof BoryaWindow window) {
-                    sentOffWorld(player, window);
-                }
+                // Каждый тик: мир вокруг Бори собирается частями (WorldAroundBorya.TURNS), каждая секция - раз в 5 тиков.
+                sentOffWorld(player, window);
             }
         }
 
