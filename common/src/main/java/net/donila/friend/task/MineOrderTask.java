@@ -403,8 +403,11 @@ public final class MineOrderTask implements Task {
         this.beating = null;
     }
 
+    // Заказ ради заказа на вещь идёт молча: отчитывается сам заказ на вещь.
     private void say(BoryaEntity who, MineOrder order, net.minecraft.resources.ResourceLocation kind) {
-        Remark.say2(who, kind, this);
+        if (!order.forCraft()) {
+            Remark.say2(who, kind, this);
+        }
     }
 
     /** Кирка сломалась или такой блок нечем взять: заказ ждёт инструмент, счёт остаётся. */
@@ -541,7 +544,7 @@ public final class MineOrderTask implements Task {
             return "Боря злится";
         } else if (Tiredness.tired(borya)) {
             return "Боря устал";
-        } else if (borya.firewood() != null && borya.firewood().go2() || borya.ownMine().inTrip() || borya.foundFood() != null) {
+        } else if (borya.firewood() != null && borya.firewood().go2() || borya.ownMine().inTrip() || borya.foundFood() != null || borya.craftOrder().active()) {
             return "Боря занят другим поручением";
         } else if (pickaxeNotLearned(sample.defaultBlockState())) {
             return "Боря ещё не умеет копать киркой";

@@ -19,20 +19,25 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Заказы для сервера: пункты колеса («Сделай вещь…», «Отмени заказ»), окно заказа (что заказать, что идёт, почему
- * нельзя) и его сообщения. Заказ общий: смотреть и отменять может любой игрок рядом, попросивший только получает
- * сделанное. Сервер проверяет всё заново: Борю рядом, вещь, число, причины. В 1.20.1 тут же заказ добычи («Добудь
- * блок…», вкладка «Добыть»); в 1.21.1 заказа добычи пока нет.
+ * Заказы для сервера: пункты колеса («Сделай вещь…», «Добудь блок…», «Отмени заказ»), окно заказа (что заказать,
+ * что идёт, почему нельзя) и его сообщения. Заказ общий: смотреть и отменять может любой игрок рядом,
+ * попросивший только получает сделанное. Сервер проверяет всё заново: Борю рядом, вещь, число, причины.
  */
 public final class Orders {
     public static final String OPEN = "заказ_окно";
+    public static final String OPEN_MINE = "заказ_окно_добыча";
     public static final String CANCEL = "заказ_отмена";
     static final double FAR = 32.0;
     static final long BETWEEN = 10L;
+    static final int MINE_MOST = 64;
     private static final Map<UUID, Long> WATCHERS = new HashMap<>();
     private static final Map<UUID, Long> LAST_ACTION = new HashMap<>();
     private static final Map<UUID, String> REFUSAL = new HashMap<>();
@@ -52,9 +57,27 @@ public final class Orders {
         });
     }
 
+    /** Можно ли заказать добычу такого блока из окна: природный камень, земля, песок, гравий, глина и руда. */
+    public static boolean mineable(Item item) {
+        if (!(item instanceof BlockItem blockItem)) {
+            return false;
+        }
+
+        BlockState state = blockItem.getBlock().defaultBlockState();
+        boolean ore = state.is(BlockTags.COAL_ORES)
+            || state.is(BlockTags.IRON_ORES)
+            || state.is(BlockTags.COPPER_ORES)
+            || state.is(BlockTags.GOLD_ORES)
+            || state.is(BlockTags.REDSTONE_ORES)
+            || state.is(BlockTags.LAPIS_ORES)
+            || state.is(BlockTags.DIAMOND_ORES)
+            || state.is(BlockTags.EMERALD_ORES);
+        return MineOrder.unfit(state) == null && (ore || CraftSupply.mineBlock(item) != null);
+    }
+
     // ---- колесо ----
 
-    /** Пункты папки «Поручения…»: окно заказа (с ходом заказа, если он идёт) и отмена. */
+    /** Пункты папки «Поручения…»: окно заказа (с ходом заказа, если он идёт), отмена и окно добычи. */
     public static void wheel(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answer) {
         CraftOrder order = borya.craftOrder();
         if (order.active()) {
@@ -64,10 +87,12 @@ public final class Orders {
         } else {
             answer.add(new WheelShow.Answer(OPEN, "Сделай вещь…", true, "", Wheel.ASKED));
         }
+
+        answer.add(new WheelShow.Answer(OPEN_MINE, "Добудь блок…", true, "", Wheel.ASKED));
     }
 
     public static boolean isChoice(String id) {
-        return OPEN.equals(id) || CANCEL.equals(id);
+        return OPEN.equals(id) || OPEN_MINE.equals(id) || CANCEL.equals(id);
     }
 
     public static boolean choice(ServerPlayer player, BoryaEntity borya, String id) {
@@ -76,7 +101,7 @@ public final class Orders {
         }
 
         WATCHERS.put(player.getUUID(), player.serverLevel().getGameTime());
-        Platform.get().sendToPlayer(player, state(player, borya, true));
+        Platform.get().sendToPlayer(player, state(player, borya, true, OPEN_MINE.equals(id) ? 1 : 0));
         return true;
     }
 
@@ -106,6 +131,8 @@ public final class Orders {
                     REFUSAL.put(player.getUUID(), "Бори рядом нет");
                 } else if (ask.action() == OrderAsk.CRAFT) {
                     REFUSAL.put(player.getUUID(), startCraft(player, borya, ask.item(), ask.count()));
+                } else if (ask.action() == OrderAsk.MINE) {
+                    REFUSAL.put(player.getUUID(), startMine(player, borya, ask.item(), ask.count()));
                 } else if (ask.action() == OrderAsk.CANCEL) {
                     cancel(player, borya);
                     REFUSAL.remove(player.getUUID());
@@ -114,7 +141,7 @@ public final class Orders {
         }
 
         if (borya != null) {
-            Platform.get().sendToPlayer(player, state(player, borya, false));
+            Platform.get().sendToPlayer(player, state(player, borya, false, 0));
         }
     }
 
@@ -129,24 +156,34 @@ public final class Orders {
             if (borya == null) {
                 WATCHERS.remove(watcher);
             } else {
-                Platform.get().sendToPlayer(player, state(player, borya, false));
+                Platform.get().sendToPlayer(player, state(player, borya, false, 0));
             }
         }
     }
 
-    static OrderState state(ServerPlayer player, BoryaEntity borya, boolean open) {
+    static OrderState state(ServerPlayer player, BoryaEntity borya, boolean open, int mode) {
         String why = craftCannot(player, borya);
+        String mineWhy = mineCannot(player, borya);
         String refusal = REFUSAL.getOrDefault(player.getUUID(), "");
         CraftOrder order = borya.craftOrder();
+        MineOrder mine = borya.mineOrder();
         if (order.active()) {
             String waitItem = order.waiting() && order.waitFor() != Items.AIR ? BuiltInRegistries.ITEM.getKey(order.waitFor()).toString() : "";
             String phase = order.phase().isEmpty() ? (order.waiting() ? "Ждёт" : "Прикидывает, из чего сделать") : order.phase();
             return new OrderState(
-                open, 0, why, "", refusal, OrderState.CRAFT, order.itemId(), order.count(), Math.min(order.made(), order.count()), order.delivered(),
+                open, mode, why, mineWhy, refusal, OrderState.CRAFT, order.itemId(), order.count(), Math.min(order.made(), order.count()), order.delivered(),
                 phase, waitItem, order.waitCount(), order.askedName()
             );
+        } else if (mine.active() && !mine.forCraft()) {
+            Block block = mine.block();
+            String item = block == null ? "" : BuiltInRegistries.ITEM.getKey(block.asItem()).toString();
+            String phase = mine.waitingTool() ? "Ждёт инструмент" : "Добывает";
+            String asker = mine.asker() == null || player.server.getPlayerList().getPlayer(mine.asker()) == null
+                ? ""
+                : player.server.getPlayerList().getPlayer(mine.asker()).getName().getString();
+            return new OrderState(open, mode, why, mineWhy, refusal, OrderState.MINE, item, mine.want(), mine.mined(), 0, phase, "", 0, asker);
         } else {
-            return new OrderState(open, 0, why, "", refusal, "", "", 0, 0, 0, "", "", 0, "");
+            return new OrderState(open, mode, why, mineWhy, refusal, "", "", 0, 0, 0, "", "", 0, "");
         }
     }
 
@@ -155,6 +192,14 @@ public final class Orders {
     /** Почему заказ на вещь сейчас не принять (по-русски, для серой кнопки), или пустая строка. */
     static String craftCannot(ServerPlayer player, BoryaEntity borya) {
         if (borya.craftOrder().active()) {
+            return "Боря уже выполняет заказ";
+        }
+
+        return busy(player, borya);
+    }
+
+    static String mineCannot(ServerPlayer player, BoryaEntity borya) {
+        if (borya.mineOrder().active() || borya.craftOrder().active()) {
             return "Боря уже выполняет заказ";
         }
 
@@ -178,7 +223,8 @@ public final class Orders {
             return "Боря злится";
         } else if (Tiredness.tired(borya)) {
             return "Боря устал";
-        } else if (borya.firewood() != null && borya.firewood().go2() && !borya.firewood().oneself
+        } else if (borya.mineOrder().active() && !borya.mineOrder().forCraft()
+            || borya.firewood() != null && borya.firewood().go2() && !borya.firewood().oneself
             || borya.ownMine().inTrip()
             || borya.foundFood() != null) {
             return "Боря занят другим поручением";
@@ -224,26 +270,67 @@ public final class Orders {
         return "";
     }
 
+    private static String startMine(ServerPlayer player, BoryaEntity borya, String id, int count) {
+        Item item = CraftOrder.item(id);
+        if (!(item instanceof BlockItem blockItem) || count < 1 || count > MINE_MOST) {
+            return "Такой блок Боря не добывает";
+        }
+
+        String cannot = mineCannot(player, borya);
+        if (cannot.isEmpty()) {
+            cannot = MineOrderTask.cannotFor(borya, blockItem.getBlock(), "");
+        }
+
+        if (!cannot.isEmpty()) {
+            return cannot;
+        }
+
+        if (Foe.nearbyDangerous(borya)) {
+            borya.answer2(Lines.FIGHT_DANGEROUS, player, Foe.toneRefusal(borya));
+            return "Сейчас опасно";
+        }
+
+        if (!borya.mineOrder().start(player.getUUID(), player.blockPosition(), blockItem.getBlock(), count)) {
+            return "Такой блок Боря не добывает";
+        }
+
+        if (borya.switched("ходить за мной")) {
+            borya.flip("ходить за мной", false);
+        }
+
+        borya.answer2(Lines.MINE_ORDER_START, player);
+        McFriend.LOGGER.info("Боря: окно заказа — добыча {} × {}, попросил {}", new Object[]{id, count, player.getName().getString()});
+        return "";
+    }
+
     /** Отменить заказ: может любой игрок. Попросивший узнаёт, кто отменил. */
     static boolean cancel(ServerPlayer player, BoryaEntity borya) {
         CraftOrder order = borya.craftOrder();
-        if (!order.active()) {
-            return false;
+        if (order.active()) {
+            McFriend.LOGGER
+                .info("Боря: заказ — {} отменил {} ({} из {})", new Object[]{player.getName().getString(), order.itemId(), order.made(), order.count()});
+            CraftSupply.cancel(borya, order.sub());
+            String asker = order.askedName();
+            UUID askedBy = order.askedBy();
+            order.clear();
+            borya.tasks().interrupted(borya, "заказ отменили");
+            net.donila.friend.talk.Remark.say2(borya, Lines.CRAFT_ORDER_CANCEL, null, Set.of(), Set.of(), Map.of("кто", asker.isEmpty() ? player.getName().getString() : asker));
+            ServerPlayer you = askedBy == null ? null : player.server.getPlayerList().getPlayer(askedBy);
+            if (you != null && !askedBy.equals(player.getUUID())) {
+                you.sendSystemMessage(Component.literal(PlayerLanguage.tr(you, "Боря, твой заказ отменил игрок") + " " + player.getName().getString()));
+            }
+
+            return true;
         }
 
-        McFriend.LOGGER
-            .info("Боря: заказ — {} отменил {} ({} из {})", new Object[]{player.getName().getString(), order.itemId(), order.made(), order.count()});
-        CraftSupply.cancel(borya, order.sub());
-        String asker = order.askedName();
-        UUID askedBy = order.askedBy();
-        order.clear();
-        borya.tasks().interrupted(borya, "заказ отменили");
-        net.donila.friend.talk.Remark.say2(borya, Lines.CRAFT_ORDER_CANCEL, null, Set.of(), Set.of(), Map.of("кто", asker.isEmpty() ? player.getName().getString() : asker));
-        ServerPlayer you = askedBy == null ? null : player.server.getPlayerList().getPlayer(askedBy);
-        if (you != null && !askedBy.equals(player.getUUID())) {
-            you.sendSystemMessage(Component.literal(PlayerLanguage.tr(you, "Боря, твой заказ отменил игрок") + " " + player.getName().getString()));
+        MineOrder mine = borya.mineOrder();
+        if (mine.active()) {
+            McFriend.LOGGER.info("Боря: окно заказа — «Хватит добывать»: {} {} из {}", new Object[]{mine.blockId(), mine.mined(), mine.want()});
+            mine.cancel();
+            borya.answer2(Lines.MINE_ORDER_STOP, player);
+            return true;
         }
 
-        return true;
+        return false;
     }
 }

@@ -5,10 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/**
- * Окно заказа - серверу: смотрю (присылай состояние), закрыл, закажи вещь, закажи добычу, отмени заказ. MINE в 1.21.1
- * сервер пока отклоняет: заказа добычи здесь ещё нет.
- */
+/** Окно заказа - серверу: смотрю (присылай состояние), закрыл, закажи вещь, закажи добычу, отмени заказ. */
 public record OrderAsk(int action, String item, int count) implements CustomPacketPayload {
     public static final Type<OrderAsk> TYPE = new Type<>(McFriend.id("order_ask"));
     public static final StreamCodec<FriendlyByteBuf, OrderAsk> CODEC = CustomPacketPayload.codec(OrderAsk::write, OrderAsk::read);
