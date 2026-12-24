@@ -91,6 +91,10 @@ marked *(1.20.1 only)*.
   where he took them, and a hungry Borya takes a little food from other home chests.
 - **Mining:** finds (enchanted books, golden apples), a one-line report after an asked-for trip or wood order, picking
   up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips.
+  His own mining trips have a goal ("For diamonds", "Coal and iron"): only the goal's ores count toward the trip
+  target, while he still mines every ore he sees and brings it home as extra; a trip ends after 20 minutes, 1500
+  blocks dug or a long stretch without the goal ore, and he says why; the wheel and the H window show the trip's
+  stage; any player can end a trip with "End the trip", also while he is still preparing.
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
   from activity. Admins can give Borya-branch points with `/borya tree add`. House walk: once a day he looks over the
@@ -102,7 +106,9 @@ marked *(1.20.1 only)*.
   When a player dies, he gathers the dropped items and gives them back (unless a grave mod already took them). The
   Generous skill also brings gifts on occasions, counted in days spent together. When he leaves alone, he leaves a note
   at the door. Now and then he snatches the food you're eating, as a joke (`foodTheft` in `mcfriend.json` turns it
-  off; idea from Madiii765's borya-is-stealing, CC0). "Это наш дом" far from the old home asks first.
+  off; idea from Madiii765's borya-is-stealing, CC0). "Это наш дом" far from the old home asks first. When you log
+  out while sitting in a boat or an aircraft with him, he gets off first onto dry land (or goes home), so he stays
+  in the world for everyone.
 - **Settings:** a "Light graphics" option for weak PCs.
 
 ### Integrations with other mods (Minecraft 1.20.1 and 1.21.1)
@@ -116,7 +122,13 @@ on the loaders where the mod exists; exceptions are marked below.
   barrels (filters respected, nothing put where a void or compacting upgrade would destroy or change it). Contents
   seen through a controller or a Tom's Simple Storage connector are not counted twice. Items move only through the mods' own transfer code, so nothing
   is duplicated or lost; trapped and locked containers are left alone, and so is the owner-locked Supplementaries
-  safe.
+  safe. A placed Traveler's Backpack is not his storage, since the mod also puts a dead player's backpack down that
+  way: he never breaks one, leaves the one placed on your death, or dropped, for you, never throws a backpack away
+  (with everything in it), and its sleeping bags are never his bed.
+- **Furnaces:** Borya smelts, cooks and fills orders in Iron Furnaces furnaces in plain mode (no blasting/smoking,
+  factory or generator augment, auto-IO off); other mods' furnaces built on the vanilla furnace, smoker or blast
+  furnace work too. Exclude a furnace with the `mcfriend:not_furnace` tag; toggle `ironfurnaces.furnaces` (Iron
+  Furnaces: Forge 1.20.1, NeoForge 1.21.1).
 - **Can't be captured:** the Ars Nouveau containment jar, Occultism soul gem, Forbidden & Arcanus quantum catcher,
   the Sophisticated Backpacks mob catcher and the Supplementaries cage and jars no longer take Borya.
 - **Magic:** players' damage spells pass him by while heals and buffs still land (Ars Nouveau, Iron's Spells); Iron's
@@ -128,11 +140,17 @@ on the loaders where the mod exists; exceptions are marked below.
   & Arcanus); Tinkers' mining level and broken-tool flag are read on 1.20.1 only.
 - **Trees:** tomCraft, Biomes O' Plenty and Croptopia trees count as trees (ripe Croptopia crops are harvested, its
   seeds are not replanted yet); Twilight Forest magic saplings are never planted by him.
+- **Fabric Seasons:** when Serene Seasons is absent, Borya follows Fabric Seasons: seasonal remarks and diary, autumn
+  stock-up, earlier homecoming in winter, and he plants only crops that grow in the current season (Fabric 1.21.1
+  only).
 - **Worlds and travel:** every portal is a hazard he walks around, mods can't pull him into other dimensions, and if
   he ends up there anyway he returns home on his own. With Waystones he comes along on warps in the same world when
   he follows you. With TeleportCraft: `/tpa borya` (also `/borya tp`) takes you to him, `/borya come` calls him to
   you, and `/back` works after it. On 1.21.1 this works when the server has a teleport mod or another `/tpa`
   command (there `/back` doesn't see it on Fabric).
+- **Immersive Aircraft:** Borya boards as a passenger when the player he follows sits in an aircraft with a free seat
+  (never an empty or armed one, never the last seat a player nearby may want); he gets off only when it has landed
+  and stopped, onto solid ground; toggle `immersiveAircraft` (not on Forge 1.21.1).
 - **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
   gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1.
 - **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood,
@@ -145,8 +163,14 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Bosses:** he never fights the bosses of L_Ender's Cataclysm and Mowzie's Mobs (Ignis, the Leviathan, the
   Netherite Monstrosity, Frostmaw, the Ferrous Wroughtnaut, Umvuthi and others, plus any mod's boss in the common
   bosses tag), backs away from them and warns you the first time (Forge 1.20.1, NeoForge 1.21.1).
+- **Alex's Caves:** Borya flees lit nuclear bombs and triggered Nucleepers far beyond their blast. He steps around
+  primal magma, radioactive waste and tesla bulbs, and never digs next to acid. He doesn't fight Tremorzilla,
+  Luxtructosaurus, Hullbreaker, Forsaken or other dangerous cave mobs, and treats player-tamed dinosaurs as friends
+  (on 1.21.1 with Alex's Caves Continued on all loaders or the unofficial port on NeoForge).
 - **Quark:** tamed shibas and foxhounds are friends like tamed wolves; he doesn't fight wraiths and backs away from
   them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
+- **Vanilla Backport:** Borya backs away from the Creaking instead of fighting it, leaves the copper golem alone, and
+  uses copper chests like any chest (locks respected).
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
   that already hold the item or are locked to it; not the creative bin) (Forge 1.20.1, NeoForge 1.21.1).
 - **Refined Storage:** like an AE2 network, an RS network at home takes his surplus through an interface or grid
@@ -155,12 +179,25 @@ on the loaders where the mod exists; exceptions are marked below.
 - **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the player with him
   break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
-- **Handcrafted and Macaw's Furniture:** he never breaks furniture on his way, and chairs, benches and sofas are not
-  beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it).
-- **Cobblemon:** he never attacks, fears or breeds Pokémon and calls you to look the first time he sees one (Fabric and
-  NeoForge 1.21.1, Forge 1.20.1).
+- **Guard Villagers:** guards are friends: their stray arrows don't hurt Borya or make him angry, they never target
+  him, he never fights them (on Fabric and Forge 1.21.1 a guard may still target him).
+- **Handcrafted, Macaw's Furniture and Another Furniture:** he never breaks furniture on his way, and chairs, benches
+  and sofas are not beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it); Another Furniture
+  drawers are storage, its shelves and flower boxes are not.
+- **Cobblemon:** he never attacks, fears or breeds Pokémon and calls you over to see each new wild species (up to 20)
+  (Fabric and NeoForge 1.21.1, Forge 1.20.1).
+- **Pixelmon:** the same goes for Pokémon, and trainers and other NPCs are friends. He never fells apricorn or berry
+  trees or breaks their fruit leaves, and never breaks PCs, healers, day cares, trade machines, PokéStops, shrines or
+  Pixelmon furniture. The Box and Fridge work as home chests, machines don't. He never tosses Poké Balls, candies,
+  berries or other Pixelmon valuables, and leaves mints on the farm alone (Forge 1.20.1, NeoForge 1.21.1).
 - **Cooking for Blockheads:** fridges, counters and cabinets are home storage where he looks for food; into an empty
   kitchen slot he puts only food, and he never breaks kitchen blocks on his way.
+- **Let's Do Vinery:** Borya picks ripe grapes (bushes, vines, lattices) in his garden by hand and leaves the vines
+  growing; never fells apple and dark cherry trees; leaves fermentation barrels, presses and wine racks alone (not his
+  storage, never broken on the way); never throws away or drinks wine.
+- **Hardcore Revival:** with the First aid skill Borya runs to a knocked-out player, fights off enemies and wakes them
+  up after the mod's rescue time (or, with `hardcorerevival.revive=false`, guards them and calls other players for
+  help) (Forge 1.20.1 and all 1.21.1 loaders).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
