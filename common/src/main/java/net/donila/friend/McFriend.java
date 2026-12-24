@@ -267,6 +267,8 @@ public class McFriend {
         SkillSync.register();
         // Заказы (order_ask, order_state) - в конец.
         net.donila.friend.task.Orders.register();
+        // Очередь заказов (order_queue); шлётся только окну, которое о ней знает.
+        net.donila.friend.task.Orders.registerQueue();
         Transcript.init();
         LOGGER.info("Протокол разговоров: {}", Transcript.file());
         Panel.start(Settings.get().panelOpen);

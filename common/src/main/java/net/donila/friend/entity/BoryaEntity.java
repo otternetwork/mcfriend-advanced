@@ -395,6 +395,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Map<String, BoryaEntity.Wants> wants;
     private final net.donila.friend.drop.WaitedDrops waitedDrops = new net.donila.friend.drop.WaitedDrops();
     private final net.donila.friend.task.CraftOrder craftOrder = new net.donila.friend.task.CraftOrder();
+    private final net.donila.friend.task.OrderQueue orderQueue = new net.donila.friend.task.OrderQueue();
     private Request firewood;
     private final net.donila.friend.task.MineOrder mineOrder = new net.donila.friend.task.MineOrder();
     private UUID foundFood;
@@ -2823,6 +2824,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.craftOrder;
     }
 
+    public net.donila.friend.task.OrderQueue orderQueue() {
+        return this.orderQueue;
+    }
+
     public Request firewood() {
         return this.firewood;
     }
@@ -3246,6 +3251,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         this.mine.tick(this);
         this.ownMine.tick(this);
+        if (this.tickCount % 20 == 0) {
+            net.donila.friend.task.OrderQueue.next(this);
+        }
+
         this.parting.tick(this);
         this.hunger.tick(this);
         this.afterDeathsCheck();
@@ -4163,6 +4172,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.met.load(nbt);
         this.said.load(nbt, this.level().getGameTime());
         this.craftOrder.load(nbt);
+        this.orderQueue.load(nbt);
         this.firewood = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
         this.mineOrder.load(nbt);
         this.inventory.load(nbt.getCompound("Инвентарь"));
@@ -4267,6 +4277,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.met.save(nbt);
         this.said.save(nbt);
         this.craftOrder.save(nbt);
+        this.orderQueue.save(nbt);
         if (this.firewood != null) {
             nbt.put("Дрова", this.firewood.save());
         }
