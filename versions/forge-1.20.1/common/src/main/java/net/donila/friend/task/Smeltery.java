@@ -8,8 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 final class Smeltery {
@@ -36,7 +36,7 @@ final class Smeltery {
     boolean tick(BoryaEntity who, ServerLevel world3, Object whose) {
         if (this.step2 != Smeltery.Step.READY && this.step2 != Smeltery.Step.NOT_LEFT_PLACE) {
             IronStock emph = who.stockIron();
-            AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, this.furnace);
+            Container furnace2 = Furnace.there(world3, this.furnace);
             if (furnace2 == null) {
                 return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "печки нет");
             }

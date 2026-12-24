@@ -15,8 +15,8 @@ import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 /**
  * Плавка любой вещи в настоящей печке, общая для заказов и других дел (готовка сырой еды и т. п.): найти свободную
  * печку, положить вход из мешка, докинуть топлива из мешка на нужное число вещей, потом забрать только то, что
- * вышло из этого входа. Ходить к печке и ждать - дело того, кто зовёт. Ванильная печка ({@link Furnace#there}),
- * без воронок рядом ({@link Furnace#free}).
+ * вышло из этого входа. Ходить к печке и ждать - дело того, кто зовёт. Печка, что плавит как ванильная
+ * ({@link Furnace#there}, {@link AnyFurnace}), без воронок рядом ({@link Furnace#free}).
  */
 public final class Smelting {
     public static final int BATCH = 64;
@@ -29,14 +29,14 @@ public final class Smelting {
         return Furnace.freeNearby(world3, near, null);
     }
 
-    public static AbstractFurnaceBlockEntity at(ServerLevel world3, BlockPos where) {
+    public static Container at(ServerLevel world3, BlockPos where) {
         return Furnace.there(world3, where);
     }
 
     /** Положить в печку до howMany штук input из мешка. Вход печки должен быть пуст или с тем же. Сколько положил. */
-    public static int load(BoryaEntity who, AbstractFurnaceBlockEntity furnace, Item input, int howMany) {
+    public static int load(BoryaEntity who, Container furnace, Item input, int howMany) {
         ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
-        if (!entrance.isEmpty() && (!entrance.is(input) || entrance.hasTag())) {
+        if (!entrance.isEmpty() && (!entrance.is(input) || entrance.hasTag()) || !furnace.canPlaceItem(Furnace.ENTRANCE, new ItemStack(input))) {
             return 0;
         }
 
@@ -60,14 +60,14 @@ public final class Smelting {
      * Докинуть топлива из мешка, чтобы печка проработала ticks тиков: уголь (и древесный), потом доски, потом брёвна.
      * Ложь - топлива в мешке не хватило (что было, уже в печке).
      */
-    public static boolean fuel(BoryaEntity who, ServerLevel world3, AbstractFurnaceBlockEntity furnace, int ticks) {
+    public static boolean fuel(BoryaEntity who, ServerLevel world3, Container furnace, int ticks) {
         int must = ticks - Furnace.fire(world3, furnace);
         Map<Item, Integer> burns = AbstractFurnaceBlockEntity.getFuel();
         for (int pass = 0; pass < 3 && must > 0; pass++) {
             ItemStack firebox = furnace.getItem(Furnace.FUEL);
             Item fuel = firebox.isEmpty() ? bestFuel(who.bag(), pass) : (fits(firebox, pass) ? firebox.getItem() : null);
             int burn = fuel == null ? 0 : burns.getOrDefault(fuel, 0);
-            if (burn <= 0) {
+            if (burn <= 0 || !furnace.canPlaceItem(Furnace.FUEL, new ItemStack(fuel))) {
                 continue;
             }
 
@@ -115,18 +115,18 @@ public final class Smelting {
     }
 
     /** Сколько готового output лежит в выходе печки. */
-    public static int ready(AbstractFurnaceBlockEntity furnace, Item output) {
+    public static int ready(Container furnace, Item output) {
         ItemStack exit = furnace.getItem(Furnace.EXIT);
         return exit.is(output) ? exit.getCount() : 0;
     }
 
     /** Осталось ли что-то во входе печки. */
-    public static int waiting(AbstractFurnaceBlockEntity furnace) {
+    public static int waiting(Container furnace) {
         return furnace.getItem(Furnace.ENTRANCE).getCount();
     }
 
     /** Забрать из выхода печки в мешок до howMany штук output (чужое там не берёт). Сколько взял. */
-    public static int take(BoryaEntity who, AbstractFurnaceBlockEntity furnace, Item output, int howMany) {
+    public static int take(BoryaEntity who, Container furnace, Item output, int howMany) {
         ItemStack exit = furnace.getItem(Furnace.EXIT);
         if (!exit.is(output) || howMany <= 0) {
             return 0;
@@ -143,7 +143,7 @@ public final class Smelting {
     }
 
     /** Забрать обратно невыплавленный вход (заказ отменили или печка не та). Сколько взял. */
-    public static int takeBack(BoryaEntity who, AbstractFurnaceBlockEntity furnace, Item input) {
+    public static int takeBack(BoryaEntity who, Container furnace, Item input) {
         ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
         if (!entrance.is(input)) {
             return 0;

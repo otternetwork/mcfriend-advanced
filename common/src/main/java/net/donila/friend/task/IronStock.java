@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -203,7 +204,7 @@ public final class IronStock {
     }
 
     private void tookOff(ServerLevel world3) {
-        AbstractFurnaceBlockEntity furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
+        Container furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
         if (furnace2 == null) {
             this.wasOre = -1;
         } else {
@@ -494,7 +495,7 @@ public final class IronStock {
 
     private void track(BoryaEntity who, ServerLevel world3) {
         if (this.smelter2 != null && world3.isLoaded(this.smelter2)) {
-            AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, this.smelter2);
+            Container furnace2 = Furnace.there(world3, this.smelter2);
             if (furnace2 == null) {
                 this.furnaceBroke(who, world3);
             } else if (this.wasOre < 0) {

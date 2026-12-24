@@ -29,7 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -1052,7 +1051,7 @@ public final class MakesThings implements Task, Crafts {
 
     // К печке за готовыми слитками идти, только если мешок их примет: с полным мешком он брал «0 слитков»
     // и через 2 с шёл снова.
-    private static boolean ingotNowhere(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, IronStock emph) {
+    private static boolean ingotNowhere(BoryaEntity who, Container furnace2, IronStock emph) {
         return Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0 && !bagTakes(who, new ItemStack(Items.IRON_INGOT));
     }
 
@@ -1089,7 +1088,7 @@ public final class MakesThings implements Task, Crafts {
             return null;
         }
 
-        AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, furnace);
+        Container furnace2 = Furnace.there(world3, furnace);
         if (furnace2 != null && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
             BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
             if (with == null) {
@@ -1130,7 +1129,7 @@ public final class MakesThings implements Task, Crafts {
     private MakesThings.Step ironThen(BoryaEntity who, ServerLevel world3, IronThings.Spread r2, HomeMemory.Home home) {
         IronStock emph = who.stockIron();
         if (emph.smelter2() != null && home != null && world3.isLoaded(emph.smelter2())) {
-            AbstractFurnaceBlockEntity furnace2 = Furnace.there(world3, emph.smelter2());
+            Container furnace2 = Furnace.there(world3, emph.smelter2());
             if (furnace2 != null && !underRain(who, world3, home, emph.smelter2()) && !ingotNowhere(who, furnace2, emph)) {
                 boolean READY = Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0;
                 if (READY || Furnace.fire(world3, furnace2) > 0 || Furnace.existsThanHeatIt(who) || emph.fuelTookAway() > 0) {

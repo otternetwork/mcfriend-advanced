@@ -18,10 +18,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
@@ -46,35 +46,32 @@ public final class Furnace {
     private Furnace() {
     }
 
-    static AbstractFurnaceBlockEntity there(ServerLevel world3, BlockPos p) {
-        if (p != null && world3.getBlockState(p).is(Blocks.FURNACE)) {
-            return world3.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity furnace2 ? furnace2 : null;
-        } else {
-            return null;
-        }
+    // Печка для железа: обычная или модовая, если плавит как обычная (AnyFurnace).
+    static Container there(ServerLevel world3, BlockPos p) {
+        return AnyFurnace.at(world3, p, RecipeType.SMELTING);
     }
 
-    static int ore(AbstractFurnaceBlockEntity furnace2) {
+    static int ore(Container furnace2) {
         ItemStack s = furnace2.getItem(0);
         return IronThings.raw(s) ? s.getCount() : 0;
     }
 
-    static int ingot(AbstractFurnaceBlockEntity furnace2) {
+    static int ingot(Container furnace2) {
         ItemStack s = furnace2.getItem(2);
         return IronThings.ingot(s) ? s.getCount() : 0;
     }
 
-    static int burns(ServerLevel world3, AbstractFurnaceBlockEntity furnace2) {
-        return furnace2.saveWithoutMetadata(world3.registryAccess()).getShort("BurnTime");
+    static int burns(ServerLevel world3, Container furnace2) {
+        return AnyFurnace.burning(furnace2);
     }
 
-    static int fire(ServerLevel world3, AbstractFurnaceBlockEntity furnace2) {
+    static int fire(ServerLevel world3, Container furnace2) {
         ItemStack s = furnace2.getItem(1);
         return burns(world3, furnace2) + s.getCount() * AbstractFurnaceBlockEntity.getFuel().getOrDefault(s.getItem(), 0);
     }
 
     static boolean free(ServerLevel world3, BlockPos p) {
-        AbstractFurnaceBlockEntity furnace2 = there(world3, p);
+        Container furnace2 = there(world3, p);
         if (furnace2 != null && furnace2.getItem(0).isEmpty() && furnace2.getItem(2).isEmpty()) {
             for (Direction d : Direction.values()) {
                 if (world3.getBlockState(p.relative(d)).is(Blocks.HOPPER)) {
@@ -101,11 +98,11 @@ public final class Furnace {
                     for (int ch = 0; ch < parts.length; ch++) {
                         LevelChunkSection parts2 = parts[ch];
                         int lowerParts = SectionPos.sectionToBlockCoord(piece3.getMinSection() + ch);
-                        if (parts2 != null && !parts2.hasOnlyAir() && Math.abs(lowerParts + 8 - where.getY()) <= 24 && parts2.maybeHas(s -> s.is(Blocks.FURNACE))) {
+                        if (parts2 != null && !parts2.hasOnlyAir() && Math.abs(lowerParts + 8 - where.getY()) <= 24 && parts2.maybeHas(AnyFurnace::block)) {
                             for (int x = 0; x < 16; x++) {
                                 for (int y = 0; y < 16; y++) {
                                     for (int z = 0; z < 16; z++) {
-                                        if (parts2.getBlockState(x, y, z).is(Blocks.FURNACE)) {
+                                        if (AnyFurnace.block(parts2.getBlockState(x, y, z))) {
                                             BlockPos p = new BlockPos(
                                                 SectionPos.sectionToBlockCoord(kx) + x, lowerParts + y, SectionPos.sectionToBlockCoord(towardZ) + z
                                             );
@@ -181,9 +178,10 @@ public final class Furnace {
         }
     }
 
+    // Только свою простую печку (Blocks.FURNACE): на месте могла встать модовая (улучшение печи на месте), её не ломает.
     static boolean tookAway(BoryaEntity who, ServerLevel world3, BlockPos where) {
-        AbstractFurnaceBlockEntity furnace2 = there(world3, where);
-        if (furnace2 != null && furnace2.isEmpty()) {
+        Container furnace2 = there(world3, where);
+        if (furnace2 != null && furnace2.isEmpty() && world3.getBlockState(where).is(Blocks.FURNACE)) {
             who.swing(InteractionHand.MAIN_HAND);
             world3.destroyBlock(where, false, who);
             ItemStack remainder = who.stow(new ItemStack(Items.FURNACE));
@@ -197,7 +195,7 @@ public final class Furnace {
         }
     }
 
-    static int placedOre(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, int howMany) {
+    static int placedOre(BoryaEntity who, Container furnace2, int howMany) {
         ItemStack entrance = furnace2.getItem(0);
         if (!entrance.isEmpty() && !IronThings.raw(entrance)) {
             return 0;
@@ -205,7 +203,7 @@ public final class Furnace {
 
         Container sack = who.bag();
         Item kind = entrance.isEmpty() ? ofWhatMore(sack, IronThings::raw) : entrance.getItem();
-        if (kind == null) {
+        if (kind == null || !furnace2.canPlaceItem(ENTRANCE, new ItemStack(kind))) {
             return 0;
         }
 
@@ -238,7 +236,7 @@ public final class Furnace {
         return tally.entrySet().stream().max(Entry.comparingByValue()).map(Entry::getKey).orElse(null);
     }
 
-    static boolean heatIt(BoryaEntity who, ServerLevel world3, AbstractFurnaceBlockEntity furnace2, int ore) {
+    static boolean heatIt(BoryaEntity who, ServerLevel world3, Container furnace2, int ore) {
         int must = ore * 200 - fire(world3, furnace2);
         if (must <= 0) {
             return true;
@@ -268,9 +266,9 @@ public final class Furnace {
         return must <= 0;
     }
 
-    private static int report(BoryaEntity who, ServerLevel world3, AbstractFurnaceBlockEntity furnace2, Item what, int howMany) {
+    private static int report(BoryaEntity who, ServerLevel world3, Container furnace2, Item what, int howMany) {
         ItemStack firebox = furnace2.getItem(1);
-        if (!firebox.isEmpty() && !firebox.is(what)) {
+        if (!firebox.isEmpty() && !firebox.is(what) || !furnace2.canPlaceItem(FUEL, new ItemStack(what))) {
             return 0;
         }
 
@@ -296,7 +294,7 @@ public final class Furnace {
         return IronThings.cornerByHim(who) > 0 || WoodenThings.inSack(who).inPlank() > 0;
     }
 
-    static int takeIngot(BoryaEntity who, AbstractFurnaceBlockEntity furnace2, int howMany) {
+    static int takeIngot(BoryaEntity who, Container furnace2, int howMany) {
         ItemStack exit = furnace2.getItem(2);
         if (IronThings.ingot(exit) && howMany > 0) {
             int n = Math.min(howMany, exit.getCount());
@@ -313,7 +311,7 @@ public final class Furnace {
     }
 
     static void byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
-        AbstractFurnaceBlockEntity furnace2 = there(world3, where);
+        Container furnace2 = there(world3, where);
         if (furnace2 != null) {
             int remained = howMany;
             ItemStack exit = furnace2.getItem(2);
@@ -342,7 +340,7 @@ public final class Furnace {
         for (ServerPlayer player : world3.players()) {
             if (!player.isSpectator() && player.isAlive()) {
                 double d3 = player.distanceToSqr(center);
-                if (player.containerMenu instanceof AbstractFurnaceMenu && d3 <= nearestMenu) {
+                if (AnyFurnace.menu(player.containerMenu) && d3 <= nearestMenu) {
                     nearestMenu = d3;
                     withMenu = player;
                 }
@@ -399,7 +397,7 @@ public final class Furnace {
     }
 
     public static void broke2(Level level, Player player, BlockPos where, BlockState what) {
-        if (level instanceof ServerLevel world3 && what.is(Blocks.FURNACE)) {
+        if (level instanceof ServerLevel world3 && AnyFurnace.block(what)) {
             long now2 = world3.getGameTime();
             BROKE.values().removeIf(with -> now2 - with.whenName() > 200L || now2 < with.whenName());
             BROKE.put(where.immutable(), new Furnace.Broke(player.getUUID(), now2));
