@@ -365,6 +365,33 @@ public final class OwnMine {
         return phase + " · " + goal.label();
     }
 
+    // «Закончить вылазку» - любой игрок: пока он готовится к походу, ищет вход или копает
+    public boolean canFinish() {
+        return this.trip != null ? this.trip.step2 == OwnMine.Step.PLACE || this.trip.step2 == OwnMine.Step.DOWN : this.preparing();
+    }
+
+    // Подготовка - ожидания снимаются, в шахту не идёт; поход - наверх с тем, что набрал (HimselfIntoMine.finish).
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), OwnMine.finish, без проверки хозяина.
+    public void finish(BoryaEntity who, ServerLevel world3) {
+        if (this.trip == null) {
+            this.cancelAfterRain();
+            this.cancelPickaxeWait();
+            this.torchRequester = null;
+            this.torchRequestSince = -1L;
+            this.torchChest = null;
+            this.torchChestOwner = null;
+            this.torchChestSince = -1L;
+            who.bubble().say2("Хорошо, тогда в шахту не пойду.");
+            McFriend.LOGGER.info("Боря: своя шахта — «Закончить вылазку» до похода: ожидания сняты, в шахту не иду");
+            return;
+        }
+
+        boolean dug = this.exists() && this.trip.step2 == OwnMine.Step.DOWN;
+        HimselfIntoMine.finish(who, world3, this, this.trip);
+        who.bubble().say2(dug ? "Ладно, сворачиваюсь! Поднимаюсь наверх." : "Хорошо, тогда в шахту не пойду.");
+        McFriend.LOGGER.info("Боря: своя шахта — «Закончить вылазку»: иду назад ({} из {}), шаг {}", this.trip.all2(), this.trip.norm, this.trip.step2);
+    }
+
     public OwnMine.Expedition trip() {
         return this.trip;
     }

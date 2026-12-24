@@ -844,6 +844,22 @@ public final class HimselfIntoMine implements Task {
         return false;
     }
 
+    // «Закончить вылазку» в походе: путь «хватит» - наверх с тем, что набрал. Идёт поход сейчас - сразу, через
+    // home2 (жила и трещина бросаются); прерван другим делом - шаг меняется здесь, поход продолжится уже домой.
+    // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), HimselfIntoMine.finish.
+    static void finish(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
+        if (who.tasks().current() instanceof HimselfIntoMine active) {
+            active.home2(who, world3, sh, p, "хватит");
+        } else {
+            p.throwName = "хватит";
+            if (p.step2 == OwnMine.Step.PLACE || !sh.exists()) {
+                p.step2 = OwnMine.Step.FROM_GIVE;
+            } else if (p.step2 == OwnMine.Step.DOWN) {
+                p.step2 = OwnMine.Step.UP;
+            }
+        }
+    }
+
     private void home2(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, String whySo) {
         p.throwName = whySo;
         p.step2 = sh.exists() ? OwnMine.Step.UP : OwnMine.Step.FROM_GIVE;
