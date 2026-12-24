@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
@@ -74,6 +75,10 @@ public final class CraftOrderTask implements Task {
     private BlockPos tempTable;
     private BlockPos furnacePos;
     private BlockPos tempFurnace;
+    /** Камнерез или кузнечный стол нынешнего шага. */
+    private BlockPos stationPos;
+    /** Что берётся в дело и неношеным (основы кузнечного стола), по нынешнему плану. */
+    private Set<Item> unworn = Set.of();
     private BlockPos walkTarget;
     private int trip = -1;
     private long walkSince;
@@ -186,6 +191,7 @@ public final class CraftOrderTask implements Task {
         this.atChest = false;
         this.table = null;
         this.furnacePos = null;
+        this.stationPos = null;
         this.furnaceProgress = -1;
         this.walkTarget = null;
         this.trip = -1;
@@ -248,17 +254,35 @@ public final class CraftOrderTask implements Task {
 
         int howMany = this.prereq ? 1 : order.left();
         this.storages = CraftStock.storages(who, world3);
-        Map<Item, Integer> bag = CraftStock.bag(who);
-        Map<Item, Integer> stored = CraftStock.stored(world3, this.storages);
         Map<Item, List<CraftPlanner.Way>> ways = CraftPlanner.index(world3.getRecipeManager(), world3.registryAccess());
+        this.unworn = CraftPlanner.smithingBases(ways);
+        Map<Item, Integer> bag = CraftStock.bag(who, this.unworn);
+        Map<Item, Integer> stored = CraftStock.stored(world3, this.storages, this.unworn);
         if (!CraftPlanner.knows(ways, this.goal)) {
             this.cancelled(who, world3, order, "не знаю, как это делать");
             return;
         }
 
+        BlockPos center = homeCenter(who);
+        Set<CraftPlanner.Station> stations = Stations.near(world3, center);
+        CraftPlanner.Station lacking = CraftPlanner.lacking(ways, this.goal, stations);
+        if (lacking != null) {
+            McFriend.LOGGER.info("Боря: заказ — {}: нужен {}, а у дома его нет", this.goal, lacking);
+            this.stuck(who, world3, order, lacking == CraftPlanner.Station.SMITHING ? "Нет кузнечного стола" : "Нет камнереза");
+            return;
+        }
+
         boolean tableNear = tableNearby(who, world3) != null || bag.containsKey(Items.CRAFTING_TABLE);
-        boolean furnaceNear = Smelting.freeFurnace(world3, homeCenter(who)) != null || bag.containsKey(Items.FURNACE);
-        CraftPlanner.Plan found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear).plan(this.goal, howMany);
+        boolean plainFurnace = Smelting.freeFurnace(world3, center) != null || bag.containsKey(Items.FURNACE);
+        boolean blastFurnace = Stations.freeBlastFurnace(world3, center) != null;
+        boolean furnaceNear = plainFurnace || blastFurnace;
+        CraftPlanner.Plan found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations).plan(this.goal, howMany);
+        if (found != null && !plainFurnace && blastFurnace && !allBlast(world3, found)) {
+            // Есть только плавильная печь, а в плане есть плавка не для неё: прикинуть со своей печкой.
+            furnaceNear = false;
+            found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations).plan(this.goal, howMany);
+        }
+
         if (found == null) {
             McFriend.LOGGER.info("Боря: заказ — {} × {}: плана нет даже с недостачей (петля или слишком глубоко)", this.goal, howMany);
             this.stuck(who, world3, order, "Не выходит");
@@ -275,7 +299,7 @@ public final class CraftOrderTask implements Task {
         int batch = howMany;
         while (!fits(who, found) && batch > 1) {
             batch = Math.max(1, batch / 2);
-            CraftPlanner.Plan smaller = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear).plan(this.goal, batch);
+            CraftPlanner.Plan smaller = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations).plan(this.goal, batch);
             if (smaller == null || !smaller.complete()) {
                 break;
             }
@@ -311,6 +335,11 @@ public final class CraftOrderTask implements Task {
                     found.furnace() ? ", своя печка" : ""
                 }
             );
+    }
+
+    // Всю плавку плана берёт плавильная печь.
+    private static boolean allBlast(ServerLevel world3, CraftPlanner.Plan found) {
+        return found.steps().stream().filter(step -> step.way().smelt()).allMatch(step -> Stations.blasts(world3, step.inputs().get(0), step.way().output()));
     }
 
     // Влезет ли в мешок то, что надо взять из сундуков, и сделанное (грубо: по стопкам).
@@ -473,7 +502,7 @@ public final class CraftOrderTask implements Task {
 
         if (!this.atChest) {
             Item next = this.fetchLeft.keySet().iterator().next();
-            BlockPos where = CraftStock.with(world3, this.storages, next);
+            BlockPos where = CraftStock.with(world3, this.storages, next, this.unworn);
             if (where == null || this.emptyVisits > 1) {
                 // Пока шёл, взяли или переложили: прикинуть заново.
                 this.phase = Phase.PLAN;
@@ -504,7 +533,7 @@ public final class CraftOrderTask implements Task {
     private void takeFrom(Container box, Container bag) {
         for (Item item : List.copyOf(this.fetchLeft.keySet())) {
             int want = this.fetchLeft.get(item);
-            int moved = Box.move(box, bag, stack -> CraftStock.plain(stack) && stack.is(item), want);
+            int moved = Box.move(box, bag, stack -> CraftStock.material(stack, this.unworn) && stack.is(item), want);
             if (moved >= want) {
                 this.fetchLeft.remove(item);
             } else if (moved > 0) {
@@ -533,8 +562,55 @@ public final class CraftOrderTask implements Task {
 
         if (step.way().smelt()) {
             this.smelt(who, world3, order, step, now2);
+        } else if (CraftPlanner.aside(step.way().station())) {
+            this.atStation(who, world3, order, step, now2);
         } else {
             this.craft(who, world3, order, step, now2);
+        }
+    }
+
+    // Камнерез или кузнечный стол у дома: подойти, постучать, как за верстаком, и сделать по одной операции.
+    private void atStation(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Step step, long now2) {
+        CraftPlanner.Station station = step.way().station();
+        boolean smithing = station == CraftPlanner.Station.SMITHING;
+        order.phase(smithing ? "Работает за кузнечным столом" : "Работает на камнерезе");
+        if (!Stations.is(world3, this.stationPos, station)) {
+            this.stationPos = Stations.nearest(world3, homeCenter(who), station);
+            this.knock = 0;
+            if (this.stationPos == null) {
+                this.stuck(who, world3, order, smithing ? "Нет кузнечного стола" : "Нет камнереза");
+                return;
+            }
+        }
+
+        if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.stationPos), CLOSE, now2)) {
+            return;
+        }
+
+        Gaze.eye3(who, Vec3.atCenterOf(this.stationPos));
+        if (this.knock < Workshop.KNOCK) {
+            if (this.tick2++ % Workshop.BETWEEN == 0) {
+                who.swing(InteractionHand.MAIN_HAND);
+                this.knock++;
+            }
+
+            return;
+        }
+
+        if (this.tick2++ % 5 != 0) {
+            return;
+        }
+
+        CraftOrderTask.Made made = Stations.once(who, world3, step);
+        if (made == Made.DONE) {
+            world3.playSound(null, this.stationPos, Stations.sound(station), SoundSource.BLOCKS, 0.7F, 0.9F + who.getRandom().nextFloat() * 0.2F);
+            // Следующий шаг - на том же станке: стучать заново не надо.
+            int knocked = this.knock;
+            this.made(who, world3, order, step, made, now2);
+            boolean same = this.plan != null && this.stepIndex < this.plan.steps().size() && this.plan.steps().get(this.stepIndex).way().station() == station;
+            this.knock = same ? knocked : 0;
+        } else {
+            this.made(who, world3, order, step, made, now2);
         }
     }
 
@@ -574,13 +650,18 @@ public final class CraftOrderTask implements Task {
         }
 
         Made made = craftOnce(who, world3, step);
+        if (made == Made.DONE && !step.way().table()) {
+            who.swing(InteractionHand.MAIN_HAND);
+            world3.playSound(null, who.blockPosition(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.4F, 1.1F);
+        }
+
+        this.made(who, world3, order, step, made, now2);
+    }
+
+    // Что вышло из одной операции верстака или станка.
+    private void made(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Step step, Made made, long now2) {
         switch (made) {
             case DONE -> {
-                if (!step.way().table()) {
-                    who.swing(InteractionHand.MAIN_HAND);
-                    world3.playSound(null, who.blockPosition(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.4F, 1.1F);
-                }
-
                 if (step.way().output() == order.item() && !this.prereq) {
                     order.made(step.way().made());
                 }
@@ -688,7 +769,7 @@ public final class CraftOrderTask implements Task {
         return Made.DONE;
     }
 
-    private static int slotWith(Container bag, Item item, Map<Integer, Integer> used) {
+    static int slotWith(Container bag, Item item, Map<Integer, Integer> used) {
         for (int i = 0; i < Math.min(BoryaSack.USUALLY2, bag.getContainerSize()); i++) {
             ItemStack stack = bag.getItem(i);
             if (CraftStock.plain(stack) && stack.is(item) && stack.getCount() > used.getOrDefault(i, 0)) {
@@ -700,7 +781,7 @@ public final class CraftOrderTask implements Task {
     }
 
     // Влезут ли результаты, когда вход уже списан: проверка на копии мешка, сам мешок не трогается.
-    private static boolean roomAfter(Container bag, Map<Integer, Integer> used, List<ItemStack> results) {
+    static boolean roomAfter(Container bag, Map<Integer, Integer> used, List<ItemStack> results) {
         if (!(bag instanceof BoryaSack)) {
             return results.stream().allMatch(result -> Box.room(bag, result) >= result.getCount());
         }
@@ -738,28 +819,36 @@ public final class CraftOrderTask implements Task {
     }
 
     private void smelt(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Step step, long now2) {
-        order.phase("Плавит в печке");
+        Item input = step.inputs().get(0);
         if (order.furnace() == null) {
-            if (this.furnacePos == null || !Furnace.free(world3, this.furnacePos)) {
-                this.furnacePos = Smelting.freeFurnace(world3, homeCenter(who));
+            boolean blasts = Stations.blasts(world3, input, step.way().output());
+            boolean wrongKind = Stations.blast(world3, this.furnacePos) && !blasts;
+            if (this.furnacePos == null || wrongKind || !Stations.freeOven(world3, this.furnacePos)) {
+                // Руду и сырой металл - в плавильную печь у дома, если она свободна: вдвое быстрее.
+                BlockPos center = homeCenter(who);
+                this.furnacePos = blasts ? Stations.freeBlastFurnace(world3, center) : null;
+                if (this.furnacePos == null) {
+                    this.furnacePos = Smelting.freeFurnace(world3, center);
+                }
+
                 if (this.furnacePos == null && !this.placeFurnace(who, world3)) {
                     this.stuck(who, world3, order, "Нет свободной печки");
                     return;
                 }
             }
 
+            order.phase(Stations.blast(world3, this.furnacePos) ? "Плавит в плавильной печи" : "Плавит в печке");
             if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.furnacePos), CLOSE, now2)) {
                 return;
             }
 
-            AbstractFurnaceBlockEntity furnace = Smelting.at(world3, this.furnacePos);
-            if (furnace == null || !Furnace.free(world3, this.furnacePos)) {
+            AbstractFurnaceBlockEntity furnace = Stations.oven(world3, this.furnacePos);
+            if (furnace == null || !Stations.freeOven(world3, this.furnacePos)) {
                 this.furnacePos = null;
                 return;
             }
 
             Gaze.eye3(who, Vec3.atCenterOf(this.furnacePos));
-            Item input = step.inputs().get(0);
             int loaded = Smelting.load(who, furnace, input, Math.min(step.times() - this.stepDone, Smelting.BATCH));
             if (loaded == 0) {
                 this.phase = Phase.PLAN;
@@ -776,12 +865,13 @@ public final class CraftOrderTask implements Task {
             return;
         }
 
+        order.phase(Stations.blast(world3, order.furnace()) ? "Плавит в плавильной печи" : "Плавит в печке");
         int took = this.atFurnace(who, world3, order, now2);
         if (took < 0) {
             return;
         }
 
-        this.stepDone += Math.max(1, took / Math.max(1, step.way().made()));
+        this.stepDone +=Math.max(1, took / Math.max(1, step.way().made()));
         if (this.stepDone >= step.times()) {
             this.stepIndex++;
             this.stepDone = 0;
@@ -807,7 +897,7 @@ public final class CraftOrderTask implements Task {
     // Ждать у печки, пока выплавится; -1 - ещё плавится (или идёт), иначе сколько забрал.
     private int atFurnace(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         BlockPos where = order.furnace();
-        AbstractFurnaceBlockEntity furnace = Smelting.at(world3, where);
+        AbstractFurnaceBlockEntity furnace = Stations.oven(world3, where);
         if (furnace == null) {
             McFriend.LOGGER.info("Боря: заказ — печки {} больше нет", where.toShortString());
             order.furnace(null, Items.AIR, 0);
