@@ -8,6 +8,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -28,6 +29,14 @@ public final class OwnedMobs {
     /** A player's mob that is not attacking a player: Borya neither fears nor fights it. */
     public static boolean truce(Entity entity) {
         return entity instanceof Mob mob && byPlayer(mob) && !(Threat.onPrepWhomGen(mob) instanceof Player);
+    }
+
+    /**
+     * A monster that is nobody's pet. Quark's foxhound is an {@link Enemy} even when a player has tamed it (Quark's
+     * shiba is a plain tamable animal); such a pet counts as a friend like a tamed wolf.
+     */
+    public static boolean hostile(Entity entity) {
+        return entity instanceof Enemy && !byPlayer(entity);
     }
 
     /** True when the mob's owner is a player, online or not. */

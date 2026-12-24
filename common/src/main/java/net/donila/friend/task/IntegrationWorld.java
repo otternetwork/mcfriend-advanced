@@ -56,24 +56,28 @@ public final class IntegrationWorld {
     }
 
     static boolean dangerous(Mob mob) {
-        if (mob == null || !WildlifeModule.enabled() || tamed(mob)) return false;
+        if (mob == null || tamed(mob)) return false;
+        if (Bosses.boss(mob) || Bosses.dangerous(mob)) return true;
+        if (!WildlifeModule.enabled()) return false;
         ResourceLocation id = species(mob);
         return WildlifeModule.dangerous(id.getNamespace(), id.getPath());
     }
 
     static Mob retreatFrom(BoryaEntity who) {
-        if (!WildlifeModule.enabled() && !ZombieAwarenessModule.alarmed(who)) return null;
+        if (!WildlifeModule.enabled() && !ZombieAwarenessModule.alarmed(who) && !Bosses.on()) return null;
         Object fireThreat = WildlifeModule.fireThreat(who);
         if (fireThreat instanceof Mob) {
             Mob dragon = (Mob) fireThreat;
             if (dragon.isAlive() && dragon.level() == who.level()) return dragon;
         }
         Mob nearest = nearbyDragon(who);
-        double range = nearest == null ? 12.0 : Math.min(12.0, nearest.distanceTo(who));
+        // От босса он уходит дальше (Bosses.FLEE), от остальных - как и раньше, ближе 12 блоков.
+        double range = nearest == null ? Bosses.FLEE : Math.min(Bosses.FLEE, nearest.distanceTo(who));
         for (Mob mob : who.enemy().angry2()) {
             double distance = mob.distanceTo(who);
             if (!mob.isAlive() || mob.isInvisible() || distance >= range) continue;
-            boolean flee = distance <= 7.0 && dangerous(mob) || ZombieAwarenessModule.retreat(who, mob);
+            boolean flee = Bosses.boss(mob)
+                || distance < 12.0 && (distance <= 7.0 && dangerous(mob) || ZombieAwarenessModule.retreat(who, mob));
             if (flee && who.hasLineOfSight(mob)) {
                 range = distance;
                 nearest = mob;

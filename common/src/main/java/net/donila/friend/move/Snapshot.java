@@ -1,5 +1,6 @@
 package net.donila.friend.move;
 
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -23,16 +24,23 @@ public final class Snapshot implements BlockGetter {
     private int unknown;
     private LevelChunk recent;
     private long recentKey = Long.MIN_VALUE;
+    // Клетки с голыми проводами Immersive Engineering на момент снимка (ImmersiveWires): путь ищется в другом потоке.
+    private final LongSet shockingWires;
 
-    private Snapshot(Map<Long, LevelChunk> chunks, int minY, int height, boolean ultraWarm) {
+    private Snapshot(Map<Long, LevelChunk> chunks, int minY, int height, boolean ultraWarm, LongSet shockingWires) {
         this.chunks = chunks;
         this.minY = minY;
         this.height = height;
         this.ultraWarm = ultraWarm;
+        this.shockingWires = shockingWires;
     }
 
     public boolean ultraWarm() {
         return this.ultraWarm;
+    }
+
+    public LongSet shockingWires() {
+        return this.shockingWires;
     }
 
     public LevelChunkSection section(int sectionX, int sectionY, int sectionZ) {
@@ -68,7 +76,8 @@ public final class Snapshot implements BlockGetter {
             }
         }
 
-        return new Snapshot(taken, level.getMinBuildHeight(), level.getHeight(), level.dimensionType().ultraWarm());
+        return new Snapshot(taken, level.getMinBuildHeight(), level.getHeight(), level.dimensionType().ultraWarm(),
+            ImmersiveWires.cells(level));
     }
 
     public int unknown() {

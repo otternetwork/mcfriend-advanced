@@ -77,7 +77,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -2283,7 +2282,7 @@ public class WalkerEntity extends PathfinderMob {
             BlockState that = world3.getBlockState(there2);
             if (Terrain.openableDoor(that) && !Terrain.shut(that) && that.getValue(DoorBlock.FACING) == faceSkin && that.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
                 AABB OPENING = new AABB(there2).expandTowards(0.0, 1.0, 0.0);
-                if (world3.getEntitiesOfClass(Mob.class, OPENING, m -> m.isAlive() && m instanceof Enemy).isEmpty()) {
+                if (world3.getEntitiesOfClass(Mob.class, OPENING, m -> m.isAlive() && net.donila.friend.task.OwnedMobs.hostile(m)).isEmpty()) {
                     return there2.immutable();
                 }
             }

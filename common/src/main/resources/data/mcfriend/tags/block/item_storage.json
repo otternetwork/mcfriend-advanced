@@ -44,6 +44,10 @@
     {"id": "functionalstorage:cherry_4", "required": false},
     {"id": "functionalstorage:framed_1", "required": false},
     {"id": "functionalstorage:framed_2", "required": false},
-    {"id": "functionalstorage:framed_4", "required": false}
+    {"id": "functionalstorage:framed_4", "required": false},
+    {"id": "mekanism:basic_bin", "required": false},
+    {"id": "mekanism:advanced_bin", "required": false},
+    {"id": "mekanism:elite_bin", "required": false},
+    {"id": "mekanism:ultimate_bin", "required": false}
   ]
 }

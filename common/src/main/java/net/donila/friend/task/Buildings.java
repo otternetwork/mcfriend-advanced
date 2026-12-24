@@ -580,7 +580,7 @@ public final class Buildings {
             if (!(where.distSqr(who.blockPosition()) > 100.0)
                 && !world3.getBlockState(where).is(Blocks.SPAWNER)
                 && saw22(world3, who, who.getEyePosition(), where)
-                && world3.getEntitiesOfClass(Mob.class, new AABB(where).inflate(10.0), m -> m.isAlive() && m instanceof Enemy).isEmpty()) {
+                && world3.getEntitiesOfClass(Mob.class, new AABB(where).inflate(10.0), m -> m.isAlive() && OwnedMobs.hostile(m)).isEmpty()) {
                 return where;
             }
         }
