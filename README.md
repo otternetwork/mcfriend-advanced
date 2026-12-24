@@ -96,8 +96,9 @@ on the loaders where the mod exists; exceptions are marked below.
 
 - **Storage:** iron chests (Iron Chests) and barrels count as his home storage everywhere; he also uses Storage
   Drawers (only drawers that already hold the item, locks and void upgrades respected), Occultism dimensional storage
-  and placed Sophisticated Backpacks. Items move only through the mods' own transfer code, so nothing is duplicated
-  or lost; trapped and locked containers are left alone, and so is the owner-locked Supplementaries safe.
+  and placed Sophisticated Backpacks, and Sophisticated Storage chests and barrels (filters respected, nothing put
+  where a void or compacting upgrade would destroy or change it, contents seen through the controller not counted
+  twice). Items move only through the mods' own transfer code, so nothing is duplicated or lost; trapped and locked containers are left alone, and so is the owner-locked Supplementaries safe.
 - **Can't be captured:** the Ars Nouveau containment jar, Occultism soul gem, Forbidden & Arcanus quantum catcher,
   the Sophisticated Backpacks mob catcher and the Supplementaries cage and jars no longer take Borya.
 - **Magic:** players' damage spells pass him by while heals and buffs still land (Ars Nouveau, Iron's Spells); Iron's
