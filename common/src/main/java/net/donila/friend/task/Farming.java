@@ -22,7 +22,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.HoeItem;
@@ -37,7 +36,7 @@ import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** Уход за грядками: сбор урожая, арбузов/тыкв и тростника, посев и вскапывание мотыгой. */
+/** Уход за грядками: сбор урожая, арбузов/тыкв и тростника, посев и мотыгой - только вытоптанное в грядках. */
 public final class Farming implements Task {
     static final int RANK = 2;
     private static final double TOOK_OUT = 6.25;
@@ -361,7 +360,7 @@ public final class Farming implements Task {
                         dRepair = d;
                         toRepair = toward.immutable();
                     }
-                } else if (canDig2 && moistenedAndProper(world3, toward, ask) && d < dHOE) {
+                } else if (canDig2 && st.is(Blocks.DIRT) && d < dHOE && trampled(world3, toward)) {
                     dHOE = d;
                     underHoe = toward.immutable();
                 }
@@ -619,27 +618,18 @@ public final class Farming implements Task {
         return top.immutable();
     }
 
-    private static boolean moistenedAndProper(ServerLevel world3, BlockPos toward, boolean ask) {
-        boolean water = false;
-        boolean nearbyBED = ask;
-        for (BlockPos q : BlockPos.betweenClosed(toward.getX() - 4, toward.getY(), toward.getZ() - 4, toward.getX() + 4, toward.getY() + 1, toward.getZ() + 4)) {
-            if (world3.isLoaded(q) && world3.getFluidState(q).is(FluidTags.WATER)) {
-                water = true;
-                break;
+    // Вытоптанная дыра в грядке: простая земля (не трава), а вокруг не меньше 3 пашен. Новые грядки он не копает -
+    // ряд кладёт игрок, так грядки не ползут на газон и тропинки. По мотивам Velcheor137/borya_ai cb59fc1
+    // (Farming.trampled, код DoNila).
+    private static boolean trampled(ServerLevel world3, BlockPos toward) {
+        int around = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos next = toward.relative(side);
+            if (world3.isLoaded(next) && world3.getBlockState(next).is(Blocks.FARMLAND)) {
+                around++;
             }
         }
-        if (!water) {
-            return false;
-        }
-        if (!nearbyBED) {
-            for (BlockPos q : BlockPos.betweenClosed(toward.getX() - 2, toward.getY() - 1, toward.getZ() - 2, toward.getX() + 2, toward.getY() + 1, toward.getZ() + 2)) {
-                if (world3.isLoaded(q) && world3.getBlockState(q).is(Blocks.FARMLAND)) {
-                    nearbyBED = true;
-                    break;
-                }
-            }
-        }
-        return nearbyBED;
+        return around >= 3;
     }
 
     private int limitBehindTimeN() {
