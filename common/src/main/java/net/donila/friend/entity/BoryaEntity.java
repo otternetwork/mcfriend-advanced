@@ -2915,6 +2915,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.requestWordBedTo = 0L;
     }
 
+    // Обход дома нашёл спелую грядку где-то в доме: грядки ищутся у неё, а не у игрока (Farming ищет в 5-10 бл).
+    private BlockPos gardenFocus;
+    private long gardenFocusTo;
+
+    public void askedGardenAt(BlockPos where, int tick2) {
+        this.gardenFocus = where.immutable();
+        this.gardenFocusTo = this.level().getGameTime() + tick2;
+    }
+
+    public BlockPos gardenFocus() {
+        return this.gardenFocus != null && this.level().getGameTime() < this.gardenFocusTo ? this.gardenFocus : null;
+    }
+
     public void askedBeast(int tick2) {
         this.requestWordBeastTo = this.level().getGameTime() + tick2;
     }
