@@ -59,9 +59,12 @@ final class CraftSupply {
         return item == Items.CLAY_BALL ? (howMany + 3) / 4 : howMany;
     }
 
-    /** Цель похода в шахту за этой вещью, или null: алмазы, изумруды и прочее только попросить. */
+    /**
+     * Цель похода в шахту за этой вещью, или null: алмазы, изумруды и прочее только попросить. Сырой меди поход не
+     * приносит (медную руду он копает как камень, Route.breaks) - её тоже только попросить.
+     */
     static OwnMine.Goal tripGoal(Item item) {
-        if (item == Items.COAL || item == Items.RAW_IRON || item == Items.RAW_COPPER) {
+        if (item == Items.COAL || item == Items.RAW_IRON) {
             return OwnMine.Goal.TOP;
         } else if (item == Items.RAW_GOLD || item == Items.REDSTONE || item == Items.LAPIS_LAZULI) {
             return OwnMine.Goal.ALL;
