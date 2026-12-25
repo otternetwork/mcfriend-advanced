@@ -28,12 +28,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Разведение животных кормом и стрижка овец ножницами. */
 public final class Husbandry implements Task {
@@ -277,20 +281,44 @@ public final class Husbandry implements Task {
     }
 
     /**
-     * Дотянется ли до зверя, как игрок: близко, и между ними нет стены. Виден от глаз - да; не виден (глаза у Бори
-     * 1,53, забор 1,5) - тянется рукой поверх ограды: луч от точки над головой до макушки зверя. Стекло, стена в два
-     * блока или крыша закрывают оба луча, и тогда он идёт к зверю, а не кормит сквозь стенку.
+     * Дотянется ли до зверя, как игрок: близко, и между ними нет стены. Блоки меряются как для руки игрока
+     * ({@link Reach}): забор - по виду, в 1 блок, а не по столкновению в 1,5; трава и цветы не мешают. Виден от глаз -
+     * да. Нет (поросёнок или курица у самого забора ниже луча) - тянет руку поверх ограды: на высоте макушки к месту
+     * над зверем и оттуда вниз к нему. Стекло, стена в два блока или крыша закрывают и глаза, и руку, и тогда он идёт к
+     * зверю, а не кормит сквозь стенку.
      */
     private static boolean reaches(ServerLevel world3, BoryaEntity who, Animal beast) {
         if (who.distanceToSqr(beast) > TOOK_OUT) {
             return false;
         }
-        if (who.hasLineOfSight(beast)) {
+        if (clear(world3, who, who.getEyePosition(), beast.getEyePosition())) {
             return true;
         }
-        Vec3 hand = new Vec3(who.getX(), who.getY() + who.getBbHeight() + 0.25, who.getZ());
+        double armHeight = who.getY() + who.getBbHeight();
+        Vec3 head = new Vec3(who.getX(), armHeight, who.getZ());
+        Vec3 aboveBeast = new Vec3(beast.getX(), armHeight, beast.getZ());
         Vec3 crown = new Vec3(beast.getX(), beast.getBoundingBox().maxY - 0.05, beast.getZ());
-        return world3.clip(new ClipContext(hand, crown, Block.COLLIDER, Fluid.NONE, who)).getType() == Type.MISS;
+        return clear(world3, who, head, aboveBeast) && clear(world3, who, aboveBeast, crown);
+    }
+
+    private static boolean clear(ServerLevel world3, BoryaEntity who, Vec3 from, Vec3 to) {
+        return world3.clip(new Reach(from, to, who)).getType() == Type.MISS;
+    }
+
+    /** Луч руки: блок без столкновения (трава, цветы) пропускает, остальные - по видимой форме, как у игрока. */
+    private static final class Reach extends ClipContext {
+        private final CollisionContext near;
+
+        Reach(Vec3 from, Vec3 to, BoryaEntity who) {
+            super(from, to, Block.COLLIDER, Fluid.NONE, who);
+            this.near = CollisionContext.of(who);
+        }
+
+        @Override
+        public VoxelShape getBlockShape(BlockState state, BlockGetter level, BlockPos pos) {
+            VoxelShape firm = super.getBlockShape(state, level, pos);
+            return firm.isEmpty() ? firm : state.getShape(level, pos, this.near);
+        }
     }
 
     private void countedPoints(BoryaEntity who) {
