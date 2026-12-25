@@ -75,8 +75,8 @@ public final class HomeRepair implements Task {
     static final int WALK_TRIES = 3;
     /** How long one walk to a cell may take before it counts as failed. */
     static final long CELL_WALK_LIMIT = 20 * 10L;
-    /** Each placed block keeps the job open at least this long. */
-    static final long WORK_EXTEND = 20 * 60L;
+    /** Watchdog: the job ends when nothing went in for this long of work since the last placed block (or the start). */
+    static final long WORK_EXTEND = 20 * 180L;
     static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
@@ -323,12 +323,14 @@ public final class HomeRepair implements Task {
 
     @Override public String name() { return "чинит дом"; }
     @Override public int rank() { return 14; }
-    @Override public boolean claims(BoryaEntity who) { return accepted && !paused && remaining() > 0; }
+    @Override public boolean claims(BoryaEntity who) { return accepted && !paused && remaining() > 0 && !hungry(who); }
 
     @Override
     public void begin(BoryaEntity who) {
         long now = who.level().getGameTime();
         walk.anew(now);
+        // Time away from the job (eating, a fight) is not time without a placed block.
+        reviewUntil = now + WORK_EXTEND;
         nextPlacement = now;
         nextChestSearch = now;
         noChestUntil.clear();
@@ -418,7 +420,22 @@ public final class HomeRepair implements Task {
         place(who, world, player, next, craterPass);
     }
 
-    @Override public boolean done(BoryaEntity who) { return !accepted || paused; }
+    @Override
+    public boolean done(BoryaEntity who) {
+        if (!accepted || paused) return true;
+        if (!hungry(who)) return false;
+        McFriend.LOGGER.info("Боря: ремонт — проголодался, сначала поем, блоков {}", remaining());
+        return true;
+    }
+
+    /**
+     * Hunger wins: «Поесть» ranks below the repair, so it never took over and he starved at the job. While his
+     * eating would start (or goes on), the job steps aside and stays accepted; it goes on once he has eaten.
+     */
+    private static boolean hungry(BoryaEntity who) {
+        Eat eat = who.tasks().find(Eat.class);
+        return who.tasks().current() instanceof Eat || (eat != null && eat.claims(who));
+    }
 
     @Override
     public void end(BoryaEntity who) {
@@ -561,9 +578,8 @@ public final class HomeRepair implements Task {
         who.swing(InteractionHand.MAIN_HAND);
         cell.done = true;
         spent++;
-        // The 3 minutes from the answer are for a job that stalls; while blocks go in, the job keeps going (a
-        // 106-block blast was paused silently with 2 blocks left).
-        reviewUntil = Math.max(reviewUntil, now + WORK_EXTEND);
+        // The 3 minutes count again from each placed block: while blocks go in, the job keeps going.
+        reviewUntil = now + WORK_EXTEND;
         nextPlacement = world.getGameTime() + 12;
         walk.anew(world.getGameTime());
         McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", id(state), cell.pos.toShortString(), craterPass ? "воронка" : "стена");
