@@ -118,9 +118,10 @@ public final class HomeRepair implements Task {
                 && eligible(who, other)) player = other;
             if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
             if (!ci && !paused) {
-                if (!eligible(who, player) || home == null || !nearHome(home, who.position())) {
-                    // Borya or the player walked off (or Borya got busy) before anyone could answer: nobody
-                    // declined, so he asks again soon after both are back, not after the full OFFER_REPEAT.
+                if (!atDamage(who, player) || !mayRepair(who) || home == null) {
+                    // The player walked off the damage (or Borya got busy) before anyone could answer: nobody
+                    // declined, so he asks again soon after both are back, not after the full OFFER_REPEAT. Where
+                    // Borya's own idling took him doesn't count: NothingToDo doesn't wander off while an offer is open.
                     McFriend.LOGGER.info("Боря: ремонт — отошёл от дома или игрока, предложу снова, блоков {}", remaining());
                     withdrawOffer(now, RETRY_DELAY);
                     return;
@@ -310,6 +311,11 @@ public final class HomeRepair implements Task {
             + " offered=" + offered
             + " pendingUntil=" + pendingUntil
             + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
+    }
+
+    /** A repair offer waits for an answer: idle wandering stays put meanwhile. */
+    public boolean offerOpen() {
+        return offered;
     }
 
     public int remaining() {
