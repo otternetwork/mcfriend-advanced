@@ -982,9 +982,7 @@ public class MineScreen extends Screen {
             this.sharp = null;
         }
 
-        if (!LowGraphics.on()) {
-            this.minecraft.gameRenderer.processBlurEffect(partialTick);
-        }
+        // No vanilla menu blur: the world behind stays sharp, as behind the K tree and the branch windows.
         world3.bindWrite(false);
         picture2(g, DIMMING, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
         if (melt) {

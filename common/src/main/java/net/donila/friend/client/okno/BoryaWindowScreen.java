@@ -450,6 +450,12 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         }
     }
 
+    @Override
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        // Only the vanilla dimming: the world behind the window stays sharp, as behind the skill windows.
+        this.renderMenuBackground(context);
+    }
+
     private void background(GuiGraphics g, int mouseX, int mouseY, float share2, double af) {
         RenderTarget world3 = this.minecraft.getMainRenderTarget();
         boolean melt = af < 1.0;

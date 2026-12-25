@@ -22,8 +22,10 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private long started = System.nanoTime();
     private SkillsScreen tree;
     private BranchScreen branch;
+    private MineScreen mine;
+    private FightScreen fight;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, TREE, BRANCH, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, LOAD_WORLD, TREE, BRANCH, BUILDING, TREE_AGAIN, MINE, FIGHT, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -66,9 +68,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     if (elapsed < 1000) return;
                     require(game.screen == this.tree, "skill tree stayed open");
                     screenshot(game, "tree");
-                    Field behind = SkillsScreen.class.getDeclaredField("behindUs");
-                    behind.setAccessible(true);
-                    behind.setBoolean(this.tree, true);
+                    keepTreeBehind(this.tree);
                     this.branch = new BranchScreen(this.tree, Branches.BORYA);
                     game.setScreen(this.branch);
                     next(Stage.BRANCH);
@@ -97,6 +97,33 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     require(game.screen instanceof BranchScreen screen && screen != this.branch
                         && screen.getTitle().getString().equals(Branches.BUILDING.name()), "Building branch opened");
                     screenshot(game, "building");
+                    // Back to the tree the way Esc goes, then into the Mine and Fight windows from it.
+                    game.screen.onClose();
+                    next(Stage.TREE_AGAIN);
+                }
+                case TREE_AGAIN -> {
+                    if (elapsed < 500) return;
+                    require(game.screen == this.tree, "skill tree is back after the Building branch");
+                    keepTreeBehind(this.tree);
+                    this.mine = new MineScreen(this.tree);
+                    game.setScreen(this.mine);
+                    next(Stage.MINE);
+                }
+                case MINE -> {
+                    if (elapsed < 1000) return;
+                    require(game.screen == this.mine, "Mine window stayed open");
+                    screenshot(game, "mine");
+                    this.mine.onClose();
+                    require(game.screen == this.tree, "skill tree is back after the Mine window");
+                    keepTreeBehind(this.tree);
+                    this.fight = new FightScreen(this.tree);
+                    game.setScreen(this.fight);
+                    next(Stage.FIGHT);
+                }
+                case FIGHT -> {
+                    if (elapsed < 1000) return;
+                    require(game.screen == this.fight, "Fight window stayed open");
+                    screenshot(game, "fight");
                     System.out.println("CI_FABRIC_SKILL_PANEL_OK");
                     next(Stage.DONE);
                     game.stop();
@@ -109,6 +136,13 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
             next(Stage.DONE);
             game.stop();
         }
+    }
+
+    /** As SkillsScreen does before it opens a window over itself: the tree keeps its pictures while hidden. */
+    private static void keepTreeBehind(SkillsScreen tree) throws Exception {
+        Field behind = SkillsScreen.class.getDeclaredField("behindUs");
+        behind.setAccessible(true);
+        behind.setBoolean(tree, true);
     }
 
     private void next(Stage stage) {
