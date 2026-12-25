@@ -150,8 +150,8 @@ public final class CraftOrderTask implements Task {
         }
 
         if (!order.active()) {
-            // Заказ отменили, а взятое из хранилищ ещё у него: отнести обратно.
-            return !order.fetched().isEmpty();
+            // Заказ отменили, а взятое из хранилищ или сделанное ещё у него: отнести обратно.
+            return !order.toReturn().isEmpty();
         }
 
         if (!order.sub().isEmpty()) {
@@ -598,9 +598,10 @@ public final class CraftOrderTask implements Task {
     }
 
     /**
-     * Заказ отменили: что он взял из хранилищ дома ({@link CraftOrder#fetched}) и что ещё лежит в клетках запаса
-     * мешка, - в хранилище дома, не больше взятого. Одна попытка: не влезло или не дойти - остаётся в мешке, и
-     * взятое забывается. Пока шёл, дали новый заказ - отдаёт ему (вернётся то, что останется после него).
+     * Заказ отменили: что он взял из хранилищ дома ({@link CraftOrder#fetched}) и сделал из этого, не отдав
+     * ({@link CraftOrder#toReturn}), и что ещё лежит в клетках запаса мешка, - в хранилище дома, не больше взятого и
+     * сделанного. Одна попытка: не влезло или не дойти - остаётся в мешке, и взятое забывается. Пока шёл, дали новый
+     * заказ - отдаёт ему (вернётся то, что останется после него).
      */
     private void giveBack(BoryaEntity who, ServerLevel world3, CraftOrder order) {
         if (order.active()) {
@@ -608,7 +609,7 @@ public final class CraftOrderTask implements Task {
             return;
         }
 
-        Map<Item, Integer> back = stillInBag(who, order.fetched());
+        Map<Item, Integer> back = stillInBag(who, order.toReturn());
         if (back.isEmpty()) {
             order.forgetFetched();
             this.ended = true;
@@ -618,7 +619,7 @@ public final class CraftOrderTask implements Task {
         if (!this.atChest) {
             BlockPos where = WoodenThings.chestWhereTo(who, world3, stack -> back.containsKey(stack.getItem()) && CraftStock.unworn(stack));
             if (where == null) {
-                McFriend.LOGGER.info("Боря: заказ отменён — взятое из сундуков {} класть некуда, оставляю в мешке", back);
+                McFriend.LOGGER.info("Боря: заказ отменён — взятое из сундуков и сделанное {} класть некуда, оставляю в мешке", back);
                 order.forgetFetched();
                 this.ended = true;
                 return;
@@ -648,7 +649,7 @@ public final class CraftOrderTask implements Task {
         }
     }
 
-    // Сколько взятого ещё в клетках запаса мешка (неношеное, без NBT), не больше взятого.
+    // Сколько взятого и сделанного ещё в клетках запаса мешка (неношеное, без NBT, кроме Damage:0), не больше их.
     private static Map<Item, Integer> stillInBag(BoryaEntity who, Map<Item, Integer> fetched) {
         Map<Item, Integer> back = new LinkedHashMap<>();
         Container bag = who.bag();
@@ -800,6 +801,16 @@ public final class CraftOrderTask implements Task {
             case DONE -> {
                 if (step.way().output() == order.item() && !this.prereq) {
                     order.made(step.way().made());
+                }
+
+                if (!this.prereq) {
+                    // Сделанное из материалов заказа: отменят - вернуть в сундук. Кирка «сначала себе» - его.
+                    // Сделанное раньше и потраченное сейчас уже не вернуть (по одному на место рецепта).
+                    for (Item input : step.inputs()) {
+                        order.usedUp(input, 1);
+                    }
+
+                    order.produced(step.way().output(), step.way().made());
                 }
 
                 // Любая сделанная вещь, и промежуточная, - продвижение.
@@ -1026,6 +1037,10 @@ public final class CraftOrderTask implements Task {
             }
 
             who.swing(InteractionHand.MAIN_HAND);
+            if (!this.prereq) {
+                order.usedUp(input, loaded);
+            }
+
             order.furnace(this.furnacePos, step.way().output(), loaded * step.way().made());
             McFriend.LOGGER.info("Боря: заказ — положил в печку {} {} × {}", this.furnacePos.toShortString(), input, loaded);
             return;
@@ -1109,6 +1124,10 @@ public final class CraftOrderTask implements Task {
         who.swing(InteractionHand.MAIN_HAND);
         if (output == order.item() && !this.prereq) {
             order.made(took);
+        }
+
+        if (!this.prereq) {
+            order.produced(output, took);
         }
 
         this.furnaceProgress = -1;

@@ -465,7 +465,7 @@ public class NothingToDo implements Task {
         if (visit.spot() == null) {
             this.lookAt(who);
         } else {
-            McFriend.LOGGER.info("Боря: пойду посмотрю — {} в {}", this.sight.what(), this.sight.where().toShortString());
+            McFriend.LOGGER.info("Боря: пойду посмотрю — {} в {}", this.sight.animal() != null ? this.sight.animal().getName().getString() : this.sight.what(), this.sight.where().toShortString());
             if (this.sight.animal() != null) {
                 who.eyes().look2(this.sight.animal());
                 this.beastWas = this.sight.animal().position();
