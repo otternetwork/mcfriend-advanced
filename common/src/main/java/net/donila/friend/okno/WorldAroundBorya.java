@@ -225,8 +225,16 @@ public final class WorldAroundBorya {
     }
 
     private static PalettedContainer<BlockState> own2(PalettedContainer<BlockState> was) {
-        // Своя копия блоков секции - прямым копированием, а не записью в буфер и чтением обратно.
-        return was.copy();
+        // Своя копия блоков секции - записью в буфер и чтением обратно. Не PalettedContainer.copy(): палитра копии
+        // зовёт при расширении onResize ОРИГИНАЛА (секции мира), и setBlockState в копии падал
+        // ("The value 1 is not in the specified inclusive range of 0 to 0" в ZeroBitStorage) - сервер вылетал,
+        // пока открыто окно Бори (H). Найдено на Forge 1.20.1; в 1.21.1 SingleValuePalette.copy() такая же.
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer(was.getSerializedSize()));
+        was.write(buf);
+        PalettedContainer<BlockState> became = was.recreate();
+        became.read(buf);
+        buf.release();
+        return became;
     }
 
     public static BoryaWindowWorld what(WorldAroundBorya.Sent was, BoryaEntity borya) {
