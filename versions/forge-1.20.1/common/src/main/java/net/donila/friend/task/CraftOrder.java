@@ -63,6 +63,11 @@ public final class CraftOrder {
      */
     private BlockPos backFurnace;
     private Item backFurnaceItem = Items.AIR;
+    /**
+     * Тоже в памяти: сколько заказанного этот заказ сам положил в сундук (отдать было некому). Это не запас: заказ
+     * берёт заказанное из сундуков ({@code CraftOrderTask.plan}) только сверх этого. Новый заказ - с нуля.
+     */
+    private int putAway;
     private int revision;
     private int number;
     private static int started;
@@ -108,6 +113,7 @@ public final class CraftOrder {
         this.sub = "";
         this.phase = "";
         this.uses.clear();
+        this.putAway = 0;
         this.revision++;
     }
 
@@ -179,6 +185,17 @@ public final class CraftOrder {
             // Отданное уже не его: при отмене возвращать только оставшееся.
             this.produced.computeIfPresent(this.item, (item, had) -> had > howMany ? had - howMany : null);
             this.revision++;
+        }
+    }
+
+    /** Сколько заказанного этот заказ сам положил в сундук ({@link #putAway}). */
+    public int putAway() {
+        return this.putAway;
+    }
+
+    public void putAway(int howMany) {
+        if (howMany > 0) {
+            this.putAway += howMany;
         }
     }
 

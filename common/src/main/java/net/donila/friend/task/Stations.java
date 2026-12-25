@@ -121,13 +121,15 @@ final class Stations {
     }
 
     /**
-     * Занятые печи заказа у места: во входе что-то плавится. Такая печь освободится сама - заказ её ждёт, а не делает
-     * и не ставит свою. Печь с одним только готовым в выходе (его могут не забрать долго) сюда не входит.
+     * Занятые печи заказа у места: во входе что-то плавится или в выходе лежит готовое. Такая печь освободится, когда
+     * плавка кончится и готовое заберут (его дело с железом или игрок) - заказ её ждёт ({@link CraftOrderTask}, не
+     * дольше FURNACE_WAITS раз), а не делает и не ставит свою. Раньше печь с одним готовым в выходе не была ни
+     * свободной, ни занятой, и заказ планировал свою печку (добывал на неё камень).
      */
     static List<BlockPos> busyOvens(ServerLevel world3, BlockPos where) {
         return all(world3, where, AnyFurnace::block, p -> {
             Container furnace = oven(world3, p);
-            return furnace != null && !furnace.getItem(Furnace.ENTRANCE).isEmpty();
+            return furnace != null && (!furnace.getItem(Furnace.ENTRANCE).isEmpty() || !furnace.getItem(Furnace.EXIT).isEmpty());
         });
     }
 
