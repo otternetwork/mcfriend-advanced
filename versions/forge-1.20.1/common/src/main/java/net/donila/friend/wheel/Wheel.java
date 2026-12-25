@@ -510,7 +510,8 @@ public final class Wheel {
             if (cannot.isEmpty()) {
                 String folder = "Поручения…/Сходи в шахту";
                 answer.add(new WheelShow.Answer("в_шахту:все", "За разной рудой", true, "", folder));
-                answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", true, "", folder));
+                String cannotMineIron = !OwnMine.hasIronMiningPick(borya) ? "Нужна каменная кирка или лучше" : "";
+                answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", cannotMineIron.isEmpty(), cannotMineIron, folder));
                 String cannotMineDiamonds = "";
                 if (Pickaxe.tierPickaxe() < 3) {
                     cannotMineDiamonds = "Нужен навык железной кирки";
@@ -582,6 +583,12 @@ public final class Wheel {
                 return;
             }
             borya.bubble().say2("Для алмазов нужна железная кирка или хотя бы 3 слитка железа дома.");
+            return;
+        }
+        // Без каменной кирки кнопка в колесе серая; здесь - если кирку потеряли до выхода (после дождя, у сундука с факелами)
+        if (goals2 == OwnMine.Goal.TOP && !OwnMine.hasIronMiningPick(borya)) {
+            borya.bubble().say2("Без каменной кирки железо не добыть, так не пойду.");
+            McFriend.LOGGER.info("Боря: в шахту — «За углём и железом» без каменной кирки или лучше: не иду");
             return;
         }
         if (Wood.rain(world3, borya)) {

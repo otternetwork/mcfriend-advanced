@@ -650,6 +650,11 @@ public final class OwnMine {
         return Pickaxe.existsThan(who, Blocks.DIAMOND_ORE.defaultBlockState());
     }
 
+    // Железо берёт каменная кирка и лучше: с деревянной цель «За углём и железом» не выполнить (Sollarix #290)
+    public static boolean hasIronMiningPick(BoryaEntity who) {
+        return Pickaxe.existsThan(who, Blocks.IRON_ORE.defaultBlockState());
+    }
+
     public static boolean canCraftIronPickaxe(BoryaEntity who) {
         int ingot = IronThings.ingotByHim(who);
         if (ingot >= 3) {
