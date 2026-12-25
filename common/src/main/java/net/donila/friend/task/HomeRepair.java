@@ -817,7 +817,8 @@ public final class HomeRepair implements Task {
         McFriend.LOGGER.info("Боря: ремонт — {} повреждение дома от взрыва, осталось блоков {}", merge ? "добавил" : "запомнил", remaining());
     }
 
-    private void addCell(HomeMemory.Home home, BlockPos pos, BlockState state) {
+    private void addCell(HomeMemory.Home home, BlockPos pos, BlockState blown) {
+        BlockState state = fillState(blown);
         Block block = state.getBlock();
         if (itemOf(block) == null) return;
         Cell cell = new Cell(pos.immutable(), NbtUtils.writeBlockState(state));
@@ -869,6 +870,19 @@ public final class HomeRepair implements Task {
         // TNT the blast set off is gone on purpose; putting it back would arm the next blast.
         if (state.getBlock() instanceof TntBlock) return false;
         return !state.getCollisionShape(world, pos).isEmpty() || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
+    }
+
+    /**
+     * What goes back for a blown block: grass, podzol, mycelium and a path can't be had without Silk Touch (they
+     * drop dirt), so dirt goes back there - the grass grows over it again. Before, the crater's top layer waited
+     * for grass blocks forever and the job never ended.
+     */
+    static BlockState fillState(BlockState state) {
+        Block block = state.getBlock();
+        if (block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.MYCELIUM || block == Blocks.DIRT_PATH) {
+            return Blocks.DIRT.defaultBlockState();
+        }
+        return state;
     }
 
     static boolean craterCell(Block block, BlockPos pos, HomeMemory.Home home) {
