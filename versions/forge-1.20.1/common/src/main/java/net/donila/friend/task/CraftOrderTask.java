@@ -103,7 +103,9 @@ public final class CraftOrderTask implements Task {
     private int unloadTrips;
     private long nextPlan;
     private long waitUntil;
-    private int bagSeen;
+    /** Сколько ожидаемой вещи было в мешке и сундуках, когда он стал её ждать, и когда посмотреть снова. */
+    private int waitSeen;
+    private long nextWaitLook;
     private Item goal = Items.AIR;
     private boolean prereq;
     private final Map<Item, Integer> supplyTries = new HashMap<>();
@@ -185,8 +187,17 @@ public final class CraftOrderTask implements Task {
         }
 
         long now2 = world3.getGameTime();
-        if (order.waiting() && now2 < this.waitUntil && bagSignature(who) == this.bagSeen) {
-            return false;
+        if (order.waiting() && now2 < this.waitUntil) {
+            // Ждёт: браться снова только когда того, чего ждёт, стало в мешке и сундуках больше или меньше (смотрит раз в
+            // секунду), а не при любой перемене в мешке - иначе он бросал свои дела каждые пару секунд.
+            if (order.waitFor() == Items.AIR || now2 < this.nextWaitLook) {
+                return false;
+            }
+
+            this.nextWaitLook = now2 + PLAN_EVERY;
+            if (awaited(who, world3, order.waitFor()) == this.waitSeen) {
+                return false;
+            }
         }
 
         return now2 >= this.nextPlan || this.phase != Phase.PLAN;
@@ -545,12 +556,14 @@ public final class CraftOrderTask implements Task {
         this.ended = true;
     }
 
-    // Нигде нет и самому не добыть: сказать один раз, ждать и перепроверять раз в 30 с или когда мешок изменится.
+    // Нигде нет и самому не добыть: сказать один раз, ждать и перепроверять раз в 30 с или когда этой вещи в мешке и
+    // сундуках станет больше или меньше.
     private void ask(BoryaEntity who, ServerLevel world3, CraftOrder order, Item item, int howMany, long now2) {
         order.waitFor(item, howMany);
         order.phase("Ждёт");
         this.waitUntil = now2 + WAIT_RECHECK;
-        this.bagSeen = bagSignature(who);
+        this.waitSeen = awaited(who, world3, item);
+        this.nextWaitLook = now2 + PLAN_EVERY;
         this.replans = 0;
         if (item != this.toldMissing) {
             this.toldMissing = item;
@@ -567,7 +580,6 @@ public final class CraftOrderTask implements Task {
         order.waitFor(Items.AIR, 0);
         order.phase(why);
         this.waitUntil = world3.getGameTime() + WAIT_RECHECK * 2;
-        this.bagSeen = bagSignature(who);
         this.replans = 0;
         // Вернётся к заказу (принесли недостающее, печка доплавила) - с чистого счёта, а не сразу снова «Не выходит».
         this.operations = 0;
@@ -583,7 +595,6 @@ public final class CraftOrderTask implements Task {
         order.waitFor(Items.AIR, 0);
         order.phase("Нет свободной печки");
         this.waitUntil = now2 + FURNACE_WAIT;
-        this.bagSeen = bagSignature(who);
         this.replans = 0;
         this.operations = 0;
         McFriend.LOGGER.info("Боря: заказ — печка занята, жду её ({} из {})", this.furnaceWaits, FURNACE_WAITS);
@@ -1521,18 +1532,11 @@ public final class CraftOrderTask implements Task {
         return WoodenThings.craftingTableNearby(world3, homeCenter(who));
     }
 
-    // Мешок изменился - пора перепроверить, не принесли ли то, чего ждём.
-    private static int bagSignature(BoryaEntity who) {
-        int signature = 0;
-        Container bag = who.bag();
-        for (int i = 0; i < bag.getContainerSize(); i++) {
-            ItemStack stack = bag.getItem(i);
-            if (!stack.isEmpty()) {
-                signature = signature * 31 + Item.getId(stack.getItem()) * 67 + stack.getCount();
-            }
-        }
-
-        return signature;
+    // Сколько ожидаемой вещи (и неношеной, если это инструмент) в мешке и хранилищах дома: стало другим - пора
+    // перепроверить, не принесли ли её.
+    private static int awaited(BoryaEntity who, ServerLevel world3, Item item) {
+        Set<Item> unworn = Set.of(item);
+        return CraftStock.bag(who, unworn).getOrDefault(item, 0) + CraftStock.stored(world3, CraftStock.storages(who, world3), unworn).getOrDefault(item, 0);
     }
 
     @Override
