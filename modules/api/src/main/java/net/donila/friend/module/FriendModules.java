@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
+import net.donila.friend.McFriend;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.module.boats.BoatModule;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
@@ -103,8 +104,15 @@ public final class FriendModules {
         for (FriendModule existing : active) {
             if (existing.id().equals(id)) return;
         }
-        FriendModule module = create.get();
-        module.init();
+        FriendModule module;
+        try {
+            module = create.get();
+            module.init();
+        } catch (RuntimeException | LinkageError error) {
+            // One broken integration must not take the server down: the module stays off until the next start.
+            McFriend.LOGGER.error("Borya: module {} failed in init and is disabled", id, error);
+            return;
+        }
         active.add(module);
     }
 
@@ -172,7 +180,18 @@ public final class FriendModules {
     }
 
     public static void tick(BoryaEntity borya) {
-        for (FriendModule module : active) module.tick(borya);
+        List<FriendModule> failed = null;
+        for (FriendModule module : active) {
+            try {
+                module.tick(borya);
+            } catch (RuntimeException | LinkageError error) {
+                // Logged once: the module is switched off for the rest of the run, so it can't throw again.
+                McFriend.LOGGER.error("Borya: module {} failed in tick and is disabled", module.id(), error);
+                if (failed == null) failed = new ArrayList<>();
+                failed.add(module);
+            }
+        }
+        if (failed != null) active.removeAll(failed);
     }
 
     public static boolean canPickUp(BoryaEntity borya, UUID player) {
