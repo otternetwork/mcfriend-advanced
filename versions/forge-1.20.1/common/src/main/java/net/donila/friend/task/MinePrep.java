@@ -72,12 +72,16 @@ public final class MinePrep implements Task {
             }
             double distSq = who.position().distanceToSqr(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
             boolean timeout = world3.getGameTime() - sh.torchChestSince() >= 240L;
-            if (distSq <= 10.24 || timeout) {
+            boolean reached = distSq <= 10.24;
+            if (reached || timeout) {
+                // Берёт только дойдя: не дошёл за время - из этого сундука ничего (OwnMine.finishTorchChest)
                 who.stop();
-                who.getLookControl().setLookAt(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
-                who.swing(InteractionHand.MAIN_HAND);
-                world3.playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, 1.0F);
-                sh.finishTorchChest(who, world3);
+                if (reached) {
+                    who.getLookControl().setLookAt(chest.getX() + 0.5, chest.getY() + 0.5, chest.getZ() + 0.5);
+                    who.swing(InteractionHand.MAIN_HAND);
+                    world3.playSound(null, chest, SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, 1.0F);
+                }
+                sh.finishTorchChest(who, world3, reached);
                 return;
             }
             if ((who.trip() != this.trip || who.goalsMove() == null) && who.tickCount - this.sentOffIn >= 20) {
