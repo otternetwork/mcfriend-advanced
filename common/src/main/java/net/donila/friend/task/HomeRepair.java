@@ -807,6 +807,12 @@ public final class HomeRepair implements Task {
                 if (before.size() >= BLAST_LIMIT) break;
                 if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
                 BlockState state = world.getBlockState(pos);
+                // Farmland or a TNT block in the ground outside the walls goes back as dirt: left open, its spot
+                // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2).
+                if (groundAround(home, pos) && !insideWalls(home, pos)
+                    && (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof TntBlock)) {
+                    state = Blocks.DIRT.defaultBlockState();
+                }
                 if (!allowed(world, pos, state)) continue;
                 if (secondPart(state)) {
                     // The door's lower half or the bed's foot falls with it even when the blast didn't reach it.
