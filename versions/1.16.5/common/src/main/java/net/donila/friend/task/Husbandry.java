@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -54,6 +55,8 @@ public final class Husbandry implements Task {
     private BlockPos chest;
     private AnimalEntity forFodder;
     private final Parcel parcel = new Parcel();
+    /** Почему последний foundWork не нашёл дела: метка реплики breed_need. */
+    private String whyNot = "некого";
     private final ToTheChest toChest = new ToTheChest();
 
     @Override
@@ -286,6 +289,7 @@ public final class Husbandry implements Task {
         this.sheep = null;
         this.chest = null;
         this.forFodder = null;
+        this.whyNot = "некого";
 
         double r = 8.0 + 2.0 * (double)SkillTiers.tier(OpenSkills.HERD);
         Box zones = new Box(center).expand(r, 4.0, r);
@@ -349,14 +353,20 @@ public final class Husbandry implements Task {
             }
         }
 
+        if (candidateWithoutFodder != null) {
+            this.whyNot = "нет корма";
+        } else if (candidateSheep != null) {
+            this.whyNot = "нет ножниц";
+        }
         if (candidateWithoutFodder != null || candidateSheep != null) {
             this.sayNotGrip(who, world3);
         }
         return false;
     }
 
+    /** Реплика «не за что взяться» по причине из последнего foundWork: корм, ножницы или некого. */
     private void sayNotGrip(BoryaEntity who, ServerWorld world3) {
-        if (world3.getTime() >= this.sayNoAfter && Remark.say2(who, Lines.HUSBANDRY_NO, this)) {
+        if (world3.getTime() >= this.sayNoAfter && Remark.say2(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot))) {
             this.sayNoAfter = world3.getTime() + 1200L;
         }
     }

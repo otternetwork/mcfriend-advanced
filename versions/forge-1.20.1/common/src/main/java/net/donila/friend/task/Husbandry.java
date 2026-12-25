@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
@@ -69,6 +70,8 @@ public final class Husbandry implements Task {
     private final Parcel parcel = new Parcel();
     /** Звери, до которых не дошёл, и до какого тика их не брать. */
     private final Map<UUID, Long> later = new HashMap<>();
+    /** Почему последний foundWork не нашёл дела: метка реплики breed_need. */
+    private String whyNot = "некого";
     private final ToTheChest toChest = new ToTheChest();
 
     @Override
@@ -349,6 +352,7 @@ public final class Husbandry implements Task {
         this.sheep = null;
         this.chest = null;
         this.forFodder = null;
+        this.whyNot = "некого";
 
         double r = 8.0 + 2.0 * SkillTiers.tier(OpenSkills.HERD);
         AABB zones = new AABB(center).inflate(r, 4.0, r);
@@ -415,14 +419,23 @@ public final class Husbandry implements Task {
             }
         }
 
+        if (candidateWithoutFodder != null) {
+            this.whyNot = "нет корма";
+        } else if (candidateSheep != null) {
+            this.whyNot = "нет ножниц";
+        } else if (!this.later.isEmpty() && !world3.getEntitiesOfClass(Animal.class, zones,
+            a -> a.isAlive() && this.later.containsKey(a.getUUID())).isEmpty()) {
+            this.whyNot = "не дойти";
+        }
         if (candidateWithoutFodder != null || candidateSheep != null) {
             this.sayNotGrip(who, world3);
         }
         return false;
     }
 
+    /** Реплика «не за что взяться» по причине из последнего foundWork: корм, ножницы, не дойти или некого. */
     private void sayNotGrip(BoryaEntity who, ServerLevel world3) {
-        if (world3.getGameTime() >= this.sayNoAfter && Remark.say2(who, Lines.HUSBANDRY_NO, this)) {
+        if (world3.getGameTime() >= this.sayNoAfter && Remark.say2(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot))) {
             this.sayNoAfter = world3.getGameTime() + 1200L;
         }
     }
