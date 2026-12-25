@@ -192,7 +192,8 @@ public final class Bubble {
             }
 
             this.pauseBeforeNext();
-        } else if (phrase.youDat() && this.who instanceof BoryaEntity borya && borya.youDatNotSaw(whose)) {
+        } else if (phrase.youDat() && !phrase.asked() && this.who instanceof BoryaEntity borya && borya.youDatNotSaw(whose)) {
+            // Фраза [тебе] ждёт, пока он увидит игрока, а не говорит в стенку; ответ на просьбу из колеса не ждёт.
             if (this.youDatWait == null || this.youDatWait.phrase() != phrase) {
                 this.youDatWait = new Bubble.Awaits(phrase, whose, faceSkin, fromWhere, place3);
                 this.youDatWaitTo = this.who.level().getGameTime() + 100L;

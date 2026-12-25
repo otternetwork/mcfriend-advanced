@@ -468,7 +468,11 @@ public final class Husbandry implements Task {
         } else if (now2 < this.sayNoAfter || !"нет корма".equals(this.whyNot) && !"нет ножниц".equals(this.whyNot)) {
             return;
         }
-        if (Remark.say2(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot))) {
+        // На просьбу из колеса игрок рядом и ждёт ответа: фраза не ждёт, пока Боря его увидит.
+        boolean said = asked
+            ? Remark.askedReply(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot))
+            : Remark.say2(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot));
+        if (said) {
             this.sayNoAfter = now2 + 1200L;
         }
     }

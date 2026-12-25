@@ -52,6 +52,8 @@ public final class Lines {
     );
     private static final Set<String> SITUATION = situation();
     private static final String BLINK = "моргнуть";
+    /** Привычка фразы-ответа на просьбу из колеса (не метка реплик: в .md её не пишут). */
+    private static final String ASKED = "на просьбу";
     private static final Set<String> CONDITION = Set.of(
         "нет других",
         "впервые",
@@ -2384,6 +2386,17 @@ public final class Lines {
 
         public boolean youDat() {
             return this.habits.contains("тебе");
+        }
+
+        /** Ответ на просьбу из колеса (Remark.askedReply): фраза [тебе] не ждёт, пока Боря увидит игрока. */
+        public boolean asked() {
+            return this.habits.contains(ASKED);
+        }
+
+        public Lines.Phrase asAsked() {
+            Set<String> more = new LinkedHashSet<>(this.habits);
+            more.add(ASKED);
+            return new Lines.Phrase(this.piece2, this.gaze, this.voice, Set.copyOf(more));
         }
 
         public boolean actsBrave() {

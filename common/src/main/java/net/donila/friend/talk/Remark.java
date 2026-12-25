@@ -66,6 +66,21 @@ public final class Remark {
     public static boolean say2(
         BoryaEntity who, ResourceLocation kind, Object whose, Set<String> exists, Set<String> need, Map<String, String> word, String gaze, String voice
     ) {
+        return say2(who, kind, whose, exists, need, word, gaze, voice, false);
+    }
+
+    /**
+     * Ответ на просьбу игрока из колеса. Он только что выбрал Борю в колесе, стоит рядом и ждёт ответа, поэтому фраза
+     * [тебе] не ждёт, пока Боря его увидит (Bubble отбросила бы её через 5 с). Остальные проверки - как у say2.
+     */
+    public static boolean askedReply(BoryaEntity who, ResourceLocation kind, Object whose, Set<String> exists) {
+        return say2(who, kind, whose, exists, Set.of(), Map.of(), null, null, true);
+    }
+
+    private static boolean say2(
+        BoryaEntity who, ResourceLocation kind, Object whose, Set<String> exists, Set<String> need, Map<String, String> word, String gaze, String voice,
+        boolean asked
+    ) {
         long now2 = who.level().getGameTime();
         if (!Lines.know(kind) || !who.said().may(kind, now2) || who.angrySilent(whose) || who.silentWithoutYouDat()) {
             return false;
@@ -91,6 +106,10 @@ public final class Remark {
 
                 if (fight && !Lines.FIGHT_BEHIND_US.equals(kind) && !who.enemy().nearby(who, 8.0)) {
                     phrase = phrase.withoutFright();
+                }
+
+                if (asked) {
+                    phrase = phrase.asAsked();
                 }
 
                 who.said().willSay(kind, now2);

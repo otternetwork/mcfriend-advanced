@@ -627,7 +627,8 @@ public final class Farming implements Task {
      */
     private void sayNotGrip(BoryaEntity who) {
         who.said().forgets(Lines.FARMING_NO);
-        Remark.say2(who, Lines.FARMING_NO, this, Set.of(this.whyNot));
+        // Игрок только что попросил из колеса, он рядом и ждёт ответа: фраза не ждёт, пока Боря его увидит.
+        Remark.askedReply(who, Lines.FARMING_NO, this, Set.of(this.whyNot));
     }
 
     private static boolean ripeHarvest(BlockState st) {
