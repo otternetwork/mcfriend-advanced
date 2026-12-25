@@ -119,7 +119,7 @@ public final class Farming implements Task {
         if (!ask && world3.getGameTime() < this.trackTimeN) {
             return false;
         }
-        BlockPos center = HouseholdChests.center(who);
+        BlockPos center = center(who);
         if (center == null) {
             return false;
         }
@@ -270,8 +270,14 @@ public final class Farming implements Task {
         return this.goals2 == null;
     }
 
+    // Где искать грядки: у спелой грядки, которую нашёл обход дома, иначе у игрока рядом или середины дома.
+    private static BlockPos center(BoryaEntity who) {
+        BlockPos focus = who.gardenFocus();
+        return focus != null ? focus : HouseholdChests.center(who);
+    }
+
     private void nextGoals(ServerLevel world3, BoryaEntity who) {
-        BlockPos ts = HouseholdChests.center(who);
+        BlockPos ts = center(who);
         this.goals2 = ts == null ? null : this.foundGoals(world3, who, ts, who.askedBed2());
         if (this.goals2 != null && (this.goals2.task2() == Task.SEEDS_FROM_CHEST || this.goals2.task2() == Task.HOE_FROM_CHEST)) {
             this.toChest.began2(who, this.goals2.where());
