@@ -52,7 +52,7 @@ public final class RefinedStorageModule implements FriendModule {
         try {
             storage = new RefinedStorageNetwork();
             McFriend.LOGGER.info("Refined Storage network API ready");
-        } catch (ReflectiveOperationException | LinkageError error) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             McFriend.LOGGER.warn("Refined Storage network API unavailable: {}", error.toString());
             return;
         }
@@ -88,7 +88,7 @@ public final class RefinedStorageModule implements FriendModule {
             try {
                 var port = storage.port(level.getBlockEntity(candidate), player, true);
                 if (port != null && deposit(who, player, port)) return;
-            } catch (ReflectiveOperationException | LinkageError error) {
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
                 fault(error);
                 return;
             }
@@ -149,7 +149,7 @@ public final class RefinedStorageModule implements FriendModule {
             inventory.setItem(slot, stack.copyWithCount(existing.getCount() + 1));
             inventory.setChanged();
             return true;
-        } catch (ReflectiveOperationException | LinkageError error) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             fault(error);
             return false;
         }
