@@ -15,6 +15,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -70,6 +71,12 @@ public final class HomeRepair implements Task {
     static final long NO_CHEST_DELAY = 20 * 10L;
     static final long CELL_RETRY = 40L;
     static final int CELL_TRIES = 8;
+    /** Walks that never got him to a cell before it is left as it is. */
+    static final int WALK_TRIES = 3;
+    /** How long one walk to a cell may take before it counts as failed. */
+    static final long CELL_WALK_LIMIT = 20 * 10L;
+    /** Each placed block keeps the job open at least this long. */
+    static final long WORK_EXTEND = 20 * 60L;
     static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
@@ -90,6 +97,9 @@ public final class HomeRepair implements Task {
     private long nextPlacement;
     private long nextChestSearch;
     private long nextDropScan;
+    private long nextMissingReport;
+    private Cell walkCell;
+    private long walkSince;
     private int minX, minY, minZ, maxX, maxY, maxZ;
     private int spent;
     private BlockPos chestTarget;
@@ -361,9 +371,33 @@ public final class HomeRepair implements Task {
             reportMissing(player, now);
             return;
         }
-        if (!walk.alongWillReach(who, next.pos, 1.8)) {
-            if (walk.notLeftPlace(now)) {
-                next.skip = true;
+        Item material = itemOf(blockOf(next.state));
+        if (material != null && HouseholdChests.howManyInSack(who, stack -> stack.is(material)) <= 0) {
+            // Nothing to put there: the chests first, else the next cell - without walking up to this one (he
+            // used to walk along the walls from hole to hole while waiting for planks, and the crater cells,
+            // which had dirt, never got their turn).
+            if (!needsChest(who, world)) next.skip = true;
+            return;
+        }
+        if (next != walkCell) {
+            walkCell = next;
+            walkSince = now;
+        }
+        if (!withinReach(who, next.pos) && !walk.alongWillReach(who, next.pos, 1.8)) {
+            // The walk's own limit is a minute: a route that ends short of the cell just stands there that long.
+            if (walk.notLeftPlace(now) || now - walkSince > CELL_WALK_LIMIT) {
+                // No way to this cell from here: the other cells first, with a fresh walk (the stuck count of
+                // this one would skip every next cell too). A cell he never gets to is left as it is, so the
+                // job ends instead of walking around a sealed spot (dirt under a floor) until the time runs out;
+                // a crater cell with a block over it (under the floor) is left at the first failed walk.
+                walk.anew(now);
+                walkCell = null;
+                if (++next.walkFailures >= WALK_TRIES || (craterPass && covered(world, next.pos))) {
+                    next.done = true;
+                    McFriend.LOGGER.info("Боря: ремонт — до {} не дойти, оставляю", next.pos.toShortString());
+                } else {
+                    next.skip = true;
+                }
             }
             return;
         }
@@ -491,6 +525,24 @@ public final class HomeRepair implements Task {
             retryLater(cell, now);
             return;
         }
+        // The entity checks above leave Borya himself out: he must not wall himself in (he used to place a
+        // block into the cell he stood in and choke in it).
+        if (who.getBoundingBox().intersects(new AABB(cell.pos))
+            || (otherPos != null && who.getBoundingBox().intersects(new AABB(otherPos)))) {
+            if (craterPass && otherPos == null && cell.pos.getY() == who.getBlockY()) {
+                // The crater cell at his feet (the crater floor he walks on): jump and put the block under himself,
+                // as when he builds a pillar; in the air above the cell the check above lets it through. Only in
+                // the crater: in a wall gap this climbed him up the wall onto its top, where he got stuck.
+                if (who.onGround()) {
+                    who.getJumpControl().jump();
+                    if (++cell.failures >= CELL_TRIES) cell.done = true;
+                }
+                return;
+            }
+            retryLater(cell, now);
+            stepAside(who, world, cell.pos, otherPos);
+            return;
+        }
         if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
             retryLater(cell, now);
             return;
@@ -501,10 +553,47 @@ public final class HomeRepair implements Task {
         who.swing(InteractionHand.MAIN_HAND);
         cell.done = true;
         spent++;
+        // The 3 minutes from the answer are for a job that stalls; while blocks go in, the job keeps going (a
+        // 106-block blast was paused silently with 2 blocks left).
+        reviewUntil = Math.max(reviewUntil, now + WORK_EXTEND);
         nextPlacement = world.getGameTime() + 12;
         walk.anew(world.getGameTime());
         McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", id(state), cell.pos.toShortString(), craterPass ? "воронка" : "стена");
         if (remaining() == 0) finish(who, player);
+    }
+
+    /**
+     * Close enough to put the block in without walking: next to the cell, from two below up to three above his
+     * feet, so the top row of a wall is reached from the floor (the walk alone stops at 2.5 up or down).
+     */
+    private static boolean withinReach(BoryaEntity who, BlockPos cell) {
+        double dx = who.getX() - (cell.getX() + 0.5);
+        double dz = who.getZ() - (cell.getZ() + 0.5);
+        double up = cell.getY() - who.getY();
+        return Math.hypot(dx, dz) <= 1.8 && up > -2.5 && up < 3.5;
+    }
+
+    /** Something solid somewhere above the cell, up to the top of the repair area: no way in from above. */
+    private boolean covered(ServerLevel world, BlockPos cell) {
+        for (int y = cell.getY() + 1; y <= maxY + 1; y++) {
+            BlockPos above = new BlockPos(cell.getX(), y, cell.getZ());
+            if (!world.getBlockState(above).getCollisionShape(world, above).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** He stands where the block goes: one step to a free spot next to him, the block waits for him to get out. */
+    private static void stepAside(BoryaEntity who, ServerLevel world, BlockPos cell, BlockPos otherPos) {
+        BlockPos feet = who.blockPosition();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos spot = feet.relative(side);
+            if (spot.equals(cell) || spot.equals(otherPos) || spot.above().equals(cell)) continue;
+            if (!world.getBlockState(spot).getCollisionShape(world, spot).isEmpty()) continue;
+            if (!world.getBlockState(spot.above()).getCollisionShape(world, spot.above()).isEmpty()) continue;
+            if (!world.getBlockState(spot.below()).isFaceSturdy(world, spot.below(), Direction.UP)) continue;
+            who.sendTo(spot);
+            return;
+        }
     }
 
     /** Looks for missing materials in the home's chests at most once a second; an item no chest had waits longer. */
@@ -617,7 +706,10 @@ public final class HomeRepair implements Task {
     }
 
     private void reportMissing(Player player, long now) {
-        if (player != null && now % 80 == 0) {
+        // Every 4 s by a clock of its own: this runs only on the tick a full pass over the cells found nothing,
+        // which almost never fell on a tick divisible by 80, so the line never showed.
+        if (player != null && now >= nextMissingReport) {
+            nextMissingReport = now + 80;
             player.displayClientMessage(Component.translatable("mcfriend.repair.remaining", remaining()), true);
         }
     }
@@ -731,7 +823,8 @@ public final class HomeRepair implements Task {
         McFriend.LOGGER.info("Боря: ремонт — {} повреждение дома от взрыва, осталось блоков {}", merge ? "добавил" : "запомнил", remaining());
     }
 
-    private void addCell(HomeMemory.Home home, BlockPos pos, BlockState state) {
+    private void addCell(HomeMemory.Home home, BlockPos pos, BlockState blown) {
+        BlockState state = fillState(blown);
         Block block = state.getBlock();
         if (itemOf(block) == null) return;
         Cell cell = new Cell(pos.immutable(), NbtUtils.writeBlockState(state));
@@ -783,6 +876,19 @@ public final class HomeRepair implements Task {
         // TNT the blast set off is gone on purpose; putting it back would arm the next blast.
         if (state.getBlock() instanceof TntBlock) return false;
         return !state.getCollisionShape(world, pos).isEmpty() || state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK);
+    }
+
+    /**
+     * What goes back for a blown block: grass, podzol, mycelium and a path can't be had without Silk Touch (they
+     * drop dirt), so dirt goes back there - the grass grows over it again. Before, the crater's top layer waited
+     * for grass blocks forever and the job never ended.
+     */
+    static BlockState fillState(BlockState state) {
+        Block block = state.getBlock();
+        if (block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.MYCELIUM || block == Blocks.DIRT_PATH) {
+            return Blocks.DIRT.defaultBlockState();
+        }
+        return state;
     }
 
     static boolean craterCell(Block block, BlockPos pos, HomeMemory.Home home) {
@@ -982,6 +1088,7 @@ public final class HomeRepair implements Task {
         boolean skip;
         long waitUntil;
         int failures;
+        int walkFailures;
 
         Cell(BlockPos pos, CompoundTag state) {
             this.pos = pos;
