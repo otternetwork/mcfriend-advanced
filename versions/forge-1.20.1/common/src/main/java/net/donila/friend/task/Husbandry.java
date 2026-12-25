@@ -125,6 +125,9 @@ public final class Husbandry implements Task {
         this.alongFodderFirst = false;
         this.willSay = false;
         this.parcel.reset();
+        // Загон - постройка: к зверю и к сундуку идёт только пешком, ничего не копая (стекло от /fill не помечено как
+        // твоё, и раньше он прокапывал в нём дыру, а звери уходили). Нет дороги - Parcel сдаётся, как и раньше.
+        who.onFoot(true);
         if (this.mode2 == Mode.FODDER_FROM_CHEST || this.mode2 == Mode.SHEARS_FROM_CHEST) {
             this.toChest.began2(who, this.chest);
         } else if (Remark.say2(who, Lines.HUSBANDRY, this)) {
@@ -178,6 +181,7 @@ public final class Husbandry implements Task {
             }
             this.trackTimeN = world3.getGameTime() + pause;
         }
+        who.onFoot(false);
         who.resetRequestWordBeast();
         this.clearAway();
     }
