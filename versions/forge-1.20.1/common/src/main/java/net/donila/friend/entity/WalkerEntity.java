@@ -174,6 +174,10 @@ public class WalkerEntity extends PathfinderMob {
     // Когда какая повторяющаяся строка лога выведена последний раз (ключ - строка без чисел).
     private final Map<String, Long> repeatedSaid = new HashMap<>();
     protected static final long REPEAT_GAP = 200L;
+    // То же для строк тупика (loopSkips): когда какая выведена и сколько раз с тех пор пропущена.
+    private final Map<String, Long> loopSaid = new HashMap<>();
+    private final Map<String, Integer> loopSkipped = new HashMap<>();
+    protected static final long LOOP_GAP = 200L;
     private boolean usuallyEmpty;
     protected static final long LONG_NOT_NEAREST = 3600L;
     private boolean usuallyExhausted;
@@ -1000,6 +1004,26 @@ public class WalkerEntity extends PathfinderMob {
         return true;
     }
 
+    // В тупике (замурован, дороги нет) поиск, «вторая попытка», «последняя попытка» и «стою» идут по кругу, по
+    // несколько строк в секунду. Такую строку (по ключу) пишем не чаще раза в LOOP_GAP тиков. Вернёт -1 - сейчас не
+    // писать, иначе сколько раз её пропустили с прошлого раза (для loopNote).
+    protected final int loopSkips(String key) {
+        long now = this.level().getGameTime();
+        Long said = this.loopSaid.get(key);
+        if (said != null && now >= said && now - said < LOOP_GAP) {
+            this.loopSkipped.merge(key, 1, Integer::sum);
+            return -1;
+        }
+
+        this.loopSaid.put(key, now);
+        Integer skipped = this.loopSkipped.remove(key);
+        return skipped == null ? 0 : skipped;
+    }
+
+    protected static String loopNote(int skipped) {
+        return skipped > 0 ? " (повторов с прошлой такой строки: " + skipped + ")" : "";
+    }
+
     protected boolean afterLast() {
         return false;
     }
@@ -1206,11 +1230,14 @@ public class WalkerEntity extends PathfinderMob {
         this.exitUp = exit.feet();
         this.closest = Double.MAX_VALUE;
         this.fruitless = 0;
-        McFriend.LOGGER
-            .info(
-                this.label() + "Ходок: под землёй ({}), цель {} далеко — сперва наружу: {}, {}",
-                new Object[]{from.toShortString(), this.goal.toShortString(), exit.how(), exit.feet().toShortString()}
-            );
+        int skipped = this.loopSkips("сперва наружу");
+        if (skipped >= 0) {
+            McFriend.LOGGER
+                .info(
+                    this.label() + "Ходок: под землёй ({}), цель {} далеко — сперва наружу: {}, {}{}",
+                    new Object[]{from.toShortString(), this.goal.toShortString(), exit.how(), exit.feet().toShortString(), loopNote(skipped)}
+                );
+        }
     }
 
     private boolean underGround(BlockPos feet) {
@@ -1555,23 +1582,29 @@ public class WalkerEntity extends PathfinderMob {
         this.searchCells = found.visited();
         this.searchesTotal++;
         this.searchMillisTotal += spent;
-        McFriend.LOGGER
-            .info(
-                this.label() + "Ходок: {} {} ({}) — кусок {}, {} ходов, до цели {} бл, {} | клеток {}, {} мс В СТОРОНЕ, кусков мира {}{}",
-                new Object[]{
-                    this.mode == WalkerEntity.Mode.DIRECTION ? "[направление]" : "[полный]",
-                    this.thinkingRun ? "БЕГОМ" : "ШАГОМ",
-                    this.thinkingWhy,
-                    found.isEmpty() ? "нет" : "до " + found.target(found.size() - 1).toShortString(),
-                    found.size(),
-                    String.format("%.0f", this.away()),
-                    found.why(),
-                    found.visited(),
-                    String.format("%.0f", spent),
-                    chunks,
-                    (keep ? " (в запас)" : "") + (edged ? " · упёрся в край мира" : "")
-                }
-            );
+        // Пустой поиск в тупике повторяется по кругу - его в лог не чаще раза в LOOP_GAP (loopSkips).
+        int searchSkipped = found.isEmpty() ? this.loopSkips("кусок нет: " + this.thinkingWhy) : 0;
+        if (searchSkipped >= 0) {
+            McFriend.LOGGER
+                .info(
+                    this.label() + "Ходок: {} {} ({}) — кусок {}, {} ходов, до цели {} бл, {} | клеток {}, {} мс В СТОРОНЕ, кусков мира {}{}{}",
+                    new Object[]{
+                        this.mode == WalkerEntity.Mode.DIRECTION ? "[направление]" : "[полный]",
+                        this.thinkingRun ? "БЕГОМ" : "ШАГОМ",
+                        this.thinkingWhy,
+                        found.isEmpty() ? "нет" : "до " + found.target(found.size() - 1).toShortString(),
+                        found.size(),
+                        String.format("%.0f", this.away()),
+                        found.why(),
+                        found.visited(),
+                        String.format("%.0f", spent),
+                        chunks,
+                        (keep ? " (в запас)" : "") + (edged ? " · упёрся в край мира" : ""),
+                        loopNote(searchSkipped)
+                    }
+                );
+        }
+
         if (this.rejoinAt >= 0) {
             int back = this.rejoinAt;
             this.rejoinAt = -1;
@@ -1642,7 +1675,11 @@ public class WalkerEntity extends PathfinderMob {
                     } else if (this.afterLast()) {
                         this.replan();
                     } else {
-                        McFriend.LOGGER.info(this.label() + "Ходок: продолжения нет, стою");
+                        int skipped = this.loopSkips("продолжения нет");
+                        if (skipped >= 0) {
+                            McFriend.LOGGER.info(this.label() + "Ходок: продолжения нет, стою{}", loopNote(skipped));
+                        }
+
                         this.tell("Отсюда туда дороги нет");
                         this.roadNo(this.goal);
                         this.stop();
@@ -1825,7 +1862,11 @@ public class WalkerEntity extends PathfinderMob {
             }
 
             if (!this.replan()) {
-                McFriend.LOGGER.info(this.label() + "Ходок: продолжения нет, стою");
+                int skipped = this.loopSkips("продолжения нет");
+                if (skipped >= 0) {
+                    McFriend.LOGGER.info(this.label() + "Ходок: продолжения нет, стою{}", loopNote(skipped));
+                }
+
                 this.stop();
             }
         }
