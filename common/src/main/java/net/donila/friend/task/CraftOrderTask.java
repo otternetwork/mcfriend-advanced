@@ -1610,10 +1610,25 @@ public final class CraftOrderTask implements Task {
     }
 
     // Сколько ожидаемой вещи (и неношеной, если это инструмент) в мешке и хранилищах дома: стало другим - пора
-    // перепроверить, не принесли ли её.
+    // перепроверить, не принесли ли её. Вместе с тем, из чего она делается одним шагом (ждёт кожу - и кроличью кожу):
+    // принесли любое - тоже сразу.
     private static int awaited(BoryaEntity who, ServerLevel world3, Item item) {
-        Set<Item> unworn = Set.of(item);
-        return CraftStock.bag(who, unworn).getOrDefault(item, 0) + CraftStock.stored(world3, CraftStock.storages(who, world3), unworn).getOrDefault(item, 0);
+        Set<Item> watched = new HashSet<>();
+        watched.add(item);
+        for (CraftPlanner.Way way : CraftPlanner.index(world3.getRecipeManager(), world3.registryAccess()).getOrDefault(item, List.of())) {
+            for (List<Item> slot : way.slots()) {
+                watched.addAll(slot);
+            }
+        }
+
+        Map<Item, Integer> bag = CraftStock.bag(who, watched);
+        Map<Item, Integer> stored = CraftStock.stored(world3, CraftStock.storages(who, world3), watched);
+        int count = 0;
+        for (Item one : watched) {
+            count += bag.getOrDefault(one, 0) + stored.getOrDefault(one, 0);
+        }
+
+        return count;
     }
 
     @Override

@@ -450,12 +450,31 @@ public final class CraftPlanner {
             return this.short2(item, need);
         }
 
+        Saved before = this.save();
         if (this.produce(item, need, depth)) {
+            if (this.lenient && this.asksAnew(before)) {
+                // Сделать её можно только из того, что тоже надо просить (кожу - из кроличьей кожи): просить саму
+                // вещь, а не её лист - игрок скорее принесёт кожу, и заказ увидит её сразу.
+                this.restore(before);
+                return this.short2(item, need);
+            }
+
             this.take(item, need);
             return true;
         }
 
         return this.short2(item, need);
+    }
+
+    // С тех пор, как сохранено before, в «не хватает» прибавилось то, что можно только попросить.
+    private boolean asksAnew(Saved before) {
+        for (Map.Entry<Item, Integer> entry : this.missing.entrySet()) {
+            if (entry.getValue() > before.missing().getOrDefault(entry.getKey(), 0) && this.sourceHere(entry.getKey()) == Source.ASK) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private boolean short2(Item item, int need) {
