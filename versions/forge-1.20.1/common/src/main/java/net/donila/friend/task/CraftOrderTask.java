@@ -69,6 +69,8 @@ public final class CraftOrderTask implements Task {
     /** Как часто смотреть на занятую печку, которую заказ ждёт, и сколько раз ждать её, пока не обойтись без неё. */
     static final long FURNACE_WAIT = 200L;
     static final int FURNACE_WAITS = 30;
+    /** Сколько помнить через заказы, что вещь добыть не вышло ({@link #failedUntil}): 10 минут. */
+    static final long FAILED_MEMORY = 20 * 60 * 10L;
     private Phase phase = Phase.PLAN;
     private boolean ended;
     private CraftPlanner.Plan plan;
@@ -111,6 +113,11 @@ public final class CraftOrderTask implements Task {
     private final Map<Item, Integer> supplyTries = new HashMap<>();
     /** Что этому заказу добыть не вышло: подзаказ кончился, а в мешке и сундуках не прибавилось ({@link #supply}). */
     private final Set<Item> unobtainable = new HashSet<>();
+    /**
+     * То же через заказы, только в памяти: вещь - до какого игрового тика помнить, что её добыть не вышло. Новый заказ
+     * начинает с этим списком и не ищет снова то, чего рядом нет (60 с поиска глубинного сланца на каждую печку).
+     */
+    private final Map<Item, Long> failedUntil = new HashMap<>();
     /** За чем пошёл последний подзаказ и сколько этого было в мешке и сундуках, когда он начался. */
     private Item supplying = Items.AIR;
     private int supplyHad;
@@ -221,6 +228,10 @@ public final class CraftOrderTask implements Task {
             this.orderSeen = order.number();
             this.supplyTries.clear();
             this.unobtainable.clear();
+            // Что недавно (FAILED_MEMORY) не вышло добыть для прежних заказов - и этому заказу «только попросить».
+            long now = who.level().getGameTime();
+            this.failedUntil.values().removeIf(until -> until <= now);
+            this.unobtainable.addAll(this.failedUntil.keySet());
             this.supplying = Items.AIR;
             this.supplyHad = 0;
             this.furnaceWaits = 0;
@@ -437,11 +448,11 @@ public final class CraftOrderTask implements Task {
             this.supplying = Items.AIR;
             int have = supplyCount(last, bag, stored);
             if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
-                this.unobtainable.add(last);
+                this.failed(last, now2);
                 if (CraftPlanner.source(last) == CraftPlanner.Source.WOOD) {
                     // Рубка не принесла ни одного бревна: деревьев рядом нет, другие брёвна - тоже не добыть.
                     for (Holder<Item> log : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.LOGS)) {
-                        this.unobtainable.add(log.value());
+                        this.failed(log.value(), now2);
                     }
                 }
 
@@ -472,6 +483,12 @@ public final class CraftOrderTask implements Task {
         }
 
         this.ask(who, world3, order, item, howMany, now2);
+    }
+
+    // Добыть не вышло: этому заказу - только попросить, следующим - тоже, пока не пройдёт FAILED_MEMORY.
+    private void failed(Item item, long now2) {
+        this.unobtainable.add(item);
+        this.failedUntil.put(item, now2 + FAILED_MEMORY);
     }
 
     // Сколько этого в мешке и сундуках - для проверки, принёс ли подзаказ хоть что-то. Рубка приносит брёвна любого
