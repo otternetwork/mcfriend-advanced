@@ -2329,8 +2329,8 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
-    // Мешок забит: выкидывает самое дешёвое (руду и находки похода - нет, Excess.tossed) и пишет что. true - выкинуть
-    // нечего, мешок полон.
+    // Мешок забит: выкидывает самое дешёвое (руду, находки и факелы похода - нет, Excess.tossed) и пишет что. true -
+    // выкинуть нечего, мешок полон.
     private static boolean packedFull(BoryaEntity who) {
         if (!Excess.packed(who)) {
             return false;

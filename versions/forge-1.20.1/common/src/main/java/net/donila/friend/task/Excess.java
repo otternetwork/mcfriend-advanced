@@ -151,9 +151,10 @@ public final class Excess {
 
     // Руду и находки похода в свою шахту не выкидывает: раньше при забитом мешке первой летела самая малая стопка
     // руды (сырое золото, лазурит), алмазы и изумруды берёг только Valuables. Выкинуть нечего - поход кончается
-    // «мешок полон».
+    // «мешок полон». Свет похода (факелы и то, из чего он их делает, OwnMine.tripLight) - тоже: без него ниже темно.
     private static boolean tripLoot(BoryaEntity who, ItemStack s) {
-        return who.ownMine().trip() != null && (Underground.ore2(s) || MiningFinds.ITEMS.contains(s.getItem()));
+        return who.ownMine().trip() != null
+            && (Underground.ore2(s) || MiningFinds.ITEMS.contains(s.getItem()) || OwnMine.tripLight(s));
     }
 
     public static ItemStack tossed(BoryaEntity who) {

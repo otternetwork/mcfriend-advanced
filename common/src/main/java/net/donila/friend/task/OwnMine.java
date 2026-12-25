@@ -728,6 +728,12 @@ public final class OwnMine {
         }
     }
 
+    // Свет похода: факелы и то, из чего он делает их в пути (takeTorch, prepareTorches): древесный уголь и палки.
+    // Уголь - руда, его бережёт Excess.tripLoot и так.
+    static boolean tripLight(ItemStack s) {
+        return s.is(Items.TORCH) || s.is(Items.CHARCOAL) || s.is(Items.STICK);
+    }
+
     public static int carriedTorchCount(BoryaEntity who) {
         int n = 0;
         for (int i = 0; i < 27; i++) {
