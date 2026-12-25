@@ -62,7 +62,10 @@ public final class HomeRepair implements Task {
     static final int BORYA_SEARCH = 64;
     static final int BLAST_RADIUS = 8;
     static final int CRATER_DEPTH = 4;
-    static final long OFFER_DURATION = 20 * 20L;
+    /** Ground just outside the walls that also goes into the job (a blast hole in front of the doorway). */
+    static final int GROUND_MARGIN = 3;
+    /** How long the player can answer the offer (a minute: long enough to read the chat line and walk up). */
+    static final long OFFER_DURATION = 20 * 60L;
     static final long RETRY_DELAY = 20 * 30L;
     static final long OFFER_REPEAT = 20 * 120L;
     private static final ResourceLocation REPAIR_OFFER = McFriend.id("repair_offer");
@@ -935,8 +938,13 @@ public final class HomeRepair implements Task {
         return state;
     }
 
+    /**
+     * A crater cell: any solid cell of the ground just outside the walls, and ground (terrain) under the house up to
+     * its lowest level. The log line names the kind ("воронка" / "стена"); under a plank floor the ground at the
+     * zone's lowest level used to count as wall.
+     */
     static boolean craterCell(Block block, BlockPos pos, HomeMemory.Home home) {
-        return terrain(block) && pos.getY() < home.lower();
+        return groundAround(home, pos) && !insideWalls(home, pos) || terrain(block) && pos.getY() <= home.lower();
     }
 
     static boolean terrain(Block block) {
@@ -986,7 +994,9 @@ public final class HomeRepair implements Task {
             minZ = (int) Math.floor(home.z()) - 8;
             maxZ = (int) Math.ceil(home.z()) + 8;
         }
-        return new int[]{minX, home.lower() - CRATER_DEPTH, minZ, maxX, home.top(), maxZ};
+        // With the ground just outside the walls (groundAround).
+        return new int[]{minX - GROUND_MARGIN, home.lower() - CRATER_DEPTH, minZ - GROUND_MARGIN,
+            maxX + GROUND_MARGIN, home.top(), maxZ + GROUND_MARGIN};
     }
 
     private static int open(List<Cell> cells) {
@@ -1060,7 +1070,22 @@ public final class HomeRepair implements Task {
         return item;
     }
 
+    /** Inside the walls, or the ground just outside them ({@link #groundAround}). */
     static boolean inRepairZone(HomeMemory.Home home, BlockPos p) {
+        return insideWalls(home, p) || groundAround(home, p);
+    }
+
+    /**
+     * Ground just outside the walls, down to the crater depth and up to the floor level: a blast hole in front of
+     * the doorway or under a wall gap. Left open, he could not step from there into the house (a 2-3 block climb),
+     * so the doorway and the gap stayed open and the home chest out of reach.
+     */
+    static boolean groundAround(HomeMemory.Home home, BlockPos p) {
+        if (p.getY() < home.lower() - CRATER_DEPTH || p.getY() > home.lower() || home.cornerX().length < 3) return false;
+        return BlockStock.offFromEdgeHome(home, p.getX() + 0.5, p.getZ() + 0.5) <= GROUND_MARGIN;
+    }
+
+    private static boolean insideWalls(HomeMemory.Home home, BlockPos p) {
         if (p.getY() < home.lower() - CRATER_DEPTH || p.getY() > home.top()) return false;
         float[] x = home.cornerX();
         float[] z = home.cornerZ();

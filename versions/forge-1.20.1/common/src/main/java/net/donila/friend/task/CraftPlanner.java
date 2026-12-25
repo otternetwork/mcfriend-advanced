@@ -50,6 +50,11 @@ public final class CraftPlanner {
     static final int NODES = 2000;
     static final int ALTERNATIVES = 4;
     static final int WAYS = 6;
+    /**
+     * Самые обычные вещи: из равных вариантов места они первыми - их и добывать, и просить у игрока (в мире без камня
+     * он просит булыжник, а не чернокамень, первый по id). Дальше - прочие ванильные, потом вещи модов.
+     */
+    static final List<Item> COMMON = List.of(Items.COBBLESTONE, Items.OAK_LOG, Items.OAK_PLANKS);
     private static final Map<RecipeManager, Map<Item, List<Way>>> INDEX = new WeakHashMap<>();
     private final Map<Item, List<Way>> ways;
     private final Map<Item, Integer> bag;
@@ -445,12 +450,31 @@ public final class CraftPlanner {
             return this.short2(item, need);
         }
 
+        Saved before = this.save();
         if (this.produce(item, need, depth)) {
+            if (this.lenient && this.asksAnew(before)) {
+                // Сделать её можно только из того, что тоже надо просить (кожу - из кроличьей кожи): просить саму
+                // вещь, а не её лист - игрок скорее принесёт кожу, и заказ увидит её сразу.
+                this.restore(before);
+                return this.short2(item, need);
+            }
+
             this.take(item, need);
             return true;
         }
 
         return this.short2(item, need);
+    }
+
+    // С тех пор, как сохранено before, в «не хватает» прибавилось то, что можно только попросить.
+    private boolean asksAnew(Saved before) {
+        for (Map.Entry<Item, Integer> entry : this.missing.entrySet()) {
+            if (entry.getValue() > before.missing().getOrDefault(entry.getKey(), 0) && this.sourceHere(entry.getKey()) == Source.ASK) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private boolean short2(Item item, int need) {
@@ -563,8 +587,9 @@ public final class CraftPlanner {
         return chosen;
     }
 
-    // Сначала то, что уже есть (больше - раньше), потом что можно сделать из запаса, потом что добыть; по id.
-    // Кроме имеющихся - не больше ALTERNATIVES вариантов: теги модов бывают на десятки предметов.
+    // Сначала то, что уже есть (больше - раньше), потом что можно сделать из запаса, потом что добыть, потом прочее;
+    // из равных - обычное ({@link #commonness}), потом по id. Кроме имеющихся - не больше ALTERNATIVES вариантов: теги
+    // модов бывают на десятки предметов.
     private List<Item> order(List<Item> slot) {
         List<Item> inStock = new ArrayList<>();
         List<Item> others = new ArrayList<>();
@@ -573,14 +598,14 @@ public final class CraftPlanner {
         }
 
         inStock.sort(Comparator.comparingInt(this::available).reversed());
-        others.sort(Comparator.comparingInt(this::promise).reversed());
+        others.sort(Comparator.comparingInt(this::promise).reversed().thenComparingInt(CraftPlanner::commonness));
         List<Item> ordered = new ArrayList<>(inStock);
         ordered.addAll(others.subList(0, Math.min(ALTERNATIVES, others.size())));
         return ordered;
     }
 
-    // Насколько вещь обещает получиться: 2 - есть способ из того, что уже есть; 1 - её можно добыть; 0 - прочее;
-    // -1 - добыть для этого заказа уже не вышло.
+    // Насколько вещь обещает получиться: 2 - есть способ из того, что уже есть; 1 - её можно добыть; 0 - прочее и то,
+    // что добыть для этого заказа уже не вышло (как «только попросить»: из них просит самое обычное, commonness).
     private int promise(Item item) {
         for (Way way : this.ways.getOrDefault(item, List.of())) {
             boolean all = true;
@@ -597,10 +622,20 @@ public final class CraftPlanner {
         }
 
         if (this.unobtainable.contains(item)) {
-            return -1;
+            return 0;
         }
 
         return source(item) != Source.ASK ? 1 : 0;
+    }
+
+    // Чем меньше, тем обычнее: место в COMMON, потом прочие ванильные вещи, потом вещи модов.
+    private static int commonness(Item item) {
+        int listed = COMMON.indexOf(item);
+        if (listed >= 0) {
+            return listed;
+        }
+
+        return "minecraft".equals(BuiltInRegistries.ITEM.getKey(item).getNamespace()) ? COMMON.size() : COMMON.size() + 1;
     }
 
     // Откуда брать для этого заказа: что добыть уже не вышло - только попросить.

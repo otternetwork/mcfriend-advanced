@@ -149,6 +149,22 @@ final class CraftSupply {
         };
     }
 
+    /**
+     * Дело заказа: сам заказ или его идущий подзаказ (рубка, добыча). Отмена заказа бросает только такое дело, а не
+     * «Поесть» или другое своё. Поход в шахту сюда не входит (его отмена не прерывает).
+     */
+    static boolean orderTask(BoryaEntity who, String sub, Task current) {
+        if (current instanceof CraftOrderTask) {
+            return true;
+        } else if (current instanceof Wood) {
+            return CraftOrder.SUB_WOOD.equals(sub) && running(who, sub);
+        } else if (current instanceof MineOrderTask) {
+            return CraftOrder.SUB_MINE.equals(sub) && running(who, sub);
+        } else {
+            return false;
+        }
+    }
+
     /** Отменить подзаказ вместе с заказом. Поход в шахту не прерывается: руда всё равно ляжет в сундук. */
     static void cancel(BoryaEntity who, String sub) {
         if (CraftOrder.SUB_WOOD.equals(sub) && who.firewood() != null && who.firewood().forOrder) {

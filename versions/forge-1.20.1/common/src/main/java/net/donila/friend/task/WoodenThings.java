@@ -441,6 +441,18 @@ public final class WoodenThings {
     }
 
     public static List<BlockPos> chestHome(BoryaEntity who, ServerLevel world3) {
+        return storageHome(who, world3, be -> be instanceof Container);
+    }
+
+    /**
+     * Хранилища модов в доме без Container (поставленные рюкзаки, ящики, Occultism): то, что {@link Storage#is} считает
+     * хранилищем, а {@link #chestHome} не видит. Ближние первыми. Для них - {@link Storage#handler}.
+     */
+    public static List<BlockPos> handlerHome(BoryaEntity who, ServerLevel world3) {
+        return storageHome(who, world3, be -> !(be instanceof Container));
+    }
+
+    private static List<BlockPos> storageHome(BoryaEntity who, ServerLevel world3, Predicate<BlockEntity> kind) {
         HomeMemory.Home home = who.home().home();
         List<BlockPos> chest2 = new ArrayList<>();
         if (home == null) {
@@ -457,7 +469,7 @@ public final class WoodenThings {
                     for (BlockEntity be : piece3.getBlockEntities().values()) {
                         BlockPos p = be.getBlockPos();
                         // Каждая половина двойного сундука - свой BlockEntity, обе в списке, как и раньше.
-                        if (be instanceof Container
+                        if (kind.test(be)
                             && Math.abs(p.getX() - cx) <= 24
                             && Math.abs(p.getZ() - cz) <= 24
                             && p.getY() >= home.lower() - 1
