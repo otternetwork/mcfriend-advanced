@@ -1435,6 +1435,8 @@ public final class Lines {
         all.addAll(List.of("ясно", "у дома", "на меня"));
         // Почему хозяйство не берётся за зверей (breed_need, Husbandry.sayNotGrip).
         all.addAll(List.of("нет корма", "нет ножниц", "не дойти", "некого"));
+        // Почему не берётся за грядки (farm_need, Farming.sayNotGrip); «не дойти» - общая с хозяйством.
+        all.addAll(List.of("нет семян", "нет мотыги", "нечего"));
         all.addAll(List.of("один злой", "много злых"));
         all.addAll(
             List.of(

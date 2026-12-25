@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -58,7 +59,10 @@ public final class Farming implements Task {
     private int onPrepPoints;
     private long trackTimeN;
     private long noChestTo;
-    private long sayNoAfter;
+    /** Почему последний foundGoals не нашёл дела: метка реплики farm_need. */
+    private String whyNot = "нечего";
+    /** Взялся за грядки по просьбе из колеса: не найдёт, чем заняться, - скажет почему. */
+    private boolean askedRun;
     private boolean willSay;
     private final Parcel parcel = new Parcel();
     private final ToTheChest toChest = new ToTheChest();
@@ -99,10 +103,11 @@ public final class Farming implements Task {
         if (!this.foundGoals(world3, who, center, ask)) {
             if (ask) {
                 who.resetRequestWordBed();
-                this.sayNotGrip(who, world3);
+                this.sayNotGrip(who);
             }
             return false;
         }
+        this.askedRun = ask;
         return true;
     }
 
@@ -213,6 +218,10 @@ public final class Farming implements Task {
     private void nextGoals(ServerWorld world3, BoryaEntity who) {
         BlockPos ts = HouseholdChests.center(who);
         if (ts == null || !this.foundGoals(world3, who, ts, who.askedBed2())) {
+            if (ts != null && this.askedRun && this.made == 0) {
+                // По просьбе и ещё ничего не сделал - отвечает почему.
+                this.sayNotGrip(who);
+            }
             this.goals2Pos = null;
         } else if (this.goals2Task == TASK_SEEDS_CHEST || this.goals2Task == TASK_HOE_CHEST) {
             this.toChest.began2(who, this.goals2Pos);
@@ -223,6 +232,7 @@ public final class Farming implements Task {
     private boolean foundGoals(ServerWorld world3, BoryaEntity who, BlockPos center, boolean ask) {
         this.goals2Pos = null;
         this.goals2Task = -1;
+        this.whyNot = "нечего";
 
         int r = 5 + SkillTiers.tier(OpenSkills.GARDEN);
         boolean existsSeeds = HouseholdChests.existsInSack(who, THIS_SEEDS);
@@ -309,9 +319,7 @@ public final class Farming implements Task {
                 }
                 this.noChestTo = world3.getTime() + 400L;
             }
-            if (ask) {
-                this.sayNotGrip(who, world3);
-            }
+            this.whyNot = "нет семян";
         }
         if (underHoe != null) {
             if (existsHOE) {
@@ -327,6 +335,9 @@ public final class Farming implements Task {
                     return true;
                 }
                 this.noChestTo = world3.getTime() + 400L;
+            }
+            if (!"нет семян".equals(this.whyNot)) {
+                this.whyNot = "нет мотыги";
             }
         }
         return false;
@@ -410,10 +421,13 @@ public final class Farming implements Task {
         return false;
     }
 
-    private void sayNotGrip(BoryaEntity who, ServerWorld world3) {
-        if (world3.getTime() >= this.sayNoAfter && Remark.say2(who, Lines.FARMING_NO, this)) {
-            this.sayNoAfter = world3.getTime() + 1200L;
-        }
+    /**
+     * Ответ на просьбу из колеса, когда дела нет, с причиной из последнего foundGoals: нет семян, нет мотыги или
+     * нечего. Говорится только на просьбу и всегда, мимо общей паузы реплики (30 минут); сами по себе грядки молчат.
+     */
+    private void sayNotGrip(BoryaEntity who) {
+        who.said().forgets(Lines.FARMING_NO);
+        Remark.say2(who, Lines.FARMING_NO, this, Set.of(this.whyNot));
     }
 
     private static Block culture(Item item) {
