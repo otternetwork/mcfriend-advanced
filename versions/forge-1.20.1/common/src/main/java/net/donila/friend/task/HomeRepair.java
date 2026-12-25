@@ -23,6 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -748,6 +749,7 @@ public final class HomeRepair implements Task {
     /** Best effort: the cells he left (no way there, no material, stuck) stay holes, and one line says so. */
     private void finish(BoryaEntity who, Player player) {
         int left = holes(who, structure) + holes(who, crater);
+        List<Item> lacking = lacking(who);
         crater.clear();
         structure.clear();
         accepted = false;
@@ -755,8 +757,33 @@ public final class HomeRepair implements Task {
         paused = false;
         nextOffer = who.level().getGameTime() + RETRY_DELAY;
         String line = left > 0 ? "mcfriend.repair.partly" : "mcfriend.repair.done";
-        if (player != null) player.displayClientMessage(Component.translatable(line, spent), true);
-        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}", spent, left);
+        if (player != null) player.displayClientMessage(lacking.isEmpty() ? Component.translatable(line, spent)
+            : Component.translatable("mcfriend.repair.missing", spent, names(lacking)), true);
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}{}", spent, left,
+            lacking.isEmpty() ? "" : ", не хватило " + lacking.stream().map(BuiltInRegistries.ITEM::getKey).toList());
+    }
+
+    /** What the holes he left need and he has none of in the bag (no door item): the end line names it. */
+    private List<Item> lacking(BoryaEntity who) {
+        List<Item> lacking = new ArrayList<>();
+        for (List<Cell> cells : List.of(structure, crater)) {
+            for (Cell cell : cells) {
+                Item item = itemOf(blockOf(cell.state));
+                if (cell.done || item == null || lacking.contains(item) || !who.level().isLoaded(cell.pos)
+                    || !who.level().getBlockState(cell.pos).isAir()) continue;
+                if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) <= 0) lacking.add(item);
+            }
+        }
+        return lacking;
+    }
+
+    private static Component names(List<Item> items) {
+        MutableComponent names = Component.empty();
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) names.append(", ");
+            names.append(new ItemStack(items.get(i)).getHoverName());
+        }
+        return names;
     }
 
     private static int holes(BoryaEntity who, List<Cell> cells) {
