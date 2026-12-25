@@ -113,7 +113,17 @@ public final class TaskLine {
         Map.entry("помогает на грядках", thing2("Помогает на грядках", Items.IRON_HOE)),
         Map.entry("ловит рыбу", thing2("Ловит рыбу", Items.FISHING_ROD)),
         Map.entry("готовит еду", thing2("Готовит еду", Items.FURNACE)),
-        Map.entry("помогает разводить зверей", thing2("Помогает разводить зверей", Items.WHEAT))
+        Map.entry("помогает разводить зверей", thing2("Помогает разводить зверей", Items.WHEAT)),
+        Map.entry("обходит дом", thing2("Обходит дом", Items.OAK_DOOR)),
+        Map.entry("засыпает яму", thing2("Засыпает яму", Items.DIRT)),
+        Map.entry("идёт к блоку", thing2("Идёт к блоку", Items.COMPASS)),
+        Map.entry("разгоняет монстров у кровати", thing2("Разгоняет монстров у кровати", Items.IRON_SWORD)),
+        Map.entry("добывает по заказу", thing2("Добывает по заказу", Items.IRON_PICKAXE)),
+        Map.entry("в портал за тобой", thing2("Идёт за тобой в портал", Items.OBSIDIAN)),
+        Map.entry("чинит дом", thing2("Чинит дом", Items.BRICKS)),
+        Map.entry("лутает сундук", thing2("Лутает сундук", Items.CHEST)),
+        Map.entry("спасает твои вещи", thing2("Спасает твои вещи", Items.CHEST)),
+        Map.entry("возвращает в сундук взятое для заказа", thing2("Возвращает в сундук взятое для заказа", Items.CHEST))
     );
     private static final TaskLine.Manner COMMAND_ORDER = thing2("Выполняет приказ", Items.MAP);
     private static final TaskLine.Manner NOTHING = DOES.get("nothing to do");

@@ -136,7 +136,12 @@ public final class AfterSleep implements Task {
                     BlockPos feet = head.relative(((Direction)b.getValue(BedBlock.FACING)).getOpposite());
                     BlockState n2 = world3.getBlockState(feet);
                     who.swing(InteractionHand.MAIN_HAND);
-                    world3.destroyBlock(head, false, who);
+                    // The bed goes into the bag only when the block really went (never_break, another mod's
+                    // protection may keep it): else it would be a second bed out of nothing.
+                    if (!world3.destroyBlock(head, false, who) || world3.getBlockState(head).getBlock() instanceof BedBlock) {
+                        McFriend.LOGGER.info("Боря: сон в шахте — кровать {} не снимается, оставляю", head.toShortString());
+                        return false;
+                    }
                     if (n2.getBlock() instanceof BedBlock) {
                         world3.levelEvent(2001, feet, Block.getId(n2));
                         if (world3.getBlockState(feet).getBlock() instanceof BedBlock) {

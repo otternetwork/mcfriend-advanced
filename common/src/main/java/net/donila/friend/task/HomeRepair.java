@@ -351,11 +351,16 @@ public final class HomeRepair implements Task {
             finish(who, player);
             return;
         }
-        if (home == null || (!ci && !eligible(who, player)) || now >= reviewUntil) {
+        // Whether the player left is measured from the damage, not from Borya: after a meal or a hunt far off he
+        // walks back by himself, and the player who stayed at the house is not told that he went away (F4).
+        boolean playerLeft = !ci && !atDamage(who, player);
+        if (home == null || (!ci && (playerLeft || !mayRepair(who))) || now >= reviewUntil) {
             if (!ci) {
                 // Paused (the player walked off, Borya got busy): say so, or the player waits for nothing.
+                if (accepted) McFriend.LOGGER.info("Боря: ремонт — пауза ({}), блоков {}",
+                    playerLeft ? "игрок ушёл от повреждения" : "Боря занят", remaining());
                 if (accepted && player != null) player.displayClientMessage(Component.translatable(
-                    nearby(who, player) ? "mcfriend.repair.paused" : "mcfriend.repair.paused_away", remaining()), true);
+                    playerLeft ? "mcfriend.repair.paused_away" : "mcfriend.repair.paused", remaining()), true);
                 accepted = false;
                 paused = remaining() > 0;
             }
@@ -393,6 +398,8 @@ public final class HomeRepair implements Task {
             walkCell = next;
             walkSince = now;
         }
+        // The way back to the house (after a meal or a hunt far off) is not a failed walk to this cell.
+        if (!nearHome(home, who.position())) walkSince = now;
         if (!withinReach(who, next.pos) && !walk.alongWillReach(who, next.pos, 1.8)) {
             // The walk's own limit is a minute: a route that ends short of the cell just stands there that long.
             if (walk.notLeftPlace(now) || now - walkSince > CELL_WALK_LIMIT) {
@@ -889,8 +896,19 @@ public final class HomeRepair implements Task {
     }
 
     private static boolean eligible(BoryaEntity who, Player player) {
-        return nearby(who, player) && HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
+        return nearby(who, player) && mayRepair(who);
+    }
+
+    /** Borya's side of the job: free to work, no fight, room in the bag, mob griefing on. */
+    private static boolean mayRepair(BoryaEntity who) {
+        return HouseholdChests.mayWork(who) && !who.enemy().alert() && !who.hasBagOverflow()
             && who.level().getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+    }
+
+    /** The player is still at the damaged spot: within 12 blocks of it, wherever Borya is right now. */
+    private boolean atDamage(BoryaEntity who, Player player) {
+        return player != null && player.isAlive() && !player.isSpectator() && !who.refusesHelp(player)
+            && new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(12).contains(player.position());
     }
 
     static boolean allowed(ServerLevel world, BlockPos pos, BlockState state) {
