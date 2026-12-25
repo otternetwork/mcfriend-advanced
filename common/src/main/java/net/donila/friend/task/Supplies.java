@@ -9,6 +9,8 @@ import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.box.ItemSlots;
+import net.donila.friend.box.SlotStore;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.food.Food;
@@ -164,6 +166,14 @@ public final class Supplies {
                 Container box = Box.at(level, where);
                 if (box != null) {
                     add(have, box);
+                    continue;
+                }
+
+                // A mod storage without a Container (placed backpack, drawers, Occultism): only the slots he may
+                // take from - the food of a feeding backpack stays the player's.
+                SlotStore store = Storage.handler(level, where);
+                if (store != null) {
+                    add(have, store);
                 }
             }
         }
@@ -174,6 +184,12 @@ public final class Supplies {
     private static void add(Map<String, Integer> have, Container box) {
         for (int slot = 0; slot < box.getContainerSize(); slot++) {
             add(have, box.getItem(slot), 0);
+        }
+    }
+
+    private static void add(Map<String, Integer> have, SlotStore store) {
+        for (int slot = 0; slot < store.size(); slot++) {
+            add(have, store.takeable(slot), 0);
         }
     }
 
