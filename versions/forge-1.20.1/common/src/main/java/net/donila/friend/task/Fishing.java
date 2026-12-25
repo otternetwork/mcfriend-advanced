@@ -369,6 +369,12 @@ public final class Fishing implements Task {
             }
         }
 
+        this.caught++;
+        rod.hurtAndBreak(1, who, e -> e.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        boolean broke = !rod(who.getMainHandItem());
+        // Удочку из мешка - сначала на место, потом улов: иначе рыба займёт её клетку, и в конце удочке в мешке места
+        // не будет (останется в руке). Всё в одном тике, в руке это не видно.
+        this.putRodBack(who);
         for (ItemStack s : catch2) {
             McFriend.LOGGER.info("Боря: рыбалка — поймал {} × {}", s.getCount(), s.getItem());
             ItemStack remainder = who.stow(s);
@@ -377,14 +383,14 @@ public final class Fishing implements Task {
             }
         }
 
-        this.caught++;
-        rod.hurtAndBreak(1, who, e -> e.broadcastBreakEvent(EquipmentSlot.MAINHAND));
-        if (!rod(who.getMainHandItem())) {
+        if (broke) {
             this.end2("удочка сломалась");
         } else if (this.caught >= CATCHES || now2 - this.began > SESSION || !world3.isDay()) {
             this.end2("");
         } else if (Box.room(who.bag(), new ItemStack(Items.COD)) <= 0) {
             this.end2("мешок полон");
+        } else if (!this.takeRod(who)) {
+            this.end2("удочку взять не вышло");
         } else {
             this.step2 = Fishing.Step.CAST;
             this.stepWith = now2;
