@@ -1802,11 +1802,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     // Позвавший, пока «Иди за мной» включена и он тут: в этом мире и не зритель (может быть и мёртв, до возрождения).
     // Иначе null.
     public Player caller() {
-        if (this.caller != null && this.switched(BEHIND_ME) && this.level().getPlayerByUUID(this.caller) instanceof Player you
-            && !you.isSpectator()) {
-            return you;
+        if (this.caller == null || !this.switched(BEHIND_ME)) {
+            return null;
         }
-        return null;
+        Player you = this.level().getPlayerByUUID(this.caller);
+        return you != null && !you.isSpectator() ? you : null;
     }
 
     // Игрок, за которым он идёт: позвавший (caller); умер - null, ждёт, пока встанет (как раньше, когда игрок один);
