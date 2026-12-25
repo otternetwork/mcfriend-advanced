@@ -218,11 +218,12 @@ public final class HimselfIntoMine implements Task {
     private int stone2 = 2;
     private BlockPos towardEdgeFromWhere;
     private int towardEdgeStands;
-    // Поиск пути наверх (choiceUp) идёт не сразу: вернул true, а дороги так и нет. Сколько раз подряд он
-    // отправлялся наверх с одной и той же клетки - после UP_TRIES_BLOCKED это и есть «выхода нет».
+    // Выбираясь сам (getsOut2): choiceUp почти всегда «отправил» (путь ищется потом), и ходок затем сам без конца
+    // ищет дорогу заново, так что «выхода нет» узнаётся только по тому, что он стоит на одной клетке.
+    private OwnMine.Expedition upFromTrip;
     private BlockPos upFromWhere;
-    private int upFromStands;
-    private static final int UP_TRIES_BLOCKED = 3;
+    private int upFromSince;
+    private static final int UP_STUCK_TICKS = 300;
     private boolean pitWillSay;
     private boolean pickaxeWaitLogged;
     private boolean pickaxeAsked;
@@ -2037,6 +2038,17 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
+    // Дороги наверх нет: один раз за вылазку сказать, что он не бросил добычу.
+    private void saysNoWayUp(BoryaEntity who, OwnMine.Expedition p, BlockPos there, String whySo) {
+        if (p.reportedBlockedExit) {
+            return;
+        }
+
+        p.reportedBlockedExit = true;
+        McFriend.LOGGER.info("Боря: своя шахта — выхода наверх не вижу ({}), я в {}: говорю один раз, добыча при мне", whySo, there.toShortString());
+        who.bubble().say2("Пока не вижу безопасного выхода. Добыча при мне.");
+    }
+
     private void movedOver(BoryaEntity who, BlockPos where, String whySo) {
         McFriend.LOGGER.info("Боря: своя шахта — ступень не выкопать, {} в {}: ищу трассу заново", whySo, where.toShortString());
         this.plan.clear();
@@ -2532,6 +2544,14 @@ public final class HimselfIntoMine implements Task {
                     if (this.getsOut2 || this.mines2 != null || !this.repairsFloor(who, world3, sh)) {
                         if (this.getsOut2) {
                             BlockPos there = who.blockPosition();
+                            if (p != this.upFromTrip || !there.equals(this.upFromWhere)) {
+                                this.upFromTrip = p;
+                                this.upFromWhere = there;
+                                this.upFromSince = who.tickCount;
+                            } else if (who.tickCount - this.upFromSince >= UP_STUCK_TICKS) {
+                                this.saysNoWayUp(who, p, there, "стою на месте " + UP_STUCK_TICKS / 20 + " с");
+                            }
+
                             boolean sky = WalkerEntity.choice(world3, there);
                             int ground = sky ? Where.terrain(world3, there.getX(), there.getZ(), net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG) : 0;
                             boolean onPrepGround = sky && (UP_ALONG_OLD || ground - who.getY() <= 0.5);
@@ -2590,23 +2610,11 @@ public final class HimselfIntoMine implements Task {
                                     this.pitWillSay = false;
                                     if (!this.straightStairs(who, world3, sh, p) && !climbs && who.tickCount - this.sentOffIn >= 20) {
                                         who.onFoot(false);
-                                        this.upFromStands = there.equals(this.upFromWhere) ? this.upFromStands + 1 : 1;
-                                        this.upFromWhere = there;
-                                        boolean sentUp = who.choiceUp();
-                                        if (sentUp) {
+                                        if (who.choiceUp()) {
                                             this.trip = who.trip();
                                             this.sentOffIn = who.tickCount;
-                                        }
-
-                                        if ((!sentUp || this.upFromStands >= UP_TRIES_BLOCKED) && !p.reportedBlockedExit) {
-                                            // Дороги наверх нет: один раз за вылазку сказать, что он не бросил добычу.
-                                            p.reportedBlockedExit = true;
-                                            McFriend.LOGGER.info(
-                                                "Боря: своя шахта — выхода наверх не вижу ({} раз отсюда), я в {}: говорю один раз, добыча при мне",
-                                                this.upFromStands,
-                                                there.toShortString()
-                                            );
-                                            who.bubble().say2("Пока не вижу безопасного выхода. Добыча при мне.");
+                                        } else {
+                                            this.saysNoWayUp(who, p, there, "наверх идти некуда");
                                         }
                                     }
 
