@@ -918,9 +918,13 @@ public class WalkerEntity extends PathfinderMob {
         this.bag.clearContent();
     }
 
+    // Выпавшее из разбитого блока. Брошенное игроком и им самим (Toss ставит бросившего) - не его: иначе выкинутый при
+    // забитом мешке камень он поднимал следующим же ударом рядом и выкидывал снова.
     private void pickUp(BlockPos cell) {
         if (this instanceof BoryaEntity borya && borya.hasBagOverflow()) return;
-        Drops.gather(this, new AABB(cell).inflate(0.5), this::stow, lying -> !(lying.getOwner() instanceof Player));
+        Drops.gather(
+            this, new AABB(cell).inflate(0.5), this::stow, lying -> !(lying.getOwner() instanceof Player) && lying.getOwner() != this
+        );
     }
 
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
