@@ -329,8 +329,11 @@ public final class WoodenThings {
             || craftingTableInSack(who) && Box.count(who.bag(), WoodenThings::stick) >= 2 && (!setWithPlanks() || Box.count(who.bag(), WoodenThings::plank) >= 3);
     }
 
+    // Сколько досок (с брёвнами по 4) должно быть в мешке, чтобы собрать набор: верстак, палки и сами 3 доски.
+    // Доски мешка в сравнении уже считаются как запас (Tree.inPlank), поэтому 3 доски набора тут целиком: раньше
+    // тут была только нехватка до 3, и с 2 досками без брёвен он «собирал» набор раз за разом и не собирал.
     public static int plankOnPrepSet(BoryaEntity who) {
-        if (!setNeed()) {
+        if (setFull(who)) {
             return 0;
         }
 
@@ -340,7 +343,7 @@ public final class WoodenThings {
         }
 
         if (setWithPlanks()) {
-            plank2 += Math.max(0, 3 - Box.count(who.bag(), WoodenThings::plank));
+            plank2 += 3;
         }
 
         return plank2;

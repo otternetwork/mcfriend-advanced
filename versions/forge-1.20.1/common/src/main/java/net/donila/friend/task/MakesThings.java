@@ -77,6 +77,11 @@ public final class MakesThings implements Task, Crafts {
     // То же для сундука дома (доски, камень, железо, топливо, готовое, лишнее): claims через 2 с выбирал его снова.
     private BlockPos chestNoRoad;
     private long chestNoRoadTo = -1L;
+    // Набор с собой не собрался: до какого тика его не собирать и сколько дерева тогда было в мешке и сундуках дома.
+    // Раньше он пробовал снова через 2 с (307 раз за 14 минут) и каждый раз сбивал «nothing to do».
+    static final long SET_LATER = 6000L;
+    private long setLaterTo = -1L;
+    private SetWood setLaterWood;
     private boolean movedOver;
     private Vec3 youStands;
     static final double YOU_SHIFT = 3.0;
@@ -223,7 +228,7 @@ public final class MakesThings implements Task, Crafts {
             } else if (jr != null && !madeFits(who, jr.armorPieceNow).isEmpty()) {
                 this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
                 return this.tree(who, world3, z2, home, inSack);
-            } else if (!WoodenThings.setFull(who) && setFits(who)) {
+            } else if (!WoodenThings.setFull(who) && setFits(who) && this.setMayTry(who, world3)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
             } else if (home != null && who.stockBlock().byOwnHome(who) && excessTree(who) > 0) {
                 this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree, this.chestNoRoad(world3));
@@ -305,7 +310,7 @@ public final class MakesThings implements Task, Crafts {
                     && who.meters().value("энергия") >= 5.0) {
                     this.stoneMust = WoodenThings.stoneOnPrep(wait);
                     return MakesThings.Step.DIG_STONE;
-                } else if (!WoodenThings.setFull(who) && setFits(who)) {
+                } else if (!WoodenThings.setFull(who) && setFits(who) && this.setMayTry(who, world3)) {
                     return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
                 } else {
                     return jr == null ? null : this.ironThen(who, world3, jr, home);
@@ -322,6 +327,11 @@ public final class MakesThings implements Task, Crafts {
         WoodenThings.Tree all2 = home == null ? inSack : inSack.plus(WoodenThings.inChest(who, world3));
         int SET = this.empty() ? WoodenThings.plankOnPrepSet(who) : 0;
         int must = WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), all2.stick()) + SET + this.plankWithTop();
+        // Дом ждёт ремонта после взрыва: доски в сундуке - его материал (HomeRepair их не бронирует), а поход за
+        // деревом увёл бы Борю от дома, где ждёт предложение. Набор с собой подождёт, пока ремонт не кончится.
+        if (this.empty() && who.homeRepair().remaining() > 0 && inSack.inPlank() < must) {
+            return null;
+        }
         if (all2.inPlank() >= must) {
             if (inSack.inPlank() < WoodenThings.plankOnPrep(this.does, !craftingTableExists && !this.empty(), inSack.stick()) + SET + this.plankWithTop()) {
                 this.chest = WoodenThings.chestWith(who, world3, s -> WoodenThings.tree(s) && bagTakes(who, s), this.chestNoRoad(world3));
@@ -527,14 +537,18 @@ public final class MakesThings implements Task, Crafts {
                         break;
                     case SET:
                         boolean full = WoodenThings.withTakeSet(who, world3);
+                        if (!full) {
+                            this.setLater(who, world3, now2);
+                        }
                         McFriend.LOGGER
                             .info(
-                                "Боря: добыча — набор с собой {}: верстак {}, палок {}, досок {}",
+                                "Боря: добыча — набор с собой {}: верстак {}, палок {}, досок {}{}",
                                 new Object[]{
                                     full ? "собран" : "собран не весь",
                                     WoodenThings.craftingTableInSack(who),
                                     Box.count(who.bag(), WoodenThings::stick),
-                                    Box.count(who.bag(), WoodenThings::plank)
+                                    Box.count(who.bag(), WoodenThings::plank),
+                                    full ? "" : "; 5 минут не собираю, пока дерева в мешке и сундуках не прибавится"
                                 }
                             );
                         this.ended = true;
@@ -688,6 +702,37 @@ public final class MakesThings implements Task, Crafts {
         }
 
         McFriend.LOGGER.info("Боря: добыча — взял из сундука дерева {} шт., в мешке {}", take, WoodenThings.inSack(who));
+        // Шёл за досками на набор с собой и не взял ни одной: тоже неудачная попытка, иначе он ходил бы к сундуку снова.
+        if (take == 0 && this.empty()) {
+            this.setLater(who, (ServerLevel)who.level(), who.level().getGameTime());
+            McFriend.LOGGER.info("Боря: добыча — на набор с собой дерева не взял; 5 минут не собираю, пока дерева не прибавится");
+        }
+    }
+
+    // Набор с собой не собрался: запомнить, сколько было дерева, и 5 минут его не собирать.
+    private void setLater(BoryaEntity who, ServerLevel world3, long now2) {
+        this.setLaterTo = now2 + SET_LATER;
+        this.setLaterWood = SetWood.now(who, world3);
+    }
+
+    // Можно ли снова браться за набор с собой: пауза после неудачи прошла, или дерева в мешке или сундуках дома
+    // стало другое число (дали доски, положили в сундук, взял сам) - тогда пробовать сразу.
+    private boolean setMayTry(BoryaEntity who, ServerLevel world3) {
+        if (this.setLaterWood == null) {
+            return true;
+        }
+        if (world3.getGameTime() >= this.setLaterTo || !SetWood.now(who, world3).equals(this.setLaterWood)) {
+            this.setLaterWood = null;
+            return true;
+        }
+        return false;
+    }
+
+    // Дерево для набора с собой: в мешке, в сундуках дома и есть ли верстак в мешке.
+    private record SetWood(WoodenThings.Tree bag, WoodenThings.Tree chests, boolean craftingTable) {
+        static SetWood now(BoryaEntity who, ServerLevel world3) {
+            return new SetWood(WoodenThings.inSack(who), WoodenThings.inChest(who, world3), WoodenThings.craftingTableInSack(who));
+        }
     }
 
     private void placedTree(BoryaEntity who, Container boxN) {
