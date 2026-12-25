@@ -261,6 +261,13 @@ public final class CraftOrder {
         }
     }
 
+    /** Сделанное заказом пошло дальше в дело (на следующий шаг): возвращать его уже нечего. */
+    public void usedUp(Item item, int howMany) {
+        if (howMany > 0) {
+            this.produced.computeIfPresent(item, (made, had) -> had > howMany ? had - howMany : null);
+        }
+    }
+
     /** Что вернуть при отмене: взятое из хранилищ и сделанное, ещё не отданное (вещь - сколько, не больше). */
     public Map<Item, Integer> toReturn() {
         Map<Item, Integer> back = new LinkedHashMap<>(this.fetched);

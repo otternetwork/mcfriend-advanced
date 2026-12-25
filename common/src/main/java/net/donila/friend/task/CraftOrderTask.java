@@ -805,6 +805,11 @@ public final class CraftOrderTask implements Task {
 
                 if (!this.prereq) {
                     // Сделанное из материалов заказа: отменят - вернуть в сундук. Кирка «сначала себе» - его.
+                    // Сделанное раньше и потраченное сейчас уже не вернуть (по одному на место рецепта).
+                    for (Item input : step.inputs()) {
+                        order.usedUp(input, 1);
+                    }
+
                     order.produced(step.way().output(), step.way().made());
                 }
 
@@ -1032,6 +1037,10 @@ public final class CraftOrderTask implements Task {
             }
 
             who.swing(InteractionHand.MAIN_HAND);
+            if (!this.prereq) {
+                order.usedUp(input, loaded);
+            }
+
             order.furnace(this.furnacePos, step.way().output(), loaded * step.way().made());
             McFriend.LOGGER.info("Боря: заказ — положил в печку {} {} × {}", this.furnacePos.toShortString(), input, loaded);
             return;
