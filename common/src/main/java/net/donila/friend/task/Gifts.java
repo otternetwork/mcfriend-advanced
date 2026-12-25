@@ -35,6 +35,8 @@ public final class Gifts {
     static final long APART = 5L;
     static final long WAITS = 2L;
     static final int OFTEN = 200;
+    /** Больше стольких тиков между проверками - Боря всё это время не тикал (см. countTogether). */
+    static final long GAP = 2L * OFTEN;
     static final double MOVED = 24.0;
     static final double NEAR = 6.0;
     static final String SAVED = "Gifts";
@@ -87,8 +89,11 @@ public final class Gifts {
         long dayClock = overworld.getDayTime();
         long gameClock = overworld.getGameTime();
         boolean anybody = level.getServer().getPlayerCount() > 0;
-        if (anybody && this.gameClockWas >= 0L) {
-            long ticks = Math.max(0L, gameClock - this.gameClockWas);
+        // Разрыв больше двух проверок - Боря не тикал: на пустом сервере мир через 300 тиков перестаёт двигать
+        // сущности, или его кусок был выгружен. Это время не вместе; иначе первый игрок после пустого сервера
+        // приносил бы с собой всё время, что сервер простоял пустым.
+        long ticks = Math.max(0L, gameClock - this.gameClockWas);
+        if (anybody && this.gameClockWas >= 0L && ticks <= GAP) {
             long slept = dayClock - this.dayClockWas - ticks;
             this.together += ticks + (slept > 0L && slept <= 24000L ? slept : 0L);
         }
