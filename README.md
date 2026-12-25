@@ -81,15 +81,17 @@ marked *(1.20.1 only)*.
   survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
   he makes goes into his bag, never into his tool slots.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
-  Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
-  for everyone.
+  Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below
+  its minimum; `/borya supplies` shows and sets the minimums for everyone.
 - **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
   smoker near home.
-- **Home:** repairs after explosions (exactly the destroyed blocks, after a player agrees; the crater first, then
-  the floor and the walls from the bottom up; he skips what he can't reach or place and says so at the end, and he
-  stops to eat when hungry), filling a pit you point at, repairing trampled garden plots and holes in beds (he no
-  longer hoes lawns and paths next to a field), no trampling of farmland by himself and paths around crop beds when
-  there is a way around, bringing loot home from never-opened loot chests.
+- **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
+  agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
+  and says so at the end, and he stops to eat when hungry), filling a pit you point at, repairing trampled garden
+  plots and holes in beds (he no longer hoes lawns and paths next to a field), no trampling of farmland by himself
+  and paths around crop beds when there is a way around, bringing loot home from never-opened loot chests. When you
+  ask him from the wheel to work the beds or feed the animals and there is nothing he can do, he says why (no seeds,
+  no hoe, no feed, no shears, he can't get there, or nothing to do).
 - **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
   where he took them, and a hungry Borya takes a little food from other home chests.
 - **Mining:** finds (enchanted books, golden apples), a one-line report after an asked-for trip or wood order, picking
