@@ -43,8 +43,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Разведение животных кормом и стрижка овец ножницами. */
 public final class Husbandry implements Task {
     static final int RANK = 2;
-    /** Рука - 4 блока, почти как у игрока: раньше 2,8, и зверей в 2-3 блоках от забора он бросал. */
-    private static final double TOOK_OUT = 16.0;
+    /**
+     * Рука - 4,5 блока от глаз до ближней точки зверя, как у игрока. Раньше мерил 4 блока от места, где стоит, а
+     * ходок ставит его в середину клетки: зверь в 2,5 блоках за внутренней гранью забора выходил в 4,005 и бросался.
+     */
+    private static final double TOOK_OUT = 4.5 * 4.5;
     /** Зверь виден и не дальше 8 блоков: не дошёл - подходит ещё раз (Parcel, seen), а не бросает его после трёх. */
     private static final double SEEN_NEAR = 64.0;
     private static final long LATER = 6000L;
@@ -302,7 +305,7 @@ public final class Husbandry implements Task {
      * зверю, а не кормит сквозь стенку.
      */
     private static boolean reaches(ServerLevel world3, BoryaEntity who, Animal beast) {
-        if (who.distanceToSqr(beast) > TOOK_OUT) {
+        if (eyeToBoxSqr(who.getEyePosition(), beast.getBoundingBox()) > TOOK_OUT) {
             return false;
         }
         if (clear(world3, who, who.getEyePosition(), beast.getEyePosition())) {
@@ -313,6 +316,14 @@ public final class Husbandry implements Task {
         Vec3 aboveBeast = new Vec3(beast.getX(), armHeight, beast.getZ());
         Vec3 crown = new Vec3(beast.getX(), beast.getBoundingBox().maxY - 0.05, beast.getZ());
         return clear(world3, who, head, aboveBeast) && clear(world3, who, aboveBeast, crown);
+    }
+
+    /** Квадрат расстояния от глаз до ближней точки рамки зверя (0, если глаза внутри неё). */
+    private static double eyeToBoxSqr(Vec3 eye, AABB box) {
+        double dx = Math.max(0.0, Math.max(box.minX - eye.x, eye.x - box.maxX));
+        double dy = Math.max(0.0, Math.max(box.minY - eye.y, eye.y - box.maxY));
+        double dz = Math.max(0.0, Math.max(box.minZ - eye.z, eye.z - box.maxZ));
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private static boolean clear(ServerLevel world3, BoryaEntity who, Vec3 from, Vec3 to) {
