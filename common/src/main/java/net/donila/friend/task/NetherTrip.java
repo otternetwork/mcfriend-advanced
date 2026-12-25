@@ -160,6 +160,8 @@ public final class NetherTrip {
             whyNot = "не могу встать";
         } else if (who.isPassenger()) {
             whyNot = "еду";
+        } else if (who.followsOther(you)) {
+            whyNot = "иду за " + who.caller().getName().getString() + ", он позвал";
         } else {
             for (Player other : from.players()) {
                 if (other.isAlive() && !other.isSpectator() && other.distanceTo(who) < inPortal.far()) {
@@ -395,7 +397,7 @@ public final class NetherTrip {
             return;
         }
 
-        Player you = level.getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, player -> player.isAlive() && !player.isSpectator());
+        Player you = who.followed(-1.0);
         if (you == null) {
             return;
         }

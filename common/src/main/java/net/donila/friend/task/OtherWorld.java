@@ -58,6 +58,12 @@ public final class OtherWorld {
             for (ServerLevel world3 : you.server.getAllLevels()) {
                 if (top(world3)) {
                     for (BoryaEntity borya : world3.getEntities(ModEntities.BORYA, b -> b.isAlive())) {
+                        // Ушёл (или пришёл) не тот, кто позвал «Иди за мной», а позвавший здесь: Боря остаётся с ним
+                        if (borya.followsOther(you)) {
+                            McFriend.LOGGER.info("Боря: {} сменил мир, а я иду за {} — остаюсь с ним",
+                                you.getGameProfile().getName(), borya.caller().getGameProfile().getName());
+                            continue;
+                        }
                         borya.otherWorld().youCrossed(borya, OtherWorld.World.which2(fromWhere), OtherWorld.World.which2(whereTo));
                     }
                 }
@@ -217,6 +223,7 @@ public final class OtherWorld {
                     this.homeOnFoot = false;
                     this.youReturn = false;
                     who.stop();
+                    who.calledBy(you);
                     who.flip("ходить за мной", true);
                     who.behindMeFromHere(you.blockPosition(), world3.getGameTime());
                     boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null);

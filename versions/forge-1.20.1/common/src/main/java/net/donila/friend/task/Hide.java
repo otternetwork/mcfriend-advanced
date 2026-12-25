@@ -8,7 +8,6 @@ import net.donila.friend.module.Weather2Module;
 import net.donila.friend.perception.Weather;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -44,8 +43,7 @@ public final class Hide implements Task {
 
     public static boolean withByYouHid(BoryaEntity who) {
         if (who.switched("ходить за мной") && who.weather().outsideRain() && who.youStopped()) {
-            Player you = who.level()
-                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive());
+            Player you = who.followed(-1.0);
             if (you != null && dryTowardYou(who, you)) {
                 return false;
             }

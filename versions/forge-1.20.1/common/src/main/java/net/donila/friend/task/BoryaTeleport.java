@@ -324,6 +324,7 @@ public final class BoryaTeleport implements FriendModule {
         }
 
         if (ownJob(borya, player)) {
+            borya.calledBy(player);
             markOwnJob(borya, player);
             CALLED_IN.put(player.getUUID(), now(player));
             borya.answer2(Lines.GO_BEHIND_BY_YOU, player);
@@ -338,7 +339,7 @@ public final class BoryaTeleport implements FriendModule {
 
         ServerLevel world3 = (ServerLevel)borya.level();
         if (borya.distanceTo(player) <= Teleport.FAR) {
-            follow(borya);
+            follow(borya, player);
             CALLED_IN.put(player.getUUID(), now(player));
             borya.answer2(Lines.GO_BEHIND_BY_YOU, player);
             McFriend.LOGGER.info("Боря: {} зовёт меня — близко, иду сам", player.getGameProfile().getName());
@@ -362,7 +363,7 @@ public final class BoryaTeleport implements FriendModule {
         borya.teleportTo(whereTo.getX() + 0.5, Terrain.footHeight(world3, whereTo), whereTo.getZ() + 0.5);
         borya.setDeltaMovement(Vec3.ZERO);
         borya.resetFallDistance();
-        follow(borya);
+        follow(borya, player);
         CALLED_IN.put(player.getUUID(), now(player));
         McFriend.LOGGER.info(
             "Боря: {} позвал меня — был в {} бл, стал в {} бл, {}",
@@ -375,8 +376,9 @@ public final class BoryaTeleport implements FriendModule {
         return new Outcome(true, "");
     }
 
-    // The same as the wheel's "Иди за мной".
-    private static void follow(BoryaEntity borya) {
+    // The same as the wheel's "Иди за мной": he follows the player who called him.
+    private static void follow(BoryaEntity borya, ServerPlayer player) {
+        borya.calledBy(player);
         borya.cancelGuideHome();
         borya.flip("ходить за мной", true);
         borya.mine().calledOver(borya);
