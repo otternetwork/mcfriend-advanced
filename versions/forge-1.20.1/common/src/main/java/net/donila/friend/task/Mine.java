@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 
 public final class Mine {
@@ -235,9 +234,7 @@ public final class Mine {
                 this.waitAnswer = false;
             }
 
-            Player you = world3.getNearestPlayer(
-                who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
-            );
+            Player you = who.followed(-1.0);
             if (you != null) {
                 BlockPos feet = you.blockPosition();
                 boolean underGround = Where.inMine(world3, feet) && !inHome(who, feet);

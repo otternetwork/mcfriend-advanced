@@ -11,7 +11,6 @@ import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -59,9 +58,7 @@ public final class LongRun {
 
     public void tick(BoryaEntity who) {
         if (who.tickCount % 20 == 0 && who.level() instanceof ServerLevel world3) {
-            Player you = world3.getNearestPlayer(
-                who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
-            );
+            Player you = who.followed(-1.0);
             if (you == null) {
                 this.youWas.clear();
             } else {

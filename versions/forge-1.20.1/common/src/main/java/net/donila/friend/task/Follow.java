@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
@@ -987,11 +986,10 @@ final class Follow implements Task {
     private void look(BoryaEntity who) {
         if (who.tickCount >= this.nextLook) {
             this.nextLook = who.tickCount + 10;
-            this.player = who.level()
-                .getNearestPlayer(who.getX(), who.getY(), who.getZ(), 64.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
+            // За тем, кто позвал «Иди за мной»; его нет - за ближайшим (BoryaEntity.followed)
+            this.player = who.followed(64.0);
             if (this.player == null && !who.wasNearby()) {
-                this.player = who.level()
-                    .getNearestPlayer(who.getX(), who.getY(), who.getZ(), -1.0, entity -> EntitySelector.NO_SPECTATORS.test(entity) && entity.isAlive());
+                this.player = who.followed(-1.0);
             }
 
             this.youOnPrepWater = this.player != null && this.waterAboveByYou(who) != null;

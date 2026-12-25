@@ -12,7 +12,6 @@ import net.donila.friend.skills.OpenSkills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -62,13 +61,11 @@ public final class WaystoneTrip {
     // Same refusals as the ordinary move to you in Teleport.tick, without the "you are looking his way" one: the warp
     // takes him in plain sight, as it takes a leashed pet.
     private static String whyStays(BoryaEntity who, ServerLevel world3, ServerPlayer you, BlockPos landing) {
-        Player nearest = world3.getNearestPlayer(
-            who.getX(), who.getY(), who.getZ(), -1.0, who2 -> EntitySelector.NO_SPECTATORS.test(who2) && who2.isAlive()
-        );
+        Player followed = who.followed(-1.0);
         Task task2 = who.tasks().current();
         if (!who.switched("ходить за мной")) {
             return "«Иди за мной» выключено";
-        } else if (nearest != you || who.distanceTo(you) > WITH_YOU) {
+        } else if (followed != you || who.distanceTo(you) > WITH_YOU) {
             return "я не с тобой";
         } else if (who.perished() || who.inFaint() || who.isSleeping() || Sleep.timeToSleep(who)) {
             return "мне не до того";

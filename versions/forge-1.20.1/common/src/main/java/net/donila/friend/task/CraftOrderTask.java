@@ -431,6 +431,10 @@ public final class CraftOrderTask implements Task {
             }
             case TRIP -> {
                 String cannot = CraftSupply.tripCannot(who);
+                // Сырое железо деревянной киркой не добыть - как серая «За углём и железом» в колесе
+                if (cannot.isEmpty() && item == Items.RAW_IRON && !OwnMine.hasIronMiningPick(who)) {
+                    cannot = "Нужна каменная кирка или лучше";
+                }
                 if (!cannot.isEmpty() || !CraftSupply.trip(who, world3, CraftSupply.tripGoal(item))) {
                     return cannot;
                 }

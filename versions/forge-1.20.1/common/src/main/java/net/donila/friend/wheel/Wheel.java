@@ -178,7 +178,8 @@ public final class Wheel {
             return answer;
         }
         String wait = wait(borya);
-        if (borya.switched("ходить за мной")) {
+        // Идёт за другим, кто его позвал: тебе - «Иди за мной», позовёшь - пойдёт за тобой (звать может любой)
+        if (borya.switched("ходить за мной") && !borya.followsOther(player)) {
             boolean locked = borya.mine().locked();
             boolean far = borya.behindMeFar();
             if (far) {
@@ -207,17 +208,19 @@ public final class Wheel {
             boolean conduct = borya.conduct() == BoryaEntity.SeeOff.CONDUCT;
             boolean asked3 = !wait.isEmpty();
             boolean WALLED = borya.walled() != null;
+            // Он в шахте вместе с позвавшим: кнопка заперта и для других, пока оба не выйдут
+            boolean lockedOther = borya.switched("ходить за мной") && borya.mine().locked();
             answer.add(
                 new WheelShow.Answer(
                     "иди",
                     "Иди за мной",
-                    !sleep && !FAINT && !refused && !angry && !conduct && !asked3 && !WALLED,
+                    !sleep && !FAINT && !refused && !angry && !conduct && !asked3 && !WALLED && !lockedOther,
                     WALLED
                         ? "Боря замурован"
                         : (
                             FAINT
                                 ? "Боря в обмороке"
-                                : (sleep ? "Боря спит" : (angry ? "Боря злится" : (refused ? "Боря без сил" : (conduct ? "Боря и так рядом" : wait))))
+                                : (sleep ? "Боря спит" : (angry ? "Боря злится" : (refused ? "Боря без сил" : (conduct ? "Боря и так рядом" : (lockedOther ? "Сначала выйдите из шахты" : wait)))))
                         ),
                     INTERACTION
                 )
@@ -510,7 +513,8 @@ public final class Wheel {
             if (cannot.isEmpty()) {
                 String folder = "Поручения…/Сходи в шахту";
                 answer.add(new WheelShow.Answer("в_шахту:все", "За разной рудой", true, "", folder));
-                answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", true, "", folder));
+                String cannotMineIron = !OwnMine.hasIronMiningPick(borya) ? "Нужна каменная кирка или лучше" : "";
+                answer.add(new WheelShow.Answer("в_шахту:верх", "За углём и железом", cannotMineIron.isEmpty(), cannotMineIron, folder));
                 String cannotMineDiamonds = "";
                 if (Pickaxe.tierPickaxe() < 3) {
                     cannotMineDiamonds = "Нужен навык железной кирки";
@@ -582,6 +586,12 @@ public final class Wheel {
                 return;
             }
             borya.bubble().say2("Для алмазов нужна железная кирка или хотя бы 3 слитка железа дома.");
+            return;
+        }
+        // Без каменной кирки кнопка в колесе серая; здесь - если кирку потеряли до выхода (после дождя, у сундука с факелами)
+        if (goals2 == OwnMine.Goal.TOP && !OwnMine.hasIronMiningPick(borya)) {
+            borya.bubble().say2("Без каменной кирки железо не добыть, так не пойду.");
+            McFriend.LOGGER.info("Боря: в шахту — «За углём и железом» без каменной кирки или лучше: не иду");
             return;
         }
         if (Wood.rain(world3, borya)) {
@@ -941,6 +951,14 @@ public final class Wheel {
                         return true;
                     }
 
+                    if (borya.followsOther(player) && borya.mine().locked()) {
+                        McFriend.LOGGER.info("Боря: колесо — «Иди за мной» от {}, а я в шахте с {}: пока оба не выйдем, не перейду",
+                            player.getGameProfile().getName(), borya.caller().getGameProfile().getName());
+                        return true;
+                    }
+
+                    // Дальше он идёт за тем, кто позвал (и после дров, еды и похода в шахту)
+                    borya.calledBy(player);
                     if (borya.ownMine().inTrip()) {
                         OwnMine.Expedition trip = borya.ownMine().trip();
                         trip.behindMe = true;
@@ -1058,6 +1076,8 @@ public final class Wheel {
                     net.donila.friend.module.pingwheel.PingWheelModule.answerOre(borya, player, "pingwheel_ore_yes".equals(answer.id()));
                     break;
                 case "шахта_пошли":
+                    // «Пошли» включает «Иди за мной»: идёт за тем, кто ответил
+                    borya.calledBy(player);
                     borya.mine().answer(borya, true);
                     break;
                 case "шахта_нет":

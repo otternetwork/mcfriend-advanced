@@ -25,6 +25,9 @@ public final class Router {
     public static final int FAR = 200;
     static final double ALONG_GROUND_FAR = 32.0;
     public static final int NEAREST = 30;
+    // Грядки: наценка за шаг на пашню (в шагах) и клетки у цели без неё (Search.bedToll)
+    static final double BED_TOLL = 3.0;
+    static final int BED_FREE = 2;
 
     private Router() {
     }
@@ -374,6 +377,20 @@ public final class Router {
             return new Carved(this.level, gone, put, brick != null ? brick : Blocks.DIRT.defaultBlockState(), dry);
         }
 
+        // Шаг на грядку стоит как BED_TOLL шагов: дорогу он ищет в обход грядок, если обход есть, а нет - идёт по ним
+        // (наценка, не запрет). У самой цели (BED_FREE клетки) наценки нет: к урожаю, семенам и вытоптанной дыре он
+        // подходит, как раньше. Топтать грядки он и так не топчет (FarmlandLanding). По мотивам Velcheor137/borya_ai
+        // cb59fc1 (Moves.beds, код DoNila).
+        private double bedToll(BlockGetter here, BlockPos to) {
+            if (Math.abs(to.getX() - this.goal.getX()) <= BED_FREE
+                && Math.abs(to.getZ() - this.goal.getZ()) <= BED_FREE
+                && Math.abs(to.getY() - this.goal.getY()) <= BED_FREE) {
+                return 0.0;
+            }
+
+            return here.getBlockState(Terrain.support(here, to)).is(Blocks.FARMLAND) ? BED_TOLL * this.body.walkCost() : 0.0;
+        }
+
         private void relax(BlockGetter here, Set<BlockPos> gone, Set<BlockPos> put, Set<BlockPos> dry, Move move, double paid) {
             if (!this.done.contains(move.to())) {
                 if (!this.body.laying().careful() || Moves.placed(move) == null || this.heat.body(move.to()) > 3) {
@@ -387,7 +404,8 @@ public final class Router {
                                     + move.cost() * (this.sticky.contains(move.to()) ? this.stickyOff : 1.0)
                                     + this.heat.toll(move.to(), this.body.walkCost())
                                     + this.body.danger().toll(move.to(), this.body.walkCost())
-                                    + this.overHeat(move);
+                                    + this.overHeat(move)
+                                    + this.bedToll(here, move.to());
                                 Double known = this.best.get(move.to());
                                 if (known == null || !(known <= cost)) {
                                     Set<BlockPos> after = gone;
