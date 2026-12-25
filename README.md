@@ -81,12 +81,15 @@ marked *(1.20.1 only)*.
   survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
   he makes goes into his bag, never into his tool slots.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
-  Backpacks) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
+  Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below its minimum; `/borya supplies` shows and sets the minimums
   for everyone.
 - **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
   smoker near home.
-- **Home:** repairs after explosions (exactly the destroyed blocks, after a player agrees), filling a pit you point at,
-  repairing trampled garden plots, no trampling of farmland by himself, bringing loot home from never-opened loot chests.
+- **Home:** repairs after explosions (exactly the destroyed blocks, after a player agrees; the crater first, then
+  the floor and the walls from the bottom up; he skips what he can't reach or place and says so at the end, and he
+  stops to eat when hungry), filling a pit you point at, repairing trampled garden plots and holes in beds (he no
+  longer hoes lawns and paths next to a field), no trampling of farmland by himself and paths around crop beds when
+  there is a way around, bringing loot home from never-opened loot chests.
 - **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
   where he took them, and a hungry Borya takes a little food from other home chests.
 - **Mining:** finds (enchanted books, golden apples), a one-line report after an asked-for trip or wood order, picking
@@ -94,12 +97,15 @@ marked *(1.20.1 only)*.
   His own mining trips have a goal ("For diamonds", "Coal and iron"): only the goal's ores count toward the trip
   target, while he still mines every ore he sees and brings it home as extra; a trip ends after 20 minutes, 1500
   blocks dug or a long stretch without the goal ore, and he says why; the wheel and the H window show the trip's
-  stage; any player can end a trip with "End the trip", also while he is still preparing.
+  stage; any player can end a trip with "End the trip", also while he is still preparing. "Coal and iron" needs a
+  stone pickaxe or better (greyed in the wheel, and he won't set off without one).
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
   from activity. Admins can give Borya-branch points with `/borya tree add`. House walk: once a day he looks over the
   home and offers small fixes, and does them only after a player agrees. The skills window opens without a stall.
-- **Life:** following you through Nether portals and back, a diary he writes in a book and quill, Borya's Bell (and
+- **Life:** following you through Nether portals and back, "Follow me" follows the player who picked it (anyone can
+  call him, the last call wins; if that player logs out or is in another world, he follows the nearest player as
+  before), a diary he writes in a book and quill, Borya's Bell (and
   `/borya return`) to bring him back after he left for good, making up after a grudge with food or a flower, a
   greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door, and now and then
   a thought or a joke when he is idle outdoors (`ambientTalk` in the server's `mcfriend.json` turns it off).
@@ -169,6 +175,9 @@ on the loaders where the mod exists; exceptions are marked below.
   (on 1.21.1 with Alex's Caves Continued on all loaders or the unofficial port on NeoForge).
 - **Quark:** tamed shibas and foxhounds are friends like tamed wolves; he doesn't fight wraiths and backs away from
   them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
+- **Scorched Guns:** its gun mobs that only hunt players no longer crash the server next to Borya; they leave him
+  alone, and fight back if he hits them (Scorched Guns 2 on Forge 1.20.1, Scorched Guns Neoforged on NeoForge 1.21.1;
+  the same rule covers any mod whose player-only targeting would fail on him).
 - **Vanilla Backport:** Borya backs away from the Creaking instead of fighting it, leaves the copper golem alone, and
   uses copper chests like any chest (locks respected).
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
