@@ -402,6 +402,9 @@ public final class HomeRepair implements Task {
             // used to walk along the walls from hole to hole while waiting for planks, and the crater cells,
             // which had dirt, never got their turn).
             if (!needsChest(who, world)) next.skip = true;
+            // No cell left he can try: he ends now with the end line, not after the watchdog's 3 silent minutes
+            // (the acceptance commands have no watchdog either and wait for material).
+            if (!ci && chestTarget == null && nothingToTry(who, world, now)) finish(who, player);
             return;
         }
         if (next != walkCell) {
@@ -655,6 +658,29 @@ public final class HomeRepair implements Task {
         }
         for (Item item : wanted) noChestUntil.put(item, now + NO_CHEST_DELAY);
         return false;
+    }
+
+    /**
+     * Every open cell lacks its material: none in the bag, the home's chests were searched for it without luck, and no
+     * such drop lies in the damaged area (cells waiting for someone to step out still count as tryable). F2: after a
+     * meal, the door missing, he stood 3 min without a placement or a line until the watchdog ended the job.
+     */
+    private boolean nothingToTry(BoryaEntity who, ServerLevel world, long now) {
+        Set<Item> lacking = new HashSet<>();
+        for (List<Cell> cells : List.of(structure, crater)) {
+            for (Cell cell : cells) {
+                if (cell.done) continue;
+                Item item = itemOf(blockOf(cell.state));
+                if (item == null || cell.waitUntil > now) return false;
+                if (lacking.contains(item)) continue;
+                if (noChestUntil.getOrDefault(item, 0L) <= now || HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) {
+                    return false;
+                }
+                lacking.add(item);
+            }
+        }
+        AABB area = new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
+        return world.getEntitiesOfClass(ItemEntity.class, area, this::wantedDrop).isEmpty();
     }
 
     private void collectMissing(BoryaEntity who, List<Cell> cells, long now, Set<Item> wanted) {
