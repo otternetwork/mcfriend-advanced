@@ -1216,7 +1216,8 @@ public class NothingToDo implements Task {
 
     private void roam(BoryaEntity who) {
         Vec3 anchor = this.anchor(who);
-        if (anchor != null && !this.track.occupied()) {
+        // Предложил починить дом - стоит рядом и ждёт ответа, а не уходит бродить.
+        if (anchor != null && !this.track.occupied() && !who.homeRepair().offerOpen()) {
             this.towardLandmark = null;
             if (!(who.getRandom().nextDouble() < landmarkChance(who)) || !this.towardLandmark2(who)) {
                 boolean small = Appearance.firstBottom(who.level())

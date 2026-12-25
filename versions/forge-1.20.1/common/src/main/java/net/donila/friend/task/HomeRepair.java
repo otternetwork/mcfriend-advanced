@@ -23,6 +23,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -118,9 +119,10 @@ public final class HomeRepair implements Task {
                 && eligible(who, other)) player = other;
             if (offered && reviewUntil <= 0L) reviewUntil = now + OFFER_DURATION;
             if (!ci && !paused) {
-                if (!eligible(who, player) || home == null || !nearHome(home, who.position())) {
-                    // Borya or the player walked off (or Borya got busy) before anyone could answer: nobody
-                    // declined, so he asks again soon after both are back, not after the full OFFER_REPEAT.
+                if (!atDamage(who, player) || !mayRepair(who) || home == null) {
+                    // The player walked off the damage (or Borya got busy) before anyone could answer: nobody
+                    // declined, so he asks again soon after both are back, not after the full OFFER_REPEAT. Where
+                    // Borya's own idling took him doesn't count: NothingToDo doesn't wander off while an offer is open.
                     McFriend.LOGGER.info("Боря: ремонт — отошёл от дома или игрока, предложу снова, блоков {}", remaining());
                     withdrawOffer(now, RETRY_DELAY);
                     return;
@@ -312,6 +314,11 @@ public final class HomeRepair implements Task {
             + " bounds=" + minX + "," + minY + "," + minZ + ":" + maxX + "," + maxY + "," + maxZ;
     }
 
+    /** A repair offer waits for an answer: idle wandering stays put meanwhile. */
+    public boolean offerOpen() {
+        return offered;
+    }
+
     public int remaining() {
         return open(crater) + open(structure);
     }
@@ -395,6 +402,9 @@ public final class HomeRepair implements Task {
             // used to walk along the walls from hole to hole while waiting for planks, and the crater cells,
             // which had dirt, never got their turn).
             if (!needsChest(who, world)) next.skip = true;
+            // No cell left he can try: he ends now with the end line, not after the watchdog's 3 silent minutes
+            // (the acceptance commands have no watchdog either and wait for material).
+            if (!ci && chestTarget == null && nothingToTry(who, world, now)) finish(who, player);
             return;
         }
         if (next != walkCell) {
@@ -650,6 +660,29 @@ public final class HomeRepair implements Task {
         return false;
     }
 
+    /**
+     * Every open cell lacks its material: none in the bag, the home's chests were searched for it without luck, and no
+     * such drop lies in the damaged area (cells waiting for someone to step out still count as tryable). F2: after a
+     * meal, the door missing, he stood 3 min without a placement or a line until the watchdog ended the job.
+     */
+    private boolean nothingToTry(BoryaEntity who, ServerLevel world, long now) {
+        Set<Item> lacking = new HashSet<>();
+        for (List<Cell> cells : List.of(structure, crater)) {
+            for (Cell cell : cells) {
+                if (cell.done) continue;
+                Item item = itemOf(blockOf(cell.state));
+                if (item == null || cell.waitUntil > now) return false;
+                if (lacking.contains(item)) continue;
+                if (noChestUntil.getOrDefault(item, 0L) <= now || HouseholdChests.howManyInSack(who, stack -> stack.is(item)) > 0) {
+                    return false;
+                }
+                lacking.add(item);
+            }
+        }
+        AABB area = new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1).inflate(1.0);
+        return world.getEntitiesOfClass(ItemEntity.class, area, this::wantedDrop).isEmpty();
+    }
+
     private void collectMissing(BoryaEntity who, List<Cell> cells, long now, Set<Item> wanted) {
         for (Cell cell : cells) {
             if (cell.done) continue;
@@ -742,6 +775,7 @@ public final class HomeRepair implements Task {
     /** Best effort: the cells he left (no way there, no material, stuck) stay holes, and one line says so. */
     private void finish(BoryaEntity who, Player player) {
         int left = holes(who, structure) + holes(who, crater);
+        List<Item> lacking = lacking(who);
         crater.clear();
         structure.clear();
         accepted = false;
@@ -749,8 +783,33 @@ public final class HomeRepair implements Task {
         paused = false;
         nextOffer = who.level().getGameTime() + RETRY_DELAY;
         String line = left > 0 ? "mcfriend.repair.partly" : "mcfriend.repair.done";
-        if (player != null) player.displayClientMessage(Component.translatable(line, spent), true);
-        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}", spent, left);
+        if (player != null) player.displayClientMessage(lacking.isEmpty() ? Component.translatable(line, spent)
+            : Component.translatable("mcfriend.repair.missing", spent, names(lacking)), true);
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}{}", spent, left,
+            lacking.isEmpty() ? "" : ", не хватило " + lacking.stream().map(BuiltInRegistries.ITEM::getKey).toList());
+    }
+
+    /** What the holes he left need and he has none of in the bag (no door item): the end line names it. */
+    private List<Item> lacking(BoryaEntity who) {
+        List<Item> lacking = new ArrayList<>();
+        for (List<Cell> cells : List.of(structure, crater)) {
+            for (Cell cell : cells) {
+                Item item = itemOf(blockOf(cell.state));
+                if (cell.done || item == null || lacking.contains(item) || !who.level().isLoaded(cell.pos)
+                    || !who.level().getBlockState(cell.pos).isAir()) continue;
+                if (HouseholdChests.howManyInSack(who, stack -> stack.is(item)) <= 0) lacking.add(item);
+            }
+        }
+        return lacking;
+    }
+
+    private static Component names(List<Item> items) {
+        MutableComponent names = Component.empty();
+        for (int i = 0; i < items.size(); i++) {
+            if (i > 0) names.append(", ");
+            names.append(new ItemStack(items.get(i)).getHoverName());
+        }
+        return names;
     }
 
     private static int holes(BoryaEntity who, List<Cell> cells) {
@@ -801,6 +860,12 @@ public final class HomeRepair implements Task {
                 if (before.size() >= BLAST_LIMIT) break;
                 if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
                 BlockState state = world.getBlockState(pos);
+                // Farmland or a TNT block in the ground outside the walls goes back as dirt: left open, its spot
+                // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2).
+                if (groundAround(home, pos) && !insideWalls(home, pos)
+                    && (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof TntBlock)) {
+                    state = Blocks.DIRT.defaultBlockState();
+                }
                 if (!allowed(world, pos, state)) continue;
                 if (secondPart(state)) {
                     // The door's lower half or the bed's foot falls with it even when the blast didn't reach it.
