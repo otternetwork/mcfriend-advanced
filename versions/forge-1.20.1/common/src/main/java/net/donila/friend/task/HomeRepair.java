@@ -62,7 +62,8 @@ public final class HomeRepair implements Task {
     static final int BORYA_SEARCH = 64;
     static final int BLAST_RADIUS = 8;
     static final int CRATER_DEPTH = 4;
-    static final long OFFER_DURATION = 20 * 20L;
+    /** How long the player can answer the offer (a minute: long enough to read the chat line and walk up). */
+    static final long OFFER_DURATION = 20 * 60L;
     static final long RETRY_DELAY = 20 * 30L;
     static final long OFFER_REPEAT = 20 * 120L;
     private static final ResourceLocation REPAIR_OFFER = McFriend.id("repair_offer");
