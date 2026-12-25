@@ -13,5 +13,5 @@
 10. Ich bin ein verdammt guter Jäger, oder?
 11. Puh. Erwischt.
 12. Gut, wir erleben noch einen Tag.
-13. Sorry. Aber eine Katze muss fressen. [взгляд грусть] [голос спокойно]
+13. Sorry. Aber ein Kater muss fressen. [взгляд грусть] [голос спокойно]
 14. Meine Beute!

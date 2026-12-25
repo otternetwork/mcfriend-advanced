@@ -6,7 +6,7 @@
 3. Quelqu'un a construit toute une forteresse ici ! [впервые]
 4. On se perd facilement dans un endroit pareil. [впервые] [взгляд настороженный]
 5. De vieux murs, des fissures partout. [впервые] [взгляд настороженный]
-6. Ça, *c'est* un fort ! [впервые]
+6. Ça, c'est un fort ! [впервые]
 7. Je me demande qui vivait ici ? [впервые] [взгляд вопрос] [голос вопрос]
 8. C'est si calme et si vide... [впервые] [взгляд настороженный]
 9. Tant de couloirs et de portes ! [впервые]

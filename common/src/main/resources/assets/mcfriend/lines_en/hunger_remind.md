@@ -10,7 +10,7 @@
 7. c'mon, even a scrap? [тебе]
 8. still waiting on food. [тебе]
 9. stomach's growling louder. [тебе]
-10. you promised... okay, *almost* promised. lemme eat. [тебе]
+10. you promised... okay, almost promised. lemme eat. [тебе]
 11. so, what about food? [тебе]
 12. I'm literally starving here. [тебе]
 13. a piece. one tiny piece. [тебе]

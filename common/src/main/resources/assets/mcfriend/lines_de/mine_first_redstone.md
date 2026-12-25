@@ -8,7 +8,7 @@
 5. Redstone-Staub! Hab dran geschnuppert. Hatschi! [взгляд удивление]
 6. Hast du das gesehen? Ich hab ihn geholt! [тебе]
 7. Meine ganze Pfote ist jetzt rot. [взгляд удивление]
-8. Der Mensch wirft das in Tränke. [взгляд обычный] [голос спокойно]
+8. Die Besitzerin hat so was in Tränke gestreut. [взгляд обычный] [голос спокойно]
 9. Damit baut man Apparaturen. Keine Ahnung, wie. [взгляд обычный] [голос спокойно]
 10. Kein Gold. Aber hübsch.
 11. Nur Staub, aber guck, wie ich mich freue!

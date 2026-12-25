@@ -9,7 +9,7 @@
 6. Heute bin ich kein Jäger. Lädst du mich ein? [тебе]
 7. Darf ich das Essenholen ausfallen lassen? Gib du mir was. [тебе]
 8. Die Viecher sind weit weg, du bist nah. Essen wär schön. [тебе]
-9. Komm schon, füttere die Katze. Bitte. [тебе] [взгляд радость] [голос спокойно]
+9. Komm schon, füttere den Kater. Bitte. [тебе] [взгляд радость] [голос спокойно]
 10. Wie wär's heute ohne Jagd? Gib mir einfach Essen. [тебе]
 11. Ich bin's leid zu rennen. Hast du was zum Kauen? [тебе]
 12. Du bist ein Guter. Gib mir Essen. [тебе] [взгляд радость] [голос спокойно]

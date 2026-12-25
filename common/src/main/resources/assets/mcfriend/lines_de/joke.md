@@ -7,4 +7,4 @@
 5. Ein Huhn fragte, was ich glotze. Ich sag - ich bewundere. Fast nicht gelogen.
 6. Ein Creeper kam zum Kennenlernen vorbei. Haben uns kennengelernt. Jetzt hat das Haus zwei Türen.
 7. Dorfbewohner zu mir - hm. Ich zu ihm - hm. Gutes Gespräch, alles in allem.
-8. Ich bin nicht faul. Ich bin eine energiesparende Katze. [взгляд прищур]
+8. Ich bin nicht faul. Ich bin ein energiesparender Kater. [взгляд прищур]

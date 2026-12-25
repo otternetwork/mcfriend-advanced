@@ -15,4 +15,4 @@
 12. Puh. Das war knapp. [взгляд испуг] [голос спокойно]
 13. Ich fühl mich golden.
 14. So, jetzt wird gekämpft.
-15. Apfel gegessen, Katze heil.
+15. Apfel gegessen, Kater heil.

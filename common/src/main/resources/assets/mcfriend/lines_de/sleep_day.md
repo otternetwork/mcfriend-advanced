@@ -12,4 +12,4 @@
 9. Ich bin nicht faul. Nur richtig müde.
 10. Ich schlaf, bis ich wieder ich bin.
 11. Ruhestunde. Meine Regeln.
-12. Morgenstund hat Gold im Mund. Auch wenn gerade Tag ist.
+12. Drüber schlafen hilft. Auch wenn grad Tag ist.

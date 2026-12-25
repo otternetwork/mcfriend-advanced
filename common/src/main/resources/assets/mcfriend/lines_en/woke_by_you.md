@@ -26,7 +26,7 @@
 23. What? I'm right here. [вена] [энергия 5-7]
 24. Could use more sleep, but fine. [вена] [энергия 5-7]
 25. Fine. I'm up. What's the plan? [вена] [энергия 5-7]
-26. You're early. But not *too* early. [вена] [энергия 5-7]
+26. You're early. But not too early. [вена] [энергия 5-7]
 27. Why wake me? Somethin' interesting? [вена] [энергия 5-7]
 28. Mmph. Getting up. [вена] [энергия 5-7]
 29. Sleep was meh. Guess I'll get up. [вена] [энергия 5-7]

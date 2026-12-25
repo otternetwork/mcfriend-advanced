@@ -60,14 +60,14 @@
 3. Wild, aber wirkt entspannt.
 4. Ein Knochen wär was für ihn.
 5. Knurr nicht, ich bin einer von euch. Na ja, fast.
-6. Wolf. Ich bin eine Katze, aber du frisst mich nicht!
+6. Wolf. Ich bin ein Kater, aber du frisst mich nicht!
 7. Wuff?
 8. Vielleicht können wir ihn zähmen?
 1. Katze.
 2. Pspsps.
 3. Сам по себе гуляет.(только если не посажен игроком)
 4. Liebt Fisch.
-5. Katze. Ich bin auch eine Katze... so halb.
+5. Katze. Ich bin auch einer... so halb.
 6. Bestimmt ganz weich.
 7. Würde ich streicheln...
 8. Schnurrt die? Oder bilde ich mir das ein.
@@ -113,7 +113,7 @@
 8. Gutes Nutztier.
 1. Lama.
 2. Только не плюйся!(говорит со страхом и звуком урона)
-3. Ha-tfu. *Spuckgeräusch*
+3. Ha-tfu. Spuckgeräusch
 4. Deinen fahrenden Händler hast du immer noch nicht gefunden, was.
 5. Lama. Respekt.
 6. Die sind süß. Aber die spucken. Dann nicht mehr süß.

@@ -113,7 +113,7 @@
 8. Good livestock.
 1. Llama.
 2. Только не плюйся!(говорит со страхом и звуком урона)
-3. Ha-tfoo. *spit sound*
+3. Ha-tfoo. spit sound
 4. Still haven't found your wandering trader, huh.
 5. Llama. Respect.
 6. They're cute. But they spit. Then not cute.

@@ -3,7 +3,7 @@
 голос спокойно
 1. Hier kann man nirgends graben. Hast du Erdblöcke? [тебе]
 2. Hier kann ich nicht graben. Teilst du ein bisschen Erde? [тебе]
-3. Die Erde geht aus, und graben kann man nirgends. Hilfst du einer Katze? [тебе]
+3. Die Erde geht aus, und graben kann man nirgends. Hilfst du einem Kater? [тебе]
 4. Hey, hast du Erdblöcke dabei? [тебе]
 5. Ich würde Erde graben, aber es geht nirgends. Gibst du mir ein bisschen? [тебе]
 6. Kein Krümel Erde hier. Hast du welche übrig? [тебе]

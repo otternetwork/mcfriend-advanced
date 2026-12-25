@@ -8,6 +8,6 @@
 5. Du hast mich sitzen lassen, was?
 6. Hättest ja warten können.
 7. Ich bin dir hinterhergelaufen und gelaufen... und dann warst du weg.
-8. Du bist zu schnell für eine müde Katze.
+8. Du bist zu schnell für einen müden Kater.
 9. Hab dich! Dachte, du hast mich verloren. Oder ich dich.
 10. Lauf nächstes Mal langsamer.

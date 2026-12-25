@@ -10,7 +10,7 @@
 9. Nice collar. Gimme a paw? Yeah, didn't think so. Neither will I. [ручной]
 10. What's the big deal with bones? Fish tastes better. [ручной]
 11. You following him around too? Guess we're colleagues. [ручной] [не сидит]
-12. Good boy! Good! Okay, not *that* good. I'm better. [ручной]
+12. Good boy! Good! Okay, not that good. I'm better. [ручной]
 13. Sits, waits, obeys. I could never. [ручной] [сидит]
 14. Wagging his tail. Why? Makes no sense. [ручной]
 15. Such an obedient boy. [ручной]

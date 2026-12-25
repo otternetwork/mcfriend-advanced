@@ -6,7 +6,7 @@
 3. Hier unten hat jemand eine ganze Festung gebaut! [впервые]
 4. Hier verläuft man sich leicht. [впервые] [взгляд настороженный]
 5. Alte Mauern, überall Risse. [впервые] [взгляд настороженный]
-6. *Das* ist mal eine Festung! [впервые]
+6. Das ist mal eine Festung! [впервые]
 7. Wer hier wohl früher gewohnt hat? [впервые] [взгляд вопрос] [голос вопрос]
 8. So still und leer hier... [впервые] [взгляд настороженный]
 9. So viele Gänge und Türen! [впервые]

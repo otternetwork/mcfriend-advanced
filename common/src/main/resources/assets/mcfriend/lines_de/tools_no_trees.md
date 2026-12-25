@@ -6,7 +6,7 @@
 3. Hier gibt's nichts zu hacken. Hast du extra Stämme? [взгляд вопрос] [тебе]
 4. Kein Baum in Sicht. Wirfst du mir ein paar Stämme rüber? [взгляд вопрос] [тебе]
 5. Ich brauch Holz für Werkzeug. Gibst du's mir? [взгляд вопрос] [тебе]
-6. Hab keinen einzigen Baum gefunden. Hilfst du einer Katze aus? [взгляд грусть] [тебе]
+6. Hab keinen einzigen Baum gefunden. Hilfst du einem Kater aus? [взгляд грусть] [тебе]
 7. Die Bäume sind weg. Hast du Stämme? [взгляд вопрос] [тебе]
 8. Hab nichts zum Craften. Gibst du mir Holz? [взгляд грусть] [тебе]
 9. Wenigstens ein paar Stämme, ja? [взгляд вопрос] [тебе]

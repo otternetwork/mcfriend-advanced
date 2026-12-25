@@ -4,7 +4,7 @@
 1. Não tem bicho aqui embaixo. Vou subir. [тебе]
 2. Debaixo da terra você não acha comida. Vamos sair, que eu pego alguma coisa. [тебе]
 3. Só tem pedra aqui embaixo. Vou procurar lá em cima. [тебе]
-4. Primeiro a gente sai, *depois* eu caço. [охота] [тебе]
+4. Primeiro a gente sai, depois eu caço. [охота] [тебе]
 5. Aqui só tem rato. Na verdade, nem rato. [тебе] [взгляд прищур] [голос спокойно]
 6. Lá em cima eu arrumo comida pra gente, prometo. [тебе]
 7. Comida não anda debaixo da terra. [тебе]

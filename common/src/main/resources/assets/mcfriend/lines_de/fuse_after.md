@@ -3,7 +3,7 @@
 голос злой
 1. Warum hast du das gemacht?! [тебе]
 2. Sag Bescheid, bevor du was anzündest! [тебе]
-3. Fast wär ich eine gegrillte Katze geworden. Danke auch. [тебе]
+3. Fast wär ich ein gegrillter Kater geworden. Danke auch. [тебе]
 4. Mach das nicht noch mal. Bitte. [тебе]
 5. Du spielst komische Spiele. [тебе]
 6. Wenn du mich loswerden willst, sag's einfach. [тебе]

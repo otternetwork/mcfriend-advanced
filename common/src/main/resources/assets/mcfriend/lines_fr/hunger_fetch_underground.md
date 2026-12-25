@@ -4,7 +4,7 @@
 1. Y a pas de bestioles ici. Je remonte. [тебе]
 2. Tu trouveras rien à manger sous terre. Sortons, j'attraperai quelque chose. [тебе]
 3. Que des cailloux ici. Je chercherai en surface. [тебе]
-4. D'abord on sort, *ensuite* je chasse. [охота] [тебе]
+4. D'abord on sort, ensuite je chasse. [охота] [тебе]
 5. Que des souris ici. En fait, même pas de souris. [тебе] [взгляд прищур] [голос спокойно]
 6. Je nous trouverai à manger là-haut, promis. [тебе]
 7. La nourriture, ça court pas sous terre. [тебе]

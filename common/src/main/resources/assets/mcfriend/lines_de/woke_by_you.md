@@ -26,7 +26,7 @@
 23. Was? Ich bin doch hier. [вена] [энергия 5-7]
 24. Könnte mehr Schlaf gebrauchen, aber na gut. [вена] [энергия 5-7]
 25. Na gut. Ich bin wach. Was ist der Plan? [вена] [энергия 5-7]
-26. Du bist früh dran. Aber nicht *zu* früh. [вена] [энергия 5-7]
+26. Du bist früh dran. Aber nicht zu früh. [вена] [энергия 5-7]
 27. Warum weckst du mich? Was Interessantes? [вена] [энергия 5-7]
 28. Mmh. Steh auf. [вена] [энергия 5-7]
 29. Der Schlaf war so lala. Dann steh ich wohl auf. [вена] [энергия 5-7]

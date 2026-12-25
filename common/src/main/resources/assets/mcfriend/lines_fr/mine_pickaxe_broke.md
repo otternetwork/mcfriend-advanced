@@ -6,7 +6,7 @@
 3. Bon, c'est la fin de la pioche.
 4. La pioche s'est cassée ! Et je venais de commencer.
 5. Bon, je l'ai cassée.
-6. *Crac !* Et plus de pioche. [взгляд удивление]
+6. Crac ! Et plus de pioche. [взгляд удивление]
 7. La pioche a pas tenu le coup.
 8. Aïe, la pioche s'est effritée ! [взгляд испуг]
 9. Cassée... Elle a bien servi. [взгляд грусть] [голос спокойно]

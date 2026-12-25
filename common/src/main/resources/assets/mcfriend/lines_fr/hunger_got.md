@@ -4,7 +4,7 @@
 1. À manger !
 2. Attrapé !
 3. Le dîner est attrapé.
-4. Ça, *c'est* ce que j'appelle une chasse.
+4. Ça, c'est ce que j'appelle une chasse.
 5. Fini. À table.
 6. Ha ! Fallait courir plus vite. [взгляд прищур] [голос радость]
 7. J'ai de la viande.

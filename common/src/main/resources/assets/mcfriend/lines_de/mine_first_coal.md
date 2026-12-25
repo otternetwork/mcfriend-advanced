@@ -4,7 +4,7 @@
 1. Ich hab's geschafft!
 2. Meine erste Kohle!
 3. Guck! Ich hab ganz allein Kohle abgebaut! [тебе]
-4. Geschafft! Mein Mensch wäre so stolz.
+4. Geschafft! Meine Besitzerin wär stolz auf mich.
 5. Na sieh mal einer an! Ich hab Kohle! [взгляд удивление]
 6. Kohle! Echte! Meine!
 7. Hast du das gesehen? Ich hab sie abgebaut! [тебе]

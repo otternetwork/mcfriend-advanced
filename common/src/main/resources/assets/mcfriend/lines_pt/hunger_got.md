@@ -4,7 +4,7 @@
 1. Comida!
 2. Peguei!
 3. Jantar capturado.
-4. Isso *sim* é caçada.
+4. Isso sim é caçada.
 5. Pronto. Hora de comer.
 6. Há! Devia ter corrido mais rápido. [взгляд прищур] [голос радость]
 7. Peguei carne.

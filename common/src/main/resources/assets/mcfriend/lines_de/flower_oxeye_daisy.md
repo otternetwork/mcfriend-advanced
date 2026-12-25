@@ -9,5 +9,5 @@
 96. Für mich? Das ist klasse! [взгляд радость] [тебе]
 97. Einfach, aber so hübsch! [взгляд радость] [тебе]
 98. Danke! Das ist echt lieb von dir. [взгляд радость] [тебе]
-99. Ich steck sie in die Tasche. Dann hab ich sie dabei. [взгляд радость] [тебе]
+99. Ich steck sie in den Beutel. Dann hab ich sie dabei. [взгляд радость] [тебе]
 100. Eine Margerite! Meine Lieblingsblume. [взгляд радость] [тебе]

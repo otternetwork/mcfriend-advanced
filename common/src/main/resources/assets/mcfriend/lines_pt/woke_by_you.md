@@ -26,7 +26,7 @@
 23. Que foi? Tô bem aqui. [вена] [энергия 5-7]
 24. Dormiria mais, mas tudo bem. [вена] [энергия 5-7]
 25. Tá. Acordei. Qual é o plano? [вена] [энергия 5-7]
-26. Você chegou cedo. Mas não cedo *demais*. [вена] [энергия 5-7]
+26. Você chegou cedo. Mas não cedo demais. [вена] [энергия 5-7]
 27. Por que me acordou? Alguma coisa interessante? [вена] [энергия 5-7]
 28. Hmpf. Levantando. [вена] [энергия 5-7]
 29. O sono foi mais ou menos. Acho que vou levantar. [вена] [энергия 5-7]

@@ -15,7 +15,7 @@
 12. Jetzt geht's los... [пауза 1] [взгляд прищур] Nasse Sauerei.
 13. Mist. Warum schon wieder Regen?
 14. Oh neeein. Warum denn...
-15. War eine trockene Katze. Jetzt eine nasse Katze.
+15. War ein trockener Kater. Jetzt ein nasser Kater.
 16. Okay. Wo ist das nächste Dach?
 17. OH NEIN!
 18. Das war's. Tschüss, Flauschigkeit.

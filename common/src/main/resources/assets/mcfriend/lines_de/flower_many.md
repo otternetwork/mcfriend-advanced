@@ -9,5 +9,5 @@
 195. So viele Blumen! Das ist mal ein Geschenk! [взгляд радость] [тебе]
 196. Ich kann mich nicht für eine entscheiden! Die sind alle hübsch. [взгляд радость] [тебе]
 197. Ich hab jetzt ein ganzes Blumenbeet! [взгляд радость] [тебе]
-198. Meine Tasche ist gleich voller Blumen! [взгляд радость] [тебе]
+198. Mein Beutel ist gleich voller Blumen! [взгляд радость] [тебе]
 199. Willst du mich unter Blumen begraben? [взгляд прищур] [голос спокойно] [тебе]

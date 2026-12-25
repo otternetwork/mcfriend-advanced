@@ -4,7 +4,7 @@
 1. No critters down here. I'll head up. [тебе]
 2. You won't find grub underground. Let's get out, I'll catch something. [тебе]
 3. Just rocks down here. I'll look topside. [тебе]
-4. We'll get out first, *then* I'll hunt. [охота] [тебе]
+4. We'll get out first, then I'll hunt. [охота] [тебе]
 5. Only mice here. Actually, not even mice. [тебе] [взгляд прищур] [голос спокойно]
 6. I'll score us food upstairs, promise. [тебе]
 7. Food doesn't run around underground. [тебе]

@@ -10,7 +10,7 @@
 7. vai, nem uma migalha? [тебе]
 8. ainda esperando a comida. [тебе]
 9. a barriga tá roncando mais alto. [тебе]
-10. você prometeu... tá, *quase* prometeu. me deixa comer. [тебе]
+10. você prometeu... tá, quase prometeu. me deixa comer. [тебе]
 11. e aí, e a comida? [тебе]
 12. eu tô literalmente morrendo de fome aqui. [тебе]
 13. um pedaço. um pedacinho só. [тебе]

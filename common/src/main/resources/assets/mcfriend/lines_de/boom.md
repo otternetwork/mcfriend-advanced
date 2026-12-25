@@ -14,4 +14,4 @@
 12. Schon wieder diese grünen Zischdinger?..
 13. Miau... ich meine... AAAH!
 14. Der Boden zittert. Meine Pfoten zittern. Alles zittert.
-15. Eine Katze muss man vorwarnen! [голос ворчит]
+15. Einen Kater muss man vorwarnen! [голос ворчит]

@@ -4,7 +4,7 @@
 1. Food!
 2. Caught it!
 3. Dinner's caught.
-4. Now *that's* what I call a hunt.
+4. Now that's what I call a hunt.
 5. Done. Time to eat.
 6. Ha! Should've run faster. [взгляд прищур] [голос радость]
 7. Got meat.

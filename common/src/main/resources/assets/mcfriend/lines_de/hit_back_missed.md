@@ -2,7 +2,7 @@
 взгляд злость
 голос злой
 значок вена
-1. Na warte! Du kriegst noch dein Fett weg.
+1. Na warte! Du läufst mir schon noch mal über den Weg.
 2. Abgehauen? Ich vergesse nichts.
 3. Zurückgekommen? Mutig. Ich hab's nicht vergessen.
 4. Nicht erwischt. Aber gemerkt.

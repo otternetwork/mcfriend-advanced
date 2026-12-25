@@ -113,7 +113,7 @@
 8. Bom animal de carga.
 1. Lhama.
 2. Só não cospe!(говорит со страхом и звуком урона)
-3. Ra-tfu. *som de cuspe*
+3. Ra-tfu. som de cuspe
 4. Ainda não achou seu vendedor ambulante, né.
 5. Lhama. Respeito.
 6. Elas são fofas. Mas cospem. Aí não são fofas.

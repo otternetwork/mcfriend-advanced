@@ -10,7 +10,7 @@
 7. allez, même un petit bout ? [тебе]
 8. j'attends toujours à manger. [тебе]
 9. mon ventre gargouille plus fort. [тебе]
-10. t'as promis... bon, *presque* promis. laisse-moi manger. [тебе]
+10. t'as promis... bon, presque promis. laisse-moi manger. [тебе]
 11. alors, et la nourriture ? [тебе]
 12. je meurs littéralement de faim. [тебе]
 13. un morceau. un tout petit morceau. [тебе]

@@ -14,5 +14,5 @@
 11. Du schenkst mir eine Hacke, die besser ist als meine? Danke! [взгляд вопрос] [тебе]
 12. Meine ist ganz okay, aber die ist besser. Danke! [взгляд обычный] [тебе]
 13. Das ist mal ein Geschenk! Die ist im Einsatz, meine in Reserve. [взгляд радость] [тебе]
-14. Besser als meine! Da würde jede Bäuerin neidisch werden. [взгляд радость] [тебе]
+14. Besser als meine! Da wär meine Besitzerin neidisch. [взгляд радость] [тебе]
 15. Danke! Jetzt hab ich eine Hacke, die wirklich was taugt. [взгляд радость] [тебе]

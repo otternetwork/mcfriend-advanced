@@ -9,7 +9,7 @@
 6. Es regnet! Wer jagt denn bei dem Wetter? [охота] [тебе]
 7. Nö. Wir warten ab, dann fragst du. [тебе]
 8. Nicht bei dem Wetter. [тебе]
-9. Ich bin eine Katze, Katzen mögen keinen Regen. [тебе]
+9. Ich bin ein Kater, Katzen mögen keinen Regen. [тебе]
 10. Bloß nicht im Regen. [тебе]
 11. Brr, Regen. Ich geh nicht. [тебе]
 12. Es schüttet wie aus Eimern. Ich geh nicht. [тебе]

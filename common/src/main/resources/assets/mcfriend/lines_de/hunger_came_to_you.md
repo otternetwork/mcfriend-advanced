@@ -12,5 +12,5 @@
 9. Hey. Eine Frage: Hast du was zu essen? [тебе]
 10. Hab den ganzen Weg ans Essen gedacht. Hast du was? [тебе]
 11. Uff. Lass mich essen, bitte. [тебе]
-12. Da bin ich. Hungrig wie eine Katze. Fütterst du mich? [тебе]
+12. Da bin ich. Hungrig wie ein Kater. Fütterst du mich? [тебе]
 13. Gefunden! Jetzt noch Essen finden. [тебе] [взгляд радость] [голос вопрос]

@@ -9,6 +9,6 @@
 6. Gold! Hab dran geschnuppert. Riecht nach nichts. [взгляд удивление]
 7. Glänzt wie meine Augen im Dunkeln.
 8. Siehst du? Gold! Ich hab's abgebaut! [тебе]
-9. Gold! Jetzt bin ich eine reiche Katze.
+9. Gold! Jetzt bin ich ein reicher Kater.
 10. Daraus macht man goldene Äpfel!
 11. Wenn mein Mensch das doch sehen könnte!

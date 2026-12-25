@@ -7,5 +7,5 @@
 4. Your breed's not around. You'll get a different one. [взгляд обычный] [тебе]
 5. Couldn't find yours. Grabbing the neighbor's. [взгляд обычный] [тебе]
 6. Those don't grow here. Bringing what does. [взгляд обычный] [тебе]
-7. Tree's coming. Just not *your* tree. [взгляд прищур] [тебе]
+7. Tree's coming. Just not your tree. [взгляд прищур] [тебе]
 8. Yours aren't here. Eh, wood is wood. [взгляд обычный] [тебе]

@@ -8,7 +8,7 @@
 5. Gute Arbeit, kein Spawner mehr! [тебе]
 6. Ha, und das war's!
 7. Wunderbar, der Spawner ist Geschichte!
-8. Guck dich an! [тебе]
+8. Dem hast du's aber gegeben! [тебе]
 9. Juhu, jetzt ist es hier sicher! [тебе]
 10. Endlich!
 11. Fertig, zerschlagen! [тебе]

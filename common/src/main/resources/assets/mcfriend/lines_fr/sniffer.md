@@ -1,7 +1,7 @@
 # Renifleur
 1. C'est quoi cette bestiole, bon sang ?
 2. Il a l'air en pleine forme, celui-là.
-3. Ils trouvent que *toi*, t'es mignon ? Pitié. Le mignon, c'est moi.
+3. Ils trouvent que toi, t'es mignon ? Pitié. Le mignon, c'est moi.
 4. On dirait ce truc. Comment ça s'appelle déjà ? Un capybara ?
 5. Comment ?
 6. Qui vit au fond de l'océan ? [тебе]
