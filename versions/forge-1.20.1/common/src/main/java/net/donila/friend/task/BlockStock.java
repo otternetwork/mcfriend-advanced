@@ -94,6 +94,17 @@ public final class BlockStock {
         }
     }
 
+    // Сколько булыжника и земли в общих клетках мешка ещё входит в запас FULL (до него Blocks берёт из сундука).
+    // Excess.own держит столько же: раньше при занятых ячейках блоков взятое из сундука тут же уносилось назад как лишнее.
+    static int roomInSack(BoryaEntity who) {
+        if (off() || !(who.bag() instanceof BoryaSack sack)) {
+            return 0;
+        }
+
+        ItemStack hand = who.getMainHandItem();
+        return Math.max(0, FULL - sack.blockInCell() - (BoryaSack.block(hand) ? hand.getCount() : 0));
+    }
+
     public boolean need() {
         return this.need;
     }

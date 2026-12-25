@@ -55,6 +55,16 @@ public final class Excess {
             }
         }
 
+        // Запас блоков - по тому же правилу, что у Blocks: булыжник и земля в общих клетках до FULL на всё не лишние.
+        int blockRoom = BlockStock.roomInSack(who);
+        for (int i = 0; i < 27 && blockRoom > 0; i++) {
+            ItemStack s = sack.getItem(i);
+            if (own[i] == 0 && BoryaSack.block(s)) {
+                own[i] = Math.min(s.getCount(), blockRoom);
+                blockRoom -= own[i];
+            }
+        }
+
         food.sort((a, b) -> Double.compare(Food.restores(sack.getItem(a)), Food.restores(sack.getItem(b))));
         double gathered = 0.0;
 
