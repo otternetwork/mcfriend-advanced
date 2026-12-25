@@ -4,6 +4,7 @@ import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.task.Enemies;
 import net.donila.friend.task.Foe;
+import net.donila.friend.task.PlayerOnlySelector;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -38,7 +39,9 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Goal
 
     @Inject(method = "findTarget", at = @At("TAIL"))
     private void mcfriend$andBorya(CallbackInfo info) {
-        if (this.mcfriend$onPrepPlayer() && !this.mob.level().isClientSide) {
+        if (this.mcfriend$onPrepPlayer()
+            && !this.mob.level().isClientSide
+            && !PlayerOnlySelector.skipped(this.mob, this)) {
             List<BoryaEntity> BORYA = this.mob
                 .level()
                 .getEntitiesOfClass(BoryaEntity.class, this.getTargetSearchArea(this.getFollowDistance()), boryaX -> Foe.hidBehind(boryaX) == null);
@@ -46,7 +49,8 @@ public abstract class MobTargetsBorya extends TargetGoal implements Enemies.Goal
                 double x = this.mob.getX();
                 double y = this.mob.getEyeY();
                 double z = this.mob.getZ();
-                BoryaEntity borya = (BoryaEntity)this.mob.level().getNearestEntity(BORYA, this.targetConditions, this.mob, x, y, z);
+                BoryaEntity borya =
+                    PlayerOnlySelector.nearestBorya(this.mob, this, BORYA, this.targetConditions, x, y, z);
                 if (borya != null && (this.target == null || borya.distanceToSqr(x, y, z) < this.target.distanceToSqr(x, y, z))) {
                     this.target = borya;
                 }

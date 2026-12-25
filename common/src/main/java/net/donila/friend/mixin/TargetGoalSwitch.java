@@ -28,7 +28,7 @@ public abstract class TargetGoalSwitch {
             && this.mob.tickCount - this.mcfriend$check >= 10) {
             this.mcfriend$check = this.mob.tickCount;
             LivingEntity now2 = this.mob.getTarget();
-            if (now2 != null && Enemies.nearestOther(this.mob, now2, goals2.mcfriend$condition())) {
+            if (now2 != null && Enemies.nearestOther(this.mob, now2, goals2)) {
                 info.setReturnValue(false);
             }
         }
