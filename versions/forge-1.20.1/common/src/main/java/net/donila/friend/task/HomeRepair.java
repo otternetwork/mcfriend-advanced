@@ -97,7 +97,6 @@ public final class HomeRepair implements Task {
     private long nextPlacement;
     private long nextChestSearch;
     private long nextDropScan;
-    private long nextMissingReport;
     private Cell walkCell;
     private long walkSince;
     private int minX, minY, minZ, maxX, maxY, maxZ;
@@ -133,18 +132,21 @@ public final class HomeRepair implements Task {
             if (now % 10 == 0) mark(world, player);
             return;
         }
-        if (home == null || now < nextOffer || now % 10 != 0 || remaining() == 0) return;
-        // Damage found with nobody around waits for a player for a while, then Borya lets it go.
+        if (home == null || now % 10 != 0 || remaining() == 0) return;
+        // The offer waits until Borya is back at the house (his own jobs may have taken him off right after the
+        // blast) and a player is next to him. Only that time counts towards forgetting the damage: asleep at a
+        // bed outside or with the player far off, it used to be forgotten before anyone could answer.
+        Player nearby = HouseholdChests.playerNearby(who, 12);
+        boolean together = nearHome(home, who.position()) && nearby instanceof ServerPlayer near && eligible(who, near);
+        if (!together) pendingUntil += 10;
+        if (now < nextOffer) return;
         if (!ci && now >= pendingUntil) {
             McFriend.LOGGER.info("Боря: ремонт — никто не пришёл, забыл повреждение, блоков {}", remaining());
             discard(now);
             return;
         }
-        // The offer waits until Borya is back at the house (his own jobs may have taken him off right after the
-        // blast) and a player is next to him.
-        if (!nearHome(home, who.position())) return;
-        Player nearby = HouseholdChests.playerNearby(who, 12);
-        if (!(nearby instanceof ServerPlayer player) || !eligible(who, player)) return;
+        if (!together) return;
+        ServerPlayer player = (ServerPlayer) nearby;
         // The phrase keeps the default pause of Said.term (30 min), much longer than OFFER_REPEAT: on that pause the
         // offer goes on without it, the chat line and the marks carry it. Silent for another reason (angry, no
         // line) - he asks later, as before.
@@ -342,8 +344,16 @@ public final class HomeRepair implements Task {
         HomeMemory.Home home = who.home().home();
         Player player = ci ? null : requester(world);
         if (accepted && reviewUntil <= 0L) reviewUntil = now + 20 * 180L;
+        if (!ci && now >= reviewUntil) {
+            // Watchdog: nothing went in for 3 minutes (no way to the rest, no material, stuck): the rest is left.
+            finish(who, player);
+            return;
+        }
         if (home == null || (!ci && !eligible(who, player)) || now >= reviewUntil) {
             if (!ci) {
+                // Paused (the player walked off, Borya got busy): say so, or the player waits for nothing.
+                if (accepted && player != null) player.displayClientMessage(Component.translatable(
+                    nearby(who, player) ? "mcfriend.repair.paused" : "mcfriend.repair.paused_away", remaining()), true);
                 accepted = false;
                 paused = remaining() > 0;
             }
@@ -359,16 +369,14 @@ public final class HomeRepair implements Task {
             return;
         }
         if (collectDrop(who, world, now)) return;
-        Cell next = pick(world, structure, now);
-        boolean craterPass = false;
+        // Bottom up across both lists, so a crater is filled before the floor over it (the floor went first and
+        // sealed the crater cells under it).
+        Cell wall = pick(world, structure, now);
+        Cell ground = pick(world, crater, now);
+        boolean craterPass = ground != null && (wall == null || ground.pos.getY() <= wall.pos.getY());
+        Cell next = craterPass ? ground : wall;
         if (next == null) {
-            next = pick(world, crater, now);
-            craterPass = next != null;
-        }
-        if (next == null) {
-            if (waiting(structure, now) || waiting(crater, now)) return;
-            if (needsChest(who, world)) return;
-            reportMissing(player, now);
+            if (!waiting(structure, now) && !waiting(crater, now)) needsChest(who, world);
             return;
         }
         Item material = itemOf(blockOf(next.state));
@@ -705,22 +713,24 @@ public final class HomeRepair implements Task {
         return false;
     }
 
-    private void reportMissing(Player player, long now) {
-        // Every 4 s by a clock of its own: this runs only on the tick a full pass over the cells found nothing,
-        // which almost never fell on a tick divisible by 80, so the line never showed.
-        if (player != null && now >= nextMissingReport) {
-            nextMissingReport = now + 80;
-            player.displayClientMessage(Component.translatable("mcfriend.repair.remaining", remaining()), true);
-        }
-    }
-
+    /** Best effort: the cells he left (no way there, no material, stuck) stay holes, and one line says so. */
     private void finish(BoryaEntity who, Player player) {
+        int left = holes(who, structure) + holes(who, crater);
+        crater.clear();
+        structure.clear();
         accepted = false;
         offered = false;
         paused = false;
         nextOffer = who.level().getGameTime() + RETRY_DELAY;
-        if (player != null) player.displayClientMessage(Component.translatable("mcfriend.repair.done", spent), true);
-        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}", spent);
+        String line = left > 0 ? "mcfriend.repair.partly" : "mcfriend.repair.done";
+        if (player != null) player.displayClientMessage(Component.translatable(line, spent), true);
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}", spent, left);
+    }
+
+    private static int holes(BoryaEntity who, List<Cell> cells) {
+        int holes = 0;
+        for (Cell cell : cells) if (who.level().isLoaded(cell.pos) && who.level().getBlockState(cell.pos).isAir()) holes++;
+        return holes;
     }
 
     private void beginOffer(UUID who, long now) {

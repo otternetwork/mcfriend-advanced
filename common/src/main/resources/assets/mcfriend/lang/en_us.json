@@ -236,6 +236,8 @@
   "mcfriend.repair.offer": "Borya marked %s damaged blocks. Right-click him with an empty hand to accept. Sneak and right-click to decline or stop.",
   "mcfriend.repair.declined": "Borya left this damage unrepaired.",
   "mcfriend.repair.paused": "Borya stopped the repair. %s blocks remain. Right-click to continue.",
+  "mcfriend.repair.paused_away": "Borya paused the repair: you went more than 12 blocks away. %s blocks remain. Right-click him to continue.",
+  "mcfriend.repair.partly": "Borya: \"I couldn't fix everything, it's tricky here.\" Blocks placed: %s.",
   "mcfriend.repair.stopped": "Borya stopped the repair. %s blocks remain. Right-click to continue, sneak and right-click to cancel.",
   "mcfriend.repair.cancelled": "Borya dropped this repair.",
   "mcfriend.repair.resumed": "Borya continues the repair. %s blocks remain.",
