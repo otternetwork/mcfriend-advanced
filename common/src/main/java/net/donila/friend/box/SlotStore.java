@@ -169,6 +169,8 @@ public final class SlotStore {
     }
 
     // Положить stack; вернёт то, что не легло (сам stack не меняется).
+    // В каждый слот первым кладётся один предмет и проверяется, что он правда лёг: simulate улучшения «пустота» может
+    // врать («приму»), и тогда пропадает только этот один, а не целая стопка до проверки.
     public ItemStack put(ItemStack stack) {
         ItemStack left = stack.copy();
         if (left.isEmpty() || this.voiding()) {
@@ -180,31 +182,51 @@ public final class SlotStore {
                 break;
             }
 
+            if (this.fits(slot, left) <= 0) {
+                continue;
+            }
+
+            int probe = this.insertChecked(slot, left, 1);
+            if (probe < 0) {
+                break;
+            }
+
+            if (probe == 0 || left.isEmpty()) {
+                continue;
+            }
+
             int offer = this.fits(slot, left);
-            if (offer <= 0) {
-                continue;
-            }
-
-            int before = this.total(s -> ItemStack.isSameItemSameComponents(s, stack));
-            ItemStack back = this.slots.insert(slot, left.copyWithCount(offer), false);
-            int went = offer - Math.min(back.getCount(), offer);
-            if (went <= 0) {
-                continue;
-            }
-
-            left.shrink(went);
-            int after = this.total(s -> ItemStack.isSameItemSameComponents(s, stack));
-            if (after - before < went) {
-                VOIDING.add(GlobalPos.of(this.level.dimension(), this.where));
-                McFriend.LOGGER.warn(
-                    "Боря: хранилище {} взяло {} шт. {}, а прибавилось {}: больше сюда не кладу",
-                    this.where.toShortString(), went, stack.getItem(), after - before
-                );
+            if (offer > 0 && this.insertChecked(slot, left, offer) < 0) {
                 break;
             }
         }
 
         return left;
+    }
+
+    // Положить count из left в слот по-настоящему; left уменьшается на то, что мод взял. Вернёт, сколько взял, или
+    // -1, если в хранилище прибавилось меньше (мод уничтожил взятое): тогда сюда больше не кладём (voiding).
+    private int insertChecked(int slot, ItemStack left, int count) {
+        ItemStack sample = left.copy();
+        int before = this.total(s -> ItemStack.isSameItemSameComponents(s, sample));
+        ItemStack back = this.slots.insert(slot, left.copyWithCount(count), false);
+        int went = count - Math.min(back.getCount(), count);
+        if (went <= 0) {
+            return 0;
+        }
+
+        left.shrink(went);
+        int after = this.total(s -> ItemStack.isSameItemSameComponents(s, sample));
+        if (after - before < went) {
+            VOIDING.add(GlobalPos.of(this.level.dimension(), this.where));
+            McFriend.LOGGER.warn(
+                "Боря: хранилище {} взяло {} шт. {}, а прибавилось {}: больше сюда не кладу",
+                this.where.toShortString(), went, sample.getItem(), after - before
+            );
+            return -1;
+        }
+
+        return went;
     }
 
     // Из from сюда, как Box.move: не больше howMany того, что подходит под fits. Вернёт, сколько легло.

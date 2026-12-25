@@ -128,6 +128,10 @@ public final class HouseWalk implements Task {
     private UUID asker;
     private boolean atChest;
     private int chestVisits;
+    // Сундук, который не разобрал, потому что его держали открытым, и до какого игрового тика (getGameTime: команда
+    // /time его не двигает) о нём больше не спрашивать.
+    private BlockPos chestHeldOpen;
+    private long chestHeldOpenUntil;
 
     // --- Колесо ---
 
@@ -434,6 +438,12 @@ public final class HouseWalk implements Task {
             this.seen.remove(Kind.DARK);
         }
 
+        List<BlockPos> chests = this.seen.get(Kind.CHEST);
+        if (chests != null && this.chestHeldOpen != null && world.getGameTime() < this.chestHeldOpenUntil) {
+            // Об этом сундуке уже спросил, а разобрать не дали: раз за день хватит.
+            chests.remove(this.chestHeldOpen);
+        }
+
         for (Kind kind : Kind.values()) {
             List<BlockPos> where = this.seen.get(kind);
             if (where != null && !where.isEmpty()) {
@@ -643,7 +653,14 @@ public final class HouseWalk implements Task {
 
     private String sortChest(BoryaEntity who, ServerLevel world, BlockPos p) {
         Container box = Storage.container(world, p);
-        if (box == null || !chestLike(world.getBlockState(p)) || containerOpenNear(world, p)) {
+        if (box == null || !chestLike(world.getBlockState(p))) {
+            return "";
+        }
+
+        if (containerOpenNear(world, p)) {
+            this.chestHeldOpen = p.immutable();
+            this.chestHeldOpenUntil = world.getGameTime() + 24000L;
+            McFriend.LOGGER.info("Боря: обход — сундук {} держат открытым, не трогаю и сегодня не спрошу", p.toShortString());
             return "";
         }
 

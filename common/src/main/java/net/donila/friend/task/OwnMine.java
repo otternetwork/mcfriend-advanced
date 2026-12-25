@@ -80,6 +80,8 @@ public final class OwnMine {
     static final int TORCHES_ENOUGH = TORCHES / 2;
     // Меньше этого - просит факелы у игрока, если ни при нём, ни дома не набралось
     public static final int TORCHES_FEW = 4;
+    // К скольким сундукам дома он сходит за факелами перед походом (к каждому сам; берёт, только когда дошёл)
+    static final int TORCH_CHESTS = 3;
     private UUID afterRainWhose;
     private long afterRainWith = -1L;
     private OwnMine.Goal afterRainGoal = OwnMine.Goal.ALL;
@@ -94,6 +96,8 @@ public final class OwnMine {
     private UUID torchChestOwner;
     private long torchChestSince = -1L;
     private OwnMine.Goal torchChestTarget = OwnMine.Goal.ALL;
+    // Сундуки, у которых он уже был за факелами в эту подготовку (только в памяти)
+    private final List<BlockPos> torchChestsVisited = new ArrayList<>();
 
     public static int belt(int y) {
         return y >= 0 ? 0 : (y >= -32 ? 1 : 2);
@@ -733,7 +737,7 @@ public final class OwnMine {
         }
     }
 
-    // Свет похода: факелы и то, из чего он делает их в пути (takeTorch, prepareTorches): древесный уголь и палки.
+    // Свет похода: факелы и то, из чего он делает их в пути (takeTorch, takeTorchesAt): древесный уголь и палки.
     // Уголь - руда, его бережёт Excess.tripLoot и так.
     static boolean tripLight(ItemStack s) {
         return s.is(Items.TORCH) || s.is(Items.CHARCOAL) || s.is(Items.STICK);
@@ -750,66 +754,51 @@ public final class OwnMine {
         return n;
     }
 
-    public static boolean prepareTorches(BoryaEntity who) {
-        // 1. Пробуем скрафтить из своей сумки (до TORCHES факелов)
-        if (prepareTorchesFromBag(who)) {
-            return true;
+    // У сундука, до которого дошёл (MinePrep): сначала крафт из сумки, потом факелы из этого сундука, а если их мало -
+    // уголь и палки из него же и крафт. Берёт только отсюда: из других сундуков дома - когда дойдёт и до них
+    // (finishTorchChest), издалека ничего не берёт.
+    private static void takeTorchesAt(BoryaEntity who, ServerLevel world3, BlockPos chest) {
+        if (prepareTorchesFromBag(who) || !(who.bag() instanceof BoryaSack sack)) {
+            return;
         }
-        // 2. Ищем готовые факелы или ресурсы для них в сундуках/бочках дома
-        if (who.level() instanceof ServerLevel world3) {
-            net.donila.friend.home.HomeMemory.Home home = who.home().home();
-            if (home != null && who.bag() instanceof BoryaSack sack) {
-                collectFromHome(world3, home, sack, stack -> stack.is(Items.TORCH), TORCHES - carriedTorchCount(who));
-                if (carriedTorchCount(who) < TORCHES_ENOUGH) {
-                    // Пробуем взять немного угля и палок из сундуков дома и скрафтить факелы
-                    collectFromHome(world3, home, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), TORCHES / 4);
-                    collectFromHome(world3, home, sack, s -> s.is(Items.STICK), TORCHES / 4);
-                    craftTorchesFromBag(who, TORCHES);
-                }
-            }
+        int took = collectFrom(world3, chest, sack, stack -> stack.is(Items.TORCH), TORCHES - carriedTorchCount(who));
+        if (carriedTorchCount(who) < TORCHES_ENOUGH) {
+            // Пробуем взять немного угля и палок из этого сундука и скрафтить факелы
+            took += collectFrom(world3, chest, sack, s -> s.is(Items.COAL) || s.is(Items.CHARCOAL), TORCHES / 4);
+            took += collectFrom(world3, chest, sack, s -> s.is(Items.STICK), TORCHES / 4);
+            craftTorchesFromBag(who, TORCHES);
         }
-        int became = carriedTorchCount(who);
-        if (became >= TORCHES_FEW) {
-            McFriend.LOGGER.info("Боря: своя шахта — подготовил {} факелов перед походом", became);
-            return true;
-        }
-        return false;
+        McFriend.LOGGER.info("Боря: своя шахта — у сундука {} взял {} шт., факелов теперь {}", chest.toShortString(), took, carriedTorchCount(who));
     }
 
-    private static void collectFromHome(
+    // Из одного хранилища в сумку не больше maximum того, что подходит под filter. Вернёт, сколько взял.
+    private static int collectFrom(
         ServerLevel world3,
-        net.donila.friend.home.HomeMemory.Home home,
+        BlockPos where,
         BoryaSack sack,
         java.util.function.Predicate<ItemStack> filter,
         int maximum
     ) {
+        if (maximum <= 0 || !world3.isLoaded(where)) {
+            return 0;
+        }
         int must = maximum;
-        int cx = (int)Math.floor(home.x());
-        int cy = home.lower();
-        int cz = (int)Math.floor(home.z());
-        for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
-            if (must <= 0) {
-                return;
-            }
-            if (!world3.isLoaded(toward)) {
-                continue;
-            }
-            BlockEntity be = world3.getBlockEntity(toward);
-            if (be instanceof Container cont && Storage.is(world3, toward)) {
-                for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
-                    ItemStack s = cont.getItem(i);
-                    if (!s.isEmpty() && filter.test(s)) {
-                        must -= transferToSack(cont, i, sack, must);
-                    }
+        BlockEntity be = world3.getBlockEntity(where);
+        if (be instanceof Container cont && Storage.is(world3, where)) {
+            for (int i = 0; i < cont.getContainerSize() && must > 0; i++) {
+                ItemStack s = cont.getItem(i);
+                if (!s.isEmpty() && filter.test(s)) {
+                    must -= transferToSack(cont, i, sack, must);
                 }
-            } else if (be != null) {
-                // Хранилище мода (ящики и подобные): сколько отдаст и сколько влезет, считает SlotStore.
-                SlotStore store = Storage.handler(world3, toward);
-                if (store != null) {
-                    must -= store.take(filter, must, sack);
-                }
+            }
+        } else if (be != null) {
+            // Хранилище мода (ящики и подобные): сколько отдаст и сколько влезет, считает SlotStore.
+            SlotStore store = Storage.handler(world3, where);
+            if (store != null) {
+                must -= store.take(filter, must, sack);
             }
         }
+        return maximum - must;
     }
 
     private static int transferToSack(Container source, int slot, BoryaSack sack, int maximum) {
@@ -942,6 +931,11 @@ public final class OwnMine {
     }
 
     public void fetchTorches(UUID whose, long now2, BlockPos chest, OwnMine.Goal goals2) {
+        this.torchChestsVisited.clear();
+        this.goForTorches(whose, now2, chest, goals2);
+    }
+
+    private void goForTorches(UUID whose, long now2, BlockPos chest, OwnMine.Goal goals2) {
         this.torchChestOwner = whose;
         this.torchChestSince = now2;
         this.torchChest = chest.immutable();
@@ -957,12 +951,26 @@ public final class OwnMine {
     }
 
     public static BlockPos findTorchChest(BoryaEntity who) {
+        return findTorchChest(who, List.of());
+    }
+
+    // Ближний сундук дома с факелами, иначе с углём; если уголь уже при нём (а палок, значит, нет) - сначала с палками.
+    // Кроме тех, что в skip.
+    private static BlockPos findTorchChest(BoryaEntity who, List<BlockPos> skip) {
         if (!(who.level() instanceof ServerLevel world3)) {
             return null;
         }
         net.donila.friend.home.HomeMemory.Home home = who.home().home();
         if (home == null) {
             return null;
+        }
+        boolean coalCarried = false;
+        for (int i = 0; i < who.bag().getContainerSize(); i++) {
+            ItemStack s = who.bag().getItem(i);
+            if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
+                coalCarried = true;
+                break;
+            }
         }
         int cx = (int)Math.floor(home.x());
         int cy = home.lower();
@@ -971,19 +979,23 @@ public final class OwnMine {
         double torchDistance = Double.MAX_VALUE;
         BlockPos withCoal = null;
         double coalDistance = Double.MAX_VALUE;
+        BlockPos withSticks = null;
+        double stickDistance = Double.MAX_VALUE;
         for (BlockPos toward : BlockPos.betweenClosed(cx - 14, cy - 3, cz - 14, cx + 14, cy + 8, cz + 14)) {
-            if (!world3.isLoaded(toward)) {
+            if (!world3.isLoaded(toward) || skip.contains(toward)) {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            // Хранилище мода (ящики и подобные) - через SlotStore; оттуда факелы и уголь потом возьмёт collectFromHome.
+            // Хранилище мода (ящики и подобные) - через SlotStore; оттуда факелы и уголь потом возьмёт collectFrom.
             SlotStore store = be == null || be instanceof Container ? null : Storage.handler(world3, toward);
             if (be instanceof Container && Storage.is(world3, toward) || store != null) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
+                boolean hasSticks = false;
                 if (store != null) {
                     hasTorch = store.has(s -> s.is(Items.TORCH));
                     hasCoal = store.has(s -> s.is(Items.COAL) || s.is(Items.CHARCOAL));
+                    hasSticks = store.has(s -> s.is(Items.STICK));
                 } else {
                     Container cont = (Container) be;
                     for (int i = 0; i < cont.getContainerSize(); i++) {
@@ -995,6 +1007,9 @@ public final class OwnMine {
                         if (s.is(Items.COAL) || s.is(Items.CHARCOAL)) {
                             hasCoal = true;
                         }
+                        if (s.is(Items.STICK)) {
+                            hasSticks = true;
+                        }
                     }
                 }
                 double d = toward.distToCenterSqr(who.position());
@@ -1004,22 +1019,49 @@ public final class OwnMine {
                 } else if (hasCoal && d < coalDistance) {
                     coalDistance = d;
                     withCoal = toward.immutable();
+                } else if (coalCarried && hasSticks && d < stickDistance) {
+                    stickDistance = d;
+                    withSticks = toward.immutable();
                 }
             }
         }
-        return withTorches != null ? withTorches : withCoal;
+        if (withTorches != null) {
+            return withTorches;
+        }
+        return withSticks != null ? withSticks : withCoal;
     }
 
-    public void finishTorchChest(BoryaEntity who, ServerLevel world3) {
+    // MinePrep: дошёл до сундука (reached) или вышло время. Берёт только у того сундука, до которого дошёл; мало - идёт к
+    // следующему (до TORCH_CHESTS), потом в шахту или просит факелы у игрока.
+    public void finishTorchChest(BoryaEntity who, ServerLevel world3, boolean reached) {
         UUID whose = this.torchChestOwner;
         OwnMine.Goal goals2 = this.torchChestTarget;
+        BlockPos chest = this.torchChest;
         this.torchChest = null;
         this.torchChestOwner = null;
         this.torchChestSince = -1L;
-        if (whose == null) {
+        if (whose == null || chest == null) {
             return;
         }
-        boolean enough = prepareTorches(who);
+        this.torchChestsVisited.add(chest);
+        if (reached) {
+            takeTorchesAt(who, world3, chest);
+        } else {
+            McFriend.LOGGER.info("Боря: своя шахта — до сундука {} за факелами не дошёл, издалека не беру", chest.toShortString());
+        }
+        if (carriedTorchCount(who) < TORCHES_ENOUGH && this.torchChestsVisited.size() < TORCH_CHESTS) {
+            BlockPos next = findTorchChest(who, this.torchChestsVisited);
+            if (next != null) {
+                this.goForTorches(whose, world3.getGameTime(), next, goals2);
+                McFriend.LOGGER.info("Боря: в шахту — факелов мало ({}), иду к сундуку {}", carriedTorchCount(who), next.toShortString());
+                return;
+            }
+        }
+        int became = carriedTorchCount(who);
+        boolean enough = became >= TORCHES_FEW;
+        if (enough) {
+            McFriend.LOGGER.info("Боря: своя шахта — подготовил {} факелов перед походом", became);
+        }
         ServerPlayer player = world3.getPlayerByUUID(whose) instanceof ServerPlayer sp ? sp : null;
         if (!enough && player != null && player.isAlive() && player.distanceTo(who) <= 24.0) {
             this.requestTorches(who, player, goals2);

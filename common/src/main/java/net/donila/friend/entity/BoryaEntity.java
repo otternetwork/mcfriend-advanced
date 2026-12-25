@@ -4066,14 +4066,22 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.circleNearestTick = this.nearestTick();
                 if (this.circleWithoutSense >= 2) {
                     this.circleWithoutSense = 0;
-                    McFriend.LOGGER.info("Боря: поиск обшарил всё, дороги нет и с копанием, второй круг подряд — сдаюсь сразу");
+                    int skipped = this.loopSkips("сдаюсь сразу");
+                    if (skipped >= 0) {
+                        McFriend.LOGGER.info("Боря: поиск обшарил всё, дороги нет и с копанием, второй круг подряд — сдаюсь сразу{}", loopNote(skipped));
+                    }
+
                     return false;
                 }
             } else {
                 this.circleWithoutSense = 0;
             }
 
-            McFriend.LOGGER.info("Боря: последняя попытка пути до цели не дала — снова обычный поиск");
+            int skipped = this.loopSkips("последняя попытка не дала");
+            if (skipped >= 0) {
+                McFriend.LOGGER.info("Боря: последняя попытка пути до цели не дала — снова обычный поиск{}", loopNote(skipped));
+            }
+
             return true;
         } else {
             return false;
@@ -4095,22 +4103,35 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             && this.underGroundDigExists()) {
             this.underGroundDig = true;
             this.digging = true;
-            McFriend.LOGGER
-                .info(
-                    "Боря: {} — под землёй дороги нет: копаю {}, строю тем, что есть, твоё не трогаю",
-                    why,
-                    this.existsPickaxe() ? "всё, кроме твоего" : "рукой (земля, песок, гравий)"
-                );
+            int skipped = this.loopSkips("под землёй дороги нет: " + why);
+            if (skipped >= 0) {
+                McFriend.LOGGER
+                    .info(
+                        "Боря: {} — под землёй дороги нет: копаю {}, строю тем, что есть, твоё не трогаю{}",
+                        why,
+                        this.existsPickaxe() ? "всё, кроме твоего" : "рукой (земля, песок, гравий)",
+                        loopNote(skipped)
+                    );
+            }
+
             return true;
         } else if (this.withoutShovel || this.underOneself) {
             return false;
         } else if (this.ordered || this.digging) {
             this.underOneself = true;
-            McFriend.LOGGER.info("Боря: {} — последняя попытка: копать под себя, без стройки", why);
+            int skipped = this.loopSkips("последняя попытка: " + why);
+            if (skipped >= 0) {
+                McFriend.LOGGER.info("Боря: {} — последняя попытка: копать под себя, без стройки{}", why, loopNote(skipped));
+            }
+
             return true;
         } else if (this.digBehindBlock) {
             this.digging = true;
-            McFriend.LOGGER.info("Боря: {} — иду за блоками: прокапываю природное, твоё не трогаю", why);
+            int skipped = this.loopSkips("иду за блоками: " + why);
+            if (skipped >= 0) {
+                McFriend.LOGGER.info("Боря: {} — иду за блоками: прокапываю природное, твоё не трогаю{}", why, loopNote(skipped));
+            }
+
             return true;
         } else if (!this.stuck()) {
             if (this.sayAgain("не застрял: " + why)) {
@@ -4120,7 +4141,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return false;
         } else {
             this.digging = true;
-            McFriend.LOGGER.info("Боря: {} — застрял, пробую ещё раз, с лопатой (только природное)", why);
+            int skipped = this.loopSkips("застрял, с лопатой: " + why);
+            if (skipped >= 0) {
+                McFriend.LOGGER.info("Боря: {} — застрял, пробую ещё раз, с лопатой (только природное){}", why, loopNote(skipped));
+            }
+
             return true;
         }
     }
