@@ -443,6 +443,33 @@ public final class CraftPlanner {
         return true;
     }
 
+    // Распаковка сжатого блока, которого нет (блок сырой меди -> 9 сырой меди): при недостаче просить саму вещь, а не
+    // блок. Блок в запасе есть - распаковывает, как раньше.
+    private boolean unpacksMissing(Item item, Way way) {
+        if (way.station() != Station.CRAFT || way.slots().size() != 1) {
+            return false;
+        }
+
+        for (Item option : way.slots().get(0)) {
+            if (this.available(option) > 0 || !this.packs(option, item)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // block собирается из одних item (9 сырой меди -> блок)
+    private boolean packs(Item block, Item item) {
+        for (Way back : this.ways.getOrDefault(block, List.of())) {
+            if (!back.slots().isEmpty() && back.slots().stream().allMatch(slot -> slot.contains(item))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Сделать хотя бы howMany штук (сделанное ложится в «сделано», лишнее остаётся там же).
     private boolean produce(Item item, int howMany, int depth) {
         List<Way> known = this.ranked(item);
@@ -455,6 +482,10 @@ public final class CraftPlanner {
             for (Way way : known) {
                 if (this.budget <= 0) {
                     return false;
+                }
+
+                if (depth > 0 && this.lenient && this.unpacksMissing(item, way)) {
+                    continue;
                 }
 
                 int times = (howMany + way.made() - 1) / way.made();
