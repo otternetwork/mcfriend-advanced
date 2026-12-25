@@ -487,6 +487,14 @@ public final class Wheel {
         }
     }
 
+    // «Поработай на грядках» / «Покорми зверей»: идти за игроком (дело старше рангом) он перестаёт, как при заказе.
+    private static void stopFollowingForAsk(BoryaEntity borya) {
+        if (borya.switched("ходить за мной")) {
+            borya.flip("ходить за мной", false);
+            McFriend.LOGGER.info("Боря: колесо — просьба поработать: «Иди за мной» снято");
+        }
+    }
+
     private static void household(BoryaEntity borya, List<WheelShow.Answer> answer, String conduct, String wait) {
         String occupied = !conduct.isEmpty()
             ? conduct
@@ -1087,10 +1095,13 @@ public final class Wheel {
                     OreForYou.pressed(borya, player);
                     break;
                 case HELP_BED:
+                    // Как заказы: просьба поработать снимает «Иди за мной», иначе он идёт за тобой, а просьба пропадает.
+                    stopFollowingForAsk(borya);
                     borya.askedBed(1200);
                     McFriend.LOGGER.info("Боря: колесо — «Поработай на грядках»");
                     return true;
                 case HELP_BEAST:
+                    stopFollowingForAsk(borya);
                     borya.askedBeast(1200);
                     McFriend.LOGGER.info("Боря: колесо — «Покорми зверей»");
                     return true;

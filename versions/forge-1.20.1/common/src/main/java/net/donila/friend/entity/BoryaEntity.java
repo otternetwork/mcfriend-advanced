@@ -2960,6 +2960,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.requestWordBedTo = 0L;
     }
 
+    /** Метка идущей просьбы «Поработай на грядках» (до какого тика она в силе); 0 - просьбы нет. */
+    public long askedBedMark() {
+        return this.askedBed2() ? this.requestWordBedTo : 0L;
+    }
+
     // Обход дома нашёл спелую грядку где-то в доме: грядки ищутся у неё, а не у игрока (Farming ищет в 5-10 бл).
     private BlockPos gardenFocus;
     private long gardenFocusTo;
@@ -2983,6 +2988,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public void resetRequestWordBeast() {
         this.requestWordBeastTo = 0L;
+    }
+
+    /** Метка идущей просьбы «Покорми зверей» (до какого тика она в силе); 0 - просьбы нет. */
+    public long askedBeastMark() {
+        return this.askedBeast2() ? this.requestWordBeastTo : 0L;
     }
 
     public boolean byHome() {

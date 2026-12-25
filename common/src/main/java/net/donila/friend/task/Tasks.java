@@ -7,7 +7,9 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
@@ -29,6 +31,8 @@ public final class Tasks {
     private final StuckGuard stuck = new StuckGuard();
     private final Idle boatIdle = new Idle(true, 50.0F);
     private int boatTalkIn = -1;
+    /** С какой просьбой из колеса ({@link #askMark}) он последний раз брался за дело. */
+    private final Map<Task, Long> askTaken = new IdentityHashMap<>();
 
     private Tasks(List<Task> tasks) {
         this.all = new ArrayList<>(tasks);
@@ -302,7 +306,14 @@ public final class Tasks {
 
             for (Task task : this.all) {
                 if (this.current != null && task.rank() <= this.current.rank()) {
-                    break;
+                    if (task.rank() < this.current.rank()) {
+                        break;
+                    }
+
+                    // Того же ранга - только свежая просьба игрока из колеса (грядки, звери) вместо его обычного дела.
+                    if (task == this.current || !yieldsToAsk(this.current) || !this.freshAsk(who, task)) {
+                        continue;
+                    }
                 }
 
                 if (task != ended && NetherTrip.allows(who, task) && Colonies.allows(who, task) && task.claims(who)) {
@@ -311,14 +322,17 @@ public final class Tasks {
                     }
 
                     this.pushesOut = task;
+                    boolean asked = this.current != null && task.rank() == this.current.rank();
 
                     try {
-                        this.drop(who, "важнее «" + task.name() + "»", true);
+                        this.drop(who, (asked ? "просьба из колеса «" : "важнее «") + task.name() + "»", true);
                     } finally {
                         this.pushesOut = null;
                     }
 
                     this.current = task;
+                    // Просьба, с которой он взялся за дело, уже не свежая: второй раз она дело не сменит.
+                    this.askTaken.put(task, askMark(who, task));
                     McFriend.LOGGER.info("Боря: взялся за «{}»", task.name());
                     task.begin(who);
                     break;
@@ -329,6 +343,31 @@ public final class Tasks {
                 this.current.tick(who);
             }
         }
+    }
+
+    /**
+     * Его обычные дела ранга 2 у дома: просьба игрока из колеса того же ранга их сменяет (иначе «Покорми зверей» во
+     * время грядок или готовки молча пропадала через минуту). Поручения (заказы, дрова, шахта) и укрытие - нет.
+     */
+    private static boolean yieldsToAsk(Task task) {
+        return task instanceof Farming || task instanceof Husbandry || task instanceof Cooking || task instanceof HouseWalk;
+    }
+
+    // Метка просьбы из колеса к этому делу (до какого тика она в силе), 0 - просьбы нет.
+    private static long askMark(BoryaEntity who, Task task) {
+        if (task instanceof Farming) {
+            return who.askedBedMark();
+        } else if (task instanceof Husbandry) {
+            return who.askedBeastMark();
+        } else {
+            return 0L;
+        }
+    }
+
+    // Просьба есть и он ещё не брался с ней за это дело.
+    private boolean freshAsk(BoryaEntity who, Task task) {
+        long mark = askMark(who, task);
+        return mark != 0L && mark != this.askTaken.getOrDefault(task, 0L);
     }
 
     public void interrupted(BoryaEntity who, String why) {
