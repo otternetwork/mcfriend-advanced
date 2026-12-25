@@ -97,6 +97,13 @@ public final class SlotStore {
         return false;
     }
 
+    // What lies in the slot if Borya may take it (the same rule as count and has), else EMPTY - for counting what is
+    // inside, backpacks in the slot included. Only to look at: the stack may be the mod's own contents.
+    public ItemStack takeable(int slot) {
+        ItemStack there = this.slots.peek(slot);
+        return !there.isEmpty() && this.mayTake(slot, there) ? there : ItemStack.EMPTY;
+    }
+
     // Правило рода и сам мод (ItemSlots.mayTake) - оба пускают брать из этого слота.
     private boolean mayTake(int slot, ItemStack there) {
         return this.policy.mayTake(there) && this.slots.mayTake(slot);

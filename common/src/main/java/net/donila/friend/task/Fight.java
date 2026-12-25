@@ -25,6 +25,7 @@ import net.donila.friend.talk.Remark;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +48,7 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.AbstractArrow.Pickup;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
@@ -101,6 +103,8 @@ public final class Fight implements Task {
     static final int SWITCH_BEHIND_BACK_N = 20;
     private static final Map<UUID, BoryaEntity> BORYA_BEAT = new ConcurrentHashMap<>();
     private static final Map<UUID, Float> YOUR_DAMAGE = new ConcurrentHashMap<>();
+    // Weapons whose hit already failed in another mod's hurt hook - the WARN is written once per item.
+    private static final Set<Item> HURT_FAILED_WEAPONS = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Float> myDamage = new HashMap<>();
     private final Set<UUID> broken = new HashSet<>();
     private final Set<String> groupBroken = new HashSet<>();
@@ -1371,7 +1375,7 @@ public final class Fight implements Task {
         }
 
         Player wasThereOnPrep = Threat.onPrepWhomGen(m) instanceof Player onPrep ? onPrep : null;
-        boolean landed = m.hurt(who.damageSources().mobAttack(who), inJump ? STRENGTH * 1.5F : STRENGTH);
+        boolean landed = hurtGuarded(who, m, inJump ? STRENGTH * 1.5F : STRENGTH);
         ActionLog.beat2(who, m, landed, was, m.getHealth(), inJump);
         if (landed) {
             golemOnPrepYouDat(m, wasThereOnPrep);
@@ -1409,6 +1413,24 @@ public final class Fight implements Task {
         }
     }
 
+    // Another mod's damage hook (Tinkers' ToolEvents.livingHurt reading a missing attacker attribute was one) may throw
+    // out of hurt(). Then this one hit counts as missed - the fight goes on - instead of the whole task falling over.
+    private static boolean hurtGuarded(BoryaEntity who, Mob target, float amount) {
+        try {
+            return target.hurt(who.damageSources().mobAttack(who), amount);
+        } catch (RuntimeException failure) {
+            Item weapon = who.getMainHandItem().getItem();
+            if (HURT_FAILED_WEAPONS.add(weapon)) {
+                McFriend.LOGGER.warn(
+                    "Боря: удар {} по {} сорвался в чужом обработчике урона, считаю промахом (дальше молча)",
+                    BuiltInRegistries.ITEM.getKey(weapon), BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()), failure
+                );
+            }
+
+            return false;
+        }
+    }
+
     private void span(BoryaEntity who, Mob m, float STRENGTH) {
         boolean grazes = false;
 
@@ -1419,7 +1441,7 @@ public final class Fight implements Task {
                 float was = other.getHealth();
                 BORYA_BEAT.put(other.getUUID(), who);
                 Player otherOnPrep = Threat.onPrepWhomGen(other) instanceof Player thatOne ? thatOne : null;
-                if (other.hurt(who.damageSources().mobAttack(who), STRENGTH / 2.0F)) {
+                if (hurtGuarded(who, other, STRENGTH / 2.0F)) {
                     golemOnPrepYouDat(other, otherOnPrep);
                     other.knockback(0.4, who.getX() - other.getX(), who.getZ() - other.getZ());
                     this.myDamage.merge(other.getUUID(), Math.max(0.0F, was - other.getHealth()), Float::sum);
