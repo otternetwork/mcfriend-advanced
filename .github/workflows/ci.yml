@@ -17,6 +17,8 @@ on:
     branches: [main, otter]
   pull_request:
     branches: [main, otter]
+  # Fix branches of our fork: run by hand (gh workflow run ci.yml --ref <branch>), no PR inside the fork.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
