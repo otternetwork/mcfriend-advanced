@@ -67,6 +67,8 @@ public final class Husbandry implements Task {
     private long trackTimeN;
     private long noChestTo;
     private long sayNoAfter;
+    /** Взялся за дело по просьбе из колеса: не найдёт, чем заняться, - скажет почему. */
+    private boolean askedRun;
     private boolean willSay;
     private BlockPos chest;
     private Animal forFodder;
@@ -115,8 +117,8 @@ public final class Husbandry implements Task {
         if (!this.foundWork(world3, who, center)) {
             if (ask) {
                 who.resetRequestWordBeast();
-                this.sayNotGrip(who, world3);
             }
+            this.sayNotGrip(who, world3, ask);
             return false;
         }
         return true;
@@ -127,6 +129,7 @@ public final class Husbandry implements Task {
         this.steamReady = 0;
         this.alongFodderFirst = false;
         this.willSay = false;
+        this.askedRun = who.askedBeast2();
         this.parcel.reset();
         // Загон - постройка: к зверю и к сундуку идёт только пешком, ничего не копая (стекло от /fill не помечено как
         // твоё, и раньше он прокапывал в нём дыру, а звери уходили). Нет дороги - Parcel сдаётся, как и раньше.
@@ -343,6 +346,10 @@ public final class Husbandry implements Task {
     private void nextTask(ServerLevel world3, BoryaEntity who) {
         BlockPos ts = HouseholdChests.center(who);
         if (ts == null || !this.foundWork(world3, who, ts)) {
+            if (ts != null) {
+                // По просьбе и ещё ни одной пары не свёл (например, оставил недостижимого зверя) - отвечает почему.
+                this.sayNotGrip(who, world3, this.askedRun && this.steamReady == 0);
+            }
             this.clearAway();
             return;
         }
@@ -435,16 +442,23 @@ public final class Husbandry implements Task {
             a -> a.isAlive() && this.later.containsKey(a.getUUID())).isEmpty()) {
             this.whyNot = "не дойти";
         }
-        if (candidateWithoutFodder != null || candidateSheep != null) {
-            this.sayNotGrip(who, world3);
-        }
         return false;
     }
 
-    /** Реплика «не за что взяться» по причине из последнего foundWork: корм, ножницы, не дойти или некого. */
-    private void sayNotGrip(BoryaEntity who, ServerLevel world3) {
-        if (world3.getGameTime() >= this.sayNoAfter && Remark.say2(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot))) {
-            this.sayNoAfter = world3.getGameTime() + 1200L;
+    /**
+     * Реплика «не за что взяться» по причине из последнего foundWork: корм, ножницы, не дойти или некого. На просьбу
+     * из колеса - всегда, мимо минутной паузы и общей паузы реплики (30 минут). Сам по себе - как раньше: только когда
+     * не хватает корма или ножниц, и не чаще раза в минуту.
+     */
+    private void sayNotGrip(BoryaEntity who, ServerLevel world3, boolean asked) {
+        long now2 = world3.getGameTime();
+        if (asked) {
+            who.said().forgets(Lines.HUSBANDRY_NO);
+        } else if (now2 < this.sayNoAfter || !"нет корма".equals(this.whyNot) && !"нет ножниц".equals(this.whyNot)) {
+            return;
+        }
+        if (Remark.say2(who, Lines.HUSBANDRY_NO, this, Set.of(this.whyNot))) {
+            this.sayNoAfter = now2 + 1200L;
         }
     }
 
