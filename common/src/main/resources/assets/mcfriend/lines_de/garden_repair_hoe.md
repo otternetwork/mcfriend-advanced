@@ -1,6 +1,6 @@
-# Ein zertrampeltes Beet muss neu gehackt werden, aber es gibt keine Hacke
+# Zertrampeltes Beet, nichts zum Umgraben: braucht eine Hacke
 взгляд вопрос
 голос вопрос
-1. Jemand hat ein Beet zertrampelt. Gib mir eine Hacke, dann richte ich es. [тебе]
-2. Eine Hacke wäre gut, um das Beet neu anzulegen. [тебе]
-3. Das Beet ist zertrampelt, und ich habe keine Hacke. [взгляд грусть] [голос спокойно] [тебе]
+1. Jemand hat das Beet zertrampelt. Gib mir eine Hacke, dann richt ich's. [тебе]
+2. Ich bräucht eine Hacke, um das Beet neu umzugraben. [тебе]
+3. Beet zertrampelt, und ich hab keine Hacke. [взгляд грусть] [голос спокойно] [тебе]

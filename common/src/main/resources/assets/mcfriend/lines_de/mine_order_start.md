@@ -1,6 +1,6 @@
-# Übernimmt "Bau mehr davon ab"
+# Übernimmt den Auftrag «Bau solche ab»
 взгляд радость
 голос спокойно
-1. Mehr davon? Ich grab gleich welche aus. [тебе]
-2. Verstanden, ich suche die gleichen. [тебе]
-3. Wird gemacht. Irgendwo hier gibt es die. [взгляд прищур] [тебе]
+1. Solche? Grab ich gleich aus. [тебе]
+2. Alles klar, ich such solche. [тебе]
+3. Kriegst du. Irgendwo hier sind die. [взгляд прищур] [тебе]

@@ -1,6 +1,6 @@
-# Woke up feeling like I didn't sleep at all.
+# Aufgewacht, nicht ausgeschlafen
 взгляд недовольный
 голос ворчит
-1. Ich hab nicht genug geschlafen...
-2. Mies geschlafen.
-3. Kaum ein Auge zugetan.
+1. Ich bin nicht ausgeschlafen...
+2. Hab irgendwie schlecht geschlafen.
+3. Zu wenig geschlafen.

@@ -1,8 +1,8 @@
-# „Folge mir“: wieder an derselben Stelle, kein Weg zu dir
+# «Komm mit»: wieder nicht bei dir angekommen, kein Weg
 взгляд недовольный
 голос ворчит
-1. Ich komme nicht zu dir. Hier gibt es keinen Weg.
+1. Ich komm nicht zu dir durch. Hier ist kein Weg.
 2. Hier war ich schon. Und wieder nicht bei dir.
-3. Ich laufe im Kreis und komme nicht zu dir.
-4. Von hier komme ich nicht zu dir. Ich warte hier.
-5. Du bist dort, ich bin hier. Und dazwischen gibt es keinen Weg.
+3. Ich lauf im Kreis und komm nicht zu dir.
+4. Von hier komm ich nicht zu dir. Ich wart hier.
+5. Du da, ich hier. Und kein Weg dazwischen.

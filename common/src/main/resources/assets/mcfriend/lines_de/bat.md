@@ -1,11 +1,11 @@
-# A bat
+# Fledermaus
 издалека
 взгляд обычный
-1. Maus. Fledermaus.
-2. Die piepsen so nervig. [взгляд прищур] [голос ворчит]
-3. Ich sehe übrigens auch super im Dunkeln. Genau wie diese Mäuse. [взгляд прищур] [голос спокойно]
+1. Maus. Fliegende.
+2. Die piepsen so widerlich. [взгляд прищур] [голос ворчит]
+3. Ich seh übrigens auch gut im Dunkeln. Wie diese Mäuse. [взгляд прищур] [голос спокойно]
 4. Ob die wohl beißen?
-5. Winzig. Ist nur im Weg. [взгляд прищур] [голос ворчит]
-6. Und wenn mich eine beißt, werde ich dann ein Vampir? Oder eine Fledermauskatze?
-7. Flattert wie eine Verrückte. [летает]
-8. Nachts gibt's davon jede Menge.
+5. Klein. Stört nur. [взгляд прищур] [голос ворчит]
+6. Und wenn mich so eine beißt, werd ich dann ein Vampir? Oder ein Flugkater?
+7. Flattert rum wie verrückt. [летает]
+8. Nachts gibt's viele davon.
