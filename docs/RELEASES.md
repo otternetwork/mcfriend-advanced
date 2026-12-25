@@ -1,94 +1,72 @@
-# Сборки и что проверено
+# Releases
 
-Один мод, семь сборок под разные версии игры и лоадеры. Файлы НЕ взаимозаменяемы:
-не та связка «версия + лоадер» — мод не загрузится.
+Downloads, release notes and SHA-256 checksums of every jar are on the GitHub releases page:
+https://github.com/otternetwork/mcfriend-advanced/releases (latest:
+https://github.com/otternetwork/mcfriend-advanced/releases/latest).
 
-С версии 1.0.5 добавлена сборка NeoForge 1.20.1 (47.1.106). Контрольные суммы каждого выпуска приведены в GitHub Releases.
+The same jars are published on the store pages:
 
-## Матрица сборок 1.0.0
+- Modrinth: https://modrinth.com/project/b3VWTSvK
+- CurseForge: https://www.curseforge.com/minecraft/mc-mods/borya-packmate
 
-| MC | Лоадер | Файл | Размер | SHA-256 |
-|---|---|---|---|---|
-| 1.21.1 | Fabric 0.16.14, API 0.116.15 | `mcfriend-1.0.0-1.21.1-fabric.jar` | 4,77 МБ | `79DA217B6189A69F44A8DD980373BD0C43050A09A9C8719B65B4435F3DDF0770` |
-| 1.21.1 | Forge 52.1.20 | `mcfriend-1.0.0-1.21.1-forge.jar` | 4,80 МБ | `7F4385DB8F6A09E235631956ECD4B0E01C75DFE2695FBA1FABB38618CA7F64F3` |
-| 1.21.1 | NeoForge 21.1.209 | `mcfriend-1.0.0-1.21.1-neoforge.jar` | 4,80 МБ | `35CF69E83F45B702AC119A2964894BCCAE886B591C2C7796BBCF42F95D60340D` |
-| 1.20.1 | Forge 47.4.28 | `mcfriend-1.0.0-1.20.1-forge.jar` | 4,84 МБ | `A98E07280A5B07D0FD598760F5FE30A1F435BC4EF6F1BFA390EDB7AB32E2B316` |
-| 1.16.5 | Fabric 0.16.9, API 0.42.0+1.16 | `mcfriend-1.0.0-1.16.5-fabric.jar` | 4,28 МБ | `57801830BAF1E2432124E3BC59203B36EBB9BCE014E84526B85B06CD1412E818` |
-| 1.16.5 | Forge 36.2.39 | `mcfriend-1.0.0-1.16.5-forge.jar` | 4,06 МБ | `DD8B841E60AB23283F4E6B34C6FA6786189546358D1DFA4209FC69F21D5A981F` |
+## Release targets
 
-Java: 21 для 1.21.1 и Fabric 1.16.5, 17 для 1.20.1, 8 для Forge 1.16.5.
+One mod, five builds. The files are NOT interchangeable: a jar for the wrong game version or loader does not load.
 
-## Откуда берётся версия
-
-Базовая версия мода — одно поле `mod_version` в [`version.properties`](../version.properties)
-в корне репозитория. Все цели читают его при сборке. CI и релиз передают
-`-Pmod_version=...` и файлы в git не переписывают.
-
-На каждый пуш и PR в моде и в имени jar стоит `<база>-dev+<короткий sha>`
-(например `1.0.0-dev+8af8d67`). Релиз с тега `vX.Y.Z` получит внутри мода версию
-`X.Y.Z`. Суффикс лоадера и версии игры в имени опубликованного файла
-(`mcfriend-1.0.0-1.21.1-fabric.jar`) добавляется при публикации, это не часть
-`mod_version`.
-
-Поле `mod_version` в `version.properties` должно совпадать с тегом без буквы `v`.
-
-Как GitHub, Modrinth и CurseForge читают тег:
-
-| Тег | version.properties | GitHub | Modrinth `version_type` / CurseForge `releaseType` |
-|---|---|---|---|
-| `v1.1.0` | `1.1.0` | обычный релиз (Latest) | `release` |
-| `v1.1.0-beta.1` | `1.1.0-beta.1` | prerelease | `beta` |
-| `v1.1.0-rc.1` | `1.1.0-rc.1` | prerelease | `beta` |
-| `v1.1.0-alpha.1` | `1.1.0-alpha.1` | prerelease | `alpha` |
-
-На GitHub любой дефис в теге даёт prerelease. На Modrinth и CurseForge: если в суффиксе есть
-`alpha` — `alpha`; если есть `beta` или `rc` — `beta`; любой другой суффикс
-после дефиса — тоже `beta`; без дефиса — `release`.
-
-После публикации GitHub-релиза каждый jar уходит на Modrinth отдельной версией
-с номером `<версия>+<mc>-<лоадер>` (например `1.1.0+1.21.1-fabric`), а затем — на CurseForge с отображаемым именем `<версия>+<mc>-<лоадер>`. Для сборок
-Fabric указывается обязательная зависимость Fabric API (`fabric-api`). Если такой файл или версия
-уже загружены, повтор пропускается.
-
-Как поставить тег и что делать, если релиз сломан — [`docs/MAINTAINING.md`](MAINTAINING.md).
-
-Таблица выше — контрольные суммы последних записанных сборок `1.0.0`.
-
-## Где что собирается
-
-| Цель | Папка | Команда |
+| MC | Loader | File |
 |---|---|---|
-| Fabric 1.21.1 | `loaders/fabric-1.21.1/` | `gradlew build` |
-| Forge 1.21.1 | `loaders/forge-1.21.1/` | `gradlew build` |
-| NeoForge 1.21.1 | `loaders/neoforge-1.21.1/` | `gradlew build` |
-| Forge 1.20.1 | `versions/forge-1.20.1/forge/` | `gradlew build` |
-| NeoForge 1.20.1 | `versions/forge-1.20.1/forge/` | `gradlew build -Ploader=neoforge` |
-| Fabric 1.16.5 | `versions/1.16.5/fabric/` | `gradlew build` |
-| Forge 1.16.5 | `versions/1.16.5/forge/` | `versions/1.16.5/build.ps1 -Targets forge` |
+| 1.21.1 | Fabric (needs Fabric API) | `mcfriend-<version>-1.21.1-fabric.jar` |
+| 1.21.1 | Forge | `mcfriend-<version>-1.21.1-forge.jar` |
+| 1.21.1 | NeoForge | `mcfriend-<version>-1.21.1-neoforge.jar` |
+| 1.20.1 | Forge | `mcfriend-<version>-1.20.1-forge.jar` |
+| 1.20.1 | NeoForge | `mcfriend-<version>-1.20.1-neoforge.jar` |
 
-Четыре Gradle-цели по умолчанию разом — `tools/build-all.ps1`.
-NeoForge 1.20.1 и Fabric 1.16.5 имеют отдельные команды из таблицы выше;
-1.16.5 Forge идёт отдельным скриптом: у него свой конвейер из Java 8 и ремапа,
-см. `versions/1.16.5/DELTA.md`.
+`<version>` is the tag without `v`, for example `mcfriend-1.3.4-packmate-1.20.1-forge.jar`. Versions end in
+`-packmate` since v1.3.2-packmate (`-otter` before). Loader versions and build folders: README, "Build targets".
 
-## Что проверено в игре
+1.16.5 (Fabric and Forge) jars were released only in v1.0.0-otter and v1.1.0-otter. The 1.16.5 code here is
+Sollarix's and gets none of this fork's changes; for 1.16.5 take
+[Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases). CI still builds it, as a
+non-blocking check.
 
-| Цель | Проверка |
-|---|---|
-| Fabric 1.21.1 | клиент и сервер в игре |
-| Forge 1.20.1 | клиент в игре, выделенный сервер, собранный jar на установленном Forge-сервере |
-| NeoForge 1.21.1 | dev-сервер до `Done`, dev-клиент до окна; вход в мир после последней правки не прогонялся |
-| Forge 1.21.1 | сборка зелёная, в игре не проверялся |
-| Fabric 1.16.5 | клиент и сервер в игре |
-| Forge 1.16.5 | клиент в игре на JDK 8: спавн Бори, ходьба, еда, речь, навыки, окно по `H`, колесо по `R` |
+## Where the version comes from
 
-Не проверено ни на одной цели: мультиплеер с 2+ игроками и шейдерное окно Бори на 1.16.5
-(своего `okno_mir` в этой версии нет, рисуется плоская кукла).
+The base version is the single `mod_version` field in [`version.properties`](../version.properties); every
+target reads it. CI and release pass `-Pmod_version=...` and do not rewrite files in git. A push or PR build is
+`<base>-dev+<short sha>`; a release from tag `vX.Y.Z...` gets `X.Y.Z...` inside the mod. `mod_version` must equal
+the tag without `v`, or `release.yml` stops.
 
-## Установка
+How GitHub, Modrinth and CurseForge read the tag (`release.yml`, `tools/publish-common.sh`):
 
-1. Поставить нужный лоадер установщиком с официального сайта.
-2. Положить ОДИН jar в папку `mods`: `%APPDATA%\.minecraft\mods`.
-3. Запустить профиль этого лоадера.
+| Tag | GitHub | Modrinth `version_type` / CurseForge `releaseType` |
+|---|---|---|
+| `v1.3.4-packmate` (`v1.3.1-otter` before) | normal release (Latest) | `release` |
+| `v1.1.0` | normal release (Latest) | `release` |
+| `v1.4.0-packmate.rc.1`, `v1.1.0-beta.1`, `v1.1.0-rc.1` | prerelease | `beta` |
+| `v1.1.0-alpha.1` | prerelease | `alpha` |
 
-На сервере — тот же jar в `mods` сервера: мод нужен и на клиенте, и на сервере.
+Any other suffix after a hyphen is a prerelease and `beta`; a suffix containing `alpha` is `alpha`.
+
+Each jar goes to Modrinth as its own version `<version>+<mc>-<loader>` (for example `1.3.4-packmate+1.21.1-fabric`),
+then to CurseForge with the same display name. Fabric builds declare the required dependency Fabric API. A version
+or file that is already uploaded is skipped.
+
+## Release gate
+
+`release.yml` builds without tests, so it releases a tag only if the newest `ci.yml` run for the tagged commit
+(a push to `otter`, or `gh workflow run ci.yml --ref <tag>`) passed the five release targets above. How to tag and
+what to do when a release breaks: [`MAINTAINING.md`](MAINTAINING.md).
+
+## Install
+
+1. Install the loader with its official installer.
+2. Put ONE jar into the `mods` folder (`%APPDATA%\.minecraft\mods`).
+3. Start that loader's profile.
+
+On a server, the same jar goes into the server's `mods`: the mod is needed on both client and server.
+
+## Upstream history
+
+From Sollarix-Software/mcfriend-advanced, before this fork: 1.0.0 had six builds (1.21.1 Fabric/Forge/NeoForge,
+1.20.1 Forge, 1.16.5 Fabric/Forge), and 1.0.5 added NeoForge 1.20.1 (47.1.106). Their files, checksums and test
+notes are on [Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases).

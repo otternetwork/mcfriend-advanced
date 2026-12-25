@@ -402,7 +402,8 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 Do not build the project while `runClient` is open: `build` cleans `build/classes`, and the running
 client crashes with `NoClassDefFoundError`. This is the most common false “breakage” here.
 
-Ready-made files, checksums and the test matrix are in [`docs/RELEASES.md`](docs/RELEASES.md).
+Ready-made files and checksums are on the [releases page](https://github.com/otternetwork/mcfriend-advanced/releases);
+release targets, file names and tag rules are in [`docs/RELEASES.md`](docs/RELEASES.md).
 
 ## Contributing
 

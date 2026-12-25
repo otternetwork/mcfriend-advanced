@@ -402,7 +402,8 @@ cd versions/forge-1.20.1/forge; cmd /c "gradlew.bat runServer"
 Не собирайте проект, пока открыт `runClient`: `build` чистит `build/classes`, и живой
 клиент падает с `NoClassDefFoundError`. Это самая частая ложная «поломка» здесь.
 
-Готовые файлы, контрольные суммы и матрица проверок — [`docs/RELEASES.md`](docs/RELEASES.md).
+Готовые файлы и контрольные суммы — на [странице релизов](https://github.com/otternetwork/mcfriend-advanced/releases);
+выпускаемые сборки, имена файлов и правила тегов — в [`docs/RELEASES.md`](docs/RELEASES.md).
 
 ## Как участвовать
 
