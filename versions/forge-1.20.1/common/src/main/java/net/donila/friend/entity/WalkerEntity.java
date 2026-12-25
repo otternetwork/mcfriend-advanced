@@ -353,10 +353,15 @@ public class WalkerEntity extends PathfinderMob {
         this.jumpControl = new Hop(this);
     }
 
+    // ATTACK_DAMAGE (his bare-hand 2.0 from Fight.hit) and ATTACK_SPEED (player default) are read by nothing of ours -
+    // our damage comes from Gear.damage - but other mods' hurt hooks (Tinkers' ToolEvents.livingHurt) read the
+    // attacker's values and throw when the attribute is missing. ATTACK_KNOCKBACK is already in createMobAttributes.
     public static Builder createAttributes() {
         return PathfinderMob.createMobAttributes()
             .add(Attributes.MAX_HEALTH, 20.0)
-            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534);
+            .add(Attributes.MOVEMENT_SPEED, 0.27738461538461534)
+            .add(Attributes.ATTACK_DAMAGE, 2.0)
+            .add(Attributes.ATTACK_SPEED, 4.0);
     }
 
     protected void registerGoals() {
