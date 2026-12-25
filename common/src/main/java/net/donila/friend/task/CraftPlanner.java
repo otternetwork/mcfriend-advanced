@@ -58,6 +58,8 @@ public final class CraftPlanner {
     private final boolean tableNear;
     private final boolean furnaceNear;
     private final Set<Station> stationsNear;
+    /** Что этому заказу добыть не вышло (подзаказ кончился, а больше не стало): как «только попросить». */
+    private final Set<Item> unobtainable;
     private Item target = Items.AIR;
     private boolean lenient;
     private int budget;
@@ -126,12 +128,29 @@ public final class CraftPlanner {
     public CraftPlanner(
         Map<Item, List<Way>> ways, Map<Item, Integer> bag, Map<Item, Integer> stored, boolean tableNear, boolean furnaceNear, Set<Station> stationsNear
     ) {
+        this(ways, bag, stored, tableNear, furnaceNear, stationsNear, Set.of());
+    }
+
+    /**
+     * unobtainable - что заказу уже не удалось добыть: такие вещи идут после остальных вариантов места, как «только
+     * попросить», и следующий вариант (булыжник вместо глубинного) получает свою очередь.
+     */
+    public CraftPlanner(
+        Map<Item, List<Way>> ways,
+        Map<Item, Integer> bag,
+        Map<Item, Integer> stored,
+        boolean tableNear,
+        boolean furnaceNear,
+        Set<Station> stationsNear,
+        Set<Item> unobtainable
+    ) {
         this.ways = ways;
         this.bag = bag;
         this.stored = stored;
         this.tableNear = tableNear;
         this.furnaceNear = furnaceNear;
         this.stationsNear = stationsNear;
+        this.unobtainable = unobtainable;
     }
 
     /** Индекс «вещь - способы её сделать» для этого менеджера рецептов (сервера или клиента). */
@@ -422,7 +441,7 @@ public final class CraftPlanner {
             return false;
         }
 
-        if (this.lenient && source(item) != Source.ASK || !this.ways.containsKey(item)) {
+        if (this.lenient && this.sourceHere(item) != Source.ASK || !this.ways.containsKey(item)) {
             return this.short2(item, need);
         }
 
@@ -560,7 +579,8 @@ public final class CraftPlanner {
         return ordered;
     }
 
-    // Насколько вещь обещает получиться: 2 - есть способ из того, что уже есть; 1 - её можно добыть; 0 - прочее.
+    // Насколько вещь обещает получиться: 2 - есть способ из того, что уже есть; 1 - её можно добыть; 0 - прочее;
+    // -1 - добыть для этого заказа уже не вышло.
     private int promise(Item item) {
         for (Way way : this.ways.getOrDefault(item, List.of())) {
             boolean all = true;
@@ -576,7 +596,16 @@ public final class CraftPlanner {
             }
         }
 
+        if (this.unobtainable.contains(item)) {
+            return -1;
+        }
+
         return source(item) != Source.ASK ? 1 : 0;
+    }
+
+    // Откуда брать для этого заказа: что добыть уже не вышло - только попросить.
+    private Source sourceHere(Item item) {
+        return this.unobtainable.contains(item) ? Source.ASK : source(item);
     }
 
     // Способы по тому, насколько их места закрываются запасом и добычей; при равенстве - печь, потом по id.
@@ -593,7 +622,7 @@ public final class CraftPlanner {
                         continue;
                     }
 
-                    best = Math.max(best, this.available(option) > 0 ? 3 : (source(option) != Source.ASK ? 2 : (this.ways.containsKey(option) ? 1 : 0)));
+                    best = Math.max(best, this.available(option) > 0 ? 3 : (this.sourceHere(option) != Source.ASK ? 2 : (this.ways.containsKey(option) ? 1 : 0)));
                     if (best == 3) {
                         break;
                     }

@@ -47,9 +47,9 @@ public final class CraftOrder {
     private String phase = "";
     private final Set<Item> uses = new HashSet<>();
     /**
-     * Тоже только в памяти: что заказ взял из хранилищ дома. Заказ отменили - Боря относит это обратно
-     * ({@code CraftOrderTask.giveBack}), а пока не отнёс, мешок это не надевает и не тратит ({@link #reserves}).
-     * Заказ выполнен ({@link #forgetFetched}) - забывается; clear и новый заказ его не трогают.
+     * Тоже только в памяти: что заказ взял из хранилищ дома. Заказ отменили или выполнили - Боря относит
+     * оставшееся обратно ({@code CraftOrderTask.giveBack}), а пока не отнёс, мешок это не надевает и не тратит
+     * ({@link #reserves}). Отнёс или не вышло ({@link #forgetFetched}) - забывается; clear и новый заказ его не трогают.
      */
     private final Map<Item, Integer> fetched = new LinkedHashMap<>();
     /**
@@ -57,6 +57,12 @@ public final class CraftOrder {
      * Отменили - это тоже из материалов заказа и тоже идёт обратно в сундук, а до того так же не надевается.
      */
     private final Map<Item, Integer> produced = new LinkedHashMap<>();
+    /**
+     * Тоже в памяти: печка, где при отмене заказа плавилось его ({@link #cancelled}), и что из неё выходит. Боря
+     * забирает оттуда готовое и невыплавленный вход и относит в сундук вместе с остальным взятым.
+     */
+    private BlockPos backFurnace;
+    private Item backFurnaceItem = Items.AIR;
     private int revision;
     private int number;
     private static int started;
@@ -103,6 +109,31 @@ public final class CraftOrder {
         this.phase = "";
         this.uses.clear();
         this.revision++;
+    }
+
+    /** Заказ отменили: печку с его плавкой запомнить для возврата ({@link #backFurnace}), сам заказ - очистить. */
+    public void cancelled() {
+        if (this.furnace != null) {
+            this.backFurnace = this.furnace;
+            this.backFurnaceItem = this.furnaceItem;
+        }
+
+        this.clear();
+    }
+
+    /** Печка, из которой надо забрать плавку отменённого заказа; null - такой нет. */
+    public BlockPos backFurnace() {
+        return this.backFurnace;
+    }
+
+    public Item backFurnaceItem() {
+        return this.backFurnaceItem;
+    }
+
+    /** Из печки отменённого заказа забрал (или забирать нечего). */
+    public void backFurnaceDone() {
+        this.backFurnace = null;
+        this.backFurnaceItem = Items.AIR;
     }
 
     public Item item() {
