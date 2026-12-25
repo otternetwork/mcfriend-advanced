@@ -2,6 +2,7 @@ package net.donila.friend.test;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.task.Butchercraft;
@@ -63,6 +64,10 @@ final class ButchercraftTest {
             meat.setCount(meat.getMaxStackSize());
             borya.bag().setItem(0, meat.copy());
             borya.bag().setItem(1, new ItemStack(Items.COBBLESTONE, 8));
+            // The block reserve (BlockStock.FULL) is already in his block cells, so the cobblestone in a general slot
+            // is excess; with empty block cells it would be kept as the reserve (Excess.own).
+            borya.bag().setItem(BoryaSack.BLOCK_1, new ItemStack(Items.COBBLESTONE, 64));
+            borya.bag().setItem(BoryaSack.BLOCK_2, new ItemStack(Items.COBBLESTONE, 64));
             var chest = new SimpleContainer(meat.copyWithCount(meat.getCount() - 1));
             var ordinary = new SimpleContainer(1);
             require(Excess.placed2(borya, ordinary) == 8 && ordinary.getItem(0).is(Items.COBBLESTONE),
