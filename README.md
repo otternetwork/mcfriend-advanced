@@ -195,8 +195,8 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Let's Do Vinery:** Borya picks ripe grapes (bushes, vines, lattices) in his garden by hand and leaves the vines
   growing; never fells apple and dark cherry trees; leaves fermentation barrels, presses and wine racks alone (not his
   storage, never broken on the way); never throws away or drinks wine.
-- **Hardcore Revival:** with the First aid skill Borya runs to a knocked-out player, fights off enemies and wakes them
-  up after the mod's rescue time (or, with `hardcorerevival.revive=false`, guards them and calls other players for
+- **Hardcore Revival:** with the First aid skill Borya runs to a knocked-out player he is following, fights off enemies
+  and wakes them up after the mod's rescue time (or, with `hardcorerevival.revive=false`, guards them and calls other players for
   help) (Forge 1.20.1 and all 1.21.1 loaders).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
