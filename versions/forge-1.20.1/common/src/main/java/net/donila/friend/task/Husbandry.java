@@ -43,7 +43,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Разведение животных кормом и стрижка овец ножницами. */
 public final class Husbandry implements Task {
     static final int RANK = 2;
-    private static final double TOOK_OUT = 7.84;
+    /** Рука - 4 блока, почти как у игрока: раньше 2,8, и зверей в 2-3 блоках от забора он бросал. */
+    private static final double TOOK_OUT = 16.0;
+    /** Зверь виден и не дальше 8 блоков: не дошёл - подходит ещё раз (Parcel, seen), а не бросает его после трёх. */
+    private static final double SEEN_NEAR = 64.0;
     private static final long LATER = 6000L;
     private static final Predicate<ItemStack> THIS_SHEARS = s -> !s.isEmpty() && s.getItem() instanceof ShearsItem;
 
@@ -278,7 +281,8 @@ public final class Husbandry implements Task {
     }
 
     private void goesTo(ServerLevel world3, BoryaEntity who, Animal beast) {
-        this.parcel.toward(who, beast.blockPosition(), beast.position(), 1.5);
+        boolean seen = who.distanceToSqr(beast) <= SEEN_NEAR && clear(world3, who, who.getEyePosition(), beast.getEyePosition());
+        this.parcel.toward(who, beast.blockPosition(), beast.position(), 1.5, seen);
         if (this.parcel.hopeless()) {
             McFriend.LOGGER.info("Боря: до {} не дойти, оставляю", beast.getName().getString());
             this.later.put(beast.getUUID(), world3.getGameTime() + LATER);
