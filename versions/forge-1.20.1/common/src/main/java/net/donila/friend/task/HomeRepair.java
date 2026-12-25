@@ -93,6 +93,7 @@ public final class HomeRepair implements Task {
     private long nextPlacement;
     private long nextChestSearch;
     private long nextDropScan;
+    private long nextMissingReport;
     private int minX, minY, minZ, maxX, maxY, maxZ;
     private int spent;
     private BlockPos chestTarget;
@@ -362,6 +363,14 @@ public final class HomeRepair implements Task {
             if (waiting(structure, now) || waiting(crater, now)) return;
             if (needsChest(who, world)) return;
             reportMissing(player, now);
+            return;
+        }
+        Item material = itemOf(blockOf(next.state));
+        if (material != null && HouseholdChests.howManyInSack(who, stack -> stack.is(material)) <= 0) {
+            // Nothing to put there: the chests first, else the next cell - without walking up to this one (he
+            // used to walk along the walls from hole to hole while waiting for planks, and the crater cells,
+            // which had dirt, never got their turn).
+            if (!needsChest(who, world)) next.skip = true;
             return;
         }
         if (!withinReach(who, next.pos) && !walk.alongWillReach(who, next.pos, 1.8)) {
@@ -662,7 +671,10 @@ public final class HomeRepair implements Task {
     }
 
     private void reportMissing(Player player, long now) {
-        if (player != null && now % 80 == 0) {
+        // Every 4 s by a clock of its own: this runs only on the tick a full pass over the cells found nothing,
+        // which almost never fell on a tick divisible by 80, so the line never showed.
+        if (player != null && now >= nextMissingReport) {
+            nextMissingReport = now + 80;
             player.displayClientMessage(Component.translatable("mcfriend.repair.remaining", remaining()), true);
         }
     }
