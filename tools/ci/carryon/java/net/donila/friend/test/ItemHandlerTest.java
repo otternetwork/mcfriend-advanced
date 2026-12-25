@@ -135,8 +135,9 @@ final class ItemHandlerTest {
         handler.shown = Voiding.LIMIT;
         require(Storage.handler(world, at).put(ten).getCount() == 10 && handler.taken == 0, "a full voiding slot gets nothing");
         handler.shown = 5;
-        require(Storage.handler(world, at).put(ten).isEmpty() && handler.taken == 10, "a voiding slot with room gets one batch");
-        require(Storage.handler(world, at).put(ten).getCount() == 10 && handler.taken == 10, "after the loss nothing goes there");
+        require(Storage.handler(world, at).put(ten).getCount() == 9 && handler.taken == 1,
+            "a voiding slot with room loses one probe item, not the batch");
+        require(Storage.handler(world, at).put(ten).getCount() == 10 && handler.taken == 1, "after the loss nothing goes there");
         require(Storage.handler(world, at).room(ten) == 0, "no room is reported after the loss");
     }
 
