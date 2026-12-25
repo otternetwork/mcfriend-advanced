@@ -946,8 +946,12 @@ public final class Eat implements Task {
     public static ItemStack choice(BoryaEntity who, double sated) {
         Meter satiety = who.meters().get("сытость");
         double place3 = (satiety == null ? 10.0 : satiety.max()) - sated;
+        // Из того, что влезает, - самое малое (не переедать), но готовое раньше сырого: с хлебом в мешке он ел сырую
+        // треску, потому что она «меньше». Сырое - только когда готового, что влезло бы, нет.
         ItemStack best = ItemStack.EMPTY;
         double less = Double.MAX_VALUE;
+        ItemStack bestRaw = ItemStack.EMPTY;
+        double lessRaw = Double.MAX_VALUE;
         Container sack = who.bag();
 
         for (int i = 0; i < sack.getContainerSize(); i++) {
@@ -955,14 +959,23 @@ public final class Eat implements Task {
             // Заказанную еду (хлеб, печёное) и её вход не съедает, пока заказ идёт.
             if (maySelf(s) && !waitsForFurnace(who, s, sated) && !who.craftOrder().reserves(s)) {
                 double give = Food.restores(s);
-                if (give <= place3 && give < less) {
+                if (give > place3) {
+                    continue;
+                }
+
+                if (raw(s)) {
+                    if (give < lessRaw) {
+                        bestRaw = s;
+                        lessRaw = give;
+                    }
+                } else if (give < less) {
                     best = s;
                     less = give;
                 }
             }
         }
 
-        return best;
+        return best.isEmpty() ? bestRaw : best;
     }
 
     static double stock(BoryaEntity who) {
