@@ -149,6 +149,13 @@ public final class Excess {
         }
     }
 
+    // Руду и находки похода в свою шахту не выкидывает: раньше при забитом мешке первой летела самая малая стопка
+    // руды (сырое золото, лазурит), алмазы и изумруды берёг только Valuables. Выкинуть нечего - поход кончается
+    // «мешок полон».
+    private static boolean tripLoot(BoryaEntity who, ItemStack s) {
+        return who.ownMine().trip() != null && (Underground.ore2(s) || MiningFinds.ITEMS.contains(s.getItem()));
+    }
+
     public static ItemStack tossed(BoryaEntity who) {
         Container sack = who.bag();
         int[] own = own(who);
@@ -157,7 +164,7 @@ public final class Excess {
 
         for (int i = 0; i < 27; i++) {
             ItemStack s = sack.getItem(i);
-            if (!s.isEmpty() && own[i] <= 0 && !who.tasks().reservesCarcass(s)) {
+            if (!s.isEmpty() && own[i] <= 0 && !who.tasks().reservesCarcass(s) && !tripLoot(who, s)) {
                 int with = tier(s);
                 if (with != -1 && (with < tierBest || with == tierBest && s.getCount() < sack.getItem(best).getCount())) {
                     best = i;

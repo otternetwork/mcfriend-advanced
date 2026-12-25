@@ -2138,7 +2138,7 @@ public final class HimselfIntoMine implements Task {
             }
         }
 
-        if (Excess.packed(who) && Excess.tossed(who).isEmpty()) {
+        if (packedFull(who)) {
             p.throwName = "мешок полон";
             this.endedMines(who, world3, p, "мешок полон");
             return true;
@@ -2329,6 +2329,23 @@ public final class HimselfIntoMine implements Task {
         }
     }
 
+    // Мешок забит: выкидывает самое дешёвое (руду и находки похода - нет, Excess.tossed) и пишет что. true - выкинуть
+    // нечего, мешок полон.
+    private static boolean packedFull(BoryaEntity who) {
+        if (!Excess.packed(who)) {
+            return false;
+        }
+
+        ItemStack threw = Excess.tossed(who);
+        if (threw.isEmpty()) {
+            return true;
+        }
+
+        McFriend.LOGGER
+            .info("Боря: своя шахта — мешок забит, выкинул {} ×{}", threw.getHoverName().getString(), threw.getCount());
+        return false;
+    }
+
     static void inTallyTrip(BoryaEntity who, BlockPos b, Underground.Ore which) {
         OwnMine.Expedition p = who.ownMine().trip();
         if (p != null) {
@@ -2358,7 +2375,7 @@ public final class HimselfIntoMine implements Task {
         ItemStack pickaxe = who.getMainHandItem();
         if (!pickaxe.isCorrectToolForDrops(s)) {
             this.beat2 = null;
-        } else if (this.made == 0.0 && Excess.packed(who) && Excess.tossed(who).isEmpty()) {
+        } else if (this.made == 0.0 && packedFull(who)) {
             p.throwName = "мешок полон";
         } else if (this.hit(who, world3, b, s)) {
             Map<Item, Integer> was = Pickaxe.oreByHim(who);
