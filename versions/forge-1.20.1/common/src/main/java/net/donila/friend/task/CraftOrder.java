@@ -52,6 +52,11 @@ public final class CraftOrder {
      * Заказ выполнен ({@link #forgetFetched}) - забывается; clear и новый заказ его не трогают.
      */
     private final Map<Item, Integer> fetched = new LinkedHashMap<>();
+    /**
+     * Так же в памяти: что заказ сделал (заказанное и промежуточное, без инструмента «сначала себе») и ещё не отдал.
+     * Отменили - это тоже из материалов заказа и тоже идёт обратно в сундук, а до того так же не надевается.
+     */
+    private final Map<Item, Integer> produced = new LinkedHashMap<>();
     private int revision;
     private int number;
     private static int started;
@@ -140,6 +145,8 @@ public final class CraftOrder {
     public void delivered(int howMany) {
         if (howMany > 0) {
             this.delivered += howMany;
+            // Отданное уже не его: при отмене возвращать только оставшееся.
+            this.produced.computeIfPresent(this.item, (item, had) -> had > howMany ? had - howMany : null);
             this.revision++;
         }
     }
@@ -227,12 +234,14 @@ public final class CraftOrder {
     }
 
     /**
-     * Нужна ли вещь заказу: её нельзя убирать в сундук, выкидывать и есть, пока заказ идёт, - и взятое из хранилищ,
-     * пока Боря его не вернул.
+     * Нужна ли вещь заказу: её нельзя убирать в сундук, выкидывать и есть, пока заказ идёт, - и взятое из хранилищ
+     * со сделанным, пока Боря их не вернул.
      */
     public boolean reserves(ItemStack stack) {
         return !stack.isEmpty()
-            && (this.active() && (stack.is(this.item) || this.uses.contains(stack.getItem())) || this.fetched.containsKey(stack.getItem()));
+            && (this.active() && (stack.is(this.item) || this.uses.contains(stack.getItem()))
+                || this.fetched.containsKey(stack.getItem())
+                || this.produced.containsKey(stack.getItem()));
     }
 
     /** Заказ взял из хранилища дома столько этой вещи. */
@@ -245,8 +254,24 @@ public final class CraftOrder {
         return this.fetched;
     }
 
+    /** Заказ сделал столько этой вещи. */
+    public void produced(Item item, int howMany) {
+        if (howMany > 0) {
+            this.produced.merge(item, howMany, Integer::sum);
+        }
+    }
+
+    /** Что вернуть при отмене: взятое из хранилищ и сделанное, ещё не отданное (вещь - сколько, не больше). */
+    public Map<Item, Integer> toReturn() {
+        Map<Item, Integer> back = new LinkedHashMap<>(this.fetched);
+        this.produced.forEach((item, howMany) -> back.merge(item, howMany, Integer::sum));
+        return back;
+    }
+
+    /** Забыть взятое и сделанное. */
     public void forgetFetched() {
         this.fetched.clear();
+        this.produced.clear();
     }
 
     /** Меняется при каждом изменении заказа: окно шлёт состояние заново. */
