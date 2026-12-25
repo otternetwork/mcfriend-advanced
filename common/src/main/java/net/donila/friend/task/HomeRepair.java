@@ -75,7 +75,7 @@ public final class HomeRepair implements Task {
     static final int WALK_TRIES = 3;
     /** How long one walk to a cell may take before it counts as failed. */
     static final long CELL_WALK_LIMIT = 20 * 10L;
-    /** Watchdog: the job ends when nothing went in for this long since the last placed block (or the accept). */
+    /** Watchdog: the job ends when nothing went in for this long of work since the last placed block (or the start). */
     static final long WORK_EXTEND = 20 * 180L;
     static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
@@ -329,6 +329,8 @@ public final class HomeRepair implements Task {
     public void begin(BoryaEntity who) {
         long now = who.level().getGameTime();
         walk.anew(now);
+        // Time away from the job (eating, a fight) is not time without a placed block.
+        reviewUntil = now + WORK_EXTEND;
         nextPlacement = now;
         nextChestSearch = now;
         noChestUntil.clear();
