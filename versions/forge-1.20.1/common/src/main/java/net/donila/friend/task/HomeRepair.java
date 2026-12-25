@@ -75,6 +75,8 @@ public final class HomeRepair implements Task {
     static final int WALK_TRIES = 3;
     /** How long one walk to a cell may take before it counts as failed. */
     static final long CELL_WALK_LIMIT = 20 * 10L;
+    /** Each placed block keeps the job open at least this long. */
+    static final long WORK_EXTEND = 20 * 60L;
     static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
@@ -550,6 +552,9 @@ public final class HomeRepair implements Task {
         who.swing(InteractionHand.MAIN_HAND);
         cell.done = true;
         spent++;
+        // The 3 minutes from the answer are for a job that stalls; while blocks go in, the job keeps going (a
+        // 106-block blast was paused silently with 2 blocks left).
+        reviewUntil = Math.max(reviewUntil, now + WORK_EXTEND);
         nextPlacement = world.getGameTime() + 12;
         walk.anew(world.getGameTime());
         McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", id(state), cell.pos.toShortString(), craterPass ? "воронка" : "стена");
