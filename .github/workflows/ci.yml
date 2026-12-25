@@ -10,6 +10,10 @@ name: ci
 # Релизы здесь НЕ публикуются: только артефакты на 14 дней.
 # checkCommonPurity — отдельный быстрый job по всем трём деревьям common/
 # (у fabric-1.21.1 встроенная задача проверяет только net.fabricmc).
+#
+# otter: fabric-1.16.5 and forge-1.16.5 still run but are non-blocking (continue-on-error): we ship no 1.16.5
+# jars since v1.2.0-otter, and an Adoptium outage there must not make the otter run red. release.yml gates a
+# tag on the five shipped targets of this workflow's run for the tagged commit.
 
 on:
   push:
@@ -84,6 +88,8 @@ jobs:
   build:
     name: ${{ matrix.target }}
     runs-on: ubuntu-latest
+    # otter: 1.16.5 is not shipped, its failure must not fail the run.
+    continue-on-error: ${{ matrix.target == 'fabric-1.16.5' }}
     strategy:
       fail-fast: false
       matrix:
@@ -191,6 +197,8 @@ jobs:
   forge-legacy:
     name: forge-1.16.5
     runs-on: ubuntu-latest
+    # otter: 1.16.5 is not shipped, its failure (Adoptium JDK 8 outages) must not fail the run.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

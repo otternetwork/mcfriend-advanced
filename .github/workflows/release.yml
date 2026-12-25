@@ -9,7 +9,8 @@ name: release
 # Опечатка в теге не создаст пустой immutable-релиз.
 #
 # Порядок из-за immutable releases:
-#   1. сверка тега с version.properties;
+#   1. сверка тега с version.properties; otter: и проверка, что последний прогон ci.yml
+#      на этом коммите (push или workflow_dispatch) зелёный для пяти выпускаемых целей;
 #   2. сборка пяти целей с -Pmod_version=<версия тега> (otter: без 1.16.5);
 #   3. build provenance attestation для всех jar;
 #   4. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
@@ -51,6 +52,10 @@ jobs:
     name: verify-version
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # actions: read - для gh run list / gh run view по ci.yml (шаг "ci.yml зелёный на этом коммите").
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.ver.outputs.version }}
       prerelease: ${{ steps.ver.outputs.prerelease }}
@@ -90,6 +95,78 @@ jobs:
             exit 1
           fi
           echo "ok: version.properties -> $base"
+
+      # otter: release.yml itself builds without tests, so a tag is released only from a commit whose newest
+      # ci.yml run (push to otter or workflow_dispatch; pull_request runs test a merge commit, not this SHA)
+      # passed the five shipped targets. gh run view --json jobs gives each job's latest attempt, so a
+      # re-run that passed counts. 1.16.5 jobs are not shipped and not checked. While the newest run is still
+      # going, wait for it (up to 45 minutes).
+      - name: ci.yml зелёный на этом коммите
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(fabric-1.21.1 forge-1.21.1 neoforge-1.21.1 forge-1.20.1 neoforge-1.20.1)
+          hint="Push the commit to otter and wait for ci.yml, or run it on the tag: gh workflow run ci.yml -R $GH_REPO --ref $TAG; when it is green, re-run this release run: gh run rerun ${GITHUB_RUN_ID:-<run id>} -R $GH_REPO"
+          deadline=$(( $(date +%s) + 45 * 60 ))
+          while true; do
+            run="$(gh run list --workflow ci.yml --commit "$SHA" --limit 50 \
+              --json databaseId,event,status,createdAt \
+              --jq '[.[] | select(.event == "push" or .event == "workflow_dispatch")] | sort_by(.createdAt) | last
+                | if . == null then empty else "\(.databaseId) \(.event) \(.status)" end')"
+            if [ -z "$run" ]; then
+              echo "No ci.yml run (push or workflow_dispatch) for $SHA." >&2
+              echo "$hint" >&2
+              exit 1
+            fi
+            read -r run_id run_event run_status <<< "$run"
+            echo "ci.yml run $run_id ($run_event, $run_status): https://github.com/$GH_REPO/actions/runs/$run_id"
+            jobs="$(gh run view "$run_id" --json jobs --jq '.jobs[] | "\(.name) \(.status) \(.conclusion)"')"
+            failed=0
+            pending=0
+            for target in "${required[@]}"; do
+              line="$(printf '%s\n' "$jobs" | awk -v name="$target" '$1 == name { print; exit }')"
+              if [ -z "$line" ]; then
+                if [ "$run_status" = "completed" ]; then
+                  echo "  $target: no such job in the run" >&2
+                  failed=1
+                else
+                  echo "  $target: not started yet"
+                  pending=1
+                fi
+                continue
+              fi
+              read -r _ job_status job_conclusion <<< "$line"
+              if [ "$job_status" != "completed" ]; then
+                echo "  $target: $job_status"
+                pending=1
+              elif [ "$job_conclusion" = "success" ]; then
+                echo "  $target: success"
+              else
+                echo "  $target: $job_conclusion" >&2
+                failed=1
+              fi
+            done
+            if [ "$failed" -ne 0 ]; then
+              echo "ci.yml run $run_id did not pass all shipped targets for $SHA, no release." >&2
+              echo "$hint" >&2
+              exit 1
+            fi
+            if [ "$pending" -eq 0 ]; then
+              echo "ok: ci.yml run $run_id passed ${required[*]}"
+              break
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "ci.yml run $run_id is still not finished after 45 minutes, no release." >&2
+              echo "$hint" >&2
+              exit 1
+            fi
+            sleep 60
+          done
 
   build:
     name: ${{ matrix.target }}
