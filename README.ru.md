@@ -4,6 +4,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/ci.yml?branch=otter&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/otternetwork/mcfriend-advanced/codeql.yml?branch=otter&style=for-the-badge&logo=github&logoColor=white&label=CodeQL)](https://github.com/otternetwork/mcfriend-advanced/actions/workflows/codeql.yml)
+[![Version](https://img.shields.io/github/v/release/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Version&color=2b74b8)](https://github.com/otternetwork/mcfriend-advanced/releases/latest)
 [![Issues](https://img.shields.io/github/issues/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/otternetwork/mcfriend-advanced/issues)
 [![Stars](https://img.shields.io/github/stars/otternetwork/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/otternetwork/mcfriend-advanced/stargazers)
 
