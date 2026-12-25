@@ -1,16 +1,14 @@
-# Plaudern zwischendurch
+# Geplauder zwischendurch — sitzt untätig neben dem Spieler und schaut in die Ferne
 взгляд обычный
-1. Na, wohin geht's heute? [взгляд вопрос]
-2. Ich hab mich umgesehen. Interessanter Ort. [взгляд обычный]
-3. Ruhig hier. Verdächtig ruhig. [взгляд прищур]
-4. Wenn du was brauchst, ich bin da. [взгляд обычный]
-5. Sieht aus, als kämen wir gut voran. [взгляд радость]
-6. Den Ort merk ich mir. Kann nützlich sein. [взгляд обычный]
-7. Heute ist eindeutig kein langweiliger Tag. [взгляд радость]
-8. Hast du schon einen Plan, oder improvisieren wir? [взгляд вопрос]
-9. Nicht hetzen. Lieber ordentlich machen. [взгляд прищур]
-10. Wir zwei sind ein ganz gutes Team. [взгляд радость]
-11. Hier gibt es so viel zu entdecken. [взгляд радость]
-12. Die Arbeit läuft, wenn alles an seinem Platz liegt. [взгляд обычный]
-13. Lass uns eine Sache fertig machen, bevor wir drei neue anfangen. [взгляд прищур]
-14. Bauen braucht Geduld. Und viele Blöcke. [взгляд радость]
+1. Ich hab Hunger. Dabei hab ich grad gegessen. [взгляд вопрос]
+2. Wolken wie Schafe. Schafe wie Wolken. Ich komm durcheinander.
+3. Riecht nach Regen. Oder ich bin seit heute früh nicht trocken. [взгляд прищур]
+4. Ein Vogel. Sitzt da. Sitzt hoch... [взгляд прищур]
+5. Ob die Fische im Fluss grad schlafen? Ich würd sie wecken.
+6. Wind im Fell. Und in der Nase. [взгляд недовольный]
+7. Gegähnt - und schon ausgeruht. Praktisch gebaut, ich.
+8. Die Schnurrhaare jucken. Heißt, bald gibt's Mittag, sagt man.
+9. Katzen langweilen sich nicht. Katzen beobachten.
+10. Eine Grille zirpt. Fressen, oder... nein. Zu klein.
+11. Sitzen. Gucken. An Fisch denken.
+12. Langer Tag. Abend ist besser. Abends gibt's Essen. [взгляд радость]

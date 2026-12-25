@@ -2,7 +2,7 @@
 взгляд удивление
 1. Der Mond!
 2. Wunderschön...
-3. Nacht. Keine Lust zu schlafen. Ich bin schließlich eine Katze. Wahrscheinlich.
+3. Nacht. Keine Lust zu schlafen. Ich bin schließlich ein Kater. Wahrscheinlich.
 4. Der Mond scheint, aber wärmt nicht. Was soll das dann?
 5. Tagsüber Sonne, nachts Mond. Wer drückt da den Schalter?
 6. Ob's auf dem Mond Fisch gibt?

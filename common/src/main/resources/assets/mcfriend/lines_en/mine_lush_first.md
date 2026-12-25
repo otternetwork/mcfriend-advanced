@@ -8,4 +8,4 @@
 5. Moss everywhere, like a carpet. Soft. [впервые] [взгляд радость]
 6. Never saw this much green at the owner's place. [впервые] [взгляд радость]
 7. We're underground, but there's more greenery than up top! [впервые]
-8. Now *this* is a cave! A cat could live here. [впервые]
+8. Now this is a cave! A cat could live here. [впервые]

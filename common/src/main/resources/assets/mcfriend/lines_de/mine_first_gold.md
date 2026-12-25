@@ -1,14 +1,14 @@
-# My first gold
+# Sein erstes Gold
 взгляд радость
 голос радость
 1. Gold! Echtes Gold!
-2. Wow, guck mal, wie das glänzt. [взгляд удивление]
-3. Mein allererstes Gold!
-4. Guck, Gold! Hab ich selbst geholt! [тебе]
+2. Oha, wie das glänzt. [взгляд удивление]
+3. Mein erstes Gold!
+4. Guck, Gold! Selbst abgebaut! [тебе]
 5. Gelb und schwer. Gefällt mir.
 6. Gold! Hab dran geschnuppert. Riecht nach nichts. [взгляд удивление]
 7. Glänzt wie meine Augen im Dunkeln.
-8. Siehst du? Gold! Ich hab's abgebaut! [тебе]
-9. Gold! Jetzt bin ich eine reiche Katze.
+8. Gesehen? Gold! Das hab ich abgebaut! [тебе]
+9. Gold! Jetzt bin ich ein reicher Kater.
 10. Daraus macht man goldene Äpfel!
-11. Wenn mein Mensch das doch sehen könnte!
+11. Wenn meine Besitzerin das sehen könnte!

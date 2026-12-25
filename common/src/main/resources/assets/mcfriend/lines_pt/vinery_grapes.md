@@ -1,4 +1,4 @@
 # vinery_grapes
-1. As uvas estão maduras. Vou colher os cachos e deixar a videira crescer.
+1. As uvas tão maduras. Vou tirar os cachos e deixar a videira crescer.
 2. Olha que cachos. Vou colher, o pé fica.
-3. Uvas maduras. Vou colher com cuidado, sem mexer nos galhos.
+3. Uva madura. Vou tirar com cuidado, sem mexer nos galhos.

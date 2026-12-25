@@ -5,7 +5,7 @@
 2. Du bist da! Ich verhungere. [тебе]
 3. Ich hab gewartet. Essen? [тебе]
 4. Wo warst du? Ich hab Hunger. [тебе] [взгляд грусть] [голос ворчит]
-5. Oh, du bist's! Hilf einer Katze, der Magen ist leer. [тебе]
+5. Oh, du bist's! Hilf einem Kater, der Magen ist leer. [тебе]
 6. Hab ewig gewartet. Fütterst du mich? [тебе]
 7. Hey. Kommen wir zur Sache: Hast du Essen? [тебе]
 8. Ich wär hier fast verhungert. [тебе] [взгляд грусть] [голос ворчит]

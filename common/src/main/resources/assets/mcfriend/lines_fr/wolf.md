@@ -10,7 +10,7 @@
 9. Joli collier. Tu donnes la patte ? Ouais, je m'en doutais. Moi non plus. [ручной]
 10. C'est quoi le délire avec les os ? Le poisson, c'est meilleur. [ручной]
 11. Toi aussi tu le suis partout ? On est collègues, alors. [ручной] [не сидит]
-12. Bon chien ! Bon ! Bon, pas *si* bon. Moi, je suis meilleur. [ручной]
+12. Bon chien ! Bon ! Bon, pas si bon. Moi, je suis meilleur. [ручной]
 13. Il s'assoit, il attend, il obéit. Moi, jamais. [ручной] [сидит]
 14. Il remue la queue. Pourquoi ? Ça a aucun sens. [ручной]
 15. Quel chien obéissant. [ручной]

@@ -5,7 +5,7 @@
 2. Ah, dormi tão bem! [тебе]
 3. Tô com a corda toda de novo! Vamos? [тебе] [взгляд вопрос] [голос вопрос]
 4. Valeu por ficar por perto. [тебе]
-5. *Isso* sim foi um cochilo. Carregado. [тебе]
+5. Isso sim foi um cochilo. Carregado. [тебе]
 6. Acordei! E você tá aqui. Que bom. [тебе]
 7. Descansei! Agora dá pra cavar. [тебе]
 8. Você me esperou? Valeu! [тебе]

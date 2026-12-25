@@ -6,7 +6,7 @@
 3. Hey, du hast nicht zufällig Bruchstein? [взгляд обычный] [тебе]
 4. Ich könnte Bruchstein gebrauchen. Selbst komm ich nicht ran. [взгляд обычный] [тебе]
 5. Bruchstein übrig? Dann mach ich besseres Werkzeug. [взгляд обычный] [тебе]
-6. Ich hab null Stein. Hilfst du einer Katze aus? [взгляд обычный] [тебе]
+6. Ich hab null Stein. Hilfst du einem Kater aus? [взгляд обычный] [тебе]
 7. Extra Bruchstein? Ich brauch ihn für Werkzeug. [взгляд обычный] [тебе]
 8. Gibst du mir Bruchstein? Dann mach ich Werkzeug. [взгляд обычный] [тебе]
 9. Mir geht der Bruchstein aus. Kannst du was abgeben? [взгляд обычный] [тебе]

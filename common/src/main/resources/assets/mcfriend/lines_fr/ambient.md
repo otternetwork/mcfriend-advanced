@@ -1,16 +1,14 @@
-# Bavardage entre deux tâches
+# Bavardage entre deux tâches — assis sans rien faire près du joueur, le regard au loin
 взгляд обычный
-1. Alors, on va où aujourd'hui ? [взгляд вопрос]
-2. J'ai jeté un œil autour. Endroit intéressant. [взгляд обычный]
-3. C'est calme ici. Étrangement calme. [взгляд прищур]
-4. Si tu as besoin de quoi que ce soit, je suis là. [взгляд обычный]
-5. On dirait qu'on avance bien. [взгляд радость]
-6. Je retiens cet endroit. Ça peut servir. [взгляд обычный]
-7. Aujourd'hui, ce n'est vraiment pas une journée ennuyeuse. [взгляд радость]
-8. Tu as un plan, ou on improvise ? [взгляд вопрос]
-9. Ne te presse pas. Mieux vaut bien faire. [взгляд прищур]
-10. Toi et moi, on fait une bonne équipe. [взгляд радость]
-11. Il y a tant de choses à explorer ici. [взгляд радость]
-12. Le travail avance quand tout est à sa place. [взгляд обычный]
-13. Finissons une chose avant d'en commencer trois nouvelles. [взгляд прищур]
-14. Construire demande de la patience. Et beaucoup de blocs. [взгляд радость]
+1. J'ai faim. Pourtant je viens de manger. [взгляд вопрос]
+2. Les nuages, on dirait des moutons. Les moutons, des nuages. Je m'y perds.
+3. Ça sent la pluie. Ou alors j'ai pas séché depuis ce matin. [взгляд прищур]
+4. Un oiseau. Posé là. Posé haut... [взгляд прищур]
+5. Les poissons de la rivière dorment, à cette heure ? Je les réveillerais bien.
+6. Du vent dans le poil. Et dans le nez. [взгляд недовольный]
+7. Un bâillement - et me voilà reposé. Bien conçu, le chat.
+8. Les moustaches me grattent. Signe que le dîner approche, paraît-il.
+9. Un chat ne s'ennuie pas. Un chat observe.
+10. Un grillon qui chante. Le manger, peut-être... non. Trop petit.
+11. Assis. Je regarde. Je pense au poisson.
+12. Longue journée. Le soir, c'est mieux. Le soir, on mange. [взгляд радость]

@@ -13,6 +13,6 @@
 10. Valeu! Cavar com essa é uma delícia. [взгляд радость] [тебе]
 11. Você me deu uma picareta melhor que a minha? Valeu! [взгляд вопрос] [тебе]
 12. A minha é boa, claro, mas essa é melhor. Valeu! [взгляд обычный] [тебе]
-13. Isso sim é presente! Essa vai pro trabalho, a minha pro estoque. [взгляд радость] [тебе]
+13. Isso sim é presente! Essa vai pro uso, a minha fica de reserva. [взгляд радость] [тебе]
 14. Melhor que a minha! Vou cavar com essa. [взгляд радость] [тебе]
 15. Valeu! Agora tenho uma picareta de verdade. [взгляд радость] [тебе]

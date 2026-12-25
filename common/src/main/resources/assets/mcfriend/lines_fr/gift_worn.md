@@ -12,7 +12,7 @@
 9. Il se fissure déjà. Mais merci ! [взгляд обычный] [тебе]
 10. Merci ! Bon pour encore deux ou trois boulots. [взгляд обычный] [тебе]
 11. Merci ! Maintenant, chaque coup compte. [взгляд обычный] [тебе]
-12. Il est sur la réserve, mais on va encore bosser un peu ensemble. Merci ! [взгляд радость] [тебе]
+12. Ses derniers jours, mais on va encore bosser un peu ensemble. Merci ! [взгляд радость] [тебе]
 13. Oh, il est complètement usé. Merci quand même ! [взгляд грусть] [тебе]
 14. Il reste presque plus de durabilité. Mais merci ! [взгляд обычный] [тебе]
 15. Merci ! Qu'il travaille une dernière fois. [взгляд радость] [тебе]

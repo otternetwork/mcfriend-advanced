@@ -2,7 +2,7 @@
 взгляд обычный
 голос спокойно
 1. Ich würde die Tiere füttern, aber ich hab nicht das richtige Futter. [нет корма] [тебе]
-2. Sie warten auf ein Leckerli, aber weder in meiner Tasche noch in den Truhen ist was. [взгляд прищур] [нет корма] [тебе]
+2. Sie warten auf ein Leckerli, aber weder in meinem Beutel noch in den Truhen ist was. [взгляд прищур] [нет корма] [тебе]
 3. Gib mir Weizen, Karotten oder Samen, und ich kümmere mich um die Herde! [нет корма] [тебе]
 4. Eine Schere wär gut, wenn du Wolle von den Schafen willst. [нет ножниц] [тебе]
 5. Gerade ist keiner bereit zur Zucht – lass sie sich ein bisschen ausruhen. [некого] [тебе]

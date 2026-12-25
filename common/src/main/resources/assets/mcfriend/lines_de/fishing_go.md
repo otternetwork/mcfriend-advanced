@@ -2,8 +2,8 @@
 взгляд обычный
 голос спокойно
 1. Ich geh ein bisschen angeln. [взгляд радость]
-2. Ruhig hier. Die Fische beißen bestimmt. [взгляд обычный]
-3. Ich sitz mit der Angel am Wasser. [взгляд радость]
-4. Komm, Fischlein, beiß an. [взгляд радость]
-5. Eine Katze mit Angel. Lustig, was? [взгляд радость]
-6. Ich angle ein wenig, solange es hell ist. [взгляд обычный]
+2. Ruhig hier. Da beißt was. [взгляд обычный]
+3. Ich sitz ein bisschen mit der Angel am Wasser. [взгляд радость]
+4. Fischlein, beiß an. [взгляд радость]
+5. Ein Kater mit Angel. Lustig, was? [взгляд радость]
+6. Ich angel ein bisschen, solange es hell ist. [взгляд обычный]

@@ -8,6 +8,6 @@
 5. Die einfachste, die beste. [взгляд радость] [тебе]
 6. Den hast du für mich gepflückt? [взгляд радость] [тебе]
 7. Riecht nach Sommer. [взгляд радость] [тебе]
-8. Ich steck ihn in die Tasche. Vorsichtig. [взгляд обычный] [голос спокойно] [тебе]
+8. Ich steck ihn in den Beutel. Vorsichtig. [взгляд обычный] [голос спокойно] [тебе]
 9. Gelb! Meine Lieblingsfarbe... heute. [взгляд радость] [тебе]
 10. Jetzt hab ich eine Blume. Ernste Angelegenheit. [взгляд прищур] [голос спокойно] [тебе] [первый такой]

@@ -8,7 +8,7 @@
 5. Pronto. Pega. [взгляд обычный] [тебе]
 6. Fresquinho, direto da árvore. [взгляд радость] [тебе]
 7. Toma, como você pediu. [взгляд обычный] [тебе]
-8. Serviço feito. Pega. [взгляд прищур] [тебе]
+8. Pode conferir o trabalho. [взгляд прищур] [тебе]
 9. Entrega de troncos! [взгляд радость] [тебе]
 10. Toma. Troncos de primeira. [взгляд обычный] [тебе]
 11. Toma. Não precisa agradecer. [взгляд прищур] [тебе]

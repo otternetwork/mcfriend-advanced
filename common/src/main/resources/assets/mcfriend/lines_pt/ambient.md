@@ -1,16 +1,14 @@
-# Conversa entre uma tarefa e outra
+# Conversa fiada entre tarefas — sentado sem fazer nada perto do jogador, olhando ao longe
 взгляд обычный
-1. E aí, pra onde vamos hoje? [взгляд вопрос]
-2. Dei uma olhada por aí. Lugar interessante. [взгляд обычный]
-3. Aqui está calmo. Calmo até demais. [взгляд прищур]
-4. Se precisar de algo, estou aqui. [взгляд обычный]
-5. Parece que avançamos bem. [взгляд радость]
-6. Vou lembrar deste lugar. Pode ser útil. [взгляд обычный]
-7. Hoje com certeza não é um dia chato. [взгляд радость]
-8. Você já tem um plano ou vamos improvisar? [взгляд вопрос]
-9. Sem pressa. Melhor fazer direito. [взгляд прищур]
-10. Nós dois formamos uma boa dupla. [взгляд радость]
-11. Tem tanta coisa pra explorar aqui. [взгляд радость]
-12. O trabalho rende quando tudo está no lugar. [взгляд обычный]
-13. Vamos terminar uma coisa antes de começar três novas. [взгляд прищур]
-14. Construir pede paciência. E muitos blocos. [взгляд радость]
+1. Tô com fome. E eu acabei de comer. [взгляд вопрос]
+2. Nuvem parece ovelha. Ovelha parece nuvem. Me confundi.
+3. Cheiro de chuva. Ou sou eu que não sequei desde de manhã. [взгляд прищур]
+4. Um pássaro. Parado ali. Parado bem alto... [взгляд прищур]
+5. Será que o peixe do rio tá dormindo agora? Eu acordava ele.
+6. Vento no pelo. E no nariz. [взгляд недовольный]
+7. Bocejei - e já descansei. Fui bem feito, eu.
+8. Bigode coçando. Dizem que é almoço chegando.
+9. Gato não se entedia. Gato observa.
+10. Um grilo cantando. Será que eu como... não. Pequeno demais.
+11. Sentado. Olhando. Pensando em peixe.
+12. Dia comprido. De noite é melhor. De noite tem janta. [взгляд радость]

@@ -5,7 +5,7 @@
 2. Oh, hab ich gut geschlafen! [тебе]
 3. Ich bin wieder voller Tatendrang! Wollen wir? [тебе] [взгляд вопрос] [голос вопрос]
 4. Danke, dass du geblieben bist. [тебе]
-5. *Das* war mal ein Nickerchen. Voll aufgeladen. [тебе]
+5. Das war mal ein Nickerchen. Voll aufgeladen. [тебе]
 6. Ich bin wach! Und du bist hier. Gut. [тебе]
 7. Ausgeruht! Jetzt können wir graben. [тебе]
 8. Du hast auf mich gewartet? Danke! [тебе]

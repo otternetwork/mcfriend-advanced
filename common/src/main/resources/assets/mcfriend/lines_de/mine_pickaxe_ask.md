@@ -5,7 +5,7 @@
 2. Ohne Spitzhacke kann ich nicht graben... Hast du eine neue für mich? [тебе]
 3. {pickaxe} wär genau das Richtige. Kannst du die machen? [тебе]
 4. Hast du zufällig eine Spitzhacke für mich? [тебе]
-5. Keine Spitzhacke, nichts zum Graben. Hilfst du einer Katze aus? [тебе]
+5. Keine Spitzhacke, nichts zum Graben. Hilfst du einem Kater aus? [тебе]
 6. Ich brauch {pickaxe}, dann leg ich wieder los! [тебе]
 7. Mach mir eine Spitzhacke, ja? [тебе]
 8. Ich würd ja weitergraben, aber ich hab kein Werkzeug. [тебе] [взгляд грусть] [голос спокойно]

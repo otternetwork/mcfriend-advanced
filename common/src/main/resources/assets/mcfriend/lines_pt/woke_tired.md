@@ -1,6 +1,6 @@
-# Acordou como se não tivesse dormido nada.
+# Acordou sem ter dormido direito
 взгляд недовольный
 голос ворчит
-1. Não dormi o suficiente...
-2. Dormi muito mal.
-3. Mal preguei o olho.
+1. Não dormi direito...
+2. Dormi mal, sei lá.
+3. Dormi pouco.

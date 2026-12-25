@@ -10,7 +10,7 @@
 9. Bela coleira. Dá a pata? É, imaginei. Eu também não dou. [ручной]
 10. Qual é a dos ossos? Peixe é mais gostoso. [ручной]
 11. Você também segue ele por aí? Então somos colegas. [ручной] [не сидит]
-12. Bom garoto! Bom! Tá, não *tão* bom. Eu sou melhor. [ручной]
+12. Bom garoto! Bom! Tá, não tão bom. Eu sou melhor. [ручной]
 13. Senta, espera, obedece. Eu nunca conseguiria. [ручной] [сидит]
 14. Abanando o rabo. Por quê? Não faz sentido. [ручной]
 15. Que menino obediente. [ручной]

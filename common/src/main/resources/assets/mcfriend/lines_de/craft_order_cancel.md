@@ -1,6 +1,6 @@
 # Auftrag abgebrochen
 взгляд обычный
 голос спокойно
-1. Gut, ich lasse es. {who} hatte darum gebeten.
-2. Okay, ich breche ab. {who} hat bestellt, soll nicht warten.
-3. Abgesagt ist abgesagt. Gebeten hat aber {who}.
+1. Na gut, lass ich. Das wollte {who}.
+2. Gut, abgeblasen. Bestellt hat {who}, soll nicht warten.
+3. Abgesagt ist abgesagt. Wollte ja {who}.

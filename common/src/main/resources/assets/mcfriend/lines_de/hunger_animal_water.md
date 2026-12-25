@@ -8,7 +8,7 @@
 5. Wasser. Ich hasse Wasser. [взгляд испуг] [голос ворчит]
 6. Als ob ich je ins Wasser gehen würde.
 7. Na, dann bleib eben da.
-8. Ich bin eine Katze, kein Fisch. [взгляд испуг] [голос ворчит]
+8. Ich bin ein Kater, kein Fisch. [взгляд испуг] [голос ворчит]
 9. Komm nicht ran. Soll's eben schwimmen.
 10. Schlaues Ding, ist ins Wasser gegangen.
 11. Na gut, wenn du rauskommst, reden wir.

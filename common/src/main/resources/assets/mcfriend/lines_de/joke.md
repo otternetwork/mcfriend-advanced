@@ -1,18 +1,10 @@
-# Witze
+# Witze — untätig neben dem Spieler, erzählt ihm ins Gesicht
 взгляд радость
-1. Warum verläuft sich ein Bergmann nie? Er hat immer einen Grabungsplan. [взгляд радость]
-2. Ein Creeper wollte Gärtner werden, aber seine Gartengestaltung war viel zu laut. [взгляд радость]
-3. Warum bleibt ein Redstone-Bastler immer ruhig? Er schwimmt einfach mit dem Strom. [взгляд радость]
-4. Ich fragte einen Dorfbewohner, wie spät es ist. Er sagte: „Hmm“. Wohl Handelszeit. [взгляд прищур]
-5. Ein Enderman ist in ein neues Haus gezogen. Er sagt, die Möbel hat er selbst gerückt. [взгляд радость]
-6. Ich wollte einen Witz über Obsidian erzählen. Aber der ist zu schwer. [взгляд прищур]
-7. Warum ist eine Fackel ein guter Nachbar? Sie bringt immer Licht ins Gespräch. [взгляд радость]
-8. Warum schweigt die Truhe? Sie behält alles für sich. [взгляд радость]
-9. Ein Redstone-Verstärker hat eine Geschichte erzählt. Und dann hat er sie noch mal wiederholt. [взгляд радость]
-10. Warum streitet die Spitzhacke nicht mit dem Stein? Ihre Beziehung ist zu hart. [взгляд радость]
-11. Warum gerät ein Kompass nie in Panik? Er weiß immer, wohin es geht. [взгляд радость]
-12. Ich fragte den Amboss, wie es ihm geht. Er sagt: „Schwer, aber ich halte durch“. [взгляд радость]
-13. Warum ist ein Leuchtfeuer so selbstsicher? Es hat den besten Blickwinkel. [взгляд радость]
-14. Ich wollte einen Witz über Sand machen. Aber der Gedanke ist zerbröselt. [взгляд прищур]
-15. Ein Zombie lernt lesen. Jetzt buchstabiert er: „G-G-Gehirn“. [взгляд радость]
-16. Wir Katzen und Creeper sind uns ähnlich: Wir fauchen beide. Nur explodiere ich danach nicht. [взгляд радость]
+1. Creeper und ich sind uns ähnlich: wir zischen beide. Nur ich explodier danach nicht.
+2. Weißt du, was Katze und Zombie unterscheidet? Der Zombie will Hirn. Ich will Fisch.
+3. Ich hab neun Leben. Acht gingen für deine Leitern drauf. [взгляд прищур]
+4. Ein Skelett hat mir einen Knochen angeboten. Ich sag, behalt ihn, du brauchst ihn nötiger.
+5. Ein Huhn fragte, was ich glotze. Ich sag - ich bewundere. Fast nicht gelogen.
+6. Ein Creeper kam zum Kennenlernen vorbei. Haben uns kennengelernt. Jetzt hat das Haus zwei Türen.
+7. Dorfbewohner zu mir - hm. Ich zu ihm - hm. Gutes Gespräch, alles in allem.
+8. Ich bin nicht faul. Ich bin ein energiesparender Kater. [взгляд прищур]

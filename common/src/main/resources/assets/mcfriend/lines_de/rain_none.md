@@ -10,7 +10,7 @@
 87. Wenn ich krank werde, bist du schuld. [тебе]
 88. Ich werd nass. [пауза 1] Guck zu, wie ich nass werde. [тебе]
 89. Ich wär jetzt so gern zu Hause...
-90. Ich bin keine Katze mehr. Ich bin eine Pfütze mit Ohren.
+90. Ich bin kein Kater mehr. Ich bin eine Pfütze mit Ohren.
 91. Na gut. [пауза 1] Schlimmer kann's nicht werden.
 92. Wie lange noch...
 93. Wenigstens ein Brett über dem Kopf.
@@ -18,6 +18,6 @@
 95. Stehe. Weiche ein. Denke übers Leben nach.
 96. Das Fell ist hin. Kein Fell mehr.
 97. Fühlt sich an, als würde ich ertrinken. Im Stehen.
-98. Nasse Katze = wütende Katze. Merk dir das. [тебе]
+98. Nasser Kater = wütender Kater. Merk dir das. [тебе]
 99. Das ist kein Regen. Das ist eine Prüfung.
 100. Gib mir wenigstens einen Poncho! [тебе]

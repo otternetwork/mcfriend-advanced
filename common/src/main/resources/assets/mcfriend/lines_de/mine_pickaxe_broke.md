@@ -6,7 +6,7 @@
 3. Tja, das war's mit der Spitzhacke.
 4. Spitzhacke kaputt! Und ich hatte gerade erst angefangen.
 5. Tja, kaputt gemacht.
-6. *Knack!* Und keine Spitzhacke mehr. [взгляд удивление]
+6. Knack! Und keine Spitzhacke mehr. [взгляд удивление]
 7. Die Spitzhacke hat's nicht ausgehalten.
 8. Au, die Spitzhacke ist zerbröselt! [взгляд испуг]
 9. Kaputt... Hat gut gedient. [взгляд грусть] [голос спокойно]

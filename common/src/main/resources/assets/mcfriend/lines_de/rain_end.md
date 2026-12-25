@@ -13,7 +13,7 @@
 130. Nach dem Regen riecht's gut. [пауза 1] Das muss ich zugeben.
 132. Schluss mit dem Wasser. Fürs Erste.
 133. Freiheit!
-134. Der Regen ist weg, die Katze bleibt. Sieg der Katze.
+134. Der Regen ist weg, der Kater bleibt. Sieg des Katers.
 136. Plötzlich ist es still.
 137. Danke, Himmel. Mach das nicht noch mal.
 138. Gehen wir raus? [тебе]

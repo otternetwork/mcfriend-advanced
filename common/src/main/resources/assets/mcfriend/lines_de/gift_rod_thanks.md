@@ -6,4 +6,4 @@
 3. Eine Angel für mich? Vielen Dank! [взгляд удивление] [тебе]
 4. Gute Angel. Die nehme ich mit ans Wasser. [взгляд обычный] [тебе]
 5. Danke! Ich fange uns ein paar Fische. [взгляд радость] [тебе]
-6. Eine Katze mit Angel. Danke dir! [взгляд радость] [тебе]
+6. Ein Kater mit Angel. Danke dir! [взгляд радость] [тебе]

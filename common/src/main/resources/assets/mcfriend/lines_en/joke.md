@@ -1,18 +1,10 @@
-# Jokes
+# Jokes — idle next to the player, told to their face
 взгляд радость
-1. Why doesn't a miner ever get lost? He always has a digging plan. [взгляд радость]
-2. A creeper wanted to be a gardener, but his landscaping came out way too loud. [взгляд радость]
-3. Why is a redstone engineer always calm? He just goes with the current. [взгляд радость]
-4. I asked a villager what time it was. He said: "Hmm". Must be trading time. [взгляд прищур]
-5. An enderman moved into a new house. Says he arranged the furniture himself. [взгляд радость]
-6. I wanted to tell a joke about obsidian. But it's too heavy. [взгляд прищур]
-7. Why is a torch a good neighbour? It always keeps the conversation light. [взгляд радость]
-8. Why is the chest so quiet? It keeps everything inside. [взгляд радость]
-9. A redstone repeater told a story. And then it repeated it again. [взгляд радость]
-10. Why doesn't a pickaxe argue with stone? Their relationship is too rocky. [взгляд радость]
-11. Why does a compass never panic? It always knows which way to go. [взгляд радость]
-12. I asked an anvil how it's doing. It says: "Heavy, but holding up". [взгляд радость]
-13. Why is a beacon so confident? It has the best point of view. [взгляд радость]
-14. I wanted to make a joke about sand. But the thought fell apart. [взгляд прищур]
-15. A zombie went to learn to read. Now he spells it out: "b-b-brains". [взгляд радость]
-16. Us cats and creepers are alike: we both hiss. Only I don't explode afterwards. [взгляд радость]
+1. Us cats and creepers are alike: we both hiss. Only I don't explode afterwards.
+2. Know the difference between a cat and a zombie? Zombies want brains. I want fish.
+3. I've got nine lives. Eight went on your ladders. [взгляд прищур]
+4. A skeleton offered me a bone. I said keep it, you need it more.
+5. A chicken asked why I was staring. I said admiring. Almost true.
+6. A creeper came by to say hello. We met. Now the house has two doors.
+7. Villager goes hmm. I go hmm. Good talk.
+8. I'm not lazy. I'm an energy-saving cat. [взгляд прищур]

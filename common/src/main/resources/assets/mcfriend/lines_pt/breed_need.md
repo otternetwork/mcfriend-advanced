@@ -2,7 +2,7 @@
 взгляд обычный
 голос спокойно
 1. Eu alimentaria os animais, mas não tenho a comida certa. [нет корма] [тебе]
-2. Eles tão esperando um petisco, mas não tem nem na minha bolsa nem nos baús. [взгляд прищур] [нет корма] [тебе]
+2. Eles tão esperando um petisco, mas não tem nem na minha mochila nem nos baús. [взгляд прищур] [нет корма] [тебе]
 3. Me dá trigo, cenoura ou sementes e eu cuido do rebanho! [нет корма] [тебе]
 4. Uma tesoura ia bem, se você quiser lã das ovelhas. [нет ножниц] [тебе]
 5. Ninguém tá pronto pra procriar agora — deixa eles descansarem um pouco. [некого] [тебе]

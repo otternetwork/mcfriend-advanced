@@ -9,7 +9,7 @@
 6. Mmm... na ja, fast lecker. [взгляд радость] [голос спокойно]
 7. Nächstes Mal brat ich's. Vielleicht.
 8. Man kaut ewig darauf rum.
-9. Bin ich eine Katze oder nicht? Ich ess es roh. [взгляд обычный] [голос спокойно]
+9. Bin ich ein Kater oder nicht? Ich ess es roh. [взгляд обычный] [голос спокойно]
 10. Besser als nichts. [взгляд обычный] [голос спокойно]
 11. Igitt. Aber lecker. Aber igitt.
 12. Seufz, wär hier doch ein Lagerfeuer.

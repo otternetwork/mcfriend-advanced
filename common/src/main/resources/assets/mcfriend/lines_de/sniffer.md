@@ -1,7 +1,7 @@
 # Sniffer
 1. Was zum Teufel ist das für ein Kerl?
 2. Ganz schön kräftig, der Bursche.
-3. Die halten *dich* für den Süßen? Bitte. Ich bin der Süße.
+3. Die halten dich für den Süßen? Bitte. Ich bin der Süße.
 4. Der ist wie dieses Ding. Wie heißt das noch? Ein Capybara?
 5. Wie?
 6. Wer wohnt in einer Ananas ganz tief im Meer? [тебе]

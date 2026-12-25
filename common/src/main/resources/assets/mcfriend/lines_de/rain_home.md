@@ -16,7 +16,7 @@
 74. Hier rühr ich mich nicht weg. Nicht mal für Fisch. [пауза 1] Okay, vielleicht für Fisch.
 75. Genau dafür sind Häuser da!
 76. Ich bin am Ofen. Beschäftigt, falls du mich brauchst. [тебе] [есть печка] [печка горит]
-77. Trocken und warm. Mehr braucht eine Katze nicht.
+77. Trocken und warm. Mehr braucht ein Kater nicht.
 78. Zum Glück stecken wir nicht auf einem Feld fest.
 79. Riecht nach... [пауза 1] [взгляд вопрос] am Ofen. Kochst du was? [тебе]
 80. Zuhause ist der Regen nicht schlimm.

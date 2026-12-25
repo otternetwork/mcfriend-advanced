@@ -26,7 +26,7 @@
 23. Quoi ? Je suis juste là. [вена] [энергия 5-7]
 24. J'aurais bien dormi encore, mais bon. [вена] [энергия 5-7]
 25. Bon. Je suis debout. C'est quoi le plan ? [вена] [энергия 5-7]
-26. T'es en avance. Mais pas *trop* en avance. [вена] [энергия 5-7]
+26. T'es en avance. Mais pas trop en avance. [вена] [энергия 5-7]
 27. Pourquoi me réveiller ? Il y a quelque chose d'intéressant ? [вена] [энергия 5-7]
 28. Mmph. Je me lève. [вена] [энергия 5-7]
 29. Sommeil bof. Je vais me lever, je suppose. [вена] [энергия 5-7]

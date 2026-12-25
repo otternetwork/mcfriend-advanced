@@ -12,7 +12,7 @@
 9. Casa! Finalmente. [взгляд радость] [тебе]
 10. Indo pra casa. Toma cuidado por aí! [взгляд обычный] [голос спокойно] [тебе]
 11. Indo pra casa. Não fica muito entediado sem mim! [взгляд радость] [тебе]
-12. Entendido, indo pra casa! [взгляд радость] [тебе]
+12. Pra casa? Isso eu topo! [взгляд радость] [тебе]
 13. Pra casa? Tá, já que você faz tanta questão. [взгляд вопрос] [голос вопрос] [тебе]
 14. Certo, fui. Eu sei o caminho! [взгляд радость] [тебе]
 15. Indo pra casa. Sozinho, né? [взгляд грусть] [голос спокойно] [тебе]

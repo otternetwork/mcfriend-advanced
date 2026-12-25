@@ -1,4 +1,4 @@
-# You came back from hell and caught up to him
+# Du bist aus dem Nether zurück und hast ihn eingeholt
 взгляд радость
 голос радость
 1. Du bist zurück! [тебе]
@@ -6,7 +6,7 @@
 3. Du bist zurück! Gehen wir zusammen! [тебе]
 4. Ich hab so lange auf dich gewartet! [тебе]
 5. Du hast mich eingeholt! [тебе]
-6. Wie ist die Hölle? Heiß? [тебе] [взгляд вопрос] [голос вопрос]
+6. Wie ist es im Nether? Heiß? [тебе] [взгляд вопрос] [голос вопрос]
 7. Ich dachte, du kommst nie zurück! [тебе]
 8. Juhu, wieder zusammen! [тебе]
 9. Da bist du ja! [тебе]

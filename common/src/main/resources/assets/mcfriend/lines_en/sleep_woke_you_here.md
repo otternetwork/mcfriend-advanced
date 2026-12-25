@@ -5,7 +5,7 @@
 2. Oh, slept so good! [тебе]
 3. I'm raring to go again! Shall we? [тебе] [взгляд вопрос] [голос вопрос]
 4. Thanks for sticking around. [тебе]
-5. Now *that* was a nap. Fully charged. [тебе]
+5. Now that was a nap. Fully charged. [тебе]
 6. I'm up! And you're here. Good. [тебе]
 7. Rested up! Now we can dig. [тебе]
 8. You waited for me? Thanks! [тебе]
