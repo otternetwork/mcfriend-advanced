@@ -1,8 +1,8 @@
-# Ajuda na plantação
+# Ajuda nos canteiros
 взгляд радость
 голос спокойно
 1. Olha, já tá maduro! Vou colher. [взгляд обычный]
-2. Deixa eu ajudar com a plantação. [тебе]
+2. Deixa eu ajudar com os canteiros. [тебе]
 3. Mais uma fileira e tá tudo arrumado. [взгляд прищур]
 4. Vou plantar uma semente aqui, tá? [тебе]
 5. Essa colheita tá praticamente implorando pra ser colhida. [взгляд радость]

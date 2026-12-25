@@ -15,4 +15,4 @@
 12. A picareta já era. E agora, cavo com o quê? [взгляд вопрос] [голос вопрос]
 13. Fiquei sem picareta de novo.
 14. A picareta acabou. [взгляд обычный] [голос спокойно]
-15. Bom, fez o serviço e se aposentou. [взгляд обычный] [голос спокойно]
+15. Bom, trabalhou bastante, já chega. [взгляд обычный] [голос спокойно]

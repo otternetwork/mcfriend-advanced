@@ -9,7 +9,7 @@
 6. Hmm, que cheiro bom. Valeu! [тебе]
 7. Isso é pra mim? Valeu! [тебе]
 8. Valeu! Agora não passo fome. [тебе]
-9. Boa, um estoque! Valeu. [тебе]
+9. Eba, reserva! Valeu. [тебе]
 10. Valeu! Tava ficando com pouco. [тебе]
 11. Opa, um petisco! Valeu. [тебе]
 12. Valeu por pensar em mim. [тебе]

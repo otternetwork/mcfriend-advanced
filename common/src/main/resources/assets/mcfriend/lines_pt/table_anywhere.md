@@ -6,7 +6,7 @@
 3. Tá bom, eu acho um lugar. [взгляд обычный] [тебе]
 4. Ok, vai ficar no meu cantinho. [взгляд радость] [тебе]
 5. Tá, eu mesmo escolho. [взгляд обычный] [тебе]
-6. Entendido. Vou pôr no meu canto. [взгляд обычный] [тебе]
+6. Tá. Ponho no meu canto. [взгляд обычный] [тебе]
 7. Eba, meu cantinho! [взгляд радость] [тебе]
 8. Então eu mesmo escolho. [взгляд обычный] [тебе]
 9. Tá, vou pôr onde não atrapalhe. [взгляд обычный] [тебе]

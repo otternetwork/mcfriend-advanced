@@ -10,7 +10,7 @@
 7. Valeu! Vou usar até o último golpe. [взгляд радость] [тебе]
 8. Valeu! Vou poupar ela o máximo que der. [взгляд радость] [тебе]
 9. Já tá rachando. Mas valeu! [взгляд обычный] [тебе]
-10. Valeu! Dá pra mais uns dois serviços. [взгляд обычный] [тебе]
+10. Valeu! Ainda dá pra umas duas tarefas. [взгляд обычный] [тебе]
 11. Valeu! Agora cada golpe conta. [взгляд обычный] [тебе]
 12. Tá no fim, mas a gente ainda trabalha junto mais um pouco. Valeu! [взгляд радость] [тебе]
 13. Ah, tá totalmente gasta. Valeu mesmo assim! [взгляд грусть] [тебе]

@@ -8,4 +8,4 @@
 5. Boa! Trago tudo que eu achar. [тебе] [взгляд радость]
 6. Tenho picareta, fui. [тебе]
 7. Vou cavar. Volto logo. [тебе]
-8. Minerador Borya se apresentando pro serviço. [тебе] [взгляд радость]
+8. Mineiro Borya, pronto pra cavar. [тебе] [взгляд радость]

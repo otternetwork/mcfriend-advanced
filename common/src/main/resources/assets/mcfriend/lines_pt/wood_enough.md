@@ -3,7 +3,7 @@
 голос спокойно
 1. Tá, chega então. [взгляд обычный] [тебе]
 2. Tá bom, trazendo o que eu tenho. [взгляд обычный] [тебе]
-3. Entendido, terminando. [взгляд обычный] [тебе]
+3. Tá, tô terminando. [взгляд обычный] [тебе]
 4. Como quiser. [взгляд обычный] [тебе]
 5. Pronto, parando. Toma o que tem. [взгляд обычный] [тебе]
 6. Eu tava só começando. [взгляд грусть] [тебе]

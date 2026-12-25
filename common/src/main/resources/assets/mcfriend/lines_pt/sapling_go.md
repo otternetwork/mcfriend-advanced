@@ -4,7 +4,7 @@
 1. Vou buscar mudas. Volto já. [тебе] [роща есть]
 2. As mudas daquela árvore tavam me atacando. Vou recolher. [тебе] [роща есть]
 3. Vou pegar mudas. Planto depois. [взгляд радость] [тебе] [роща есть]
-4. Tô no serviço das mudas. É aqui pertinho. [тебе] [роща есть]
+4. Vou buscar as mudas. É aqui pertinho. [тебе] [роща есть]
 5. Árvore não se planta sozinha. Fui buscar mudas. [взгляд прищур] [тебе] [роща есть]
 6. Cortei a árvore, agora tem que replantar. Vou buscar mudas. [тебе] [роща есть]
 7. As mudas tão debaixo da árvore. Vou recolher. [тебе] [роща есть]

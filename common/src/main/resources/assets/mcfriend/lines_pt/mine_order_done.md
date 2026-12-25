@@ -1,6 +1,6 @@
 # Pedido de mineração concluído
 взгляд радость
 голос спокойно
-1. Pronto, cavei quantos você pediu. [тебе]
-2. Feito! Está tudo na minha mochila. [тебе]
-3. Peguei. Se precisar de mais, é só falar. [тебе]
+1. Pronto, cavei quanto você pediu. [тебе]
+2. Pronto! Tá tudo na mochila. [тебе]
+3. Peguei. Quer mais, é só falar. [тебе]

@@ -1,4 +1,4 @@
-# No meio do serviço, abarrotado, indo pra casa descarregar.
+# No meio do trabalho, abarrotado, indo pra casa descarregar.
 взгляд обычный
 голос спокойно
 1. O inventário tá entupido. Vou correndo pra casa esvaziar. [тебе]

@@ -14,5 +14,5 @@
 11. Tá bom. Vou achar outra coisa pra fazer. [тебе] [взгляд обычный]
 12. Pena. Hoje sem mina. [тебе]
 13. Pois é. E eu queria tanto. [тебе] [взгляд обида]
-14. Entendido. Hoje não. [тебе] [взгляд обычный]
+14. Tá. Hoje não. [тебе] [взгляд обычный]
 15. Tá, eu peço outro dia. [тебе] [взгляд обычный]

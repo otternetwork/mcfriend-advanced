@@ -4,7 +4,7 @@
 1. Tá, tanto faz. Ainda tenho um pouco. [взгляд недовольный]
 2. Pegou? Sem problema, eu ponho mais. [взгляд недовольный]
 3. Ei... Tá, eu ponho o meu. [взгляд недовольный]
-4. Assim, é? Ainda bem que tenho um estoque. [взгляд недовольный]
+4. Ah, é assim? Ainda bem que eu tenho reserva. [взгляд недовольный]
 5. Tá bom, tá bom. Eu mesmo alimento. [взгляд недовольный]
 6. Podia só ter pedido. [взгляд недовольный]
 7. Pondo combustível de novo... [взгляд недовольный]

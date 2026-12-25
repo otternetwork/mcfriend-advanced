@@ -15,6 +15,6 @@
 13. A árvore espera, tá? [взгляд вопрос] [тебе] [нейтральный]
 14. Primeiro resolvo isso. A árvore não vai fugir. [взгляд прищур] [тебе] [уверенный]
 15. Resolvo isso agora e depois pego a árvore. [взгляд прищур] [тебе] [уверенный]
-16. A árvore espera. Primeiro o serviço. [взгляд прищур] [тебе] [уверенный]
+16. A árvore espera. Primeiro o que importa. [взгляд прищур] [тебе] [уверенный]
 17. Um minuto. Tem uma praga sobrando aqui. [взгляд прищур] [тебе] [уверенный]
 18. Ocupado aqui. Árvore depois. [взгляд прищур] [тебе] [уверенный]

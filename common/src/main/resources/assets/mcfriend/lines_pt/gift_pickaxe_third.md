@@ -9,7 +9,7 @@
 6. Valeu, mas meu inventário não é um poço sem fundo. Toma. [взгляд прищур] [тебе]
 7. Fica com essa. Eu já tenho duas. [взгляд обычный] [тебе]
 8. Outra picareta? Não, tô bem. Toma. [взгляд обычный] [тебе]
-9. Já tenho uma pro serviço e uma pra estrada. Toma. [взгляд обычный] [тебе]
+9. Já tenho uma pro uso e uma de reserva. Toma. [взгляд обычный] [тебе]
 10. A terceira não me serve. Pega de volta. [взгляд обычный] [тебе]
 11. Você tá me mimando! Mas três é demais. Toma. [взгляд радость] [тебе]
 12. Já tenho duas picaretas jogadas por aí. Fica você com essa. [взгляд обычный] [тебе]

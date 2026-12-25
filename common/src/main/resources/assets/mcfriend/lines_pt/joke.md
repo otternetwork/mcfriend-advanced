@@ -6,5 +6,5 @@
 4. Um esqueleto me ofereceu um osso. Falei, fica pra você, você precisa mais.
 5. A galinha perguntou o que eu tava olhando. Falei - admirando. Quase não menti.
 6. Um creeper passou pra se apresentar. Nos apresentamos. Agora a casa tem duas portas.
-7. O aldeão pra mim - hum. Eu pra ele - hum. Boa conversa, no fim.
+7. O aldeão fez hum. Eu fiz hum. Conversamos, digamos.
 8. Não sou preguiçoso. Sou um gato econômico. [взгляд прищур]

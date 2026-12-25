@@ -37,7 +37,7 @@
 34. Levantando. Queria mais um minutinho, mas tô de pé. [вена] [энергия 7-9]
 35. Bom, tá, dormi bem até. [вена] [энергия 7-9]
 36. Que foi, já tá na hora? [вена] [энергия 7-9]
-37. Me acordou — quer dizer que tem serviço? [вена] [энергия 7-9]
+37. Me acordou, então tem coisa pra fazer? [вена] [энергия 7-9]
 38. Cochilo bom. Depois te conto. [вена] [энергия 7-9]
 39. Eu praticamente já tava acordando sozinho. Você só chegou antes. [вена] [энергия 7-9]
 40. Pronto. Bom, quase pronto. [вена] [энергия 7-9]
