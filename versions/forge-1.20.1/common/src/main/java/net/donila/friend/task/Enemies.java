@@ -268,7 +268,8 @@ public final class Enemies {
         return nearest2;
     }
 
-    public static boolean nearestOther(Mob mob, LivingEntity goals2, TargetingConditions condition) {
+    public static boolean nearestOther(Mob mob, LivingEntity goals2, Goal goal) {
+        TargetingConditions condition = goal.mcfriend$condition();
         double x = mob.getX();
         double y = mob.getEyeY();
         double z = mob.getZ();
@@ -280,14 +281,14 @@ public final class Enemies {
 
             other = mob.level().getNearestPlayer(condition, mob, x, y, z);
         } else {
-            if (!(goals2 instanceof Player)) {
+            if (!(goals2 instanceof Player) || PlayerOnlySelector.skipped(mob, goal)) {
                 return false;
             }
 
             double far = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
             List<BoryaEntity> BORYA = mob.level()
                 .getEntitiesOfClass(BoryaEntity.class, mob.getBoundingBox().inflate(far, 4.0, far), boryaX -> Foe.hidBehind(boryaX) == null);
-            other = BORYA.isEmpty() ? null : mob.level().getNearestEntity(BORYA, condition, mob, x, y, z);
+            other = BORYA.isEmpty() ? null : PlayerOnlySelector.nearestBorya(mob, goal, BORYA, condition, x, y, z);
         }
 
         return other != null && Math.sqrt(other.distanceToSqr(x, y, z)) < Math.sqrt(goals2.distanceToSqr(x, y, z)) - 1.0;
