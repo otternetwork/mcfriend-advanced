@@ -1153,7 +1153,12 @@ public final class Wheel {
                     break;
                 default:
                     if (answer.id().startsWith("дерево:")) {
-                        return firewoodBegan(player, borya, Integer.parseInt(answer.id().substring("дерево".length() + 1)));
+                        try {
+                            return firewoodBegan(player, borya, Integer.parseInt(answer.id().substring("дерево".length() + 1)));
+                        } catch (NumberFormatException wrong) {
+                            McFriend.LOGGER.info("Боря: колесо — незнакомый пункт «{}»", answer.id());
+                            return false;
+                        }
                     }
 
                     return false;

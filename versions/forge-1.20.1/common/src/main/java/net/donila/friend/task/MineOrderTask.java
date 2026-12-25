@@ -567,7 +567,15 @@ public final class MineOrderTask implements Task {
             return true;
         }
 
-        int howMany = Integer.parseInt(id.substring(ORDER.length() + 1));
+        int howMany;
+        try {
+            howMany = Integer.parseInt(id.substring(ORDER.length() + 1));
+        } catch (NumberFormatException wrong) {
+            // id пришёл от клиента: незнакомое число - не наш пункт, без падения.
+            McFriend.LOGGER.info("Боря: колесо — незнакомый пункт «{}»", id);
+            return false;
+        }
+
         Block sample = MineOrder.sample(player.getMainHandItem());
         if (sample == null) {
             return false;
