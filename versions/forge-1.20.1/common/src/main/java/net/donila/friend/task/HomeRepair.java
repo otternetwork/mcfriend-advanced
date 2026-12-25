@@ -73,6 +73,8 @@ public final class HomeRepair implements Task {
     static final int CELL_TRIES = 8;
     /** Walks that never got him to a cell before it is left as it is. */
     static final int WALK_TRIES = 3;
+    /** How long one walk to a cell may take before it counts as failed. */
+    static final long CELL_WALK_LIMIT = 20 * 10L;
     static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
@@ -94,6 +96,8 @@ public final class HomeRepair implements Task {
     private long nextChestSearch;
     private long nextDropScan;
     private long nextMissingReport;
+    private Cell walkCell;
+    private long walkSince;
     private int minX, minY, minZ, maxX, maxY, maxZ;
     private int spent;
     private BlockPos chestTarget;
@@ -373,13 +377,20 @@ public final class HomeRepair implements Task {
             if (!needsChest(who, world)) next.skip = true;
             return;
         }
+        if (next != walkCell) {
+            walkCell = next;
+            walkSince = now;
+        }
         if (!withinReach(who, next.pos) && !walk.alongWillReach(who, next.pos, 1.8)) {
-            if (walk.notLeftPlace(now)) {
+            // The walk's own limit is a minute: a route that ends short of the cell just stands there that long.
+            if (walk.notLeftPlace(now) || now - walkSince > CELL_WALK_LIMIT) {
                 // No way to this cell from here: the other cells first, with a fresh walk (the stuck count of
                 // this one would skip every next cell too). A cell he never gets to is left as it is, so the
-                // job ends instead of walking around a sealed spot (dirt under a floor) until the time runs out.
+                // job ends instead of walking around a sealed spot (dirt under a floor) until the time runs out;
+                // a crater cell with a block over it (under the floor) is left at the first failed walk.
                 walk.anew(now);
-                if (++next.walkFailures >= WALK_TRIES) {
+                walkCell = null;
+                if (++next.walkFailures >= WALK_TRIES || (craterPass && covered(world, next.pos))) {
                     next.done = true;
                     McFriend.LOGGER.info("Боря: ремонт — до {} не дойти, оставляю", next.pos.toShortString());
                 } else {
@@ -554,6 +565,15 @@ public final class HomeRepair implements Task {
         double dz = who.getZ() - (cell.getZ() + 0.5);
         double up = cell.getY() - who.getY();
         return Math.hypot(dx, dz) <= 1.8 && up > -2.5 && up < 3.5;
+    }
+
+    /** Something solid somewhere above the cell, up to the top of the repair area: no way in from above. */
+    private boolean covered(ServerLevel world, BlockPos cell) {
+        for (int y = cell.getY() + 1; y <= maxY + 1; y++) {
+            BlockPos above = new BlockPos(cell.getX(), y, cell.getZ());
+            if (!world.getBlockState(above).getCollisionShape(world, above).isEmpty()) return true;
+        }
+        return false;
     }
 
     /** He stands where the block goes: one step to a free spot next to him, the block waits for him to get out. */
