@@ -28,7 +28,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShearsItem;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.ClipContext.Block;
+import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraft.world.phys.Vec3;
 
 /** Разведение животных кормом и стрижка овец ножницами. */
 public final class Husbandry implements Task {
@@ -181,7 +186,7 @@ public final class Husbandry implements Task {
             this.nextTask(world3, who);
             return;
         }
-        if (who.distanceToSqr(goals2) > TOOK_OUT) {
+        if (!reaches(world3, who, goals2)) {
             this.goesTo(world3, who, goals2);
             return;
         }
@@ -229,7 +234,7 @@ public final class Husbandry implements Task {
             this.nextTask(world3, who);
             return;
         }
-        if (who.distanceToSqr(this.sheep) > TOOK_OUT) {
+        if (!reaches(world3, who, this.sheep)) {
             this.goesTo(world3, who, this.sheep);
             return;
         }
@@ -269,6 +274,23 @@ public final class Husbandry implements Task {
             who.stop();
             this.nextTask(world3, who);
         }
+    }
+
+    /**
+     * Дотянется ли до зверя, как игрок: близко, и между ними нет стены. Виден от глаз - да; не виден (глаза у Бори
+     * 1,53, забор 1,5) - тянется рукой поверх ограды: луч от точки над головой до макушки зверя. Стекло, стена в два
+     * блока или крыша закрывают оба луча, и тогда он идёт к зверю, а не кормит сквозь стенку.
+     */
+    private static boolean reaches(ServerLevel world3, BoryaEntity who, Animal beast) {
+        if (who.distanceToSqr(beast) > TOOK_OUT) {
+            return false;
+        }
+        if (who.hasLineOfSight(beast)) {
+            return true;
+        }
+        Vec3 hand = new Vec3(who.getX(), who.getY() + who.getBbHeight() + 0.25, who.getZ());
+        Vec3 crown = new Vec3(beast.getX(), beast.getBoundingBox().maxY - 0.05, beast.getZ());
+        return world3.clip(new ClipContext(hand, crown, Block.COLLIDER, Fluid.NONE, who)).getType() == Type.MISS;
     }
 
     private void countedPoints(BoryaEntity who) {
