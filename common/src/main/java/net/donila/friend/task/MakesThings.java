@@ -82,6 +82,11 @@ public final class MakesThings implements Task, Crafts {
     static final long SET_LATER = 6000L;
     private long setLaterTo = -1L;
     private SetWood setLaterWood;
+    // Верстак или печку поставить некуда (у дома нет места): до какого тика не пробовать снова. Раньше он брался за это
+    // каждые 2 с (t134mine: «FURNACE []» - «некуда поставить» - «кончилось само»). Игрок рядом снимает паузу: тогда он
+    // спрашивает, куда поставить.
+    static final long PLACE_LATER = 6000L;
+    private long placeLaterTo = -1L;
     private boolean movedOver;
     private Vec3 youStands;
     static final double YOU_SHIFT = 3.0;
@@ -342,7 +347,7 @@ public final class MakesThings implements Task, Crafts {
                 this.craftingTable = nearby;
                 return MakesThings.Step.MAKES;
             } else {
-                return craftingTableFits(who) ? MakesThings.Step.CRAFTING_TABLE : null;
+                return craftingTableFits(who) && this.placeMayTry(who, world3) ? MakesThings.Step.CRAFTING_TABLE : null;
             }
         } else if (!z2.treeNo(world3)) {
             if (!BlockStock.day(world3) || Wood.rain(world3, who) || Sleep.youLayDown(world3, who) || who.meters().value("энергия") < 5.0) {
@@ -728,6 +733,19 @@ public final class MakesThings implements Task, Crafts {
         return false;
     }
 
+    // Можно ли снова браться ставить верстак или печку: пауза после «некуда поставить» прошла, или рядом игрок (его он
+    // спросит, куда поставить).
+    private boolean placeMayTry(BoryaEntity who, ServerLevel world3) {
+        if (this.placeLaterTo < 0L) {
+            return true;
+        }
+        if (world3.getGameTime() >= this.placeLaterTo || WoodenThings.youNearby(who) != null) {
+            this.placeLaterTo = -1L;
+            return true;
+        }
+        return false;
+    }
+
     // Дерево для набора с собой: в мешке, в сундуках дома и есть ли верстак в мешке.
     private record SetWood(WoodenThings.Tree bag, WoodenThings.Tree chests, boolean craftingTable) {
         static SetWood now(BoryaEntity who, ServerLevel world3) {
@@ -794,7 +812,8 @@ public final class MakesThings implements Task, Crafts {
                 }
 
                 if (this.places != MakesThings.Places.TOWARD_YOU_DAT && this.whereTo == null) {
-                    McFriend.LOGGER.info("Боря: добыча — некуда поставить верстак");
+                    McFriend.LOGGER.info("Боря: добыча — некуда поставить {}; 5 минут не пробую, если рядом нет игрока", this.placesFurnace ? "печку" : "верстак");
+                    this.placeLaterTo = now2 + PLACE_LATER;
                     this.ended = true;
                 }
                 break;
@@ -824,6 +843,8 @@ public final class MakesThings implements Task, Crafts {
                 this.whereTo = this.onPrepStreet(who, world3, home);
                 this.places = this.whereTo != null ? MakesThings.Places.GO : MakesThings.Places.DECISION;
                 if (this.whereTo == null) {
+                    McFriend.LOGGER.info("Боря: добыча — тебя рядом нет, а {} поставить некуда; 5 минут не пробую", this.placesFurnace ? "печку" : "верстак");
+                    this.placeLaterTo = now2 + PLACE_LATER;
                     this.ended = true;
                 }
 
@@ -1167,7 +1188,7 @@ public final class MakesThings implements Task, Crafts {
                 return !who.stockIron().askedStone2() && you != null && who.hasLineOfSight(you) ? MakesThings.Step.FURNACE_STONE : null;
             }
         } else {
-            return MakesThings.Step.FURNACE;
+            return this.placeMayTry(who, world3) ? MakesThings.Step.FURNACE : null;
         }
     }
 
