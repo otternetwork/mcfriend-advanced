@@ -407,7 +407,8 @@ public final class Orders {
             CraftSupply.cancel(borya, order.sub());
             String asker = order.askedName();
             UUID askedBy = order.askedBy();
-            order.clear();
+            // Что заказ оставил плавиться в печке, он заберёт и вернёт вместе со взятым (CraftOrderTask.giveBack).
+            order.cancelled();
             borya.tasks().interrupted(borya, "заказ отменили");
             net.donila.friend.talk.Remark.say2(borya, Lines.CRAFT_ORDER_CANCEL, null, Set.of(), Set.of(), Map.of("кто", asker.isEmpty() ? player.getName().getString() : asker));
             ServerPlayer you = askedBy == null ? null : player.server.getPlayerList().getPlayer(askedBy);

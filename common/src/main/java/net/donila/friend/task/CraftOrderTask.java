@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,12 +20,15 @@ import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.talk.Remark;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -62,6 +66,9 @@ public final class CraftOrderTask implements Task {
     static final double ASKER_FAR = 64.0;
     static final double TELL_FAR = 32.0;
     static final long REACH_FOR = 1200L;
+    /** Как часто смотреть на занятую печку, которую заказ ждёт, и сколько раз ждать её, пока не обойтись без неё. */
+    static final long FURNACE_WAIT = 200L;
+    static final int FURNACE_WAITS = 30;
     private Phase phase = Phase.PLAN;
     private boolean ended;
     private CraftPlanner.Plan plan;
@@ -100,6 +107,13 @@ public final class CraftOrderTask implements Task {
     private Item goal = Items.AIR;
     private boolean prereq;
     private final Map<Item, Integer> supplyTries = new HashMap<>();
+    /** Что этому заказу добыть не вышло: подзаказ кончился, а в мешке и сундуках не прибавилось ({@link #supply}). */
+    private final Set<Item> unobtainable = new HashSet<>();
+    /** За чем пошёл последний подзаказ и сколько этого было в мешке и сундуках, когда он начался. */
+    private Item supplying = Items.AIR;
+    private int supplyHad;
+    /** Сколько раз этот заказ уже ждал занятую печку ({@link #waitFurnace}). */
+    private int furnaceWaits;
     private int orderSeen = -1;
     private Item toldMissing = Items.AIR;
     private boolean skipAsker;
@@ -150,8 +164,8 @@ public final class CraftOrderTask implements Task {
         }
 
         if (!order.active()) {
-            // Заказ отменили, а взятое из хранилищ или сделанное ещё у него: отнести обратно.
-            return !order.toReturn().isEmpty();
+            // Заказ отменили, а взятое из хранилищ или сделанное ещё у него (или в печке): отнести обратно.
+            return !order.toReturn().isEmpty() || order.backFurnace() != null;
         }
 
         if (!order.sub().isEmpty()) {
@@ -195,6 +209,10 @@ public final class CraftOrderTask implements Task {
             // Новый заказ: прежние попытки подзаказов и сказанное не в счёт.
             this.orderSeen = order.number();
             this.supplyTries.clear();
+            this.unobtainable.clear();
+            this.supplying = Items.AIR;
+            this.supplyHad = 0;
+            this.furnaceWaits = 0;
             this.toldMissing = Items.AIR;
             this.prereq = false;
             this.replans = 0;
@@ -233,12 +251,17 @@ public final class CraftOrderTask implements Task {
             case STEP -> this.step(who, world3, order, now2);
             case TIDY -> this.tidy(who, world3, order, now2);
             case DELIVER -> this.deliver(who, world3, order, now2);
-            case GIVE_BACK -> this.giveBack(who, world3, order);
+            case GIVE_BACK -> this.giveBack(who, world3, order, now2);
         }
 
         if (this.unreachable) {
             this.unreachable = false;
-            if (this.phase == Phase.DELIVER && !this.skipAsker) {
+            if (this.phase == Phase.GIVE_BACK) {
+                // До печки отменённого заказа не дойти: её плавка остаётся там.
+                McFriend.LOGGER.info("Боря: заказ отменён — до печки {} не дошёл, плавка остаётся в ней", order.backFurnace());
+                order.backFurnaceDone();
+                this.walkTarget = null;
+            } else if (this.phase == Phase.DELIVER && !this.skipAsker) {
                 // До попросившего не дойти: тогда в сундук.
                 this.skipAsker = true;
                 this.walkTarget = null;
@@ -256,6 +279,12 @@ public final class CraftOrderTask implements Task {
         }
 
         this.nextPlan = now2 + PLAN_EVERY;
+        if (order.furnace() != null) {
+            // В печке ещё его плавка (не всё влезло в мешок): сначала забрать её.
+            this.phase = Phase.FURNACE_BACK;
+            return;
+        }
+
         order.phase("Прикидывает, из чего сделать");
         if (!this.prereq && order.left() <= 0) {
             this.phase = Phase.DELIVER;
@@ -292,14 +321,19 @@ public final class CraftOrderTask implements Task {
         }
 
         boolean tableNear = tableNearby(who, world3) != null || bag.containsKey(Items.CRAFTING_TABLE);
-        boolean plainFurnace = Smelting.freeFurnace(world3, center) != null || bag.containsKey(Items.FURNACE);
-        boolean blastFurnace = Stations.freeBlastFurnace(world3, center) != null;
+        // Занятая печка (его же дело с железом её загрузило) - тоже печка: она освободится сама, её ждут, а свою не
+        // делают и не ставят. Пока ждать не надоело (FURNACE_WAITS).
+        List<BlockPos> busy = this.furnaceWaits < FURNACE_WAITS ? Stations.busyOvens(world3, center) : List.of();
+        boolean plainFurnace = Smelting.freeFurnace(world3, center) != null
+            || bag.containsKey(Items.FURNACE)
+            || busy.stream().anyMatch(p -> Smelting.at(world3, p) != null);
+        boolean blastFurnace = Stations.freeBlastFurnace(world3, center) != null || busy.stream().anyMatch(p -> Stations.blast(world3, p));
         boolean furnaceNear = plainFurnace || blastFurnace;
-        CraftPlanner.Plan found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations).plan(this.goal, howMany);
+        CraftPlanner.Plan found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations, this.unobtainable).plan(this.goal, howMany);
         if (found != null && !plainFurnace && blastFurnace && !allBlast(world3, found)) {
             // Есть только плавильная печь, а в плане есть плавка не для неё: прикинуть со своей печкой.
             furnaceNear = false;
-            found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations).plan(this.goal, howMany);
+            found = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations, this.unobtainable).plan(this.goal, howMany);
         }
 
         if (found == null) {
@@ -310,9 +344,17 @@ public final class CraftOrderTask implements Task {
 
         if (!found.complete()) {
             order.uses(found.uses());
-            this.supply(who, world3, order, found, now2);
+            if (!busy.isEmpty() && !Collections.disjoint(Stations.coming(world3, busy), found.uses())) {
+                // Нужное плану сейчас плавится в занятой печке (слитки из его сырого железа): дождаться, а не добывать.
+                this.waitFurnace(who, world3, order, now2);
+                return;
+            }
+
+            this.supply(who, world3, order, found, bag, stored, now2);
             return;
         }
+
+        this.supplying = Items.AIR;
 
         // Партия, которая влезет в мешок: иначе пополам.
         int batch = howMany;
@@ -374,14 +416,40 @@ public final class CraftOrderTask implements Task {
         return slots <= CraftStock.freeSlots(who) + 1;
     }
 
-    private void supply(BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Plan found, long now2) {
+    private void supply(
+        BoryaEntity who, ServerLevel world3, CraftOrder order, CraftPlanner.Plan found, Map<Item, Integer> bag, Map<Item, Integer> stored, long now2
+    ) {
+        if (this.supplying != Items.AIR) {
+            // Подзаказ кончился: не прибавилось - вещь для этого заказа «не добыть» (в плоском мире нет глубинного
+            // сланца), и планировщик берёт другой вариант места (булыжник), а не ищет её снова.
+            Item last = this.supplying;
+            this.supplying = Items.AIR;
+            int have = supplyCount(last, bag, stored);
+            if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
+                this.unobtainable.add(last);
+                if (CraftPlanner.source(last) == CraftPlanner.Source.WOOD) {
+                    // Рубка не принесла ни одного бревна: деревьев рядом нет, другие брёвна - тоже не добыть.
+                    for (Holder<Item> log : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.LOGS)) {
+                        this.unobtainable.add(log.value());
+                    }
+                }
+
+                McFriend.LOGGER.info("Боря: заказ — {} добыть не вышло (было {}, стало {}): прикину без него", new Object[]{last, this.supplyHad, have});
+                if (found.missing().containsKey(last)) {
+                    this.nextPlan = now2;
+                    return;
+                }
+            }
+        }
+
         Map.Entry<Item, Integer> first = found.missing().entrySet().iterator().next();
         Item item = first.getKey();
         int howMany = first.getValue();
         int tries = this.supplyTries.getOrDefault(item, 0);
         CraftPlanner.Source source = CraftPlanner.source(item);
         McFriend.LOGGER.info("Боря: заказ — не хватает {} × {} ({}), всего недостачи {}", new Object[]{item, howMany, source, found.missing()});
-        if (tries < SUPPLY_TRIES) {
+        if (tries < SUPPLY_TRIES && !this.unobtainable.contains(item)) {
+            this.supplyHad = supplyCount(item, bag, stored);
             String started = this.startSupply(who, world3, order, source, item, howMany);
             if (started == null) {
                 return;
@@ -393,6 +461,25 @@ public final class CraftOrderTask implements Task {
         }
 
         this.ask(who, world3, order, item, howMany, now2);
+    }
+
+    // Сколько этого в мешке и сундуках - для проверки, принёс ли подзаказ хоть что-то. Рубка приносит брёвна любого
+    // дерева, поэтому за бревном считаются все брёвна.
+    private static int supplyCount(Item item, Map<Item, Integer> bag, Map<Item, Integer> stored) {
+        if (CraftPlanner.source(item) != CraftPlanner.Source.WOOD) {
+            return bag.getOrDefault(item, 0) + stored.getOrDefault(item, 0);
+        }
+
+        int logs = 0;
+        for (Map<Item, Integer> stock : List.of(bag, stored)) {
+            for (Map.Entry<Item, Integer> entry : stock.entrySet()) {
+                if (new ItemStack(entry.getKey()).is(ItemTags.LOGS)) {
+                    logs += entry.getValue();
+                }
+            }
+        }
+
+        return logs;
     }
 
     // null - подзаказ пошёл (или сначала инструмент), иначе почему не вышло (пусто - такого подзаказа нет).
@@ -450,6 +537,7 @@ public final class CraftOrderTask implements Task {
 
     private void supplied(CraftOrder order, Item item, String sub) {
         this.supplyTries.merge(item, 1, Integer::sum);
+        this.supplying = item;
         order.sub(sub);
         order.working();
         order.phase(subPhase(sub));
@@ -486,6 +574,19 @@ public final class CraftOrderTask implements Task {
         this.prereq = false;
         Remark.say2(who, Lines.CRAFT_ORDER_STUCK, this);
         McFriend.LOGGER.info("Боря: заказ — {}: {} ({} из {})", new Object[]{why, order.itemId(), order.made(), order.count()});
+        this.ended = true;
+    }
+
+    // Печка занята (её плавка кончится сама): без своей печки и без жалоб подождать её и прикинуть заново.
+    private void waitFurnace(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        this.furnaceWaits++;
+        order.waitFor(Items.AIR, 0);
+        order.phase("Нет свободной печки");
+        this.waitUntil = now2 + FURNACE_WAIT;
+        this.bagSeen = bagSignature(who);
+        this.replans = 0;
+        this.operations = 0;
+        McFriend.LOGGER.info("Боря: заказ — печка занята, жду её ({} из {})", this.furnaceWaits, FURNACE_WAITS);
         this.ended = true;
     }
 
@@ -607,9 +708,14 @@ public final class CraftOrderTask implements Task {
      * сделанного. Одна попытка: не влезло или не дойти - остаётся в мешке, и взятое забывается. Пока шёл, дали новый
      * заказ - отдаёт ему (вернётся то, что останется после него).
      */
-    private void giveBack(BoryaEntity who, ServerLevel world3, CraftOrder order) {
+    private void giveBack(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         if (order.active()) {
             this.ended = true;
+            return;
+        }
+
+        if (order.backFurnace() != null) {
+            this.furnaceGiveBack(who, world3, order, now2);
             return;
         }
 
@@ -651,6 +757,36 @@ public final class CraftOrderTask implements Task {
             order.forgetFetched();
             this.ended = true;
         }
+    }
+
+    /**
+     * Заказ отменили, пока в печке плавилось его: подойти, забрать готовое (то, что заказ ждал) и невыплавленный вход
+     * (то, что в это готовое плавится), и записать их к сделанному - дальше они идут в сундук обычным путём. Топливо
+     * остаётся в печке. Чужое в печке не трогается.
+     */
+    private void furnaceGiveBack(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
+        BlockPos where = order.backFurnace();
+        Item output = order.backFurnaceItem();
+        Container furnace = Stations.oven(world3, where);
+        if (furnace == null) {
+            McFriend.LOGGER.info("Боря: заказ отменён — печки {} больше нет", where.toShortString());
+            order.backFurnaceDone();
+            return;
+        }
+
+        if (!this.near(who, WoodenThings.whereGettingUp(world3, who, where), CLOSE + 1.0, now2)) {
+            return;
+        }
+
+        Gaze.eye3(who, Vec3.atCenterOf(where));
+        Item input = furnace.getItem(Furnace.ENTRANCE).getItem();
+        int took = Smelting.take(who, furnace, output, Smelting.ready(furnace, output));
+        int tookBack = Stations.cooked(world3, furnace.getItem(Furnace.ENTRANCE)) == output ? Smelting.takeBack(who, furnace, input) : 0;
+        order.produced(output, took);
+        order.produced(input, tookBack);
+        who.swing(InteractionHand.MAIN_HAND);
+        McFriend.LOGGER.info("Боря: заказ отменён — забрал из печки {} × {} и {} × {}", new Object[]{output, took, input, tookBack});
+        order.backFurnaceDone();
     }
 
     // Сколько взятого и сделанного ещё в клетках запаса мешка (неношеное, без NBT, кроме Damage:0), не больше их.
@@ -1013,7 +1149,15 @@ public final class CraftOrderTask implements Task {
                 }
 
                 if (this.furnacePos == null && !this.placeFurnace(who, world3)) {
-                    this.stuck(who, world3, order, "Нет свободной печки");
+                    boolean waitable = this.furnaceWaits < FURNACE_WAITS
+                        && Stations.busyOvens(world3, center).stream().anyMatch(p -> Smelting.at(world3, p) != null || blasts && Stations.blast(world3, p));
+                    if (waitable) {
+                        // Печка есть, только занята: подождать её.
+                        this.waitFurnace(who, world3, order, now2);
+                    } else {
+                        this.stuck(who, world3, order, "Нет свободной печки");
+                    }
+
                     return;
                 }
             }
@@ -1121,10 +1265,6 @@ public final class CraftOrderTask implements Task {
         }
 
         int took = Smelting.take(who, furnace, output, order.furnaceCount());
-        if (took < ready && took < order.furnaceCount()) {
-            McFriend.LOGGER.info("Боря: заказ — из печки взял {} из {}: мешок полон", took, ready);
-        }
-
         who.swing(InteractionHand.MAIN_HAND);
         if (output == order.item() && !this.prereq) {
             order.made(took);
@@ -1137,6 +1277,15 @@ public final class CraftOrderTask implements Task {
         this.furnaceProgress = -1;
         if (took > 0) {
             this.operations = 0;
+        }
+
+        if (took < ready && took < order.furnaceCount()) {
+            // Мешок полон: остальное ждёт в печке, заказ её помнит (иначе печка «занята» неизвестно чем), и сначала
+            // разгрузиться или отдать сделанное.
+            McFriend.LOGGER.info("Боря: заказ — из печки взял {} из {}: мешок полон, остальное заберу потом", took, ready);
+            order.furnace(where, output, order.furnaceCount() - took);
+            this.bagFull(who, world3, order, now2);
+            return -1;
         }
 
         McFriend.LOGGER.info("Боря: заказ — забрал из печки {} × {}", output, took);

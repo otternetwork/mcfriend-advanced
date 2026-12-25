@@ -1,8 +1,10 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -117,6 +120,52 @@ final class Stations {
         return true;
     }
 
+    /**
+     * Занятые печи заказа у места: во входе что-то плавится. Такая печь освободится сама - заказ её ждёт, а не делает
+     * и не ставит свою. Печь с одним только готовым в выходе (его могут не забрать долго) сюда не входит.
+     */
+    static List<BlockPos> busyOvens(ServerLevel world3, BlockPos where) {
+        return all(world3, where, AnyFurnace::block, p -> {
+            Container furnace = oven(world3, p);
+            return furnace != null && !furnace.getItem(Furnace.ENTRANCE).isEmpty();
+        });
+    }
+
+    /** Что выйдет из этих печей: выплавка того, что лежит у них во входе. */
+    static Set<Item> coming(ServerLevel world3, List<BlockPos> ovens) {
+        Set<Item> coming = new HashSet<>();
+        for (BlockPos p : ovens) {
+            Container furnace = oven(world3, p);
+            Item cooked = furnace == null ? Items.AIR : cooked(world3, furnace.getItem(Furnace.ENTRANCE));
+            if (cooked != Items.AIR) {
+                coming.add(cooked);
+            }
+        }
+
+        return coming;
+    }
+
+    /** Во что печь (обычная, потом плавильная) переплавит эту вещь; Items.AIR - ни во что. */
+    static Item cooked(ServerLevel world3, ItemStack input) {
+        if (input.isEmpty()) {
+            return Items.AIR;
+        }
+
+        SingleRecipeInput probe = new SingleRecipeInput(input.copyWithCount(1));
+        Item smelted = world3.getRecipeManager()
+            .getRecipeFor(RecipeType.SMELTING, probe, world3)
+            .map(holder -> holder.value().getResultItem(world3.registryAccess()).getItem())
+            .orElse(Items.AIR);
+        if (smelted != Items.AIR) {
+            return smelted;
+        }
+
+        return world3.getRecipeManager()
+            .getRecipeFor(RecipeType.BLASTING, probe, world3)
+            .map(holder -> holder.value().getResultItem(world3.registryAccess()).getItem())
+            .orElse(Items.AIR);
+    }
+
     static boolean blast(ServerLevel world3, BlockPos p) {
         return p != null && world3.isLoaded(p) && AnyFurnace.at(world3, p, RecipeType.BLASTING) != null;
     }
@@ -125,10 +174,14 @@ final class Stations {
         return station == CraftPlanner.Station.SMITHING ? SoundEvents.SMITHING_TABLE_USE : SoundEvents.UI_STONECUTTER_TAKE_RESULT;
     }
 
-    // Как Furnace.freeNearby: по загруженным кускам, только секции, где такой блок может быть.
     private static BlockPos nearest(ServerLevel world3, BlockPos where, Predicate<BlockState> kind, Predicate<BlockPos> fits) {
-        BlockPos best = null;
-        double nearest = FAR * FAR;
+        List<BlockPos> found = all(world3, where, kind, fits);
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    // Как Furnace.freeNearby: по загруженным кускам, только секции, где такой блок может быть; ближние первыми.
+    private static List<BlockPos> all(ServerLevel world3, BlockPos where, Predicate<BlockState> kind, Predicate<BlockPos> fits) {
+        List<BlockPos> found = new ArrayList<>();
         for (int cx = SectionPos.blockToSectionCoord(where.getX() - FAR); cx <= SectionPos.blockToSectionCoord(where.getX() + FAR); cx++) {
             for (int cz = SectionPos.blockToSectionCoord(where.getZ() - FAR); cz <= SectionPos.blockToSectionCoord(where.getZ() + FAR); cz++) {
                 LevelChunk chunk = world3.getChunkSource().getChunkNow(cx, cz);
@@ -149,10 +202,8 @@ final class Stations {
                             for (int z = 0; z < 16; z++) {
                                 if (kind.test(section.getBlockState(x, y, z))) {
                                     BlockPos p = new BlockPos(SectionPos.sectionToBlockCoord(cx) + x, low + y, SectionPos.sectionToBlockCoord(cz) + z);
-                                    double far = p.distSqr(where);
-                                    if (far <= nearest && fits.test(p)) {
-                                        nearest = far;
-                                        best = p;
+                                    if (p.distSqr(where) <= FAR * FAR && fits.test(p)) {
+                                        found.add(p);
                                     }
                                 }
                             }
@@ -162,7 +213,8 @@ final class Stations {
             }
         }
 
-        return best;
+        found.sort(Comparator.comparingDouble(p -> p.distSqr(where)));
+        return found;
     }
 
     /**
