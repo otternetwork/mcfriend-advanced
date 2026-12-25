@@ -15,6 +15,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -70,6 +71,8 @@ public final class HomeRepair implements Task {
     static final long NO_CHEST_DELAY = 20 * 10L;
     static final long CELL_RETRY = 40L;
     static final int CELL_TRIES = 8;
+    /** Walks that never got him to a cell before it is left as it is. */
+    static final int WALK_TRIES = 3;
     static final long DROP_SCAN_PERIOD = 20L;
     /** Lower cells first, so a block resting on another one is placed after its support. */
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
@@ -361,9 +364,18 @@ public final class HomeRepair implements Task {
             reportMissing(player, now);
             return;
         }
-        if (!walk.alongWillReach(who, next.pos, 1.8)) {
+        if (!withinReach(who, next.pos) && !walk.alongWillReach(who, next.pos, 1.8)) {
             if (walk.notLeftPlace(now)) {
-                next.skip = true;
+                // No way to this cell from here: the other cells first, with a fresh walk (the stuck count of
+                // this one would skip every next cell too). A cell he never gets to is left as it is, so the
+                // job ends instead of walking around a sealed spot (dirt under a floor) until the time runs out.
+                walk.anew(now);
+                if (++next.walkFailures >= WALK_TRIES) {
+                    next.done = true;
+                    McFriend.LOGGER.info("Боря: ремонт — до {} не дойти, оставляю", next.pos.toShortString());
+                } else {
+                    next.skip = true;
+                }
             }
             return;
         }
@@ -491,6 +503,14 @@ public final class HomeRepair implements Task {
             retryLater(cell, now);
             return;
         }
+        // The entity checks above leave Borya himself out: he must not wall himself in (he used to place a
+        // block into the cell he stood in and choke in it).
+        if (who.getBoundingBox().intersects(new AABB(cell.pos))
+            || (otherPos != null && who.getBoundingBox().intersects(new AABB(otherPos)))) {
+            retryLater(cell, now);
+            stepAside(who, world, cell.pos, otherPos);
+            return;
+        }
         if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
             retryLater(cell, now);
             return;
@@ -505,6 +525,31 @@ public final class HomeRepair implements Task {
         walk.anew(world.getGameTime());
         McFriend.LOGGER.info("Боря: ремонт — поставил {} в {} ({})", id(state), cell.pos.toShortString(), craterPass ? "воронка" : "стена");
         if (remaining() == 0) finish(who, player);
+    }
+
+    /**
+     * Close enough to put the block in without walking: next to the cell, from two below up to three above his
+     * feet, so the top row of a wall is reached from the floor (the walk alone stops at 2.5 up or down).
+     */
+    private static boolean withinReach(BoryaEntity who, BlockPos cell) {
+        double dx = who.getX() - (cell.getX() + 0.5);
+        double dz = who.getZ() - (cell.getZ() + 0.5);
+        double up = cell.getY() - who.getY();
+        return Math.hypot(dx, dz) <= 1.8 && up > -2.5 && up < 3.5;
+    }
+
+    /** He stands where the block goes: one step to a free spot next to him, the block waits for him to get out. */
+    private static void stepAside(BoryaEntity who, ServerLevel world, BlockPos cell, BlockPos otherPos) {
+        BlockPos feet = who.blockPosition();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos spot = feet.relative(side);
+            if (spot.equals(cell) || spot.equals(otherPos) || spot.above().equals(cell)) continue;
+            if (!world.getBlockState(spot).getCollisionShape(world, spot).isEmpty()) continue;
+            if (!world.getBlockState(spot.above()).getCollisionShape(world, spot.above()).isEmpty()) continue;
+            if (!world.getBlockState(spot.below()).isFaceSturdy(world, spot.below(), Direction.UP)) continue;
+            who.sendTo(spot);
+            return;
+        }
     }
 
     /** Looks for missing materials in the home's chests at most once a second; an item no chest had waits longer. */
@@ -982,6 +1027,7 @@ public final class HomeRepair implements Task {
         boolean skip;
         long waitUntil;
         int failures;
+        int walkFailures;
 
         Cell(BlockPos pos, CompoundTag state) {
             this.pos = pos;
