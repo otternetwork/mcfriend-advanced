@@ -57,7 +57,9 @@ public final class Excess {
         }
 
         // Запас блоков - по тому же правилу, что у Blocks: булыжник и земля в общих клетках до FULL на всё не лишние.
-        int blockRoom = BlockStock.roomInSack(who);
+        // В походе в свою шахту - нет: там запас только в ячейках блоков, а общие клетки нужны руде и факелам, и
+        // камень при полном мешке летит первым, как раньше.
+        int blockRoom = who.ownMine().trip() == null ? BlockStock.roomInSack(who) : 0;
         for (int i = 0; i < 27 && blockRoom > 0; i++) {
             ItemStack s = sack.getItem(i);
             if (own[i] == 0 && BoryaSack.block(s)) {
