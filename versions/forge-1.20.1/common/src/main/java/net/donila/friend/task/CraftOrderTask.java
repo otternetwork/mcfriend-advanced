@@ -714,10 +714,10 @@ public final class CraftOrderTask implements Task {
     }
 
     /**
-     * Заказ отменили: что он взял из хранилищ дома ({@link CraftOrder#fetched}) и сделал из этого, не отдав
-     * ({@link CraftOrder#toReturn}), и что ещё лежит в клетках запаса мешка, - в хранилище дома, не больше взятого и
-     * сделанного. Одна попытка: не влезло или не дойти - остаётся в мешке, и взятое забывается. Пока шёл, дали новый
-     * заказ - отдаёт ему (вернётся то, что останется после него).
+     * Заказ отменили или выполнили: что он взял из хранилищ дома ({@link CraftOrder#fetched}) и сделал из этого, не
+     * отдав ({@link CraftOrder#toReturn}), и что ещё лежит в клетках запаса мешка, - в хранилище дома, не больше взятого
+     * и сделанного (строки лога - «заказ отменён», как и раньше). Одна попытка: не влезло или не дойти - остаётся в
+     * мешке, и взятое забывается. Пока шёл, дали новый заказ - отдаёт ему (вернётся то, что останется после него).
      */
     private void giveBack(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         if (order.active()) {
@@ -1446,8 +1446,8 @@ public final class CraftOrderTask implements Task {
         this.dropTemp(who, world3);
         Remark.say2(who, Lines.CRAFT_ORDER_DONE, this);
         tell(who, world3, order, "Боря, заказ готов:", new ItemStack(order.item(), Math.max(1, Math.min(64, made))), made);
-        // Заказ выполнен: оставшееся от взятого - его запас, как и раньше, возвращать нечего.
-        order.forgetFetched();
+        // Заказ выполнен: оставшееся от взятого и сделанного (8 сырой меди из распакованного блока) он относит обратно
+        // в сундук тем же путём, что и при отмене (claims -> GIVE_BACK, не больше того, что ещё в мешке).
         order.clear();
         this.ended = true;
     }

@@ -47,9 +47,9 @@ public final class CraftOrder {
     private String phase = "";
     private final Set<Item> uses = new HashSet<>();
     /**
-     * Тоже только в памяти: что заказ взял из хранилищ дома. Заказ отменили - Боря относит это обратно
-     * ({@code CraftOrderTask.giveBack}), а пока не отнёс, мешок это не надевает и не тратит ({@link #reserves}).
-     * Заказ выполнен ({@link #forgetFetched}) - забывается; clear и новый заказ его не трогают.
+     * Тоже только в памяти: что заказ взял из хранилищ дома. Заказ отменили или выполнили - Боря относит
+     * оставшееся обратно ({@code CraftOrderTask.giveBack}), а пока не отнёс, мешок это не надевает и не тратит
+     * ({@link #reserves}). Отнёс или не вышло ({@link #forgetFetched}) - забывается; clear и новый заказ его не трогают.
      */
     private final Map<Item, Integer> fetched = new LinkedHashMap<>();
     /**
