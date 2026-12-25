@@ -516,6 +516,15 @@ public final class HomeRepair implements Task {
         // block into the cell he stood in and choke in it).
         if (who.getBoundingBox().intersects(new AABB(cell.pos))
             || (otherPos != null && who.getBoundingBox().intersects(new AABB(otherPos)))) {
+            if (otherPos == null && cell.pos.getY() == who.getBlockY()) {
+                // The cell at his feet (the crater floor he walks on): jump and put the block under himself, as
+                // when he builds a pillar; in the air above the cell the check above lets it through.
+                if (who.onGround()) {
+                    who.getJumpControl().jump();
+                    if (++cell.failures >= CELL_TRIES) cell.done = true;
+                }
+                return;
+            }
             retryLater(cell, now);
             stepAside(who, world, cell.pos, otherPos);
             return;
