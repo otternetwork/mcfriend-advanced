@@ -33,6 +33,11 @@ public final class Heads {
             return null;
         } else {
             EntityModel model = aliveDraws.getModel();
+            if (model == null) {
+                // Some mods draw their mobs without a vanilla model (Pixelmon's renderer returns null here).
+                return null;
+            }
+
             float body = Mth.rotLerp(share2, alive.yBodyRotO, alive.yBodyRot);
             float head = Mth.rotLerp(share2, alive.yHeadRotO, alive.yHeadRot);
             float tilt = Mth.lerp(share2, alive.xRotO, alive.getXRot());
