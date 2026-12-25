@@ -11,7 +11,7 @@
 9. J'ai rien pris. Promis
 10. C'était pas moi. [пауза 1] Qu'est-ce qui s'est passé ? Ou pourquoi tu me regardes comme ça ?
 11. Tu me regardes comme si j'avais mangé le dernier poisson. Bon... c'est peut-être le cas. Mais tu le savais pas
-12. Quoi, beau gosse ?
+12. Quoi, je suis beau ?
 13. Je te plais, hein ? Je comprends
 14. Cligne lentement. Chez les chats, ça veut dire « j'ai confiance en toi »
 15. Tu vas t'abîmer les yeux. Fixer comme ça, c'est impoli

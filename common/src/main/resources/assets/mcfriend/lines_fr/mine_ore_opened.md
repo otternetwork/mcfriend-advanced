@@ -13,4 +13,4 @@
 10. Des cailloux bleus ! C'est du lapis. [тебе] [лазурит]
 11. Des diamants ! T'as trouvé des diamants ! [тебе] [алмаз] [взгляд удивление]
 12. C'est... un diamant ? C'est un diamant ! [тебе] [алмаз] [взгляд удивление]
-13. Une émeraude ! Les villageois vendraient leur grand-mère pour ça. [тебе] [изумруд]
+13. Une émeraude ! Les villageois donneraient n'importe quoi pour ça. [тебе] [изумруд]

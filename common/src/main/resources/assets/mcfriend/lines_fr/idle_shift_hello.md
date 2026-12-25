@@ -1,4 +1,4 @@
-# Un joueur s’est accroupi trois fois très vite en le regardant : il le salue en retour
+# Un joueur s'est accroupi trois fois très vite en le regardant : il le salue en retour
 взгляд радость
 голос спокойно
 1. Coucou, coucou ! [тебе]

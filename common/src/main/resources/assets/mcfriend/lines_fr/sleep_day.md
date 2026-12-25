@@ -1,15 +1,15 @@
-# Le jour, il s'écroule : zéro énergie.
+# Il se couche le jour, à bout de forces
 взгляд грусть
 голос спокойно
 1. Voilà. Je dors.
-2. Dormir le jour ? Plus de force.
-3. Juste une toute petite sieste. Minuscule. Une heure. Ou trois.
-4. Il faut que je dorme.
-5. Je me sens pas bien du tout.
-6. Réveille-moi, et je t'en voudrai. [тебе]
+2. Dormir le jour ? Mais j'ai plus de forces.
+3. Je dors un peu. Un tout petit peu. Une heure. Ou trois.
+4. Faut que je dorme.
+5. J'suis pas dans mon assiette, là.
+6. Si tu me réveilles, je boude. [тебе]
 7. Je ferme juste les yeux... une minute...
-8. Bon. Extinction.
-9. Je suis pas paresseux. Juste très fatigué.
-10. Je vais dormir jusqu'à redevenir moi-même.
-11. L'heure du calme. Mes règles.
-12. La nuit porte conseil. Même s'il fait jour en ce moment.
+8. Voilà. Je débranche.
+9. J'suis pas paresseux. J'suis juste très fatigué.
+10. Je dors jusqu'à redevenir moi-même.
+11. L'heure de la sieste. La mienne.
+12. La nuit porte conseil. Même s'il fait jour.
