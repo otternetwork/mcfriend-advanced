@@ -50,6 +50,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -158,6 +159,8 @@ public class WalkerEntity extends PathfinderMob {
     private int sinceReport;
     public static final double STEP_HEIGHT = 0.6;
     private final SimpleContainer bag = this instanceof BoryaEntity ? new BoryaSack() : new SimpleContainer(27);
+    // Записи мешка, которые не прочитались или не влезли (readBag): пишутся обратно при сохранении.
+    private final List<Tag> bagUnread = new ArrayList<>();
     private static final int BAG_SLOTS = 27;
     private boolean held;
     private WalkerEntity.Mode mode = WalkerEntity.Mode.FULL;
@@ -420,22 +423,47 @@ public class WalkerEntity extends PathfinderMob {
             }
         }
 
+        for (Tag unread : this.bagUnread) {
+            list.add(unread.copy());
+        }
+
         tag.put("Мешок", list);
     }
 
+    // AUDIT-0003: запись без «Место», с занятым или лишним местом не затирает другую - вещь идёт в свободную клетку;
+    // не прочитанная (предмет неизвестен, например мод убран) или не влезшая хранится как есть и пишется обратно.
     private void readBag(CompoundTag tag) {
         this.bag.clearContent();
+        this.bagUnread.clear();
         ListTag list = tag.getList("Мешок", 10);
+        List<ItemStack> homeless = new ArrayList<>();
 
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);
-            int slot = one.getByte("Место") & 255;
-            if (slot < this.bag.getContainerSize()) {
-                ItemStack stack = ItemStack.of(one);
-                if (!stack.isEmpty()) {
-                    this.bag.setItem(slot, stack);
-                }
+            ItemStack stack = ItemStack.of(one);
+            if (stack.isEmpty()) {
+                this.bagUnread.add(one.copy());
+                continue;
             }
+
+            int slot = one.contains("Место", Tag.TAG_BYTE) ? one.getByte("Место") & 255 : -1;
+            if (slot >= 0 && slot < this.bag.getContainerSize() && this.bag.getItem(slot).isEmpty()) {
+                this.bag.setItem(slot, stack);
+            } else {
+                homeless.add(stack);
+            }
+        }
+
+        for (ItemStack stack : homeless) {
+            ItemStack rest = this.bag.addItem(stack);
+            if (!rest.isEmpty()) {
+                this.bagUnread.add(rest.save(new CompoundTag()));
+            }
+        }
+
+        if (!homeless.isEmpty() || !this.bagUnread.isEmpty()) {
+            McFriend.LOGGER.warn("Мешок {}: {} записей без своего места, {} не прочитано или не влезло — сохраню как есть",
+                this.getName().getString(), homeless.size(), this.bagUnread.size());
         }
     }
 

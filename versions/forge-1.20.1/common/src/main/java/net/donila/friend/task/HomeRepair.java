@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -62,6 +63,7 @@ public final class HomeRepair implements Task {
     static final int SNAPSHOT_LIMIT = 512;
     static final int BLAST_LIMIT = 1024;
     static final int JOB_LIMIT = 2048;
+    static final int MARK_CELLS = 64;
     static final int BORYA_SEARCH = 64;
     static final int BLAST_RADIUS = 8;
     static final int CRATER_DEPTH = 4;
@@ -114,6 +116,7 @@ public final class HomeRepair implements Task {
     private int spent;
     private BlockPos chestTarget;
     private ItemEntity dropTarget;
+    private int markFrom;
 
     public void offer(BoryaEntity who) {
         if (!(who.level() instanceof ServerLevel world)) return;
@@ -253,8 +256,17 @@ public final class HomeRepair implements Task {
         }
         if (repair.hasUUID("Who")) requester = repair.getUUID("Who");
         // Saves of the snapshot version may still carry "Snapshot" and "Frozen": the damage is now taken from the blast.
-        readCells(repair.getList("Crater", 10), crater);
-        readCells(repair.getList("Structure", 10), structure);
+        // AUDIT-0008: at most JOB_LIMIT cells and each spot once, like a recorded blast; a plan with nothing left to
+        // place is no plan, so a broken save can't keep him "accepted" forever and block the next repair.
+        Set<BlockPos> seen = new HashSet<>();
+        readCells(repair.getList("Crater", 10), crater, seen);
+        readCells(repair.getList("Structure", 10), structure, seen);
+        if (remaining() == 0) {
+            crater.clear();
+            structure.clear();
+            offered = accepted = paused = false;
+            return;
+        }
         if (accepted && reviewUntil <= 0L) {
             accepted = false;
             paused = remaining() > 0;
@@ -797,12 +809,31 @@ public final class HomeRepair implements Task {
                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
                     BlockPos pos = entity.getBlockPos();
                     if ((entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)
-                        && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos)) chests.add(pos.immutable());
+                        && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos) && Storage.is(world, pos)) {
+                        chests.add(pos.immutable());
+                    }
                 }
             }
         }
         chests.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(who.position())));
         return chests;
+    }
+
+    /** How many open cells need each item. */
+    private static void countOpen(List<Cell> cells, Map<Item, Integer> counts) {
+        for (Cell cell : cells) {
+            if (cell.done) continue;
+            Item item = itemOf(blockOf(cell.state));
+            if (item != null) counts.merge(item, 1, Integer::sum);
+        }
+    }
+
+    /** The same test as {@link #homeChests}, for one spot right before he takes from it. */
+    private static boolean homeChest(BoryaEntity who, ServerLevel world, BlockPos pos) {
+        HomeMemory.Home home = who.home().home();
+        BlockEntity entity = world.getBlockEntity(pos);
+        return home != null && (entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)
+            && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos) && Storage.is(world, pos);
     }
 
     private void fetch(BoryaEntity who, ServerLevel world, long now) {
@@ -824,9 +855,18 @@ public final class HomeRepair implements Task {
             return;
         }
         walk.stop(who);
-        Container box = Box.at(world, chestTarget);
+        // AUDIT-0025: only from a home chest or barrel still standing there (not whatever container took its place),
+        // and per item only what the open cells still lack after the bag.
+        Container box = homeChest(who, world, chestTarget) ? Box.at(world, chestTarget) : null;
         if (box != null) {
-            HouseholdChests.takeFromBoxN(who, box, stack -> needed(stack.getItem()), 16);
+            Map<Item, Integer> lacking = new HashMap<>();
+            countOpen(structure, lacking);
+            countOpen(crater, lacking);
+            for (Map.Entry<Item, Integer> entry : lacking.entrySet()) {
+                Item item = entry.getKey();
+                int want = entry.getValue() - HouseholdChests.howManyInSack(who, stack -> stack.is(item));
+                if (want > 0) HouseholdChests.takeFromBoxN(who, box, stack -> stack.is(item), want);
+            }
         }
         unreached.removeAll(chestWanted);
         chestTarget = null;
@@ -1055,10 +1095,15 @@ public final class HomeRepair implements Task {
     public record Blast(BoryaEntity who, Map<BlockPos, BlockState> before) {
     }
 
+    // AUDIT-0061: at most MARK_CELLS open cells get particles per mark (every 10 ticks), the next ones in turn.
     private void mark(ServerLevel world, ServerPlayer player) {
         if (player == null) return;
-        for (Cell cell : structure) show(world, player, cell);
-        for (Cell cell : crater) show(world, player, cell);
+        List<Cell> open = new ArrayList<>();
+        for (Cell cell : structure) if (!cell.done) open.add(cell);
+        for (Cell cell : crater) if (!cell.done) open.add(cell);
+        int count = Math.min(MARK_CELLS, open.size());
+        for (int i = 0; i < count; i++) show(world, player, open.get((markFrom + i) % open.size()));
+        markFrom = open.isEmpty() ? 0 : (markFrom + count) % open.size();
         world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, minX, minY + 0.2, minZ, 3, 0.1, 0.1, 0.1, 0);
         world.sendParticles(player, ParticleTypes.HAPPY_VILLAGER, false, maxX + 1, maxY + 0.2, maxZ + 1, 3, 0.1, 0.1, 0.1, 0);
     }
@@ -1345,10 +1390,12 @@ public final class HomeRepair implements Task {
         return list;
     }
 
-    private static void readCells(ListTag list, List<Cell> cells) {
-        for (int i = 0; i < list.size(); i++) {
+    private static void readCells(ListTag list, List<Cell> cells, Set<BlockPos> seen) {
+        for (int i = 0; i < list.size() && seen.size() < JOB_LIMIT; i++) {
             CompoundTag tag = list.getCompound(i);
-            Cell cell = new Cell(BlockPos.of(tag.getLong("P")), readStateTag(tag));
+            BlockPos pos = BlockPos.of(tag.getLong("P"));
+            if (!seen.add(pos)) continue;
+            Cell cell = new Cell(pos, readStateTag(tag));
             cell.done = tag.getBoolean("D");
             cells.add(cell);
         }
