@@ -67,6 +67,9 @@ public final class Snapshot implements BlockGetter {
         }
     }
 
+    // Снимок держит живые LevelChunk, и поиск пути читает их в своём потоке - это известно (AUDIT 0057). Копия на
+    // потоке сервера (радиус 160 - ~441 кусок, тысячи секций на каждый поиск) - только после замеров и своей схемы:
+    // копировать секцию при первом касании или брать меньший радиус.
     public static Snapshot around(Level level, BlockPos centre, int radius) {
         int fromX = centre.getX() - radius >> 4;
         int toX = centre.getX() + radius >> 4;

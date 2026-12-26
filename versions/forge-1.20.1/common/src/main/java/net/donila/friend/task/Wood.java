@@ -100,6 +100,12 @@ public final class Wood implements Task {
     private BlockPos beat2;
     private double made;
     private int swing;
+    // Dynamic Trees: под линией падения кто-то стоит - ждёт до FALL_WAIT тиков, а не бросает дерево (#323).
+    static final int FALL_WAIT = 200;
+    // Dynamic Trees: столько тиков после валки пустая рамка подбора ещё не конец (брёвна выпадают, когда дерево ляжет).
+    static final int FALL_DROPS = 60;
+    private BlockPos fallWaitAt;
+    private long fallWaitSince = -1L;
     private BlockPos jumpWith;
     private boolean sid;
     private long jumpIn;
@@ -1931,6 +1937,10 @@ public final class Wood implements Task {
         }
         if (!where.equals(this.beat2)) {
             if (dynamicBranch && !DynamicTreesModule.canStartFelling(who, world3, where)) {
+                if (DynamicTreesModule.fallBlocked(who, world3, where) && this.waitFall(world3, where)) {
+                    return false;
+                }
+
                 this.cannotReach2.add(where);
                 this.choppedWood2 = null;
                 return false;
@@ -1938,6 +1948,8 @@ public final class Wood implements Task {
             this.beat2 = where.immutable();
             this.made = 0.0;
             this.swing = 0;
+            this.fallWaitAt = null;
+            this.fallWaitSince = -1L;
         }
 
         Vec3 middle = Vec3.atCenterOf(where);
@@ -1963,7 +1975,15 @@ public final class Wood implements Task {
             return false;
         }
 
+        if (dynamicBranch && DynamicTreesModule.fallBlocked(who, world3, where) && this.waitFall(world3, where)) {
+            // Дорублено, но под падением кто-то стоит: удар готов, валит, как только место освободится.
+            this.made = 1.0;
+            return false;
+        }
+
         world3.destroyBlockProgress(who.getId(), where, -1);
+        this.fallWaitAt = null;
+        this.fallWaitSince = -1L;
         if (dynamicBranch) {
             if (!DynamicTreesModule.fell(who, world3, where, s)) {
                 this.beat2 = null;
@@ -1977,6 +1997,25 @@ public final class Wood implements Task {
         who.underBack(where);
         this.beat2 = null;
         return true;
+    }
+
+    // true - ещё ждёт, пока из-под падения дерева Dynamic Trees уйдут; false - ждал FALL_WAIT тиков, хватит.
+    private boolean waitFall(ServerLevel world3, BlockPos where) {
+        long now2 = world3.getGameTime();
+        if (!where.equals(this.fallWaitAt)) {
+            this.fallWaitAt = where.immutable();
+            this.fallWaitSince = now2;
+            McFriend.LOGGER.info("Боря: дрова — под падением дерева {} кто-то есть, жду", where.toShortString());
+        }
+
+        if (now2 - this.fallWaitSince < FALL_WAIT) {
+            return true;
+        }
+
+        McFriend.LOGGER.info("Боря: дрова — у дерева {} место падения так и не освободилось за {} тиков", where.toShortString(), FALL_WAIT);
+        this.fallWaitAt = null;
+        this.fallWaitSince = -1L;
+        return false;
     }
 
     private void logHouse(BoryaEntity who, ServerLevel world3, Request r2) {
@@ -2035,7 +2074,11 @@ public final class Wood implements Task {
 
         r2.logTree.clear();
         if (this.treeBegan >= 0L) {
-            this.treeDrops.begin(world3, this.tree.frameBox(), this.treeBegan, Wood::fallenWithTree);
+            // Дерево Dynamic Trees падает сущностью и роняет брёвна, когда ляжет (#323): рамка шире, и пустая рамка
+            // ещё не конец - он ждёт FALL_DROPS тиков и пока дерево падает.
+            boolean dynamic = DynamicTreesModule.branch(this.tree.species().defaultBlockState());
+            net.minecraft.world.phys.AABB dropsBox = dynamic ? this.tree.frameBox().inflate(4.0, 0.0, 4.0) : this.tree.frameBox();
+            this.treeDrops.begin(world3, dropsBox, this.treeBegan, Wood::fallenWithTree, dynamic ? FALL_DROPS : 0);
             this.treeBegan = -1L;
         }
 

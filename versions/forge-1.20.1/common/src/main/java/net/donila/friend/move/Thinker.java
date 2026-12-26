@@ -1,19 +1,25 @@
 package net.donila.friend.move;
 
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import net.donila.friend.McFriend;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 public final class Thinker {
-    private static final ExecutorService POOL = Executors.newFixedThreadPool(Math.max(1, Integer.getInteger("mcfriend.thinkers", 1)), job -> {
-        Thread thread = new Thread(job, "Ходок: поиск пути");
-        thread.setDaemon(true);
-        thread.setPriority(1);
-        return thread;
-    });
+    // Очередь ждущих поисков ограничена (AUDIT 0057): брошенный поиск снимается из неё в drop(), а при переполнении
+    // самый старый ждущий поиск отвечает "дороги нет" и не держит свой снимок мира.
+    private static final int QUEUE_LIMIT = 32;
+    private static final int THREADS = Math.max(1, Integer.getInteger("mcfriend.thinkers", 1));
+    private static final ThreadPoolExecutor POOL = new ThreadPoolExecutor(
+        THREADS, THREADS, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(QUEUE_LIMIT), job -> {
+            Thread thread = new Thread(job, "Ходок: поиск пути");
+            thread.setDaemon(true);
+            thread.setPriority(1);
+            return thread;
+        }, Thinker::overflow);
     private static final int SNAPSHOT_RADIUS = 160;
     private static final double SLICE_MS = 20.0;
     private static final double HARD_MS = 8000.0;
@@ -43,6 +49,7 @@ public final class Thinker {
     private volatile boolean edged;
     private volatile String chose = "";
     private static final double STICKY = 0.5;
+    private final Thinker.Job job = new Thinker.Job();
 
     private Thinker(Router.Search search, Snapshot world, BlockPos from, BlockPos goal, int chunks, double cap, boolean aiming, double patience) {
         this.search = search;
@@ -133,8 +140,34 @@ public final class Thinker {
         }
 
         Thinker thinker = new Thinker(search, world, from, goal, world.size(), cap, aiming, patience);
-        POOL.execute(thinker::chew);
+        POOL.execute(thinker.job);
         return thinker;
+    }
+
+    // Очередь полна: самый старый ждущий поиск отвечает "дороги нет" (его ходок поищет снова), новый встаёт в очередь.
+    private static void overflow(Runnable job, ThreadPoolExecutor pool) {
+        if (pool.isShutdown()) {
+            if (job instanceof Thinker.Job late) {
+                late.thinker().giveUp();
+            }
+
+            return;
+        }
+
+        Runnable oldest = pool.getQueue().poll();
+        if (oldest instanceof Thinker.Job evicted) {
+            Thinker thinker = evicted.thinker();
+            McFriend.LOGGER.warn("Ходок: очередь поиска пути полна ({}), снят старый поиск {} -> {}",
+                QUEUE_LIMIT, thinker.from.toShortString(), thinker.goal == null ? "-" : thinker.goal.toShortString());
+            thinker.giveUp();
+        }
+
+        pool.execute(job);
+    }
+
+    private void giveUp() {
+        this.answer = Route.NONE;
+        this.ready = true;
     }
 
     private void chew() {
@@ -266,5 +299,18 @@ public final class Thinker {
 
     public void drop() {
         this.dropped = true;
+        // Ещё не начатый поиск уходит из очереди сразу, вместе со своим снимком мира.
+        POOL.remove(this.job);
+    }
+
+    private final class Job implements Runnable {
+        @Override
+        public void run() {
+            Thinker.this.chew();
+        }
+
+        Thinker thinker() {
+            return Thinker.this;
+        }
     }
 }

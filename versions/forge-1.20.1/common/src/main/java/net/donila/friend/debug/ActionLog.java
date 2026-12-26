@@ -43,6 +43,9 @@ public final class ActionLog {
     private static final boolean OFF = System.getProperty("fabric-api.gametest") != null && System.getProperty("mcfriend.actionlog") == null;
     private static BufferedWriter writer;
     private static boolean broke;
+    // Есть строки после последнего flush: пустой flush раз в секунду не нужен.
+    private static boolean unflushed;
+    // Записи держат ссылки на сущности (взгляд, слежка): снимаются в forget() и при остановке сервера (AUDIT 0058).
     private static final Map<Integer, ActionLog.WasBefore> WAS = new HashMap<>();
     private static final int LONG_SEARCH = 10;
     private static BufferedWriter writerClient;
@@ -53,6 +56,20 @@ public final class ActionLog {
     private static final DateTimeFormatter CLOCK_MS = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 
     private ActionLog() {
+    }
+
+    // Запись остаётся синхронной (порядок строк как в latest.log), но при остановке сервера хвост дописывается,
+    // а записи о Борях со ссылками на сущности старого мира снимаются.
+    public static void register() {
+        Platform.get().events().serverStopping(server -> {
+            reset2();
+            WAS.clear();
+        });
+    }
+
+    // Боря ушёл из мира (BoryaEntity.remove): его запись больше не нужна.
+    public static void forget(BoryaEntity who) {
+        WAS.remove(who.getId());
     }
 
     public static boolean writer3() {
@@ -524,6 +541,7 @@ public final class ActionLog {
                         IN_DETAIL
                     )
                 );
+                unflushed = true;
             } catch (IOException trouble) {
                 broke2(trouble);
             }
@@ -531,8 +549,9 @@ public final class ActionLog {
     }
 
     private static void reset2() {
-        if (writer != null) {
+        if (writer != null && unflushed) {
             try {
+                unflushed = false;
                 writer.flush();
             } catch (IOException trouble) {
                 broke2(trouble);
