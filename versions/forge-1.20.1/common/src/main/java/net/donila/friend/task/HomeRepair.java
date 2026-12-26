@@ -915,8 +915,11 @@ public final class HomeRepair implements Task {
                 if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
                 BlockState state = world.getBlockState(pos);
                 // Farmland or a TNT block in the ground outside the walls goes back as dirt: left open, its spot
-                // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2).
-                if (groundAround(home, pos) && !insideWalls(home, pos)
+                // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2). With the floor
+                // at the grass level (home bottom one below it) that layer is above groundAround: there it counts
+                // when it lies on the ground (F-a) - a TNT block standing on a plank floor stays out.
+                boolean topGround = pos.getY() <= home.lower() + 1 && terrain(world.getBlockState(pos.below()).getBlock());
+                if ((groundAround(home, pos) && !insideWalls(home, pos) || topGround)
                     && (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof TntBlock)) {
                     state = Blocks.DIRT.defaultBlockState();
                 }
