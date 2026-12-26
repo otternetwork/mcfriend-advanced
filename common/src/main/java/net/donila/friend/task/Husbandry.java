@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -266,12 +267,18 @@ public final class Husbandry implements Task {
         }
 
         who.swing(InteractionHand.MAIN_HAND);
+        // AUDIT-0011: подбирает только то, что выпало от этой стрижки, - вещи, что уже лежали рядом, не трогает.
+        AABB nearby = this.sheep.getBoundingBox().inflate(2.0);
+        Set<UUID> lay = new HashSet<>();
+        for (ItemEntity drop : world3.getEntitiesOfClass(ItemEntity.class, nearby, ItemEntity::isAlive)) {
+            lay.add(drop.getUUID());
+        }
+
         this.sheep.shear(SoundSource.NEUTRAL);
         HouseholdChests.wearTool(who, THIS_SHEARS);
         world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.sheep.getX(), this.sheep.getY() + 0.7, this.sheep.getZ(), 5, 0.3, 0.2, 0.3, 0.02);
 
-        AABB nearby = this.sheep.getBoundingBox().inflate(2.0);
-        for (ItemEntity drop : world3.getEntitiesOfClass(ItemEntity.class, nearby, ItemEntity::isAlive)) {
+        for (ItemEntity drop : world3.getEntitiesOfClass(ItemEntity.class, nearby, item -> item.isAlive() && !lay.contains(item.getUUID()))) {
             ItemStack st = drop.getItem().copy();
             drop.discard();
             HouseholdChests.placedThing(who, st);
