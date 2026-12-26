@@ -86,6 +86,9 @@ public final class HomeRepair implements Task {
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
     private final TowardTheChest walk = new TowardTheChest(16.0);
     private final Map<Item, Long> noChestUntil = new HashMap<>();
+    /** What the chest walk was for, and what a chest held that he couldn't get to (the end line names it, G2). */
+    private final Set<Item> chestWanted = new HashSet<>();
+    private final Set<Item> unreached = new HashSet<>();
     /** Only for the acceptance commands: the live game takes the damage from the explosion itself, not a snapshot. */
     private final Map<Long, CompoundTag> snapshot = new LinkedHashMap<>();
     private final List<Cell> crater = new ArrayList<>();
@@ -344,6 +347,7 @@ public final class HomeRepair implements Task {
         nextPlacement = now;
         nextChestSearch = now;
         noChestUntil.clear();
+        unreached.clear();
         chestTarget = null;
         dropTarget = null;
         nextDropScan = now;
@@ -653,6 +657,9 @@ public final class HomeRepair implements Task {
             Container box = Box.at(world, pos);
             if (box != null && Box.has(box, stack -> wanted.contains(stack.getItem()))) {
                 chestTarget = pos;
+                chestWanted.clear();
+                chestWanted.addAll(wanted);
+                walk.anew(now);
                 return true;
             }
         }
@@ -716,7 +723,20 @@ public final class HomeRepair implements Task {
 
     private void fetch(BoryaEntity who, ServerLevel world, long now) {
         if (!walk.alongWillReach(who, chestTarget, 1.8)) {
-            if (walk.notLeftPlace(now)) chestTarget = null;
+            if (walk.notLeftPlace(now)) {
+                // The usual walk tries didn't get him there (from the bottom of the crater): for what he went for it
+                // counts as "no chest", so the job ends at once when nothing else can be tried, not after the
+                // watchdog's 3 minutes of setting off for the same chest every second (G2).
+                Container box = Box.at(world, chestTarget);
+                for (Item item : chestWanted) {
+                    noChestUntil.put(item, now + NO_CHEST_DELAY);
+                    if (box != null && Box.has(box, stack -> stack.is(item))) unreached.add(item);
+                }
+                McFriend.LOGGER.info("Боря: ремонт — до сундука {} не дойти, без него: {}", chestTarget.toShortString(),
+                    chestWanted.stream().map(BuiltInRegistries.ITEM::getKey).toList());
+                chestTarget = null;
+                walk.anew(now);
+            }
             return;
         }
         walk.stop(who);
@@ -724,6 +744,7 @@ public final class HomeRepair implements Task {
         if (box != null) {
             HouseholdChests.takeFromBoxN(who, box, stack -> needed(stack.getItem()), 16);
         }
+        unreached.removeAll(chestWanted);
         chestTarget = null;
         walk.anew(now);
     }
@@ -776,17 +797,24 @@ public final class HomeRepair implements Task {
     private void finish(BoryaEntity who, Player player) {
         int left = holes(who, structure) + holes(who, crater);
         List<Item> lacking = lacking(who);
+        // What a chest held but he couldn't get to is not "ran out of": the line says he didn't reach the chest.
+        List<Item> notReached = lacking.stream().filter(unreached::contains).toList();
+        lacking.removeAll(notReached);
         crater.clear();
         structure.clear();
+        unreached.clear();
         accepted = false;
         offered = false;
         paused = false;
         nextOffer = who.level().getGameTime() + RETRY_DELAY;
         String line = left > 0 ? "mcfriend.repair.partly" : "mcfriend.repair.done";
-        if (player != null) player.displayClientMessage(lacking.isEmpty() ? Component.translatable(line, spent)
+        if (player != null) player.displayClientMessage(!notReached.isEmpty()
+            ? Component.translatable("mcfriend.repair.unreached", spent, names(notReached))
+            : lacking.isEmpty() ? Component.translatable(line, spent)
             : Component.translatable("mcfriend.repair.missing", spent, names(lacking)), true);
-        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}{}", spent, left,
-            lacking.isEmpty() ? "" : ", не хватило " + lacking.stream().map(BuiltInRegistries.ITEM::getKey).toList());
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}{}{}", spent, left,
+            lacking.isEmpty() ? "" : ", не хватило " + lacking.stream().map(BuiltInRegistries.ITEM::getKey).toList(),
+            notReached.isEmpty() ? "" : ", не добрался до сундука " + notReached.stream().map(BuiltInRegistries.ITEM::getKey).toList());
     }
 
     /** What the holes he left need and he has none of in the bag (no door item): the end line names it. */
@@ -839,6 +867,7 @@ public final class HomeRepair implements Task {
         paused = false;
         crater.clear();
         structure.clear();
+        unreached.clear();
         requester = null;
         nextOffer = now + RETRY_DELAY;
     }
