@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.particles.ParticleTypes;
@@ -75,6 +77,8 @@ public final class HomeRepair implements Task {
     static final long NO_CHEST_DELAY = 20 * 10L;
     static final long CELL_RETRY = 40L;
     static final int CELL_TRIES = 8;
+    /** Spots the way-out search goes over before it takes the room for no pocket (H1). */
+    static final int WAY_OUT_SPOTS = 32;
     /** Walks that never got him to a cell before it is left as it is. */
     static final int WALK_TRIES = 3;
     /** How long one walk to a cell may take before it counts as failed. */
@@ -609,9 +613,12 @@ public final class HomeRepair implements Task {
         }
         // Nor may he shut himself in from the side (G4): in a pit under the floor he put the floor planks around his
         // head, no spot next to him was left free and he stood sealed in it. A block that would take his last way
-        // out waits for later (he places it from elsewhere), after a few tries it is given up with a line.
+        // out waits for later (he places it from elsewhere), after a few tries it is given up with a line. Under the
+        // floor the cell right above his head never goes in from there: it is the one he needs free to step up (H1).
         List<BlockPos> filled = otherPos == null ? List.of(cell.pos) : List.of(cell.pos, otherPos);
-        if (wayOut(world, who.blockPosition(), List.of()) && !wayOut(world, who.blockPosition(), filled)) {
+        BlockPos feet = who.blockPosition();
+        boolean overHeadUnderFloor = feet.getY() <= home.lower() && filled.contains(feet.above(2));
+        if (overHeadUnderFloor || (wayOut(world, home, feet, List.of()) && !wayOut(world, home, feet, filled))) {
             retryLater(cell, now, "закрыл бы себе выход");
             return;
         }
@@ -672,18 +679,43 @@ public final class HomeRepair implements Task {
     }
 
     /**
-     * A way out of where he stands, with the {@code filled} cells taken as solid: next to his feet a free spot two
-     * high to walk or drop into, or a step one up (free at his head height and above it, and free above his head).
+     * A way out of where he stands, with the {@code filled} cells taken as solid: from his feet over the spots he can
+     * stand on (free two high, solid underfoot; level, one down, or one up when the cell above his head is free too)
+     * to a spot open to the sky or outside the repair zone. Only a free spot next to him was not enough (H1): under
+     * the floor it was the dead end of the same pocket. More than WAY_OUT_SPOTS spots without either: no pocket.
      */
-    private static boolean wayOut(ServerLevel world, BlockPos feet, List<BlockPos> filled) {
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos spot = feet.relative(side);
-            boolean walk = free(world, spot, filled) && free(world, spot.above(), filled);
-            boolean step = free(world, spot.above(), filled) && free(world, spot.above(2), filled)
-                && free(world, feet.above(2), filled);
-            if (walk || step) return true;
+    private static boolean wayOut(ServerLevel world, HomeMemory.Home home, BlockPos feet, List<BlockPos> filled) {
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> ahead = new ArrayDeque<>();
+        seen.add(feet);
+        ahead.add(feet);
+        while (!ahead.isEmpty()) {
+            BlockPos spot = ahead.poll();
+            if (!inRepairZone(home, spot) || openToSky(world, spot, filled)) return true;
+            if (seen.size() >= WAY_OUT_SPOTS) return true;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = spot.relative(side);
+                BlockPos reached = null;
+                if (free(world, next, filled) && free(world, next.above(), filled)) {
+                    if (!free(world, next.below(), filled)) reached = next;
+                    else if (!free(world, next.below(2), filled)) reached = next.below();
+                } else if (free(world, next.above(), filled) && free(world, next.above(2), filled)
+                    && free(world, spot.above(2), filled)) {
+                    reached = next.above();
+                }
+                if (reached != null && seen.add(reached)) ahead.add(reached);
+            }
         }
         return false;
+    }
+
+    /** Nothing that blocks movement above the spot (the heightmap), and none of the {@code filled} cells either. */
+    private static boolean openToSky(ServerLevel world, BlockPos spot, List<BlockPos> filled) {
+        if (spot.getY() < world.getHeight(Heightmap.Types.MOTION_BLOCKING, spot.getX(), spot.getZ())) return false;
+        for (BlockPos pos : filled) {
+            if (pos.getX() == spot.getX() && pos.getZ() == spot.getZ() && pos.getY() > spot.getY()) return false;
+        }
+        return true;
     }
 
     private static boolean free(ServerLevel world, BlockPos pos, List<BlockPos> filled) {
