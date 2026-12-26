@@ -1,5 +1,5 @@
 # A player nearby felled a whole tree at once
-взгляд удивление
+взгляд обычный
 голос радость
 1. Whoa! A whole tree in one go! [тебе]
 2. Now that's an axe! Can I hold it? [тебе]

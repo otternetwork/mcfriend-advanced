@@ -1,5 +1,5 @@
 # Picked up an apple
-взгляд удивление
+взгляд обычный
 голос радость
 1. Oh, ein Apfel! [взгляд удивление]
 2. Ein Äpfelchen! Glück gehabt! [взгляд радость]

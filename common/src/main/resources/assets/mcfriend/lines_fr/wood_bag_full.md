@@ -1,5 +1,5 @@
 # Tu n'as pas ramassé les bûches
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. T'as pas de place. Je les garde. [взгляд удивление] [тебе]
 2. Ça rentre pas ? Je les porte. [взгляд вопрос] [тебе]

@@ -1,5 +1,5 @@
 # The Moon
-взгляд удивление
+взгляд обычный
 1. Der Mond!
 2. Wunderschön...
 3. Nacht. Keine Lust zu schlafen. Ich bin schließlich ein Kater. Wahrscheinlich.

@@ -1,5 +1,5 @@
 # A Lua
-взгляд удивление
+взгляд обычный
 1. A Lua!
 2. Linda...
 3. Noite. Não tô com sono. Afinal, eu sou um gato. Provavelmente.

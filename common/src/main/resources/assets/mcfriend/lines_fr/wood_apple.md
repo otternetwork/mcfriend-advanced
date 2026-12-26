@@ -1,5 +1,5 @@
 # Il a ramassé une pomme
-взгляд удивление
+взгляд обычный
 голос радость
 1. Oh, une pomme ! [взгляд удивление]
 2. Une petite pomme ! Quelle chance ! [взгляд радость]

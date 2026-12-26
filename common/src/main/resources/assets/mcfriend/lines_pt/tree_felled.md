@@ -1,5 +1,5 @@
 # Um jogador do lado dele derrubou uma árvore inteira de uma vez
-взгляд удивление
+взгляд обычный
 голос радость
 1. Uau! Uma árvore inteira de uma vez só! [тебе]
 2. Isso sim é machado! Me deixa segurar? [тебе]

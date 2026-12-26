@@ -1,5 +1,5 @@
 # Ein Spieler in der Nähe hat einen ganzen Baum auf einmal gefällt
-взгляд удивление
+взгляд обычный
 голос радость
 1. Wow! Ein ganzer Baum auf einen Schlag! [тебе]
 2. Das ist mal eine Axt! Darf ich sie halten? [тебе]

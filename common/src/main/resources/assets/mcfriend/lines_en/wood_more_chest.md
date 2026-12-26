@@ -1,5 +1,5 @@
 # Again? The last ones are still sitting in the chest.
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. Again? Fine. But the old ones are still in there! [взгляд удивление] [тебе]
 2. Again? Alright. But there's already some in the chest. [взгляд удивление] [тебе]

@@ -1,5 +1,5 @@
 # Neige
-взгляд удивление
+взгляд обычный
 голос спокойно
 161. De la neige ! [пауза 1] Blanche et froide.
 162. Mouillée, mais jolie.
