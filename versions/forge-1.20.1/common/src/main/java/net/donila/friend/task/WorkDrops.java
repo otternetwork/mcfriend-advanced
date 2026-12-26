@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.module.dynamictrees.DynamicTreesModule;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -31,13 +32,24 @@ final class WorkDrops {
     private int trip = -1;
     private int picked;
     private final Set<UUID> skipped = new HashSet<>();
+    // До этого тика пустая рамка ещё не конец: дерево Dynamic Trees падает сущностью, и брёвна выпадают, когда
+    // оно ляжет (#323); пока падающее дерево в рамке, он ждёт и дольше (но не дольше LONG).
+    private long waitUntil;
+    private boolean waitFalling;
 
     // since - игровое время начала работы: вещи старше неё не от этой работы
     void begin(ServerLevel world3, AABB where, long since, Predicate<ItemStack> what) {
+        this.begin(world3, where, since, what, 0);
+    }
+
+    // wait - сколько тиков ждать вещей в пустой рамке (больше 0 - ещё и пока в ней падает дерево Dynamic Trees)
+    void begin(ServerLevel world3, AABB where, long since, Predicate<ItemStack> what, int wait) {
         this.where = where;
         this.what = what;
         this.since = since;
         this.until = world3.getGameTime() + LONG;
+        this.waitUntil = world3.getGameTime() + wait;
+        this.waitFalling = wait > 0;
         this.target = null;
         this.picked = 0;
         this.skipped.clear();
@@ -73,6 +85,10 @@ final class WorkDrops {
                 .min(Comparator.comparingDouble(who::distanceToSqr))
                 .orElse(null);
             if (this.target == null) {
+                if (now2 < this.waitUntil || this.waitFalling && DynamicTreesModule.treeFalling(world3, this.where)) {
+                    return true;
+                }
+
                 this.stop(who, "больше нет");
                 return false;
             }

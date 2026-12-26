@@ -152,11 +152,27 @@ public final class DynamicTreesModule implements FriendModule {
         return dx > 0 ? Direction.EAST : Direction.WEST;
     }
 
+    // Сторона удара и отход есть, но в полосе падения кто-то стоит: дерево можно подождать, а не бросать (#323).
+    public static boolean fallBlocked(BoryaEntity borya, ServerLevel level, BlockPos cut) {
+        Direction side = cutSide(borya, level, cut, borya.getEyePosition(), borya.blockPosition());
+        return side != null && escape(level, borya.blockPosition(), side) != null && !safeFall(borya, level, cut, side);
+    }
+
     private static boolean safeFall(BoryaEntity borya, ServerLevel level, BlockPos cut, Direction side) {
         // A tree can be tall, and the mod can vary its crown. Yield to nearby players and mobs.
-        AABB fallArea = new AABB(cut).expandTowards(side.getOpposite().getStepX() * 32, 12,
-            side.getOpposite().getStepZ() * 32).inflate(5);
+        // Дерево падает от Бори: полоса - 37 блоков вперёд и по 5 вбок, а назад, на сторону Бори, только 1 блок
+        // (#323): позвавший его игрок рядом с Борей больше не мешает валке.
+        Direction fall = side.getOpposite();
+        AABB fallArea = new AABB(cut).expandTowards(fall.getStepX() * 37, 12, fall.getStepZ() * 37)
+            .expandTowards(side.getStepX(), 0, side.getStepZ())
+            .inflate(fall.getAxis() == Direction.Axis.X ? 0 : 5, 5, fall.getAxis() == Direction.Axis.Z ? 0 : 5);
         return level.getEntitiesOfClass(LivingEntity.class, fallArea, entity -> entity != borya).isEmpty();
+    }
+
+    // Падающее дерево Dynamic Trees (FallingTreeEntity) ещё в рамке: брёвна выпадут, когда оно ляжет.
+    public static boolean treeFalling(ServerLevel level, AABB where) {
+        return active() && !level.getEntities((Entity)null, where,
+            entity -> entity.getClass().getName().endsWith("dynamictrees.entity.FallingTreeEntity")).isEmpty();
     }
 
     public static boolean fell(BoryaEntity borya, ServerLevel level, BlockPos cut, BlockState branch) {
