@@ -28,6 +28,9 @@ import net.minecraft.world.phys.Vec3;
 public final class BedPawRenderer {
     private static final ResourceLocation PAW = McFriend.id("textures/block/borya_paw.png");
     private static final float PIXELS = 0.015625F;
+    // Лапа 24x21 лежит в углу картинки 32x32 (степень двойки - без предупреждения о мипмапах): доля по u и v
+    static final float PAW_U = 24.0F / 32.0F;
+    static final float PAW_V = 21.0F / 32.0F;
     static final float WIDTH = 0.375F;
     static final float LENGTH = 0.328125F;
     static final float OFF_FROM_HEADBOARD = 0.1015625F;
@@ -59,7 +62,7 @@ public final class BedPawRenderer {
             float offFromHeadboard = 0.1015625F + texture2[i][1] * 0.328125F;
             float x = 0.5F + towardHeadboardX * (0.5F - offFromHeadboard) + acrossX * across;
             float z = 0.5F + towardHeadboardZ * (0.5F - offFromHeadboard) + acrossZ * across;
-            corner[i] = new float[]{x, z, texture2[i][0], texture2[i][1]};
+            corner[i] = new float[]{x, z, texture2[i][0] * PAW_U, texture2[i][1] * PAW_V};
         }
 
         return corner;

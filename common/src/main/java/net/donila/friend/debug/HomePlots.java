@@ -431,9 +431,15 @@ public final class HomePlots {
 
                 BlockPos WOOL = corner2.offset(2, 1, 2);
                 BlockState s = world3.getBlockState(WOOL);
-                Double answer = !s.is(Blocks.GREEN_WOOL) && !s.is(Blocks.LIME_WOOL)
-                    ? (s.is(Blocks.RED_WOOL) ? 0.0 : (s.is(Blocks.YELLOW_WOOL) ? 0.5 : null))
-                    : 1.0;
+                // Без оценки (воздух, другая шерсть) - null; вложенный ?: распаковал бы null в число (NPE).
+                Double answer = null;
+                if (s.is(Blocks.GREEN_WOOL) || s.is(Blocks.LIME_WOOL)) {
+                    answer = 1.0;
+                } else if (s.is(Blocks.YELLOW_WOOL)) {
+                    answer = 0.5;
+                } else if (s.is(Blocks.RED_WOOL)) {
+                    answer = 0.0;
+                }
                 boolean marked = mark.exists(WOOL);
                 if (marked) {
                     mark.tookOff(WOOL);

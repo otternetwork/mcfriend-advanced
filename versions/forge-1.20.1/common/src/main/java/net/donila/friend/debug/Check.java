@@ -473,9 +473,32 @@ public final class Check {
         }
     }
 
+    // Мусорный мир проверки ухода - только папка с этим именем И с нашей меткой: чужой мир с тем же именем не трогаем.
+    public static final String TRASH_FOLDER = "borya-uhod-proverka";
+    public static final String TRASH_MARKER = "mcfriend-check-world.txt";
+
     public static boolean trash(MinecraftServer server) {
-        Path folder = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName();
-        return folder != null && "borya-uhod-proverka".equals(folder.toString());
+        Path root = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        Path folder = root.getFileName();
+        return folder != null && TRASH_FOLDER.equals(folder.toString()) && trashMarked(root);
+    }
+
+    public static boolean trashMarked(Path root) {
+        return !Files.isSymbolicLink(root) && Files.isRegularFile(root.resolve(TRASH_MARKER), java.nio.file.LinkOption.NOFOLLOW_LINKS);
+    }
+
+    /** Мир только что создан клавишей проверки ухода (ClientCheck): метка, что его можно удалить. */
+    public static void markTrash(MinecraftServer server) {
+        Path root = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        Path folder = root.getFileName();
+        if (folder == null || !TRASH_FOLDER.equals(folder.toString())) {
+            return;
+        }
+        try {
+            Files.writeString(root.resolve(TRASH_MARKER), "McFriend check world, deleted on the title screen\n", StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            McFriend.LOGGER.warn("ПРОВЕРКА | метку мусорного мира не записал: {}", e.toString());
+        }
     }
 
     private static List<String> oldCircle() {

@@ -140,6 +140,13 @@ public final class Talk {
         }
     }
 
+    public static void clear() {
+        if (!open.isEmpty()) {
+            McFriend.LOGGER.info("Разговоры: сервер остановлен, {} без ответа сброшено", open.size());
+            open.clear();
+        }
+    }
+
     public static void tick(MinecraftServer server) {
         if (!open.isEmpty()) {
             long now = server.getTickCount();

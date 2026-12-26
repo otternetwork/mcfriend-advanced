@@ -98,7 +98,7 @@ public final class StoragePawRenderer {
                 Vec3 corner = center.add(right.scale((by[0] - 0.5) * WIDTH)).add(down.scale((by[1] - 0.5) * HEIGHT));
                 brush.vertex(pose.pose(), (float)corner.x, (float)corner.y, (float)corner.z)
                     .color(255, 255, 255, 255)
-                    .uv(by[0], by[1])
+                    .uv(by[0] * BedPawRenderer.PAW_U, by[1] * BedPawRenderer.PAW_V)
                     .overlayCoords(OverlayTexture.NO_OVERLAY)
                     .uv2(lightN)
                     .normal(pose.normal(), (float)normal.x, (float)normal.y, (float)normal.z)

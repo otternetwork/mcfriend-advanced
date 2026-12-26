@@ -317,7 +317,9 @@ public final class ExposureModule implements FriendModule {
     }
 
     public static void tooltip(ItemStack item, List<Component> lines) {
-        if (!Platform.get().isModLoaded(ID)) return;
+        // The integration switch and the captions option also hide captions already stored in a photo.
+        if (!Platform.get().isModLoaded(ID) || !FriendModules.enabled(ID)
+                || !FriendModules.option(ID + ".captions", true)) return;
         try {
             Photograph photo = photograph(item);
             if (photo == null) return;
