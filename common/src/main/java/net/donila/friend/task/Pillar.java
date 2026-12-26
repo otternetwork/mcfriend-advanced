@@ -1,7 +1,9 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.BlockPos;
@@ -9,6 +11,7 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -23,6 +26,8 @@ final class Pillar {
     final BlockPos lower;
     final int height;
     final List<BlockPos> block2 = new ArrayList<>();
+    // Какой блок он сам поставил в каждую клетку столба: чужую замену при разборке не ломает (AUDIT-0032).
+    private final Map<BlockPos, Block> placed = new HashMap<>();
     boolean willSay;
     private BlockPos jumpWith;
     private long jumpIn;
@@ -189,6 +194,7 @@ final class Pillar {
 
         if (world3.getBlockState(cell).isAir() && Burrow.setDown2(who, world3, cell)) {
             this.block2.add(cell.immutable());
+            this.placed.put(cell.immutable(), world3.getBlockState(cell).getBlock());
             McFriend.LOGGER
                 .info(
                     "Боря: столб от зомби — блок {} из {} в {} ({})",
@@ -207,7 +213,20 @@ final class Pillar {
     }
 
     boolean takesApart(BoryaEntity who, ServerLevel world3) {
-        this.block2.removeIf(b -> world3.getBlockState(b).isAir());
+        this.block2.removeIf(b -> {
+            BlockState now = world3.getBlockState(b);
+            if (now.isAir()) {
+                return true;
+            }
+
+            Block ours = this.placed.get(b);
+            if (ours != null && !now.is(ours)) {
+                McFriend.LOGGER.info("Боря: столб от зомби — в {} уже не мой блок ({}), не трогаю", b.toShortString(), now.getBlock());
+                return true;
+            }
+
+            return false;
+        });
         if (this.block2.isEmpty()) {
             return true;
         }
