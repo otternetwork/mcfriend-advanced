@@ -25,6 +25,8 @@ public final class ActiveSearch {
     private static final int GLOW_TICKS = 60;
     private static final Map<UUID, State> ACTIVE = new HashMap<>();
     private static final Set<UUID> PASSIVE = new HashSet<>();
+    // Бори, которым свечение ставил сам поиск.
+    private static final Set<UUID> GLOWED = new HashSet<>();
 
     private ActiveSearch() {
     }
@@ -175,8 +177,10 @@ public final class ActiveSearch {
 
     private static void glow(BoryaEntity borya) {
         MobEffectInstance current = borya.getEffect(MobEffects.GLOWING);
-        if (current == null || current.getDuration() < 30) {
+        // Чужое бесконечное свечение не подменяется своим на 60 тиков.
+        if (current == null || !current.isInfiniteDuration() && current.getDuration() < 30) {
             borya.addEffect(new MobEffectInstance(MobEffects.GLOWING, GLOW_TICKS, 0, false, true, true));
+            GLOWED.add(borya.getUUID());
         }
     }
 
@@ -184,8 +188,16 @@ public final class ActiveSearch {
         if (boryaId == null || stillTracked(boryaId)) {
             return;
         }
+        // Снимается только своё свечение (AUDIT 0059): если поиск его не ставил или поверх лёг чужой эффект
+        // (спектральная стрела, зелье - дольше наших 60 тиков, сильнее или бесконечный), эффект остаётся.
+        if (!GLOWED.remove(boryaId)) {
+            return;
+        }
         for (BoryaEntity borya : player.serverLevel().getEntities(ModEntities.BORYA, b -> boryaId.equals(b.getUUID()))) {
-            borya.removeEffect(MobEffects.GLOWING);
+            MobEffectInstance current = borya.getEffect(MobEffects.GLOWING);
+            if (current != null && !current.isInfiniteDuration() && current.getDuration() <= GLOW_TICKS && current.getAmplifier() == 0) {
+                borya.removeEffect(MobEffects.GLOWING);
+            }
             return;
         }
     }

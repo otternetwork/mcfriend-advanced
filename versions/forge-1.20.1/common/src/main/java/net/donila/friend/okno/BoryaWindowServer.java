@@ -2,6 +2,8 @@ package net.donila.friend.okno;
 
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Set;
 import net.donila.friend.platform.Platform;
 import net.minecraft.nbt.CompoundTag;
@@ -101,14 +103,24 @@ public final class BoryaWindowServer {
     }
 
     static void tick(MinecraftServer server) {
+        // Фигура и существа нужны окну каждый тик (клиент проигрывает их по тику), но собираются раз на Борю, а не
+        // на каждого зрителя: сортировка существ - на Борю (AUDIT 0059).
+        Map<BoryaEntity, BoryaWindowFigure> figures = new IdentityHashMap<>();
+        Map<BoryaEntity, BoryaWindowBeings> beings = new IdentityHashMap<>();
+        Set<Integer> watched = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.containerMenu instanceof BoryaWindow window && window.whose() != null) {
-                Platform.get().sendToPlayer(player, BoryaWindowFigure.from(window.whose()));
-                Platform.get().sendToPlayer(player, BoryaWindowBeings.from(window.whose()));
+                BoryaEntity borya = window.whose();
+                watched.add(borya.getId());
+                Platform.get().sendToPlayer(player, figures.computeIfAbsent(borya, BoryaWindowFigure::from));
+                Platform.get().sendToPlayer(player, beings.computeIfAbsent(borya, BoryaWindowBeings::from));
                 // Каждый тик: мир вокруг Бори собирается частями (WorldAroundBorya.TURNS), каждая секция - раз в 5 тиков.
                 sentOffWorld(player, window);
             }
         }
+
+        // Видимое от Бори (битовый набор ~38 КБ на Борю) нужно только пока его окно у кого-то открыто.
+        WorldAroundBorya.SAW.keySet().retainAll(watched);
 
         if (server.getTickCount() % 10 == 0) {
             for (ServerLevel world3 : server.getAllLevels()) {
