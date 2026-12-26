@@ -147,14 +147,19 @@ final class CraftOrderTest {
             && pair.fetch().isEmpty(), "a two-recipe cycle only asks for the other item: " + (pair == null ? null : pair.missing()));
         require(bag.equals(Map.of(Items.PRISMARINE_SHARD, 3)) && stored.equals(Map.of(Items.CLAY_BALL, 2)),
             "planning leaves the stock maps alone");
-        // A source the order failed to supply (cobbled deepslate in a flat world) gives way to the next tag option.
+        // The common option (cobblestone) comes first; a source the order failed to supply gives way to the next
+        // option he can still get (cobbled deepslate); when every minable option failed he asks for the common one.
         Map<Item, Integer> nothing = new HashMap<>();
         CraftPlanner.Plan first = new CraftPlanner(ways, nothing, nothing, true, true).plan(Items.FURNACE, 1);
-        CraftPlanner.Plan next = new CraftPlanner(ways, nothing, nothing, true, true, Set.of(), Set.of(Items.COBBLED_DEEPSLATE))
+        CraftPlanner.Plan next = new CraftPlanner(ways, nothing, nothing, true, true, Set.of(), Set.of(Items.COBBLESTONE))
             .plan(Items.FURNACE, 1);
-        require(first != null && first.missing().equals(Map.of(Items.COBBLED_DEEPSLATE, 8)) && next != null
-            && next.missing().equals(Map.of(Items.COBBLESTONE, 8)), "a failed source loses to the next option: "
-            + (first == null ? null : first.missing()) + " / " + (next == null ? null : next.missing()));
+        CraftPlanner.Plan asked = new CraftPlanner(ways, nothing, nothing, true, true, Set.of(),
+            Set.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE)).plan(Items.FURNACE, 1);
+        require(first != null && first.missing().equals(Map.of(Items.COBBLESTONE, 8)) && next != null
+            && next.missing().equals(Map.of(Items.COBBLED_DEEPSLATE, 8)) && asked != null
+            && asked.missing().equals(Map.of(Items.COBBLESTONE, 8)), "a failed source loses to the next option: "
+            + (first == null ? null : first.missing()) + " / " + (next == null ? null : next.missing()) + " / "
+            + (asked == null ? null : asked.missing()));
 
         Fixture fixture = fixture(world, false);
         fixture.who().bag().setItem(0, new ItemStack(Items.PRISMARINE_SHARD, 3));
