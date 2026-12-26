@@ -168,7 +168,16 @@ public final class Furnace {
 
             Direction toward = Direction.getNearest(who.getX() - (where.getX() + 0.5), 0.0, who.getZ() - (where.getZ() + 0.5));
             BlockState s = (BlockState)Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, toward.getAxis().isHorizontal() ? toward : Direction.NORTH);
-            world3.setBlock(where, s, 3);
+            // AUDIT-0013: не встала - печка назад в мешок.
+            if (!world3.setBlock(where, s, 3)) {
+                ItemStack remainder = who.stow(new ItemStack(Items.FURNACE));
+                if (!remainder.isEmpty()) {
+                    who.spawnAtLocation(remainder);
+                }
+
+                return false;
+            }
+
             world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
             world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
             who.swing(InteractionHand.MAIN_HAND);
@@ -183,7 +192,11 @@ public final class Furnace {
         Container furnace2 = there(world3, where);
         if (furnace2 != null && furnace2.isEmpty() && world3.getBlockState(where).is(Blocks.FURNACE)) {
             who.swing(InteractionHand.MAIN_HAND);
-            world3.destroyBlock(where, false, who);
+            // AUDIT-0013: печка в мешок, только если блок правда снят.
+            if (!world3.destroyBlock(where, false, who)) {
+                return false;
+            }
+
             ItemStack remainder = who.stow(new ItemStack(Items.FURNACE));
             if (!remainder.isEmpty()) {
                 who.spawnAtLocation(remainder);

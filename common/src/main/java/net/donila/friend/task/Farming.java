@@ -464,14 +464,19 @@ public final class Farming implements Task {
             case WITH_TAKE -> {
                 ItemStack TOOL = new ItemStack(Items.IRON_HOE);
                 List<ItemStack> loot = Block.getDrops(st, world3, p, null, who, TOOL);
-                world3.destroyBlock(p, false, who);
+                // AUDIT-0013: урожай - только если блок правда сломан.
+                if (!world3.destroyBlock(p, false, who)) {
+                    return;
+                }
                 HouseholdChests.placedDrop(who, loot);
                 world3.playSound(null, p, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 0.9F, 1.0F);
                 world3.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.02);
             }
             case FRUIT, REEDS -> {
                 List<ItemStack> loot = Block.getDrops(st, world3, p, null, who, ItemStack.EMPTY);
-                world3.destroyBlock(p, false, who);
+                if (!world3.destroyBlock(p, false, who)) {
+                    return;
+                }
                 HouseholdChests.placedDrop(who, loot);
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5, 5, 0.25, 0.2, 0.25, 0.02);
             }
@@ -488,7 +493,13 @@ public final class Farming implements Task {
                 if (!save && !HouseholdChests.spendConsumable(who, s -> s.is(seed.getItem()), 1)) {
                     return;
                 }
-                world3.setBlock(p, culture.defaultBlockState(), 3);
+                // AUDIT-0013: не посадилось - семя назад в мешок.
+                if (!world3.setBlock(p, culture.defaultBlockState(), 3)) {
+                    if (!save) {
+                        HouseholdChests.placedThing(who, seed.copyWithCount(1));
+                    }
+                    return;
+                }
                 GardenRepair.planted(world3, p.below());
                 world3.playSound(null, p, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8F, 1.0F);
                 world3.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.2, p.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.02);
@@ -497,11 +508,15 @@ public final class Farming implements Task {
                 if (!HouseholdChests.existsInSack(who, THIS_HOE)) {
                     return;
                 }
-                if (GardenRepair.restores(world3, p)) {
+                boolean restores = GardenRepair.restores(world3, p);
+                // AUDIT-0013: мотыга тупится, только если грядка правда вскопана.
+                if (!world3.setBlock(p, Blocks.FARMLAND.defaultBlockState(), 3)) {
+                    return;
+                }
+                if (restores) {
                     GardenRepair.tilled(world3, p);
                     McFriend.LOGGER.info("Боря: восстановил грядку {}", p.toShortString());
                 }
-                world3.setBlock(p, Blocks.FARMLAND.defaultBlockState(), 3);
                 HouseholdChests.wearTool(who, THIS_HOE);
                 world3.playSound(null, p, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 0.9F, 1.0F);
                 world3.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 1.05, p.getZ() + 0.5, 5, 0.25, 0.1, 0.25, 0.02);

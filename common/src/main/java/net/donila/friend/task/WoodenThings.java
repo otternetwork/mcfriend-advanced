@@ -686,7 +686,16 @@ public final class WoodenThings {
             }
 
             BlockState s = Blocks.CRAFTING_TABLE.defaultBlockState();
-            world3.setBlock(where, s, 3);
+            // AUDIT-0013: не встал - верстак назад в мешок.
+            if (!world3.setBlock(where, s, 3)) {
+                ItemStack remainder = who.stow(new ItemStack(Items.CRAFTING_TABLE));
+                if (!remainder.isEmpty()) {
+                    who.spawnAtLocation(remainder);
+                }
+
+                return false;
+            }
+
             world3.playSound(null, where, s.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 0.8F);
             world3.gameEvent(GameEvent.BLOCK_PLACE, where, Context.of(who, s));
             who.swing(InteractionHand.MAIN_HAND);
@@ -699,7 +708,11 @@ public final class WoodenThings {
     public static boolean tookAwayCraftingTable(BoryaEntity who, ServerLevel world3, BlockPos where) {
         if (where != null && world3.getBlockState(where).is(Blocks.CRAFTING_TABLE)) {
             who.swing(InteractionHand.MAIN_HAND);
-            world3.destroyBlock(where, false, who);
+            // AUDIT-0013: верстак в мешок, только если блок правда снят.
+            if (!world3.destroyBlock(where, false, who)) {
+                return false;
+            }
+
             ItemStack remainder = who.stow(new ItemStack(Items.CRAFTING_TABLE));
             if (!remainder.isEmpty()) {
                 who.spawnAtLocation(remainder);
