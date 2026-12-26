@@ -86,8 +86,9 @@ public final class BringBack {
      * Почему звать нельзя, на языке игрока; пустая строка — можно. Записи {@link OwnLoading} о Боре, которого в его
      * загруженном куске нет, кладёт в {@code stale}: снимать их можно, только когда все проверки прошли (игрок мог
      * выйти, когда Боря сидел с ним в лодке, — тогда Боря в данных игрока, а запись нужна, когда тот вернётся).
+     * Та же проверка не даёт второго Борю при первом входе в мир ({@link Appearance}).
      */
-    private static String whyNot(ServerPlayer player, List<Runnable> stale) {
+    static String whyNot(ServerPlayer player, List<Runnable> stale) {
         MinecraftServer server = player.getServer();
         if (server == null || !OtherWorld.top(player.level())) {
             return tr(player, "Боря живёт только в обычном мире: позови его там");

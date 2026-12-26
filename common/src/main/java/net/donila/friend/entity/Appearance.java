@@ -1,5 +1,7 @@
 package net.donila.friend.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,7 +38,6 @@ public final class Appearance extends SavedData {
     private static final long FIRST_BOTTOM = 1L;
     public static boolean firstBottomOnPrepWall;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
-    private static final long NEW_WORLD = 1200L;
     private boolean decision;
     private static final Set<UUID> LOADED = ConcurrentHashMap.newKeySet();
 
@@ -99,26 +100,51 @@ public final class Appearance extends SavedData {
             ServerLevel world3 = server.overworld();
             Appearance memory = (Appearance)world3.getDataStorage().computeIfAbsent(FACTORY, "mcfriend_borya_appeared");
             if (!memory.decision) {
-                memory.decision = true;
-                memory.setDirty();
-                if (world3.getGameTime() < 1200L && player.serverLevel() == world3 && !hasCompanion(server)) {
-                    BoryaEntity borya = appeared(player);
-                    if (borya != null) {
-                        borya.greet(true);
-                    }
-                }
+                firstJoin(player, world3, memory);
             }
         }
     }
 
-    private static boolean hasCompanion(MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) {
-            if (OwnLoading.of(level).hasSavedCompanion()
-                || !level.getEntities(ModEntities.BORYA, borya -> borya.isAlive()).isEmpty()) {
-                return true;
-            }
+    /**
+     * Первый вход в мир, где Бори ещё не было: он появляется рядом с игроком, когда бы тот ни зашёл. «решено» ставим,
+     * только когда Боря уже есть — появился сейчас или уже где-то в мире (проверка колокольчика
+     * {@link BringBack#whyNot}), или когда он ушёл навсегда. Не в обычном мире или не вышло — попробуем при следующем
+     * входе.
+     */
+    private static void firstJoin(ServerPlayer player, ServerLevel world3, Appearance memory) {
+        String name = player.getGameProfile().getName();
+        if (Departure.leave2(world3)) {
+            memory.decided();
+            McFriend.LOGGER.info("Боря: первый вход {} — он ушёл из этого мира навсегда, не появляюсь", name);
+            return;
         }
-        return false;
+        if (player.serverLevel() != world3) {
+            McFriend.LOGGER.info("Боря: первый вход {} — не в обычном мире ({}), появлюсь при входе в обычный", name,
+                player.serverLevel().dimension().location());
+            return;
+        }
+
+        List<Runnable> stale = new ArrayList<>();
+        String whyNot = BringBack.whyNot(player, stale);
+        if (!whyNot.isEmpty()) {
+            memory.decided();
+            McFriend.LOGGER.info("Боря: первый вход {} — он уже есть, второго не создаю: {}", name, whyNot);
+            return;
+        }
+
+        stale.forEach(Runnable::run);
+        BoryaEntity borya = appeared(player);
+        if (borya == null) {
+            McFriend.LOGGER.warn("Боря: первый вход {} — не появился, попробую при следующем входе", name);
+            return;
+        }
+        memory.decided();
+        borya.greet(true);
+    }
+
+    private void decided() {
+        this.decision = true;
+        this.setDirty();
     }
 
     public static BoryaEntity appeared(ServerPlayer player) {
@@ -143,7 +169,16 @@ public final class Appearance extends SavedData {
         borya.moveTo(where.x, where.y, where.z, turns, 0.0F);
         borya.setYHeadRot(turns);
         borya.finalizeSpawn(world3, world3.getCurrentDifficultyAt(borya.blockPosition()), MobSpawnType.COMMAND, null);
-        world3.addFreshEntity(borya);
+        if (!world3.addFreshEntity(borya)) {
+            McFriend.LOGGER.warn("Боря: не появился — мир не принял его (addFreshEntity: занят UUID или появление отменено), {}",
+                borya.blockPosition().toShortString());
+            return null;
+        }
+        if (borya.isRemoved()) {
+            McFriend.LOGGER.warn("Боря: не появился — его убрали сразу при появлении ({}), {}", borya.getRemovalReason(),
+                borya.blockPosition().toShortString());
+            return null;
+        }
         McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", borya.blockPosition().toShortString());
         return borya;
     }
