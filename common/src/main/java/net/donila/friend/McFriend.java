@@ -6,6 +6,7 @@ import net.donila.friend.module.AdAstraConditions;
 import net.donila.friend.module.CreateTerrain;
 import net.donila.friend.task.CombatIntegrations;
 import java.util.Comparator;
+import net.donila.friend.debug.ActionLog;
 import net.donila.friend.debug.BoryaCommand;
 import net.donila.friend.debug.BoxReport;
 import net.donila.friend.debug.ChiselMode;
@@ -146,6 +147,7 @@ public class McFriend {
         OwnLoading.register();
         PlayerLanguage.register();
         PlayerTrace.register();
+        ActionLog.register();
         BetaLog.underKey();
         Chops.register();
         VillagerInBed.register();

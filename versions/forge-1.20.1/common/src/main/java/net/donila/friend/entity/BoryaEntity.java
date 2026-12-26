@@ -4249,6 +4249,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void remove(RemovalReason reason) {
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);
+            ActionLog.forget(this);
             if (reason.shouldDestroy()) {
                 this.otherWorld.release2(this);
                 this.life.removed(this);
