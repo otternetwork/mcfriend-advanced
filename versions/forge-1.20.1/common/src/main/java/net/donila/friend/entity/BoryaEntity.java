@@ -288,6 +288,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private long answerArrived = -1L;
     private long answerIn = -1L;
     static final int ANSWER_WAIT = 200;
+    static final int GIFT_AGE = 600;
+    static final double GIFT_NEAR = 16.0;
     static final int LOOK_ANSWER = 20;
     static final int LOOK_NOT_LONG = 40;
     private static final double JUMP_WITHOUT_FLIGHT = 16.0;
@@ -2818,7 +2820,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void remembers(Drops.Taken taken) {
         long whenName = this.level().getGameTime();
-        this.noteGift(taken.what(), taken.from());
+        if (thrownAsGift(taken)) {
+            this.noteGift(taken.what(), taken.from());
+        }
+
         this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age());
         this.picksUp.addLast(this.pickedUp);
         if (this.picksUp.size() > 32) {
@@ -3230,6 +3235,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public Collection<BoryaEntity.PickedUp> picksUp() {
         return Collections.unmodifiableCollection(this.picksUp);
+    }
+
+    /**
+     * #325: поднятое с земли - подарок (радость, запись «игрок дал»), только если игрок бросил это недавно и стоит
+     * рядом. Давно выброшенное (свалка у дома, вещи на полу) - просто подбор.
+     */
+    private boolean thrownAsGift(Drops.Taken taken) {
+        return taken.from() != null && taken.age() <= GIFT_AGE && taken.from().distanceToSqr(this) <= GIFT_NEAR * GIFT_NEAR;
     }
 
     private void noteGift(ItemStack what, Player from) {
