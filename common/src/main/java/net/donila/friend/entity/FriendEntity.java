@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.PathReport;
@@ -51,6 +52,8 @@ public class FriendEntity extends PathfinderMob {
     private static final int LOOK_INTERVAL = 5;
     private final Set<Block> known = new HashSet<>();
     private final Mind mind = new Mind();
+    // Кого спрашивал: ответ модели - ему, а не тому, кто окажется ближе, пока она думает
+    private UUID askedBy;
     private int sinceLastLook = 0;
     private boolean staying = false;
     private final SimpleContainer bag = new SimpleContainer(27);
@@ -231,8 +234,9 @@ public class FriendEntity extends PathfinderMob {
         this.reportPaths();
         Player nearby = this.level().getNearestPlayer(this, Settings.get().hearingRange);
         String answer = this.mind.take();
-        if (answer != null && nearby != null) {
-            this.speak(nearby, answer);
+        Player asked = answer == null || this.askedBy == null ? null : this.level().getPlayerByUUID(this.askedBy);
+        if (asked != null && asked.isAlive() && asked.distanceTo(this) <= Settings.get().hearingRange) {
+            this.speak(asked, answer);
         }
 
         if (++this.sinceLastLook >= 5 || this.lookRequested) {
@@ -256,7 +260,9 @@ public class FriendEntity extends PathfinderMob {
                     boolean bright = this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8;
                     boolean english = !Language.isRussian(PlayerLanguage.code(nearby));
                     String situation = Prompt.noticed(fresh, bright, english);
-                    if (!this.mind.ask(nearby.getName().getString(), null, situation, english)) {
+                    if (this.mind.ask(nearby.getName().getString(), null, situation, english)) {
+                        this.askedBy = nearby.getUUID();
+                    } else {
                         this.speak(
                             nearby,
                             english

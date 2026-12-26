@@ -1,5 +1,5 @@
 # La Lune
-взгляд удивление
+взгляд обычный
 1. La Lune !
 2. Magnifique...
 3. La nuit. J'ai pas envie de dormir. Je suis un chat, après tout. Sûrement.

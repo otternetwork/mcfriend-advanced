@@ -69,7 +69,6 @@ public final class WeatherPanel {
 
     public static void address(int port, List<String> net) {
         if (on) {
-            port = port;
             WeatherPanel.net = List.copyOf(net);
             StringBuilder file = new StringBuilder("Окно погоды. Код: " + code + "\n\n");
             String here = "http://127.0.0.1:" + port + "/pogoda";

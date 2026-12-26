@@ -2,8 +2,10 @@ package net.donila.friend.wheel;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.platform.Platform;
@@ -23,6 +25,7 @@ import net.donila.friend.meter.Tiredness;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BranchPoints;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
@@ -350,7 +353,8 @@ public final class Wheel {
             + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
             + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
             + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+            + (BuildingProgress.existsOnPrepWhatSpend() ? BuildingProgress.points() : 0);
         answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
@@ -596,8 +600,10 @@ public final class Wheel {
         ServerLevel world3 = (ServerLevel)borya.level();
         if (goals2 == OwnMine.Goal.DIAMOND && !OwnMine.hasDiamondMiningPick(borya)) {
             if (OwnMine.canCraftIronPickaxe(borya)) {
+                // Шёл за игроком - если поход так и не начнётся, снова пойдёт (OwnMine.followAgain)
+                boolean following = borya.switched("ходить за мной");
                 borya.flip("ходить за мной", false);
-                borya.ownMine().waitForPickaxe(whose, world3.getGameTime(), goals2);
+                borya.ownMine().waitForPickaxe(whose, world3.getGameTime(), goals2, following);
                 borya.bubble().say2("Сейчас сделаю железную кирку и пойду за алмазами!");
                 McFriend.LOGGER.info("Боря: в шахту — «За алмазами» без железной кирки, но дома/в сумке есть слитки: скрафчу и пойду");
                 return;
@@ -864,9 +870,30 @@ public final class Wheel {
         return points > 0 ? String.format(Locale.ROOT, PlayerLanguage.tr(player, "Навыки (+%d)"), points) : PlayerLanguage.tr(player, "Навыки");
     }
 
+    /**
+     * Для какого Бори игрок открыл колесо: выбор идёт ему, даже если к моменту клика ближе стал другой Боря
+     * (только при 2+ Борях). Без открытия (проверки) или спустя OPENED_FOR_TICKS - снова ближайший.
+     */
+    private static final Map<UUID, Opened> OPENED_FOR = new HashMap<>();
+    private static final long OPENED_FOR_TICKS = 2400L;
+
+    private record Opened(UUID borya, long time) {
+    }
+
+    private static BoryaEntity openedFor(ServerPlayer player) {
+        Opened opened = OPENED_FOR.get(player.getUUID());
+        if (opened != null && player.serverLevel().getGameTime() - opened.time() <= OPENED_FOR_TICKS
+            && player.serverLevel().getEntity(opened.borya()) instanceof BoryaEntity borya
+            && borya.isAlive() && borya.distanceToSqr(player) <= 16384.0) {
+            return borya;
+        }
+        return nearest2(player);
+    }
+
     public static void opens2(ServerPlayer player, WheelAsk requestWord) {
         BoryaEntity borya = nearest2(player);
         if (borya == null) {
+            OPENED_FOR.remove(player.getUUID());
             BoryaEntity far = BoryaWindowServer.whose(player);
             if (far == null) {
                 player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Бори в этом мире нет")), true);
@@ -876,12 +903,14 @@ public final class Wheel {
                     + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
                     + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+                    + (BuildingProgress.existsOnPrepWhatSpend() ? BuildingProgress.points() : 0);
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
                 net.donila.friend.task.BoryaTeleport.wheel(player, far, answer);
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));
             }
         } else {
+            OPENED_FOR.put(player.getUUID(), new Opened(borya.getUUID(), player.serverLevel().getGameTime()));
             BlockPos bed = bed(player, requestWord.look());
             PitFill.opened(player, requestWord.look());
             // Не кровать, а хранилище под прицелом - его место едет в том же поле (PawWheel).
@@ -910,7 +939,7 @@ public final class Wheel {
             return true;
         }
 
-        BoryaEntity borya = nearest2(player);
+        BoryaEntity borya = openedFor(player);
         if (borya == null) {
             return false;
         }

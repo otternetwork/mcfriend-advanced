@@ -915,6 +915,22 @@ public final class Pickaxe {
         return best;
     }
 
+    // Руда жилы под ногами игрока: next её пропускает, но это на время - игрок отойдёт.
+    boolean underYou(ServerLevel world3, BoryaEntity who) {
+        if (this.oreVein == null) {
+            return false;
+        }
+
+        Player you = you(world3, who, 64.0);
+        for (BlockPos b : this.oreVein.block2) {
+            if (world3.isLoaded(b) && oreWhether(world3, b, this.oreVein.which) && underByYou(you, b)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     int remained(ServerLevel world3) {
         if (this.oreVein == null) {
             return 0;

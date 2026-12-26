@@ -2272,7 +2272,8 @@ public final class Lines {
     }
 
     public static int gaze(ResourceLocation kind) {
-        return GAZE.getOrDefault(kind, 6);
+        // Без своей строки «взгляд» - обычное лицо, не удивление (Sollarix #329)
+        return GAZE.getOrDefault(kind, Trick.NO);
     }
 
     private static String voice(ResourceLocation kind) {

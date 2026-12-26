@@ -2076,8 +2076,16 @@ public final class HimselfIntoMine implements Task {
 
             if (toward.oreVein != null) {
                 // После перерыва жила могла кончиться (докопал игрок, обвал): тогда не идти к ней обратно.
-                if (!toward.dugTo2(world3, who) || toward.next(world3, who, null) == null) {
+                if (!toward.dugTo2(world3, who)) {
                     toward.throwName2(world3, "докапывать нельзя");
+                } else if (toward.next(world3, who, null) == null) {
+                    if (toward.underYou(world3, who)) {
+                        // Остаток жилы под ногами игрока - это на время: отходим без запрета жилы на день.
+                        McFriend.LOGGER.info("Боря: своя шахта — руда жилы под игроком, отложу её, не бросаю");
+                        toward.dugTo(world3);
+                    } else {
+                        toward.throwName2(world3, "докапывать нельзя");
+                    }
                 } else if (!nearby(toward.oreVein, toward.selfOffFrom)) {
                     toward.dugTo(world3);
                 }

@@ -1,5 +1,5 @@
 # Você não pegou os troncos
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. Você não tem espaço. Eu seguro. [взгляд удивление] [тебе]
 2. Não cabe? Eu carrego. [взгляд вопрос] [тебе]

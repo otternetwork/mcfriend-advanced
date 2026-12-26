@@ -1,5 +1,5 @@
 # Encore ? Les dernières sont toujours dans le coffre.
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. Encore ? Bon. Mais les anciennes sont toujours là-dedans ! [взгляд удивление] [тебе]
 2. Encore ? D'accord. Mais il y en a déjà dans le coffre. [взгляд удивление] [тебе]

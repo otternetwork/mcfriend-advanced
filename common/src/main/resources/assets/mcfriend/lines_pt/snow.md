@@ -1,5 +1,5 @@
 # Neve
-взгляд удивление
+взгляд обычный
 голос спокойно
 161. Neve! [пауза 1] Branca e gelada.
 162. Molhada, mas bonita.

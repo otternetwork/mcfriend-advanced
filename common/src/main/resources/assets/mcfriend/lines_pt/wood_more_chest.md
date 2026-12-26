@@ -1,5 +1,5 @@
 # De novo? Os últimos ainda tão no baú.
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. De novo? Tá. Mas os antigos ainda tão lá! [взгляд удивление] [тебе]
 2. De novo? Tá bom. Mas já tem uns no baú. [взгляд удивление] [тебе]

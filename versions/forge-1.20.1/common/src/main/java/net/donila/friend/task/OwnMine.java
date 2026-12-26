@@ -88,6 +88,8 @@ public final class OwnMine {
     private UUID pickaxeRequester;
     private long waitingForPickaxeSince = -1L;
     private OwnMine.Goal pickaxeWaitTarget = OwnMine.Goal.DIAMOND;
+    // Шёл за игроком, когда колесо отправило его делать кирку (Wheel.setOff выключает «Иди за мной»)
+    private boolean followedBeforePickaxe;
     private UUID torchRequester;
     private long torchRequestSince = -1L;
     private OwnMine.Goal torchRequestTarget = OwnMine.Goal.ALL;
@@ -379,6 +381,9 @@ public final class OwnMine {
     public void finish(BoryaEntity who, ServerLevel world3) {
         if (this.trip == null) {
             this.cancelAfterRain();
+            if (this.pickaxeRequester != null) {
+                this.followAgain(who);
+            }
             this.cancelPickaxeWait();
             this.torchRequester = null;
             this.torchRequestSince = -1L;
@@ -698,10 +703,20 @@ public final class OwnMine {
         return this.pickaxeRequester != null;
     }
 
-    public void waitForPickaxe(UUID whose, long now2, OwnMine.Goal goals2) {
+    public void waitForPickaxe(UUID whose, long now2, OwnMine.Goal goals2, boolean following) {
         this.pickaxeRequester = whose;
         this.waitingForPickaxeSince = now2;
         this.pickaxeWaitTarget = goals2 == null ? OwnMine.Goal.DIAMOND : goals2;
+        this.followedBeforePickaxe = following;
+    }
+
+    // Поход за алмазами так и не начался (отменили или 5 минут без кирки): шёл за игроком до колеса - снова идёт.
+    private void followAgain(BoryaEntity who) {
+        if (this.followedBeforePickaxe) {
+            who.flip(BoryaEntity.BEHIND_ME, true);
+            McFriend.LOGGER.info("Боря: своя шахта — поход за алмазами не начался, снова иду за игроком");
+        }
+        this.followedBeforePickaxe = false;
     }
 
     public void cancelPickaxeWait() {
@@ -716,12 +731,14 @@ public final class OwnMine {
         long now2 = world3.getGameTime();
         if (this.trip != null) {
             this.pickaxeRequester = null;
+            this.followedBeforePickaxe = false;
             return;
         }
         if (now2 - this.waitingForPickaxeSince > 6000L) {
             UUID whose = this.pickaxeRequester;
             this.pickaxeRequester = null;
             McFriend.LOGGER.info("Боря: своя шахта — не удалось сделать железную кирку за 5 минут, отменяю поход за алмазами");
+            this.followAgain(who);
             if (world3.getPlayerByUUID(whose) instanceof ServerPlayer player && player.isAlive() && player.distanceTo(who) <= 32.0) {
                 who.bubble().say2("Не вышло сделать железную кирку… За алмазами пока не пойду.");
             }
@@ -731,6 +748,7 @@ public final class OwnMine {
             UUID whose = this.pickaxeRequester;
             OwnMine.Goal goals2 = this.pickaxeWaitTarget;
             this.pickaxeRequester = null;
+            this.followedBeforePickaxe = false;
             McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
             // Пока делал кирку, мог начаться дождь, а факелы - кончиться: те же проверки, что из колеса
             Wheel.setOff(who, whose, near(who, world3, whose), goals2);

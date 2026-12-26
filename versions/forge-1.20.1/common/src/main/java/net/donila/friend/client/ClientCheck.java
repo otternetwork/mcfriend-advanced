@@ -32,6 +32,8 @@ public final class ClientCheck {
     private static final int GIVE_LOAD_THROUGH = 40;
     private static boolean deleteDeparture;
     private static int deleteAcrossPrep;
+    // Мир проверки ухода создан этой клавишей сейчас: при входе в него ставим метку (Check.markTrash)
+    private static boolean madeDeparture;
 
     private ClientCheck() {
     }
@@ -58,6 +60,10 @@ public final class ClientCheck {
 
     private static void tick(Minecraft game) {
         IntegratedServer go2 = game.getSingleplayerServer();
+        if (go2 != null && madeDeparture) {
+            madeDeparture = false;
+            go2.execute(() -> Check.markTrash(go2));
+        }
         if (go2 != null && Check.trash(go2)) {
             deleteDeparture = true;
         }
@@ -95,6 +101,7 @@ public final class ClientCheck {
             Function<RegistryAccess, WorldDimensions> dimensions = WorldPresets::createNormalWorldDimensions;
             // В 1.20.1 у createFreshLevel четыре аргумента: экрана возврата в сигнатуре нет,
             // мир создаётся и сразу грузится по переданным настройкам.
+            madeDeparture = true;
             game.createWorldOpenFlows()
                 .createFreshLevel("borya-uhod-proverka", settings, new WorldOptions(20261031L, true, false), dimensions);
         }
@@ -103,6 +110,11 @@ public final class ClientCheck {
     private static boolean deleteWorldLeave(Minecraft game) {
         if (!game.getLevelSource().levelExists("borya-uhod-proverka")) {
             return true;
+        }
+
+        if (!Check.trashMarked(game.getLevelSource().getBaseDir().resolve(Check.TRASH_FOLDER))) {
+            McFriend.LOGGER.warn("ПРОВЕРКА | мир «{}» без метки проверки (или ссылка): не наш, не удаляю", Check.TRASH_FOLDER);
+            return false;
         }
 
         try {

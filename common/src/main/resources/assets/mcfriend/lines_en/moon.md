@@ -1,5 +1,5 @@
 # The Moon
-взгляд удивление
+взгляд обычный
 1. The Moon!
 2. Beautiful...
 3. Night. Don't feel like sleeping. I am a cat, after all. Probably.

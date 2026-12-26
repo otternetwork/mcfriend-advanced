@@ -26,13 +26,14 @@ public final class SkillTiers {
     }
 
     public static int show2(String branch) {
+        // Max(1): a broken saved value (0 or less) must not give SkillsScreen a step index of -1.
         if ("fight".equals(branch)) {
-            return Math.min(tier(branch), FightProgress.shownTier());
+            return Math.max(1, Math.min(tier(branch), FightProgress.shownTier()));
         } else if ("mine".equals(branch)) {
-            return Math.min(tier(branch), MineProgress.shownTier());
+            return Math.max(1, Math.min(tier(branch), MineProgress.shownTier()));
         } else if ("borya".equals(branch)) {
             Integer p = WorldSkills.get().tierBoryaShow;
-            return Math.min(tier(branch), p == null ? 1 : p);
+            return Math.max(1, Math.min(tier(branch), p == null ? 1 : p));
         } else if (OpenSkills.GARDEN.equals(branch)) {
             Integer p = WorldSkills.get().tierGardenShow;
             return Math.max(1, Math.min(tier(branch), p == null ? 1 : p));

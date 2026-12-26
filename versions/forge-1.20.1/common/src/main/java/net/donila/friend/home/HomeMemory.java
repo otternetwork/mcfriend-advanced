@@ -453,7 +453,8 @@ public final class HomeMemory {
             o.chance(),
             o.exists(HomeGuess.Clue.SPENDS_NIGHT),
             thatOneSame ? this.home.with() : now2,
-            player.getUUID()
+            // Тот же дом при новом осмотре не переходит к игроку, который сейчас ближе.
+            thatOneSame && this.home.whose() != null ? this.home.whose() : player.getUUID()
         );
     }
 

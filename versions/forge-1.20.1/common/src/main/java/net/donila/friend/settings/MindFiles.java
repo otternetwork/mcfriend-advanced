@@ -15,7 +15,11 @@ public final class MindFiles {
         if (settings.provider == null) settings.provider = "";
         if (settings.apiKey == null) settings.apiKey = "";
         if (settings.providerKeys == null) settings.providerKeys = new LinkedHashMap<String, String>();
-        if (!present(json, "url") || settings.url == null) settings.url = AiProvider.OLLAMA.suggestedUrl();
+        if (!present(json, "url") || settings.url == null) {
+            // Without a url the provider's own address, Ollama only when no provider is set.
+            AiProvider provider = AiProvider.fromId(settings.provider);
+            settings.url = (provider == null ? AiProvider.OLLAMA : provider).suggestedUrl();
+        }
         if (!present(json, "model") || settings.model == null) settings.model = "friend";
         if (!present(json, "temperature")) settings.temperature = 0.7;
         if (!present(json, "maxTokens")) settings.maxTokens = 120;

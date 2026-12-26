@@ -1,5 +1,5 @@
 # Un joueur à côté a abattu un arbre entier d'un coup
-взгляд удивление
+взгляд обычный
 голос радость
 1. Waouh ! Un arbre entier d'un seul coup ! [тебе]
 2. Ça, c'est une hache ! Je peux la tenir ? [тебе]

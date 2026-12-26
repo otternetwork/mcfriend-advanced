@@ -1,6 +1,9 @@
 package net.donila.friend.task;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -34,15 +37,25 @@ public final class ToughAsNails implements FriendModule {
         if (who.tickCount % 40 != 0 || !who.isAlive() || who.perished() || who.isSleeping()
                 || who.inFaint() || who.bubble().say() || who.enemy().alert()) return;
 
-        Player player = HouseholdChests.playerNearby(who, 8.0);
-        if (player == null || player.isCreative() || who.refusesHelp(player)) return;
         long now = who.level().getGameTime();
         Map<UUID, Long> reminders = recent.computeIfAbsent(who, ignored -> new HashMap<>());
         reminders.values().removeIf(until -> until <= now);
-        if (reminders.containsKey(player.getUUID())) return;
 
-        String line = api.temperature(player, who.level(), who.blockPosition());
-        if ((line.isEmpty() || line.startsWith("tan_ambient_")) && api.thirsty(player)) line = "tan_player_thirst";
-        if (!line.isEmpty() && who.answer2(McFriend.id(line), player)) reminders.put(player.getUUID(), now + REMINDER);
+        // Ближайший из тех, кому подсказка нужна: творческий или уже предупреждённый рядом не заслоняет остальных.
+        List<Player> nearby = new ArrayList<>();
+        for (Player player : who.level().players()) {
+            if (!player.isSpectator() && player.isAlive() && !player.isCreative() && player.distanceToSqr(who) <= 64.0
+                    && !reminders.containsKey(player.getUUID()) && !who.refusesHelp(player)) {
+                nearby.add(player);
+            }
+        }
+        nearby.sort(Comparator.comparingDouble(player -> player.distanceToSqr(who)));
+        for (Player player : nearby) {
+            String line = api.temperature(player, who.level(), who.blockPosition());
+            if ((line.isEmpty() || line.startsWith("tan_ambient_")) && api.thirsty(player)) line = "tan_player_thirst";
+            if (line.isEmpty()) continue;
+            if (who.answer2(McFriend.id(line), player)) reminders.put(player.getUUID(), now + REMINDER);
+            return;
+        }
     }
 }

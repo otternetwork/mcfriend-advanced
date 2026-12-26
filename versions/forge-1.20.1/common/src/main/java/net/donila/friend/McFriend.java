@@ -247,6 +247,8 @@ public class McFriend {
         BoryaTab.register();
         Replay.register();
         HomePlots.register();
+        // Ожидающие ответа разговоры не переживают мир: у другого мира своё время, а их then держит прежнего Борю
+        Platform.get().events().serverStopped(server -> Talk.clear());
         Platform.get().events().serverTickEnd(server -> {
             Talk.tick(server);
             SpeedTest.tickAll();

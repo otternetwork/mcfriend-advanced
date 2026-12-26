@@ -1,5 +1,5 @@
 # You didn't pick up the logs
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. Du hast keinen Platz. Ich behalt's erst mal. [взгляд удивление] [тебе]
 2. Passt nicht? Ich trag's. [взгляд вопрос] [тебе]

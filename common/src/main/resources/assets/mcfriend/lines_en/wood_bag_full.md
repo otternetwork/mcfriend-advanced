@@ -1,5 +1,5 @@
 # You didn't pick up the logs
-взгляд удивление
+взгляд обычный
 голос вопрос
 1. You've got no room. I'll hold onto it. [взгляд удивление] [тебе]
 2. Won't fit? I'll carry it. [взгляд вопрос] [тебе]
