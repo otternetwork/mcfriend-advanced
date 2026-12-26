@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
@@ -62,7 +61,7 @@ public final class Heat implements Hazard {
         }
     }
 
-    private static PalettedContainer<BlockState> section(Level level, int sectionX, int sectionY, int sectionZ) {
+    private static LevelChunkSection section(Level level, int sectionX, int sectionY, int sectionZ) {
         LevelChunk full = level.getChunkSource().getChunkNow(sectionX, sectionZ);
         if (full == null) {
             return null;
@@ -71,7 +70,7 @@ public final class Heat implements Hazard {
             int index = full.getSectionIndexFromSectionY(sectionY);
             if (index >= 0 && index < all.length) {
                 LevelChunkSection section = all[index];
-                return section != null && !section.hasOnlyAir() ? section.getStates() : null;
+                return section != null && !section.hasOnlyAir() ? section : null;
             } else {
                 return null;
             }
@@ -228,7 +227,7 @@ public final class Heat implements Hazard {
             return known;
         }
 
-        PalettedContainer<BlockState> section = this.sections.at(sectionX, sectionY, sectionZ);
+        LevelChunkSection section = this.sections.at(sectionX, sectionY, sectionZ);
         if (section != null && section.maybeHas(HOT)) {
             LongArrayList found = new LongArrayList();
             List<Heat.Flow> flows = new ArrayList<>();
@@ -240,7 +239,7 @@ public final class Heat implements Hazard {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int x = 0; x < 16; x++) {
-                        BlockState state = section.get(x, y, z);
+                        BlockState state = section.getBlockState(x, y, z);
                         if (hot(state)) {
                             cell.set(baseX + x, baseY + y, baseZ + z);
                             FluidState fluid = state.getFluidState();
@@ -342,6 +341,6 @@ public final class Heat implements Hazard {
 
     @FunctionalInterface
     private interface Sections {
-        PalettedContainer<BlockState> at(int var1, int var2, int var3);
+        LevelChunkSection at(int var1, int var2, int var3);
     }
 }
