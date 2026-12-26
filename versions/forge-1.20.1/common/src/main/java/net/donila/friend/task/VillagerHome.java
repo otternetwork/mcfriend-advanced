@@ -63,6 +63,8 @@ final class VillagerHome {
                                     && !(d > nearest)
                                     && !cannotReach2.containsKey(p.asLong())
                                     && !net.donila.friend.box.Box.trapped(world3, p)
+                                    // Сундуки Lootr и прочие из тега not_storage - не трогает.
+                                    && net.donila.friend.box.Storage.is(world3, p)
                                     && (home == null || !BoryaBed.inHome(home, p))
                                     && who.mine().mayThereTo(who, p)
                                     && Structures.existsParts(world3, p)) {

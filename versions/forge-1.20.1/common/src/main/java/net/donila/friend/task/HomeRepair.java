@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -808,7 +809,9 @@ public final class HomeRepair implements Task {
                 for (BlockEntity entity : chunk.getBlockEntities().values()) {
                     BlockPos pos = entity.getBlockPos();
                     if ((entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)
-                        && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos)) chests.add(pos.immutable());
+                        && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos) && Storage.is(world, pos)) {
+                        chests.add(pos.immutable());
+                    }
                 }
             }
         }
@@ -830,7 +833,7 @@ public final class HomeRepair implements Task {
         HomeMemory.Home home = who.home().home();
         BlockEntity entity = world.getBlockEntity(pos);
         return home != null && (entity instanceof ChestBlockEntity || entity instanceof BarrelBlockEntity)
-            && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos);
+            && BoryaBed.inHome(home, pos) && !Box.trapped(world, pos) && Storage.is(world, pos);
     }
 
     private void fetch(BoryaEntity who, ServerLevel world, long now) {
