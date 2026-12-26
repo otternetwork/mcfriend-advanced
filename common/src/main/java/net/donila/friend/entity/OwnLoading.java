@@ -22,7 +22,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class OwnLoading extends SavedData {
     private static final String NAME = "mcfriend_own_loading";
     public static final Factory<OwnLoading> FACTORY = new Factory<>(OwnLoading::new, OwnLoading::load, null);
-    public static final TicketType<ChunkPos> TICKET = TicketType.create("mcfriend_borya", Comparator.comparingLong(ChunkPos::toLong));
+    // Ключ билета - UUID Бори, а не кусок (AUDIT 0060): у двух Борь в одном куске с одним радиусом билеты были равны, и
+    // уход одного снимал прогрузку второго. Билеты-области не сохраняются в мир, смена ключа старым сохранениям не мешает.
+    public static final TicketType<UUID> TICKET = TicketType.create("mcfriend_borya", UUID::compareTo);
     private static final int WAKE = 1200;
     public static final TicketType<ChunkPos> ALARM = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);
     private final Map<UUID, Long> where = new HashMap<>();
@@ -69,9 +71,9 @@ public final class OwnLoading extends SavedData {
         int radius = Settings.get().ownLoading();
         if (!here.equals(borya.ticketWhere) || radius != borya.ticketRadius) {
             ServerChunkCache piece2 = level.getChunkSource();
-            piece2.addRegionTicket(TICKET, here, radius, here);
+            piece2.addRegionTicket(TICKET, here, radius, borya.getUUID());
             if (borya.ticketWhere != null) {
-                piece2.removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
+                piece2.removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUUID());
             }
 
             borya.ticketWhere = here;
@@ -85,7 +87,7 @@ public final class OwnLoading extends SavedData {
     static void release2(BoryaEntity borya, RemovalReason whySo) {
         ServerLevel level = (ServerLevel)borya.level();
         if (borya.ticketWhere != null) {
-            level.getChunkSource().removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.ticketWhere);
+            level.getChunkSource().removeRegionTicket(TICKET, borya.ticketWhere, borya.ticketRadius, borya.getUUID());
             borya.ticketWhere = null;
         }
 
