@@ -146,13 +146,16 @@ public class BranchScreen extends Screen {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && this.under != null && this.kind(this.under) == Branches.Kind.MAY && this.may(this.under)) {
-            boolean take = BoryaSkills.homeSkillIndex(this.under.id()) >= 0 ? HomeSkillNetwork.buy(this.under.id())
-                : this.recovery(this.under) ? RecoveryNetwork.buy(this.under.id()) : BranchPoints.own2(this.branch.id())
-                ? BranchPoints.take2(this.branch.id(), this.under.id(), this.ancestor(this.under))
-                : BoryaProgress.take2(this.under.id());
-            if (take && BoryaSkills.homeSkillIndex(this.under.id()) < 0 && !this.recovery(this.under)) {
-                SkillSync.buy(BranchPoints.own2(this.branch.id()) ? this.branch.id() : OpenSkills.BORYA, this.under.id());
+        // Узел - по координатам самого клика: under считан в прошлом кадре, курсор мог уйти с узла.
+        Branches.Node clicked = button == 0
+            ? this.found((mouseX - this.frameX) / this.frameScale, (mouseY - this.frameY) / this.frameScale) : null;
+        if (clicked != null && this.kind(clicked) == Branches.Kind.MAY && this.may(clicked)) {
+            boolean take = BoryaSkills.homeSkillIndex(clicked.id()) >= 0 ? HomeSkillNetwork.buy(clicked.id())
+                : this.recovery(clicked) ? RecoveryNetwork.buy(clicked.id()) : BranchPoints.own2(this.branch.id())
+                ? BranchPoints.take2(this.branch.id(), clicked.id(), this.ancestor(clicked))
+                : BoryaProgress.take2(clicked.id());
+            if (take && BoryaSkills.homeSkillIndex(clicked.id()) < 0 && !this.recovery(clicked)) {
+                SkillSync.buy(BranchPoints.own2(this.branch.id()) ? this.branch.id() : OpenSkills.BORYA, clicked.id());
             }
             if (take) {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -449,9 +452,42 @@ public class BranchScreen extends Screen {
         g.drawString(this.font, lvl, ux, uy, 8453920, false);
     }
 
+    /**
+     * Что на самом деле нужно взять раньше - те же правила, что в BoryaProgress.reachable и
+     * BuildingProgress.reachable; соседний слева узел - только для обычных рядов.
+     */
     private String previous(Branches.Node n) {
+        String need = switch (n.id()) {
+            case BoryaSkills.BAG_III -> BoryaSkills.BAG_II;
+            case BoryaSkills.RICH_CATCH -> BoryaSkills.FISHING;
+            case BoryaSkills.TACZ_RELOAD -> BoryaSkills.TACZ_SINGLE;
+            case BoryaSkills.TACZ_SEQUENCE -> BoryaSkills.TACZ_RELOAD;
+            case BoryaSkills.BUILD_I -> BoryaSkills.BUILD_UNLOCK;
+            case BoryaSkills.BUILD_II -> HomeSkillNetwork.learned(BoryaSkills.BUILD_UNLOCK)
+                ? BoryaSkills.BUILD_I : BoryaSkills.BUILD_UNLOCK;
+            default -> null;
+        };
+        if (need != null) {
+            Branches.Node item = nodeById(need);
+            return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
+        }
+        if (BoryaSkills.TACZ_SINGLE.equals(n.id())) {
+            return (Language.tr("Бой: уровень ") + 1).toLowerCase(Locale.ROOT);
+        }
         Branches.Node item = this.node(n.row(), n.st() - 1);
         return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Нужный узел может быть на другой странице: «Мешок II» - у Бори, «Строительство» - не в своей ветке. */
+    private static Branches.Node nodeById(String id) {
+        for (Branches.Branch in : List.of(Branches.BORYA, Branches.BORYA_MORE, Branches.BUILDING, Branches.TACZ)) {
+            for (Branches.Node n : in.node()) {
+                if (n.id().equals(id)) {
+                    return n;
+                }
+            }
+        }
+        return null;
     }
 
     private String ancestor(Branches.Node n) {

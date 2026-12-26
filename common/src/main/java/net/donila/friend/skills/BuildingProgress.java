@@ -22,8 +22,13 @@ public final class BuildingProgress {
         return WorldSkills.get().buildingPointsEarned;
     }
 
-    static int points() {
+    public static int points() {
         return Math.max(0, earned() - OpenSkills.opensInBranch(BRANCH));
+    }
+
+    /** Очко строительства есть и его есть на что потратить: счётчик навыков в колесе и напоминание Бори. */
+    public static boolean existsOnPrepWhatSpend() {
+        return points() > 0 && (reachable(BoryaSkills.BUILD_I) || reachable(BoryaSkills.BUILD_II));
     }
 
     static boolean reachable(String id) {

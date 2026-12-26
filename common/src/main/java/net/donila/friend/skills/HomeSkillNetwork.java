@@ -23,7 +23,9 @@ public final class HomeSkillNetwork {
         network.s2c(State.TYPE, State.CODEC);
         network.onServer(Buy.TYPE, (buy, context) -> context.execute(() -> {
             String id = BoryaSkills.homeSkill(buy.index);
-            if (id != null && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
+            // Как в SkillSync и RecoveryModule.buy: наблюдатель и мёртвый игрок очки не тратят.
+            boolean may = context.player().isAlive() && !context.player().isSpectator();
+            if (may && id != null && (BuildingProgress.upgrade(id) ? BuildingProgress.buy(id) : BoryaProgress.take2(id))) broadcast(context.server());
             else send(context.player(), snapshot());
         }));
         Platform.get().events().playerJoin((player, server) -> send(player, snapshot()));

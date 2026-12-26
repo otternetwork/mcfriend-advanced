@@ -22,6 +22,7 @@ import net.donila.friend.meter.Tiredness;
 import net.donila.friend.okno.BoryaWindowServer;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BranchPoints;
+import net.donila.friend.skills.BuildingProgress;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.MineProgress;
 import net.donila.friend.skills.OpenSkills;
@@ -341,7 +342,8 @@ public final class Wheel {
             + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
             + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
             + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+            + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+            + (BuildingProgress.existsOnPrepWhatSpend() ? BuildingProgress.points() : 0);
         answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
 
         String iWillGo = borya.home().home() != null ? "Провожу" : "Пошли";
@@ -867,7 +869,8 @@ public final class Wheel {
                     + (FightProgress.existsOnPrepWhatSpend() ? FightProgress.points() : 0)
                     + (MineProgress.existsOnPrepWhatSpend() ? MineProgress.points() : 0)
                     + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN) ? BranchPoints.points(OpenSkills.GARDEN) : 0)
-                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0);
+                    + (BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD) ? BranchPoints.points(OpenSkills.HERD) : 0)
+                    + (BuildingProgress.existsOnPrepWhatSpend() ? BuildingProgress.points() : 0);
                 answer.add(new WheelShow.Answer("навыки", skillText(player, skillPoints), true, ""));
                 BoryaTeleport.wheel(player, far, answer);
                 Platform.get().sendToPlayer(player, new WheelShow(far.getName().getString(), answer, Long.MIN_VALUE));

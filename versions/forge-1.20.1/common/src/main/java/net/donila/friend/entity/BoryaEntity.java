@@ -2334,7 +2334,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             || BoryaProgress.existsOnPrepWhatSpend()
             || MineProgress.existsOnPrepWhatSpend()
             || BranchPoints.existsOnPrepWhatSpend(OpenSkills.GARDEN)
-            || BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD);
+            || BranchPoints.existsOnPrepWhatSpend(OpenSkills.HERD)
+            || net.donila.friend.skills.BuildingProgress.existsOnPrepWhatSpend();
         if (!hasPoints) {
             this.remindSkillAfter = -1L;
             return;
