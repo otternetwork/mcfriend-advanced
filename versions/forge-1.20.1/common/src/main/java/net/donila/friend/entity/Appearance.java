@@ -142,7 +142,16 @@ public final class Appearance extends SavedData {
         borya.moveTo(where.x, where.y, where.z, turns, 0.0F);
         borya.setYHeadRot(turns);
         borya.finalizeSpawn(world3, world3.getCurrentDifficultyAt(borya.blockPosition()), MobSpawnType.COMMAND, null, null);
-        world3.addFreshEntity(borya);
+        if (!world3.addFreshEntity(borya)) {
+            McFriend.LOGGER.warn("Боря: не появился — мир не принял его (addFreshEntity: занят UUID или появление отменено), {}",
+                borya.blockPosition().toShortString());
+            return null;
+        }
+        if (borya.isRemoved()) {
+            McFriend.LOGGER.warn("Боря: не появился — его убрали сразу при появлении ({}), {}", borya.getRemovalReason(),
+                borya.blockPosition().toShortString());
+            return null;
+        }
         McFriend.LOGGER.info("Боря: новый мир — появился рядом с тобой, {}", borya.blockPosition().toShortString());
         return borya;
     }
