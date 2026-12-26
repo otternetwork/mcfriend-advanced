@@ -7,6 +7,11 @@
 	"authors": [
 		"DoNila"
 	],
+	"contact": {
+		"homepage": "https://github.com/otternetwork/mcfriend-advanced",
+		"sources": "https://github.com/otternetwork/mcfriend-advanced",
+		"issues": "https://github.com/otternetwork/mcfriend-advanced/issues"
+	},
 	"license": "All-Rights-Reserved",
 	"icon": "assets/mcfriend/icon.png",
 	"environment": "*",

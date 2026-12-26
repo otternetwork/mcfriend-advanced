@@ -11,6 +11,7 @@ description = '''
 Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.
 '''
 logoFile = "assets/mcfriend/icon.png"
+displayURL = "https://github.com/otternetwork/mcfriend-advanced"
 authors = "DoNila"
 
 [[dependencies.mcfriend]]
