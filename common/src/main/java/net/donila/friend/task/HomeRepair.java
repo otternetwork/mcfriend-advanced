@@ -607,6 +607,14 @@ public final class HomeRepair implements Task {
             stepAside(who, world, cell.pos, otherPos);
             return;
         }
+        // Nor may he shut himself in from the side (G4): in a pit under the floor he put the floor planks around his
+        // head, no spot next to him was left free and he stood sealed in it. A block that would take his last way
+        // out waits for later (he places it from elsewhere), after a few tries it is given up with a line.
+        List<BlockPos> filled = otherPos == null ? List.of(cell.pos) : List.of(cell.pos, otherPos);
+        if (wayOut(world, who.blockPosition(), List.of()) && !wayOut(world, who.blockPosition(), filled)) {
+            retryLater(cell, now, "закрыл бы себе выход");
+            return;
+        }
         if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
             retryLater(cell, now, "блок тут не держится");
             return;
@@ -661,6 +669,25 @@ public final class HomeRepair implements Task {
             if (who.sendTo(spot)) return true;
         }
         return false;
+    }
+
+    /**
+     * A way out of where he stands, with the {@code filled} cells taken as solid: next to his feet a free spot two
+     * high to walk or drop into, or a step one up (free at his head height and above it, and free above his head).
+     */
+    private static boolean wayOut(ServerLevel world, BlockPos feet, List<BlockPos> filled) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos spot = feet.relative(side);
+            boolean walk = free(world, spot, filled) && free(world, spot.above(), filled);
+            boolean step = free(world, spot.above(), filled) && free(world, spot.above(2), filled)
+                && free(world, feet.above(2), filled);
+            if (walk || step) return true;
+        }
+        return false;
+    }
+
+    private static boolean free(ServerLevel world, BlockPos pos, List<BlockPos> filled) {
+        return !filled.contains(pos) && world.getBlockState(pos).getCollisionShape(world, pos).isEmpty();
     }
 
     private boolean openCell(BlockPos pos) {
