@@ -475,7 +475,7 @@ public final class HomeRepair implements Task {
             if (snapshot.size() >= SNAPSHOT_LIMIT) break;
             if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
             BlockState state = world.getBlockState(pos);
-            if (!allowed(world, pos, state)) continue;
+            if (!allowed(world, pos, state) || notGround(world, home, pos, state)) continue;
             snapshot.put(pos.asLong(), NbtUtils.writeBlockState(state));
         }
     }
@@ -941,9 +941,10 @@ public final class HomeRepair implements Task {
                 if (before.size() >= BLAST_LIMIT) break;
                 if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
                 BlockState state = world.getBlockState(pos);
+                if (notGround(world, home, pos, state)) continue;
                 // Farmland or a TNT block in the ground outside the walls goes back as dirt: left open, its spot
                 // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2). With the floor
-                // at the grass level (home bottom one below it) that layer is above groundAround: there it counts
+                // at the grass level (home bottom one below it) that layer is the topGroundLayer: there it counts
                 // when it lies on the ground (F-a) - a TNT block standing on a plank floor stays out.
                 boolean topGround = pos.getY() <= home.lower() + 1 && terrain(world.getBlockState(pos.below()).getBlock());
                 if ((groundAround(home, pos) && !insideWalls(home, pos) || topGround)
@@ -1093,7 +1094,8 @@ public final class HomeRepair implements Task {
      * zone's lowest level used to count as wall.
      */
     static boolean craterCell(Block block, BlockPos pos, HomeMemory.Home home) {
-        return groundAround(home, pos) && !insideWalls(home, pos) || terrain(block) && pos.getY() <= home.lower();
+        return groundAround(home, pos) && !insideWalls(home, pos) || topGroundLayer(home, pos)
+            || terrain(block) && pos.getY() <= home.lower();
     }
 
     static boolean terrain(Block block) {
@@ -1219,9 +1221,30 @@ public final class HomeRepair implements Task {
         return item;
     }
 
-    /** Inside the walls, or the ground just outside them ({@link #groundAround}). */
+    /** Inside the walls, or the ground just outside them ({@link #groundAround}, {@link #topGroundLayer}). */
     static boolean inRepairZone(HomeMemory.Home home, BlockPos p) {
-        return insideWalls(home, p) || groundAround(home, p);
+        return insideWalls(home, p) || groundAround(home, p) || topGroundLayer(home, p);
+    }
+
+    /**
+     * The layer one above the zone's lowest level just outside the walls: with the floor at the grass level (home
+     * bottom one below it) this is the top ground layer outside (G5). It used to be outside the zone, so blown grass,
+     * farmland and TNT there were never recorded and a 1-deep pit stayed along the wall.
+     */
+    static boolean topGroundLayer(HomeMemory.Home home, BlockPos p) {
+        if (p.getY() != home.lower() + 1 || home.cornerX().length < 3 || insideWalls(home, p)) return false;
+        return BlockStock.offFromEdgeHome(home, p.getX() + 0.5, p.getZ() + 0.5) <= GROUND_MARGIN;
+    }
+
+    /**
+     * In the topGroundLayer only the ground itself counts: terrain, farmland or TNT lying on terrain. With the floor
+     * one above the home bottom that layer is the yard: a fence, a plank path or a TNT block on planks stays out.
+     */
+    private static boolean notGround(ServerLevel world, HomeMemory.Home home, BlockPos pos, BlockState state) {
+        if (!topGroundLayer(home, pos)) return false;
+        Block block = state.getBlock();
+        boolean ground = terrain(block) || block instanceof FarmBlock || block instanceof TntBlock;
+        return !ground || !terrain(world.getBlockState(pos.below()).getBlock());
     }
 
     /**
