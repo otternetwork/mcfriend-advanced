@@ -86,6 +86,9 @@ public final class HomeRepair implements Task {
     private static final Comparator<Cell> BOTTOM_UP = Comparator.comparingInt(cell -> cell.pos.getY());
     private final TowardTheChest walk = new TowardTheChest(16.0);
     private final Map<Item, Long> noChestUntil = new HashMap<>();
+    /** What the chest walk was for, and what a chest held that he couldn't get to (the end line names it, G2). */
+    private final Set<Item> chestWanted = new HashSet<>();
+    private final Set<Item> unreached = new HashSet<>();
     /** Only for the acceptance commands: the live game takes the damage from the explosion itself, not a snapshot. */
     private final Map<Long, CompoundTag> snapshot = new LinkedHashMap<>();
     private final List<Cell> crater = new ArrayList<>();
@@ -344,6 +347,7 @@ public final class HomeRepair implements Task {
         nextPlacement = now;
         nextChestSearch = now;
         noChestUntil.clear();
+        unreached.clear();
         chestTarget = null;
         dropTarget = null;
         nextDropScan = now;
@@ -506,7 +510,8 @@ public final class HomeRepair implements Task {
     private void pruneList(ServerLevel world, List<Cell> cells) {
         for (Cell cell : cells) {
             if (cell.done || !world.isLoaded(cell.pos)) continue;
-            if (!inBounds(cell.pos) || !world.getBlockState(cell.pos).isAir()) cell.done = true;
+            if (!world.getBlockState(cell.pos).isAir()) cell.done = true;
+            else if (!inBounds(cell.pos)) giveUp(cell, "вне границ ремонта");
         }
     }
 
@@ -529,15 +534,21 @@ public final class HomeRepair implements Task {
     }
 
     /** Someone stands in the cell or its block can't stand yet: try other cells first, give up after a few tries. */
-    private static void retryLater(Cell cell, long now) {
+    private static void retryLater(Cell cell, long now, String why) {
         cell.waitUntil = now + CELL_RETRY;
-        if (++cell.failures >= CELL_TRIES) cell.done = true;
+        if (++cell.failures >= CELL_TRIES) giveUp(cell, why);
+    }
+
+    /** A cell he gives up stays a hole: one line says where and why, so no hole is left silently (G3). */
+    private static void giveUp(Cell cell, String why) {
+        cell.done = true;
+        McFriend.LOGGER.info("Боря: ремонт — {} оставляю: {}", cell.pos.toShortString(), why);
     }
 
     private void place(BoryaEntity who, ServerLevel world, Player player, Cell cell, boolean craterPass) {
         HomeMemory.Home home = who.home().home();
         if (home == null || !insideZone(world, home, cell.pos, player) || !inBounds(cell.pos)) {
-            cell.done = true;
+            giveUp(cell, "вне зоны ремонта или туда нельзя ставить");
             return;
         }
         if (!world.getBlockState(cell.pos).isAir()) {
@@ -547,12 +558,12 @@ public final class HomeRepair implements Task {
         BlockState state = readState(world, cell.state);
         Block block = state.getBlock();
         if (block == null || block == Blocks.AIR) {
-            cell.done = true;
+            giveUp(cell, "неизвестный блок");
             return;
         }
         Item item = itemOf(block);
         if (item == null || secondPart(state)) {
-            cell.done = true;
+            giveUp(cell, "у блока нет предмета");
             return;
         }
         int have = HouseholdChests.howManyInSack(who, stack -> stack.is(item));
@@ -567,7 +578,7 @@ public final class HomeRepair implements Task {
         BlockPos otherPos = otherPart(cell.pos, state);
         if (otherPos != null && (!world.getBlockState(otherPos).isAir()
             || !world.getEntities(who, new AABB(otherPos), entity -> entity instanceof LivingEntity).isEmpty())) {
-            retryLater(cell, now);
+            retryLater(cell, now, "место второй половины занято");
             return;
         }
         // The entity checks above leave Borya himself out: he must not wall himself in (he used to place a
@@ -580,16 +591,24 @@ public final class HomeRepair implements Task {
                 // the crater: in a wall gap this climbed him up the wall onto its top, where he got stuck.
                 if (who.onGround()) {
                     who.getJumpControl().jump();
-                    if (++cell.failures >= CELL_TRIES) cell.done = true;
+                    if (++cell.failures >= CELL_TRIES) giveUp(cell, "не вышло поставить под себя");
                 }
                 return;
             }
-            retryLater(cell, now);
+            // He stands in the cell (feet or head): first a step to a free spot next to him, and only when he is
+            // still in it next time does the try count. In a wall gap every try went this way, and 8 tries later
+            // the cell was dropped with planks in the bag (G3).
+            if (!cell.steppedAside && stepAside(who, world, cell.pos, otherPos)) {
+                cell.steppedAside = true;
+                cell.waitUntil = now + CELL_RETRY;
+                return;
+            }
+            retryLater(cell, now, "сам стоит в клетке");
             stepAside(who, world, cell.pos, otherPos);
             return;
         }
         if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
-            retryLater(cell, now);
+            retryLater(cell, now, "блок тут не держится");
             return;
         }
         // A door or a bed is one item: both halves go in together.
@@ -626,18 +645,28 @@ public final class HomeRepair implements Task {
         return false;
     }
 
-    /** He stands where the block goes: one step to a free spot next to him, the block waits for him to get out. */
-    private static void stepAside(BoryaEntity who, ServerLevel world, BlockPos cell, BlockPos otherPos) {
+    /**
+     * He stands where the block goes: one step to a free spot next to him that is no other open cell (in a wall gap
+     * the next cell of the gap is free too), the block waits for him to get out. False: no such spot.
+     */
+    private boolean stepAside(BoryaEntity who, ServerLevel world, BlockPos cell, BlockPos otherPos) {
         BlockPos feet = who.blockPosition();
         for (Direction side : Direction.Plane.HORIZONTAL) {
             BlockPos spot = feet.relative(side);
             if (spot.equals(cell) || spot.equals(otherPos) || spot.above().equals(cell)) continue;
+            if (openCell(spot) || openCell(spot.above())) continue;
             if (!world.getBlockState(spot).getCollisionShape(world, spot).isEmpty()) continue;
             if (!world.getBlockState(spot.above()).getCollisionShape(world, spot.above()).isEmpty()) continue;
             if (!world.getBlockState(spot.below()).isFaceSturdy(world, spot.below(), Direction.UP)) continue;
-            who.sendTo(spot);
-            return;
+            if (who.sendTo(spot)) return true;
         }
+        return false;
+    }
+
+    private boolean openCell(BlockPos pos) {
+        for (Cell cell : structure) if (!cell.done && cell.pos.equals(pos)) return true;
+        for (Cell cell : crater) if (!cell.done && cell.pos.equals(pos)) return true;
+        return false;
     }
 
     /** Looks for missing materials in the home's chests at most once a second; an item no chest had waits longer. */
@@ -653,6 +682,9 @@ public final class HomeRepair implements Task {
             Container box = Box.at(world, pos);
             if (box != null && Box.has(box, stack -> wanted.contains(stack.getItem()))) {
                 chestTarget = pos;
+                chestWanted.clear();
+                chestWanted.addAll(wanted);
+                walk.anew(now);
                 return true;
             }
         }
@@ -716,7 +748,20 @@ public final class HomeRepair implements Task {
 
     private void fetch(BoryaEntity who, ServerLevel world, long now) {
         if (!walk.alongWillReach(who, chestTarget, 1.8)) {
-            if (walk.notLeftPlace(now)) chestTarget = null;
+            if (walk.notLeftPlace(now)) {
+                // The usual walk tries didn't get him there (from the bottom of the crater): for what he went for it
+                // counts as "no chest", so the job ends at once when nothing else can be tried, not after the
+                // watchdog's 3 minutes of setting off for the same chest every second (G2).
+                Container box = Box.at(world, chestTarget);
+                for (Item item : chestWanted) {
+                    noChestUntil.put(item, now + NO_CHEST_DELAY);
+                    if (box != null && Box.has(box, stack -> stack.is(item))) unreached.add(item);
+                }
+                McFriend.LOGGER.info("Боря: ремонт — до сундука {} не дойти, без него: {}", chestTarget.toShortString(),
+                    chestWanted.stream().map(BuiltInRegistries.ITEM::getKey).toList());
+                chestTarget = null;
+                walk.anew(now);
+            }
             return;
         }
         walk.stop(who);
@@ -724,6 +769,7 @@ public final class HomeRepair implements Task {
         if (box != null) {
             HouseholdChests.takeFromBoxN(who, box, stack -> needed(stack.getItem()), 16);
         }
+        unreached.removeAll(chestWanted);
         chestTarget = null;
         walk.anew(now);
     }
@@ -776,17 +822,24 @@ public final class HomeRepair implements Task {
     private void finish(BoryaEntity who, Player player) {
         int left = holes(who, structure) + holes(who, crater);
         List<Item> lacking = lacking(who);
+        // What a chest held but he couldn't get to is not "ran out of": the line says he didn't reach the chest.
+        List<Item> notReached = lacking.stream().filter(unreached::contains).toList();
+        lacking.removeAll(notReached);
         crater.clear();
         structure.clear();
+        unreached.clear();
         accepted = false;
         offered = false;
         paused = false;
         nextOffer = who.level().getGameTime() + RETRY_DELAY;
         String line = left > 0 ? "mcfriend.repair.partly" : "mcfriend.repair.done";
-        if (player != null) player.displayClientMessage(lacking.isEmpty() ? Component.translatable(line, spent)
+        if (player != null) player.displayClientMessage(!notReached.isEmpty()
+            ? Component.translatable("mcfriend.repair.unreached", spent, names(notReached))
+            : lacking.isEmpty() ? Component.translatable(line, spent)
             : Component.translatable("mcfriend.repair.missing", spent, names(lacking)), true);
-        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}{}", spent, left,
-            lacking.isEmpty() ? "" : ", не хватило " + lacking.stream().map(BuiltInRegistries.ITEM::getKey).toList());
+        McFriend.LOGGER.info("Боря: ремонт — закончил, блоков {}, не вышло {}{}{}", spent, left,
+            lacking.isEmpty() ? "" : ", не хватило " + lacking.stream().map(BuiltInRegistries.ITEM::getKey).toList(),
+            notReached.isEmpty() ? "" : ", не добрался до сундука " + notReached.stream().map(BuiltInRegistries.ITEM::getKey).toList());
     }
 
     /** What the holes he left need and he has none of in the bag (no door item): the end line names it. */
@@ -839,6 +892,7 @@ public final class HomeRepair implements Task {
         paused = false;
         crater.clear();
         structure.clear();
+        unreached.clear();
         requester = null;
         nextOffer = now + RETRY_DELAY;
     }
@@ -861,8 +915,11 @@ public final class HomeRepair implements Task {
                 if (!world.isLoaded(pos) || !inRepairZone(home, pos)) continue;
                 BlockState state = world.getBlockState(pos);
                 // Farmland or a TNT block in the ground outside the walls goes back as dirt: left open, its spot
-                // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2).
-                if (groundAround(home, pos) && !insideWalls(home, pos)
+                // stayed a hole in the top ground layer (in front of the doorway a 2-block step, F2). With the floor
+                // at the grass level (home bottom one below it) that layer is above groundAround: there it counts
+                // when it lies on the ground (F-a) - a TNT block standing on a plank floor stays out.
+                boolean topGround = pos.getY() <= home.lower() + 1 && terrain(world.getBlockState(pos.below()).getBlock());
+                if ((groundAround(home, pos) && !insideWalls(home, pos) || topGround)
                     && (state.getBlock() instanceof FarmBlock || state.getBlock() instanceof TntBlock)) {
                     state = Blocks.DIRT.defaultBlockState();
                 }
@@ -1223,6 +1280,7 @@ public final class HomeRepair implements Task {
         long waitUntil;
         int failures;
         int walkFailures;
+        boolean steppedAside;
 
         Cell(BlockPos pos, CompoundTag state) {
             this.pos = pos;

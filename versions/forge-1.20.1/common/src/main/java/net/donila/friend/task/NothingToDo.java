@@ -432,13 +432,13 @@ public class NothingToDo implements Task {
         this.notLook(who);
         Vec3 anchor = this.anchor(who);
         NothingToDo.Visit beast = anchor == null ? null : this.beastNearby(who, anchor);
-        if (beast != null) {
+        if (beast != null && !this.waitsForAnswer(who, beast)) {
             this.nextInspect = who.tickCount + 600;
             this.inspect(who, beast);
         } else {
             if (anchor != null && who.getRandom().nextFloat() < 0.5F) {
                 NothingToDo.Visit silent = this.beastAlongEye(who, anchor);
-                if (silent != null) {
+                if (silent != null && !this.waitsForAnswer(who, silent)) {
                     this.inspect(who, silent);
                     return;
                 }
@@ -447,7 +447,7 @@ public class NothingToDo implements Task {
             if (who.tickCount >= this.nextInspect && who.getRandom().nextFloat() < 0.35F) {
                 this.nextInspect = who.tickCount + 600;
                 NothingToDo.Visit visit = anchor == null ? null : this.visit(who, anchor);
-                if (visit != null) {
+                if (visit != null && !this.waitsForAnswer(who, visit)) {
                     this.inspect(who, visit);
                     return;
                 }
@@ -455,6 +455,11 @@ public class NothingToDo implements Task {
 
             this.afterLook(who);
         }
+    }
+
+    /** Предложил починить дом - ждёт ответа: посмотреть отсюда можно, а идти смотреть (сундук, корова) - нет (G1). */
+    private boolean waitsForAnswer(BoryaEntity who, NothingToDo.Visit visit) {
+        return visit.spot() != null && who.homeRepair().offerOpen();
     }
 
     private void inspect(BoryaEntity who, NothingToDo.Visit visit) {
