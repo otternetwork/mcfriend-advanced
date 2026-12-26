@@ -166,6 +166,12 @@ public final class Eat implements Task {
     private final Map<UUID, Eat.Pen> pen3 = new HashMap<>();
     private ItemStack food = ItemStack.EMPTY;
     private ItemStack costume = ItemStack.EMPTY;
+    // #322: еда, которую игра не даёт доесть (использование предмета срывается раньше конца жевания), - после
+    // NOT_EATS сорванных попыток подряд он её больше не выбирает (до перезахода), а не жуёт по кругу.
+    static final int NOT_EATS = 3;
+    private Item missedFood;
+    private int misses;
+    private final Set<Item> notEats = new HashSet<>();
     private boolean inHand;
     private int pause;
     private int wait;
@@ -953,11 +959,13 @@ public final class Eat implements Task {
         ItemStack bestRaw = ItemStack.EMPTY;
         double lessRaw = Double.MAX_VALUE;
         Container sack = who.bag();
+        Eat eat = who.tasks() == null ? null : who.tasks().find(Eat.class);
 
         for (int i = 0; i < sack.getContainerSize(); i++) {
             ItemStack s = sack.getItem(i);
             // Заказанную еду (хлеб, печёное) и её вход не съедает, пока заказ идёт.
-            if (maySelf(s) && !waitsForFurnace(who, s, sated) && !who.craftOrder().reserves(s)) {
+            if (maySelf(s) && !waitsForFurnace(who, s, sated) && !who.craftOrder().reserves(s)
+                && (eat == null || !eat.notEats.contains(s.getItem()))) {
                 double give = Food.restores(s);
                 if (give > place3) {
                     continue;
@@ -1024,7 +1032,11 @@ public final class Eat implements Task {
         this.pause = Settings.get().eatPause();
         this.wait = 0;
         this.chew = 0;
-        this.chew2 = Math.max(1, Food.chewTicks(what) - 1);
+        // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
+        // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+        int useTicks = what.getUseDuration(who);
+        int chewTicks = useTicks > 0 ? Math.min(Food.chewTicks(what), useTicks) : Food.chewTicks(what);
+        this.chew2 = Math.max(1, chewTicks - 1);
     }
 
     private void exists(BoryaEntity who) {
@@ -1038,6 +1050,17 @@ public final class Eat implements Task {
             }
         } else if (++this.chew >= this.chew2) {
             if (this.inHand && !who.isUsingItem()) {
+                Item missed = this.food.getItem();
+                this.misses = missed == this.missedFood ? this.misses + 1 : 1;
+                this.missedFood = missed;
+                if (this.misses >= NOT_EATS) {
+                    this.notEats.add(missed);
+                    this.misses = 0;
+                    this.missedFood = null;
+                    McFriend.LOGGER.info("Боря: не получается съесть {} ({} раза подряд) — больше это не выбираю",
+                        this.food.getHoverName().getString(), NOT_EATS);
+                }
+
                 this.tookOff(who);
                 this.ate(who);
             } else {
@@ -1045,6 +1068,8 @@ public final class Eat implements Task {
                     who.stopUsingItem();
                 }
 
+                this.misses = 0;
+                this.missedFood = null;
                 String name = this.food.getHoverName().getString();
                 ItemStack portion = this.food.copyWithCount(1);
                 double give = Food.eat(who.bag(), this.food);
