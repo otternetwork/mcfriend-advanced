@@ -751,6 +751,17 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private float headBeforeBoatPosition;
 
+    // Пустая лодка сама сажает задевшего её моба (Boat.push), и он сидел бы в ней, пока её не сломают: в лодку без
+    // игрока Боря не садится. К игроку в лодку его сажает модуль boats (BoatModule). По мотивам Velcheor137 a2f2c3c5.
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        if (vehicle instanceof Boat && vehicle.getPassengers().stream().noneMatch(Player.class::isInstance)) {
+            return false;
+        }
+
+        return super.canRide(vehicle);
+    }
+
     @Override
     public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
         return vehicle instanceof Boat ? Player.DEFAULT_VEHICLE_ATTACHMENT : super.getVehicleAttachmentPoint(vehicle);

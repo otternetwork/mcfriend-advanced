@@ -1,6 +1,7 @@
 package net.donila.friend.module.boats;
 
 import java.util.UUID;
+import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
@@ -38,6 +39,21 @@ public final class BoatModule implements FriendModule {
                 return;
             }
             borya.removeTag(tag);
+        }
+
+        // Seated without this module: a boat boards a mob that bumps into it (Boat.push). With a player aboard he is
+        // that player's passenger as if boarded below; in a boat nobody steers he gets off instead of sitting there
+        // until someone breaks it (BoryaEntity.canRide keeps him out of empty boats from now on).
+        if (borya.getVehicle() instanceof Boat boat) {
+            Player pilot = boat.getPassengers().stream().filter(Player.class::isInstance).map(Player.class::cast)
+                .findFirst().orElse(null);
+            if (pilot != null) {
+                borya.addTag(PILOT + pilot.getUUID());
+            } else {
+                borya.stopRiding();
+                McFriend.LOGGER.info("Боря: сидел в лодке без игрока - вышел, {}", borya.blockPosition().toShortString());
+            }
+            return;
         }
 
         if (borya.isPassenger() || borya.inFaint() || borya.isSleeping() || borya.getTarget() != null) return;
