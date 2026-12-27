@@ -536,14 +536,28 @@ public final class BoryaBed {
         written2(who, "сплю под дождём", whySo);
     }
 
-    public static void setDown2(ServerLevel world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
+    // Returns false when the world refused either half (a protection mod, a block that appeared meanwhile). Then
+    // nothing of the bed is left standing and the caller keeps the bed item.
+    public static boolean setDown2(ServerLevel world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
         BlockState s = (BlockState)bed.defaultBlockState().setValue(BedBlock.FACING, look3);
         BlockPos feet = head.relative(look3.getOpposite());
-        world3.setBlock(feet, (BlockState)s.setValue(BedBlock.PART, BedPart.FOOT), 3);
-        world3.setBlock(head, (BlockState)s.setValue(BedBlock.PART, BedPart.HEAD), 3);
+        BlockState foot = (BlockState)s.setValue(BedBlock.PART, BedPart.FOOT);
+        if (!world3.setBlock(feet, foot, 3)) {
+            return false;
+        }
+
+        if (!world3.setBlock(head, (BlockState)s.setValue(BedBlock.PART, BedPart.HEAD), 3)) {
+            if (world3.getBlockState(feet) == foot) {
+                world3.removeBlock(feet, false);
+            }
+
+            return false;
+        }
+
         SoundType sound = s.getSoundType();
         world3.playSound(null, head, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
         world3.gameEvent(GameEvent.BLOCK_PLACE, head, Context.of(who, s));
+        return true;
     }
 
     public static Vec3 middle(BlockPos head, Direction look3) {
@@ -560,24 +574,36 @@ public final class BoryaBed {
             BoryaBed.Place place3 = placeNearby(who, world3);
             if (place3 != null) {
                 who.swing(InteractionHand.OFF_HAND);
-                setDown2(world3, who, this.carry, place3.head(), place3.look3());
-                this.setDown(who, place3.head(), "рядом с собой — " + whySo);
-            } else {
-                fromHand(who);
-                ItemStack remained = who.stow(new ItemStack(this.carry));
-                if (remained.isEmpty()) {
-                    McFriend.LOGGER.info("Боря: кровать поставить негде — убрал в мешок, поставлю, как найду место ({})", whySo);
+                if (setDown2(world3, who, this.carry, place3.head(), place3.look3())) {
+                    this.setDown(who, place3.head(), "рядом с собой — " + whySo);
                 } else {
-                    who.spawnAtLocation(remained);
-                    McFriend.LOGGER.info("Боря: кровать поставить негде, мешок полон — бросил под ноги ({})", whySo);
+                    this.notSetDown(who, "не удалось поставить кровать рядом с собой (" + whySo + ")");
                 }
-
-                this.carry = null;
-                this.takeFromHere = null;
-                this.carryIn = null;
-                this.carryLook = null;
+            } else {
+                this.notSetDown(who, "кровать поставить негде (" + whySo + ")");
             }
         }
+    }
+
+    // The carried bed couldn't be placed: back into the bag, or at his feet when the bag is full.
+    public void notSetDown(BoryaEntity who, String whySo) {
+        if (this.carry == null) {
+            return;
+        }
+
+        fromHand(who);
+        ItemStack remained = who.stow(new ItemStack(this.carry));
+        if (remained.isEmpty()) {
+            McFriend.LOGGER.info("Боря: {} — убрал в мешок, поставлю, как найду место", whySo);
+        } else {
+            who.spawnAtLocation(remained);
+            McFriend.LOGGER.info("Боря: {}, мешок полон — бросил под ноги", whySo);
+        }
+
+        this.carry = null;
+        this.takeFromHere = null;
+        this.carryIn = null;
+        this.carryLook = null;
     }
 
     public boolean fromSack(BoryaEntity who, ServerLevel world3) {
@@ -603,7 +629,11 @@ public final class BoryaBed {
             ItemStack bed = who.bag().getItem(slot);
             Block which = ((BedItem)bed.getItem()).getBlock();
             who.swing(InteractionHand.MAIN_HAND);
-            setDown2(world3, who, which, place3.head(), place3.look3());
+            if (!setDown2(world3, who, which, place3.head(), place3.look3())) {
+                // The bed stays in the bag; the next night check looks for a spot again.
+                return false;
+            }
+
             bed.shrink(1);
             who.bag().setItem(slot, bed.isEmpty() ? ItemStack.EMPTY : bed);
             this.setDown(who, place3.head(), "из мешка");
