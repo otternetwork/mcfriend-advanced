@@ -4,6 +4,11 @@ import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.SettingsFile;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.regex.Pattern;
+import com.mojang.text2speech.Narrator;
+import net.donila.friend.McFriend;
 import net.donila.friend.client.mixin.GuiTexts;
 import net.donila.friend.module.exposure.ExposurePose;
 import net.donila.friend.talk.Bubble;
@@ -12,6 +17,7 @@ import net.donila.friend.talk.ChatReply;
 import net.donila.friend.talk.Sounds;
 import java.lang.ref.WeakReference;
 import net.donila.friend.talk.Speaks;
+import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -41,6 +47,81 @@ public final class BubbleHud {
         } catch (IllegalArgumentException ignored) {
             where = Where.ABOVE_INVENTORY;
         }
+        voice = "true".equalsIgnoreCase(SettingsFile.client().get("speech.voice", "false"));
+    }
+
+    // Reading the lines aloud through the OS voice (SAPI on Windows); off by default.
+    private static final Pattern TAGS = Pattern.compile("\\[[^\\]]*\\]");
+    private static boolean voice;
+    private static Narrator narrator;
+    private static boolean voiceBroken;
+    /** The last line read aloud for each speaker; the local player stands for the carry speech. */
+    private static final Map<Entity, String> spoken = new WeakHashMap<>();
+
+    public static boolean voice() {
+        return voice;
+    }
+
+    public static void toggleVoice() {
+        voice = !voice;
+        SettingsFile.client().set("speech.voice", Boolean.toString(voice));
+        spoken.clear();
+    }
+
+    /** Client tick: reads a new line aloud once; the same line is not read again while it stays shown. */
+    public static void speakAloud(Minecraft game) {
+        if (!voice || voiceBroken) return;
+        Player player = game.player;
+        if (player == null || game.level == null) {
+            spoken.clear();
+            return;
+        }
+        // A speaker whose line is gone forgets it, so the same words said again later are a new line.
+        spoken.entrySet().removeIf(entry -> lineOf(player, entry.getKey()).isEmpty());
+        Entity speaker = heardSpeaker(player);
+        if (speaker == null) return;
+        String line = lineOf(player, speaker);
+        if (line.isEmpty() || line.equals(spoken.get(speaker))) return;
+        spoken.put(speaker, line);
+        String words = spokenWords(line);
+        if (!words.isEmpty()) say(words);
+    }
+
+    private static String spokenWords(String line) {
+        String plain = ChatFormatting.stripFormatting(TAGS.matcher(line).replaceAll(" "));
+        return plain == null ? "" : plain.replaceAll("\\s+", " ").trim();
+    }
+
+    private static void say(String words) {
+        try {
+            if (narrator == null) narrator = Narrator.getNarrator();
+            if (!narrator.active()) {
+                voiceBroken = true;
+                McFriend.LOGGER.warn("Reading Borya's lines aloud is off: the OS text-to-speech voice is not available");
+                return;
+            }
+            narrator.say(words, false);
+        } catch (RuntimeException | LinkageError failure) {
+            voiceBroken = true;
+            McFriend.LOGGER.warn("Reading Borya's lines aloud is off: the OS text-to-speech voice failed", failure);
+        }
+    }
+
+    /** The speaker whose line the player sees now, on the HUD, above the head or in the chat. */
+    private static Entity heardSpeaker(Player player) {
+        if (carryShown(player)) return player;
+        return found(player, false, true);
+    }
+
+    private static boolean carryShown(Player player) {
+        return listener.get() == player && player.tickCount < carryUntil;
+    }
+
+    private static String lineOf(Player player, Entity speaker) {
+        if (speaker == player) return carryShown(player) ? carryText : "";
+        if (speaker.isRemoved()) return "";
+        String text = ((Speaks)speaker).bubble().textForClient();
+        return text == null ? "" : text;
     }
 
     private static WeakReference<Player> listener = new WeakReference<>(null);
@@ -64,8 +145,8 @@ public final class BubbleHud {
     }
 
     private static String visibleText(Player player, boolean inViewfinder) {
-        if (listener.get() == player && player.tickCount < carryUntil) return carryText;
-        Entity speaker = found(player, inViewfinder);
+        if (carryShown(player)) return carryText;
+        Entity speaker = found(player, inViewfinder, false);
         return speaker == null ? "" : ((Speaks)speaker).bubble().textForClient();
     }
 
@@ -156,7 +237,8 @@ public final class BubbleHud {
         return lifts;
     }
 
-    private static Entity found(Player player, boolean inViewfinder) {
+    /** The nearest speaker; with {@code allPlaces} also the one whose line is above his head or in the chat. */
+    private static Entity found(Player player, boolean inViewfinder, boolean allPlaces) {
         Entity best2 = null;
         double nearest = 576.0;
 
@@ -164,8 +246,7 @@ public final class BubbleHud {
             if (nearby instanceof Speaks say && nearby instanceof LivingEntity) {
                 Bubble cloud = say.bubble();
                 String text = cloud.textForClient();
-                if (text != null && !text.isEmpty() && (where != Where.CHAT || !cloud.chatReplyForClient())
-                        && (inViewfinder || where != BubbleHud.Where.ABOVE_HEAD || !look3(player, nearby))) {
+                if (text != null && !text.isEmpty() && (allPlaces || onHud(player, nearby, cloud, inViewfinder))) {
                     double far = player.distanceToSqr(nearby);
                     if (far < nearest) {
                         nearest = far;
@@ -176,6 +257,11 @@ public final class BubbleHud {
         }
 
         return best2;
+    }
+
+    private static boolean onHud(Player player, Entity nearby, Bubble cloud, boolean inViewfinder) {
+        return (where != Where.CHAT || !cloud.chatReplyForClient())
+                && (inViewfinder || where != BubbleHud.Where.ABOVE_HEAD || !look3(player, nearby));
     }
 
     private static boolean look3(Player player, Entity who2) {

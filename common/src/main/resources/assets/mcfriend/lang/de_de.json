@@ -98,6 +98,8 @@
   "mcfriend.settings.speech.inventory": "Sprache: Über der Schnellleiste",
   "mcfriend.settings.speech.both": "Sprache: An beiden Stellen",
   "mcfriend.settings.speech.chat": "KI-Antworten: Im Chat",
+  "mcfriend.settings.speech.voice": "Sätze vorlesen",
+  "mcfriend.settings.speech.voice.hint": "Borjas neue Sätze werden von der Sprachausgabe des Computers vorgelesen (unter Windows die Systemstimme aus den Spracheinstellungen). Tags in [Klammern] werden nicht vorgelesen. Für einen Satz auf Deutsch muss eine deutsche Systemstimme installiert sein.",
   "mcfriend.settings.skin": "Fell: %s",
   "mcfriend.settings.glow": "Leuchtfarben",
   "mcfriend.settings.journeymap": "Borjas Zuhause auf JourneyMap",

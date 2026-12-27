@@ -140,6 +140,7 @@ public class McFriendClient {
         Platform.get().client().tickEnd(ClientLanguage::tick);
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
+        Platform.get().client().tickEnd(BubbleHud::speakAloud);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
         // 1.20.1 hands the HUD hook no DeltaTracker: the partial tick comes from the game itself.
         Platform.get().client().hud(canvas -> {

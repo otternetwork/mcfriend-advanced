@@ -98,6 +98,8 @@
   "mcfriend.settings.speech.inventory": "对白：快捷栏上方",
   "mcfriend.settings.speech.both": "对白：两处都显示",
   "mcfriend.settings.speech.chat": "AI 回复：聊天栏",
+  "mcfriend.settings.speech.voice": "朗读对白",
+  "mcfriend.settings.speech.voice.hint": "用电脑自带的语音合成朗读鲍里亚的新对白（Windows 上为语音设置中的系统语音）。[方括号] 中的标签不会被朗读。中文对白需要安装中文系统语音。",
   "mcfriend.settings.skin": "毛色：%s",
   "mcfriend.settings.glow": "发光颜色",
   "mcfriend.settings.journeymap": "在JourneyMap上显示鲍里亚的家",

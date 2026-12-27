@@ -98,6 +98,8 @@
   "mcfriend.settings.speech.inventory": "Paroles : au-dessus de la barre d’accès rapide",
   "mcfriend.settings.speech.both": "Paroles : aux deux endroits",
   "mcfriend.settings.speech.chat": "Réponses de l’IA : dans le chat",
+  "mcfriend.settings.speech.voice": "Lire les paroles à voix haute",
+  "mcfriend.settings.speech.voice.hint": "Les nouvelles paroles de Borya sont lues à voix haute par la synthèse vocale de l’ordinateur (sous Windows, la voix système des paramètres de voix). Les balises entre [crochets] ne sont pas lues. Une phrase en français nécessite une voix système française installée.",
   "mcfriend.settings.skin": "Pelage : %s",
   "mcfriend.settings.glow": "Couleurs de surbrillance",
   "mcfriend.settings.journeymap": "Maison de Borya sur JourneyMap",

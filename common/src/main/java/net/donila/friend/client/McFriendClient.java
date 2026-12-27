@@ -140,6 +140,7 @@ public class McFriendClient {
         Platform.get().client().tickEnd(ClientLanguage::tick);
         Platform.get().client().tickEnd(BoryaTabIcon::tick);
         Platform.get().client().tickEnd(Bubbles::listen);
+        Platform.get().client().tickEnd(BubbleHud::speakAloud);
         Platform.get().client().tickEnd(ClientWorldLoaded::tick);
         Platform.get().client().hud((canvas, share2) -> {
             BubbleHud.draw(canvas);

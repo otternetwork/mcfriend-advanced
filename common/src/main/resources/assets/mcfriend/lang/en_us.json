@@ -110,6 +110,8 @@
   "mcfriend.settings.speech.inventory": "Speech: Above Hotbar",
   "mcfriend.settings.speech.both": "Speech: Both",
   "mcfriend.settings.speech.chat": "AI replies: In Chat",
+  "mcfriend.settings.speech.voice": "Read lines aloud",
+  "mcfriend.settings.speech.voice.hint": "Borya's new lines are read aloud by the computer's own text-to-speech voice (on Windows the system voice from the Speech settings). Tags in [brackets] are not read. A line in Russian needs a Russian system voice installed.",
   "mcfriend.settings.skin": "Skin: %s",
   "mcfriend.settings.glow": "Glow Colors",
   "mcfriend.settings.journeymap": "Borya's Home on JourneyMap",
