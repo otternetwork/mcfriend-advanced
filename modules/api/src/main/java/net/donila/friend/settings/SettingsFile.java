@@ -79,14 +79,22 @@ public final class SettingsFile {
         try {
             into.load(new StringReader(entry));
         } catch (IOException | IllegalArgumentException e) {
-            McFriend.LOGGER.warn("Skipped broken settings line {} in {}: {} ({})", firstLine, path, entry.strip(),
+            McFriend.LOGGER.warn("Skipped broken settings line {} in {}: {} ({})", firstLine, path, entry.trim(),
                 e.getMessage());
         }
     }
 
+    /** Java 8 (the 1.16.5 build compiles this module as Java 8): leading whitespace as Properties skips it. */
     private static boolean isComment(String line) {
-        String text = line.stripLeading();
-        return text.startsWith("#") || text.startsWith("!");
+        int start = 0;
+        while (start < line.length() && isPropertiesWhitespace(line.charAt(start))) {
+            start++;
+        }
+        return line.startsWith("#", start) || line.startsWith("!", start);
+    }
+
+    private static boolean isPropertiesWhitespace(char c) {
+        return c == ' ' || c == '\t' || c == '\f';
     }
 
     /** An odd number of trailing backslashes continues the entry on the next line (Properties rules). */
