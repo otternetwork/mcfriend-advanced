@@ -745,6 +745,14 @@ public class WalkerEntity extends PathfinderMob {
         return this.route;
     }
 
+    // A removed or unloaded walker: its route search must not keep running on its snapshot of live chunks.
+    protected void cancelRouteSearch() {
+        if (this.thinking != null) {
+            this.thinking.drop();
+            this.thinking = null;
+        }
+    }
+
     public boolean searchRoad() {
         return this.thinking != null;
     }

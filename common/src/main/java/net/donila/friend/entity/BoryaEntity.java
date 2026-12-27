@@ -4280,6 +4280,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);
             ActionLog.forget(this);
+            this.cancelRouteSearch();
             if (reason.shouldDestroy()) {
                 this.otherWorld.release2(this);
                 this.life.removed(this);
