@@ -65,6 +65,12 @@ public final class ActionLog {
             reset2();
             WAS.clear();
         });
+        // remove() зовёт forget(), но выгрузка с куском и переход в другой мир идут мимо remove (setRemoved).
+        Platform.get().events().entityUnload((entity, level) -> {
+            if (entity instanceof BoryaEntity who) {
+                forget(who);
+            }
+        });
     }
 
     // Боря ушёл из мира (BoryaEntity.remove): его запись больше не нужна.
@@ -81,6 +87,11 @@ public final class ActionLog {
     }
 
     public static void tick(BoryaEntity who) {
+        // Убитый Боря доходит сюда в том же тике, где remove() уже снял его запись: без этой проверки запись
+        // рождалась заново («т=0 НАЧАЛО» в миг смерти) и новый Боря писал с префиксом #id, будто их двое.
+        if (who.isRemoved() || !who.isAlive()) {
+            return;
+        }
         if (!OFF && !broke && !who.level().isClientSide && !who.getTags().contains("mcfriend_povtor")) {
             ActionLog.WasBefore was = WAS.computeIfAbsent(who.getId(), id -> new ActionLog.WasBefore());
             long now2 = who.level().getGameTime();
