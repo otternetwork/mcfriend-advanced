@@ -1,7 +1,10 @@
 package net.donila.friend.fabric;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import net.donila.friend.platform.Events;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -30,6 +33,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 public final class FabricEvents implements Events {
     /** Death drops spawn at the player's eyes and have not moved yet when AFTER_DEATH runs. */
     private static final double DROPS_AROUND = 2.0;
+    private static final List<BiConsumer<Entity, ServerLevel>> ENTITY_LOAD = new CopyOnWriteArrayList<>();
+    private static final List<BiPredicate<Entity, ServerLevel>> ENTITY_JOIN_REFUSE = new CopyOnWriteArrayList<>();
+    /** Refused entities waiting for the end of the server tick (server thread only). */
+    private static final List<Entity> REFUSED = new ArrayList<>();
+
+    static {
+        registerEntityLoad();
+    }
 
     @Override
     public void serverTickStart(Consumer<MinecraftServer> callback) {
@@ -78,7 +89,45 @@ public final class FabricEvents implements Events {
 
     @Override
     public void entityLoad(BiConsumer<Entity, ServerLevel> callback) {
-        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> callback.accept(entity, world));
+        ENTITY_LOAD.add(callback);
+    }
+
+    @Override
+    public void entityJoinRefuse(BiPredicate<Entity, ServerLevel> callback) {
+        ENTITY_JOIN_REFUSE.add(callback);
+    }
+
+    /**
+     * Fabric's ENTITY_LOAD can't refuse a join, and it runs while the world is still adding the entity: a discard()
+     * there leaves the entity in the tick list, or breaks the section iteration of a chunk that is coming into view.
+     * So a refused entity is discarded at the end of the server tick, when it sits in the world's lists properly, and
+     * the entityLoad listeners never see it.
+     */
+    private static void registerEntityLoad() {
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            for (BiPredicate<Entity, ServerLevel> refuse : ENTITY_JOIN_REFUSE) {
+                if (refuse.test(entity, world)) {
+                    REFUSED.add(entity);
+                    return;
+                }
+            }
+            for (BiConsumer<Entity, ServerLevel> callback : ENTITY_LOAD) {
+                callback.accept(entity, world);
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (REFUSED.isEmpty()) {
+                return;
+            }
+            List<Entity> refusedNow = List.copyOf(REFUSED);
+            REFUSED.clear();
+            for (Entity entity : refusedNow) {
+                if (!entity.isRemoved()) {
+                    entity.discard();
+                }
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> REFUSED.clear());
     }
 
     @Override

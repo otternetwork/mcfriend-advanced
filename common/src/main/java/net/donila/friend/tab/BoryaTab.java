@@ -74,7 +74,8 @@ public final class BoryaTab {
 
     private static void add(BoryaEntity borya, MinecraftServer server) {
         UUID id = borya.getUUID();
-        // Уход.register отбрасывает Борю того, кто ушёл навсегда: такого в Tab показывать незачем.
+        // Борю, ушедшего навсегда, Departure не пускает в мир (entityJoinRefuse), и сюда он не доходит; убранного
+        // иначе в Tab показывать незачем.
         if (borya.isRemoved() || SHOWN.containsKey(id)) {
             return;
         }
