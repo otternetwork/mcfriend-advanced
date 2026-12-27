@@ -172,7 +172,7 @@ public final class ModSettingsScreen extends Screen {
 
     private void initAppearance() {
         boolean journeyMap = JourneyMapHome.available();
-        place((journeyMap ? 5 : 4) * row, true);
+        place((journeyMap ? 6 : 5) * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
@@ -184,6 +184,8 @@ public final class ModSettingsScreen extends Screen {
             button.setMessage(speechLabel());
         }, x, y, w);
         y += row;
+        y = toggle(x, y, w, "mcfriend.settings.speech.voice", "mcfriend.settings.speech.voice.hint",
+            BubbleHud::voice, BubbleHud::toggleVoice);
         addPress(Component.translatable("mcfriend.settings.glow"), button -> {
             if (this.minecraft != null) this.minecraft.setScreen(new GlowConfigScreen(this));
         }, x, y, w);

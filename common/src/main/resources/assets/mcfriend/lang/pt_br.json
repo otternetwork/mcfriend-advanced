@@ -98,6 +98,8 @@
   "mcfriend.settings.speech.inventory": "Fala: acima da barra de atalhos",
   "mcfriend.settings.speech.both": "Fala: nos dois lugares",
   "mcfriend.settings.speech.chat": "Respostas da IA: no chat",
+  "mcfriend.settings.speech.voice": "Ler as falas em voz alta",
+  "mcfriend.settings.speech.voice.hint": "As novas falas do Borya são lidas em voz alta pela voz de síntese do próprio computador (no Windows, a voz do sistema nas configurações de fala). Tags entre [colchetes] não são lidas. Uma fala em português precisa de uma voz do sistema em português instalada.",
   "mcfriend.settings.skin": "Pelagem: %s",
   "mcfriend.settings.glow": "Cores do brilho",
   "mcfriend.settings.journeymap": "Casa do Borya no JourneyMap",

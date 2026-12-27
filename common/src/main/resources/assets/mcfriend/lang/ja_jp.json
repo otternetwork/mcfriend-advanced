@@ -98,6 +98,8 @@
   "mcfriend.settings.speech.inventory": "セリフ：ホットバーの上",
   "mcfriend.settings.speech.both": "セリフ：両方",
   "mcfriend.settings.speech.chat": "AIの返答：チャット欄",
+  "mcfriend.settings.speech.voice": "セリフを読み上げる",
+  "mcfriend.settings.speech.voice.hint": "ボリャの新しいセリフをコンピューターの音声合成で読み上げます（Windowsでは音声設定のシステム音声）。[角かっこ]内のタグは読み上げません。日本語のセリフには日本語のシステム音声が必要です。",
   "mcfriend.settings.skin": "毛色: %s",
   "mcfriend.settings.glow": "発光色",
   "mcfriend.settings.journeymap": "JourneyMapにボリャの家",

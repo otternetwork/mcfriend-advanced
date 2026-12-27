@@ -110,6 +110,8 @@
   "mcfriend.settings.speech.inventory": "Реплики: над инвентарём",
   "mcfriend.settings.speech.both": "Реплики: в обоих местах",
   "mcfriend.settings.speech.chat": "Ответы ИИ: в чате",
+  "mcfriend.settings.speech.voice": "Читать реплики вслух",
+  "mcfriend.settings.speech.voice.hint": "Новые реплики Бори читает вслух голос синтеза речи самого компьютера (в Windows - системный голос из настроек речи). Теги в [скобках] не читаются. Для русских реплик нужен установленный русский системный голос.",
   "mcfriend.settings.skin": "Скин: %s",
   "mcfriend.settings.glow": "Подсветка",
   "mcfriend.settings.journeymap": "Дом Бори на карте JourneyMap",
