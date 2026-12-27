@@ -64,6 +64,10 @@ section. The mod integrations below are developed here.
 
 - **Old command name:** `/боря очнись` still works next to `/borya wakeup`.
 - **For server owners:** the log line at startup names the exact build.
+- **Fixes offered to Sollarix:** Dynamic Trees: he picks up the wood only after the falling tree has landed, waits a
+  few seconds while someone stands where the tree will fall, and a player behind him no longer stops the felling;
+  one broken line in the settings file no longer resets the
+  other settings.
 - **Sollarix's 1.21.1 features brought to 1.20.1:** he answers chat messages addressed to him ("Боря, ..."), notices
   placed dynamite and TNT minecarts and catches the fuse earlier, Plasmo Voice, dialogue choices in each player's
   language and an English prompt for AI replies, the Building and TaCZ buttons in the Borya skill branch header.
@@ -87,7 +91,8 @@ marked *(1.20.1 only)*.
   smoker near home.
 - **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
   agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
-  and says so at the end, and he stops to eat when hungry), filling a pit you point at, repairing trampled garden
+  and says so at the end, and he stops to eat when hungry; from the home chests he takes only as many blocks as the
+  repair needs), filling a pit you point at, repairing trampled garden
   plots and holes in beds (he no longer hoes lawns and paths next to a field), no trampling of farmland by himself
   and paths around crop beds when there is a way around, bringing loot home from never-opened loot chests. When you
   ask him from the wheel to work the beds or feed the animals and there is nothing he can do, he says why (no seeds,
@@ -104,11 +109,15 @@ marked *(1.20.1 only)*.
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
   from activity. Admins can give Borya-branch points with `/borya tree add`. House walk: once a day he looks over the
-  home and offers small fixes, and does them only after a player agrees. The skills window opens without a stall.
-- **Life:** following you through Nether portals and back, "Follow me" follows the player who picked it (anyone can
+  home and offers small fixes, and does them only after a player agrees. The skills window opens without a stall,
+  and a click buys the skill that is under the cursor at that moment.
+- **Life:** on a new world he appears next to the first player who joins, whenever that happens (also on a server
+  that ran for a while before anyone came), following you through Nether portals and back, "Follow me" follows the
+  player who picked it (anyone can
   call him, the last call wins; if that player logs out or is in another world, he follows the nearest player as
   before), a diary he writes in a book and quill, Borya's Bell (and
-  `/borya return`) to bring him back after he left for good, making up after a grudge with food or a flower, a
+  `/borya return`) to bring him back after he left for good (until then no frozen copy of him stays in the world),
+  making up after a grudge with food or a flower, a
   greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door, and now and then
   a thought or a joke when he is idle outdoors (`ambientTalk` in the server's `mcfriend.json` turns it off).
   When a player dies, he gathers the dropped items and gives them back (unless a grave mod already took them). The
@@ -116,8 +125,10 @@ marked *(1.20.1 only)*.
   at the door. Now and then he snatches the food you're eating, as a joke (`foodTheft` in `mcfriend.json` turns it
   off; idea from Madiii765's borya-is-stealing, CC0). "Это наш дом" far from the old home asks first. When you log
   out while sitting in a boat or an aircraft with him, he gets off first onto dry land (or goes home), so he stays
-  in the world for everyone.
-- **Settings:** a "Light graphics" option for weak PCs.
+  in the world for everyone. He doesn't get into an empty boat nobody steers, and gets out of one he was left in.
+- **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
+  his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
+  your language must be installed there).
 
 ### Integrations with other mods (Minecraft 1.20.1 and 1.21.1)
 
@@ -130,7 +141,8 @@ on the loaders where the mod exists; exceptions are marked below.
   barrels (filters respected, nothing put where a void or compacting upgrade would destroy or change it). Contents
   seen through a controller or a Tom's Simple Storage connector are not counted twice. Items move only through the mods' own transfer code, so nothing
   is duplicated or lost; trapped and locked containers are left alone, and so is the owner-locked Supplementaries
-  safe. A placed Traveler's Backpack is not his storage, since the mod also puts a dead player's backpack down that
+  safe. Lootr chests, barrels and shulker boxes are never his storage, so every player keeps their own loot. A placed
+  Traveler's Backpack is not his storage, since the mod also puts a dead player's backpack down that
   way: he never breaks one, leaves the one placed on your death, or dropped, for you, never throws a backpack away
   (with everything in it), and its sleeping bags are never his bed.
 - **Furnaces:** Borya smelts, cooks and fills orders in Iron Furnaces furnaces in plain mode (no blasting/smoking,
@@ -210,7 +222,8 @@ on the loaders where the mod exists; exceptions are marked below.
   and wakes them up after the mod's rescue time (or, with `hardcorerevival.revive=false`, guards them and calls other
   players for help) (Forge 1.20.1 and all 1.21.1 loaders).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
-  and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1).
+  and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1). With Corpse, if his bag is
+  full when you ask him to move the items, he offers it again once you have freed some room.
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
   in the mine and brings it back to you in the morning.
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
@@ -238,7 +251,7 @@ fork and taken by Sollarix.
   - he takes a nod or a head shake as an answer to his questions;
   - he reacts to PatPat and pings, and carries a torch in the dark;
   - he rides a boat with you, eats in the boat and waits out the rain under a roof.
-- **Looks:** a 3D tail and built-in cat skins.
+- **Looks:** a 3D tail and built-in cat skins (the six skins were redrawn).
 - **Convenience:**
   - a settings screen (also reachable from Minecraft's options) and a short setup on first join; on a server the
     settings that the server decides are hidden *(otternetwork)*;
