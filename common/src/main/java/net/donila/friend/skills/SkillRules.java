@@ -56,7 +56,7 @@ final class SkillRules {
     }
 
     /** Как BranchScreen.ancestor: предыдущий перк ряда, если дальше по ряду ещё ничего не взято. */
-    private static String ancestor(String branch, String id) {
+    static String ancestor(String branch, String id) {
         List<String> node = BranchPerks.orderly(branch);
         int at = node.indexOf(id);
         for (int i = at + 1; i < node.size(); i++) {

@@ -440,6 +440,7 @@ public class WalkerEntity extends PathfinderMob {
         this.bagUnread.clear();
         ListTag list = tag.getList("Мешок", 10);
         List<ItemStack> homeless = new ArrayList<>();
+        int oversized = 0;
 
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);
@@ -447,6 +448,14 @@ public class WalkerEntity extends PathfinderMob {
             if (stack.isEmpty()) {
                 this.bagUnread.add(one.copy());
                 continue;
+            }
+
+            // A stack bigger than its item's limit (a modpack lowered the max stack size): setItem would cut it and
+            // the rest would be lost, so the excess goes to free slots below, and what doesn't fit is kept as is.
+            int most = Math.min(stack.getMaxStackSize(), this.bag.getMaxStackSize());
+            while (stack.getCount() > most) {
+                homeless.add(stack.split(most));
+                oversized++;
             }
 
             int slot = one.contains("Место", Tag.TAG_BYTE) ? one.getByte("Место") & 255 : -1;
@@ -465,8 +474,8 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         if (!homeless.isEmpty() || !this.bagUnread.isEmpty()) {
-            McFriend.LOGGER.warn("Мешок {}: {} записей без своего места, {} не прочитано или не влезло — сохраню как есть",
-                this.getName().getString(), homeless.size(), this.bagUnread.size());
+            McFriend.LOGGER.warn("Мешок {}: {} записей без своего места (из них {} — излишек большой стопки), {} не прочитано или не влезло — сохраню как есть",
+                this.getName().getString(), homeless.size(), oversized, this.bagUnread.size());
         }
     }
 

@@ -55,7 +55,8 @@ public final class BranchPoints {
     public static boolean existsWhatTake(String branch) {
         List<String> node = BranchPerks.orderly(branch);
         for (int i = 0; i < node.size(); i++) {
-            String item = i == 0 ? null : node.get(i - 1);
+            // The same gap tolerance as the server's buy check: an old world may have a later perk without the one before.
+            String item = SkillRules.ancestor(branch, node.get(i));
             if (reachable(branch, node.get(i), item)) {
                 return true;
             }
