@@ -623,6 +623,7 @@ public final class Burrow {
                     this.step2 = Burrow.Step.LYING;
                     return true;
                 } else {
+                    who.rememberBurrowBlock(world3, whereTo);
                     this.pause = who.hurtTime <= 0 && !who.enemy().nearby(who, 5.0) ? 5 : 0;
                     return true;
                 }
@@ -725,8 +726,13 @@ public final class Burrow {
     static boolean opens2(BoryaEntity who, ServerLevel world3, Object whose) {
         List<BlockPos> what = new ArrayList<>(who.burrowOpens());
 
-        while (!what.isEmpty() && world3.getBlockState(what.get(0)).isAir()) {
-            what.remove(0);
+        // AUDIT-0032: only his own blocks are dug out; air or somebody else's block on the spot is left as it is.
+        while (!what.isEmpty() && !who.ownsBurrowBlock(world3, what.get(0))) {
+            BlockPos notMine = what.remove(0);
+            who.forgetBurrowBlock(notMine);
+            if (!world3.getBlockState(notMine).isAir()) {
+                McFriend.LOGGER.info("Боря: вылезаю — в {} уже не мой блок, не ломаю", notMine.toShortString());
+            }
         }
 
         who.burrowOpens(what);
@@ -735,7 +741,7 @@ public final class Burrow {
         }
 
         if (diggingOut(who, world3, what.get(0), whose)) {
-            what.remove(0);
+            who.forgetBurrowBlock(what.remove(0));
             who.burrowOpens(what);
         }
 
