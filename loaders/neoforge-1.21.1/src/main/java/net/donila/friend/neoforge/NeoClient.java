@@ -22,6 +22,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.donila.friend.client.BoryaModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -72,6 +73,8 @@ public final class NeoClient implements Client {
         NeoClient client = new NeoClient();
 
         modBus.addListener((RegisterKeyMappingsEvent event) -> KEY_MAPPINGS.forEach(event::register));
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
+            event.registerLayerDefinition(BoryaModel.LAYER, BoryaModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> RENDERERS.forEach(registration -> registration.accept(event)));
         modBus.addListener((RegisterMenuScreensEvent event) -> MENU_SCREENS.forEach(registration -> registration.accept(event)));
         modBus.addListener((RegisterShadersEvent event) -> SHADERS.forEach(shader -> shader.accept(event)));

@@ -19,6 +19,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.donila.friend.client.BoryaModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -84,6 +85,8 @@ public final class ForgeClient implements Client {
         ForgeClient client = new ForgeClient();
 
         modBus.addListener((RegisterKeyMappingsEvent event) -> KEY_MAPPINGS.forEach(event::register));
+        modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions event) ->
+            event.registerLayerDefinition(BoryaModel.LAYER, BoryaModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> RENDERERS.forEach(registration -> registration.register(event)));
         modBus.addListener((RegisterShadersEvent event) -> SHADERS.forEach(shader -> shader.register(event)));
         // 1.20.1 draws the HUD as a list of overlays; the name is resolved in the mod's own

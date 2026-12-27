@@ -1,6 +1,8 @@
 package net.donila.friend.fabric;
 
 import net.donila.friend.client.McFriendClient;
+import net.donila.friend.client.BoryaModel;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.donila.friend.fabric.client.ReplayCamera;
 import net.donila.friend.platform.Client;
 import net.donila.friend.platform.Platform;
@@ -16,6 +18,7 @@ public final class McFriendClientFabric implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        EntityModelLayerRegistry.registerModelLayer(BoryaModel.LAYER, BoryaModel::createBodyLayer);
         Client client = Platform.get().client();
         McFriendClient.init();
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) ->
