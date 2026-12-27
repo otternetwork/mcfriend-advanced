@@ -623,7 +623,7 @@ public final class Mines implements Task {
         Pickaxe.Vein oreVein = toward.oreVein;
         Player you = Pickaxe.you(world3, who, 64.0);
         if (Pickaxe.underByYou(you, b)) {
-            toward.cannotReach2(world3, b);
+            // The player stands on it: that's only for now (he'll step off), so leave the block without a ban.
             this.goals2 = null;
         } else {
             if (b.equals(who.blockPosition().below())) {
