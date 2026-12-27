@@ -109,6 +109,8 @@ public final class HomeRepair implements Task {
     private long nextOffer;
     private long nextPlacement;
     private long nextChestSearch;
+    /** The "waiting for material, no chest to take it from" log line went out for this job. */
+    private boolean toldNoChest;
     private long nextDropScan;
     private Cell walkCell;
     private long walkSince;
@@ -749,7 +751,8 @@ public final class HomeRepair implements Task {
         collectMissing(who, structure, now, wanted);
         collectMissing(who, crater, now, wanted);
         if (wanted.isEmpty()) return false;
-        for (BlockPos pos : homeChests(who, world)) {
+        List<BlockPos> chests = homeChests(who, world);
+        for (BlockPos pos : chests) {
             Container box = Box.at(world, pos);
             if (box != null && Box.has(box, stack -> wanted.contains(stack.getItem()))) {
                 chestTarget = pos;
@@ -760,6 +763,12 @@ public final class HomeRepair implements Task {
             }
         }
         for (Item item : wanted) noChestUntil.put(item, now + NO_CHEST_DELAY);
+        // S-A: without a usable chest (a hopper in its place) he waited silently; one log line per job says why.
+        if (!toldNoChest) {
+            toldNoChest = true;
+            McFriend.LOGGER.info("Боря: ремонт — жду материал {}: в доме нет сундука, из которого можно взять (годных сундуков {})",
+                wanted.stream().map(BuiltInRegistries.ITEM::getKey).toList(), chests.size());
+        }
         return false;
     }
 
@@ -927,6 +936,7 @@ public final class HomeRepair implements Task {
         crater.clear();
         structure.clear();
         unreached.clear();
+        toldNoChest = false;
         accepted = false;
         offered = false;
         paused = false;
@@ -992,6 +1002,7 @@ public final class HomeRepair implements Task {
         crater.clear();
         structure.clear();
         unreached.clear();
+        toldNoChest = false;
         requester = null;
         nextOffer = now + RETRY_DELAY;
     }

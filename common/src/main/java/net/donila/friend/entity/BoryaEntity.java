@@ -2787,11 +2787,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private void remembers(Drops.Taken taken) {
         long whenName = this.level().getGameTime();
-        if (thrownAsGift(taken)) {
+        boolean asGift = thrownAsGift(taken);
+        if (asGift) {
             this.noteGift(taken.what(), taken.from());
         }
 
-        this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age());
+        this.pickedUp = new BoryaEntity.PickedUp(taken.what().copy(), taken.from(), whenName, whenName - taken.age(), asGift);
         this.picksUp.addLast(this.pickedUp);
         if (this.picksUp.size() > 32) {
             this.picksUp.removeFirst();
@@ -4501,7 +4502,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         Diary.category2("без сознания", Diary.Category.DANGER);
     }
 
-    public record PickedUp(ItemStack what, Player offFrom, long whenName, long throwName3) {
+    /** asGift - поднятое по правилу #325 считается подарком (брошено недавно, бросивший рядом), см. thrownAsGift. */
+    public record PickedUp(ItemStack what, Player offFrom, long whenName, long throwName3, boolean asGift) {
     }
 
     public enum SeeOff {

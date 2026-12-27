@@ -50,6 +50,7 @@ public final class ForgeEvents implements Events {
     private static final List<java.util.function.BiConsumer<ServerPlayer, net.minecraft.server.MinecraftServer>> PLAYER_JOIN = new CopyOnWriteArrayList<>();
     private static final List<java.util.function.BiConsumer<ServerPlayer, net.minecraft.server.MinecraftServer>> PLAYER_DISCONNECT = new CopyOnWriteArrayList<>();
     private static final List<java.util.function.BiConsumer<Entity, ServerLevel>> ENTITY_LOAD = new CopyOnWriteArrayList<>();
+    private static final List<java.util.function.BiPredicate<Entity, ServerLevel>> ENTITY_JOIN_REFUSE = new CopyOnWriteArrayList<>();
     private static final List<java.util.function.BiConsumer<Entity, ServerLevel>> ENTITY_UNLOAD = new CopyOnWriteArrayList<>();
     private static final List<UseBlockHandler> USE_BLOCK = new CopyOnWriteArrayList<>();
     private static final List<AttackBlockHandler> ATTACK_BLOCK = new CopyOnWriteArrayList<>();
@@ -124,6 +125,13 @@ public final class ForgeEvents implements Events {
 
         MinecraftForge.EVENT_BUS.addListener((EntityJoinLevelEvent event) -> {
             if (event.getLevel() instanceof ServerLevel level) {
+                // Отказ - отменой события: discard() посреди входа оставлял на клиенте замёрзшего двойника.
+                for (java.util.function.BiPredicate<Entity, ServerLevel> refuse : ENTITY_JOIN_REFUSE) {
+                    if (refuse.test(event.getEntity(), level)) {
+                        event.setCanceled(true);
+                        return;
+                    }
+                }
                 ENTITY_LOAD.forEach(c -> c.accept(event.getEntity(), level));
             }
         });
@@ -269,6 +277,11 @@ public final class ForgeEvents implements Events {
     @Override
     public void entityLoad(java.util.function.BiConsumer<Entity, ServerLevel> callback) {
         ENTITY_LOAD.add(callback);
+    }
+
+    @Override
+    public void entityJoinRefuse(java.util.function.BiPredicate<Entity, ServerLevel> callback) {
+        ENTITY_JOIN_REFUSE.add(callback);
     }
 
     @Override

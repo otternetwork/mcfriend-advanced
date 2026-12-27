@@ -68,11 +68,14 @@ public final class Departure extends SavedData {
     }
 
     public static void register() {
-        Platform.get().events().entityLoad((entity, world3) -> {
+        // Не discard() посреди входа: на NeoForge такой Боря всё равно попадал в мир и висел у клиентов замёрзшим
+        // двойником до перезапуска. Отказ во входе отменяет его (Forge/NeoForge) или убирает в конце тика (Fabric).
+        Platform.get().events().entityJoinRefuse((entity, world3) -> {
             if (entity instanceof BoryaEntity && leave2(world3)) {
                 McFriend.LOGGER.info("Боря: он ушёл из этого мира навсегда — не появляется");
-                entity.discard();
+                return true;
             }
+            return false;
         });
     }
 

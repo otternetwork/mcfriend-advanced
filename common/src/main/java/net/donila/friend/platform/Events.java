@@ -3,6 +3,7 @@ package net.donila.friend.platform;
 import com.mojang.brigadier.CommandDispatcher;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -65,6 +66,14 @@ public interface Events {
 
     /** An entity was added to a world. */
     void entityLoad(BiConsumer<Entity, ServerLevel> callback);
+
+    /**
+     * An entity is about to join a world: return true to refuse it. Forge/NeoForge cancel {@code EntityJoinLevelEvent},
+     * so the entity never enters the world. Fabric can't refuse a join, so there the entity is discarded at the end of
+     * the server tick (removing it while it is being added breaks the world's entity lists). Either way
+     * {@link #entityLoad} listeners are not called for a refused entity.
+     */
+    void entityJoinRefuse(BiPredicate<Entity, ServerLevel> callback);
 
     /** An entity was removed from a world. */
     void entityUnload(BiConsumer<Entity, ServerLevel> callback);

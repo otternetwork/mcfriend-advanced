@@ -126,7 +126,8 @@ public final class Hunger {
         List<BoryaEntity.PickedUp> food = new ArrayList<>();
 
         for (BoryaEntity.PickedUp p : newOne) {
-            if (p.offFrom() != null && !p.offFrom().isSpectator() && Eat.mayFromHand(p.what()) && (offFrom == null || p.offFrom() == offFrom)) {
+            // «Без просьбы, спасибо» - только за подарок по правилу #325: давно лежавшее на земле - просто подбор.
+            if (p.asGift() && !p.offFrom().isSpectator() && Eat.mayFromHand(p.what()) && (offFrom == null || p.offFrom() == offFrom)) {
                 if (who.fish().task2(p)) {
                     McFriend.LOGGER.info("Боря: {} — рыба в минуту после «сколько дашь рыбы», про еду молчу", p.what().getHoverName().getString());
                 } else {
