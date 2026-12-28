@@ -32,9 +32,11 @@ public final class FabricItemSlots implements ItemSlots {
     private static final Logger LOGGER = LoggerFactory.getLogger("mcfriend");
     private static boolean warned;
 
+    private final Storage<ItemVariant> storage;
     private final List<StorageView<ItemVariant>> views;
 
-    private FabricItemSlots(List<StorageView<ItemVariant>> views) {
+    private FabricItemSlots(Storage<ItemVariant> storage, List<StorageView<ItemVariant>> views) {
+        this.storage = storage;
         this.views = views;
     }
 
@@ -66,7 +68,7 @@ public final class FabricItemSlots implements ItemSlots {
                 }
             }
 
-            return new FabricItemSlots(views);
+            return new FabricItemSlots(storage, views);
         } catch (RuntimeException error) {
             // A broken storage of one mod must not stop Borya's chest search; it simply is no storage.
             if (!warned) {
@@ -76,6 +78,12 @@ public final class FabricItemSlots implements ItemSlots {
             }
             return null;
         }
+    }
+
+    /** Parts of one multiblock storage hand out the same storage object: the same contents. */
+    @Override
+    public Object inventory() {
+        return storage;
     }
 
     @Override

@@ -80,6 +80,8 @@ marked *(1.20.1 only)*.
 
 - **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
+  Materials come from chests and from modded storage at home (drawers, placed backpacks, Sophisticated Storage,
+  Occultism), and what is left over goes back there.
   A queue of up to 6 orders that he works through one by one; anyone can add, reorder or remove them, and the queue
   survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
   he makes goes into his bag, never into his tool slots. If an order ends only partly done, he says so and how much

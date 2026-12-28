@@ -35,7 +35,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Запасы Бори: сколько в мешке и в хранилищах дома ({@link CraftStock#storages} и хранилища модов
- * {@link WoodenThings#handlerHome}) еды, дров, камня, угля и слитков,
+ * {@link CraftStock#modStorages}) еды, дров, камня, угля и слитков,
  * вместе с тем, что лежит в рюкзаках Sophisticated Backpacks в них (и в рюкзаках в рюкзаках, {@link #NESTED}
  * уровня). Только чтение: ничего не берёт, не кладёт и не тратит.
  *
@@ -172,8 +172,9 @@ public final class Supplies {
             }
 
             // Mod storages without a Container (placed backpack, drawers, Occultism) - CraftStock.storages does not
-            // list them: only the slots he may take from, the food of a feeding backpack stays the player's.
-            for (BlockPos where : WoodenThings.handlerHome(who, level)) {
+            // list them: only the slots he may take from, the food of a feeding backpack stays the player's. The same
+            // list as for the orders, one inventory once.
+            for (BlockPos where : CraftStock.modStorages(who, level)) {
                 SlotStore store = Storage.handler(level, where);
                 if (store != null) {
                     add(have, store);
