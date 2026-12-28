@@ -803,14 +803,14 @@ public final class Boom implements Task {
 
     private static boolean active(Entity who2) {
         return who2.isAlive() && (who2 instanceof PrimedTnt || (who2 instanceof MinecartTNT minecart && minecart.isPrimed()))
-            || NuclearBombs.primed(who2);
+            || NuclearBombs.primed(who2) || ScorchedKegs.primed(who2);
     }
 
     private static int fuseTicks(Entity who2) {
         if (who2 instanceof PrimedTnt tr) {
             return tr.getFuse();
         }
-        return who2 instanceof MinecartTNT m ? m.getFuse() : NuclearBombs.fuse(who2, 80);
+        return who2 instanceof MinecartTNT m ? m.getFuse() : ScorchedKegs.fuse(who2, NuclearBombs.fuse(who2, 80));
     }
 
     private static boolean urgentFuse(BoryaEntity who, Entity tnt) {
@@ -859,6 +859,9 @@ public final class Boom implements Task {
             }
         }
 
+        if (nearest2 == null) {
+            nearest2 = ScorchedKegs.nearest(who);
+        }
         return nearest2 != null ? nearest2 : NuclearBombs.nearest(who);
     }
 
@@ -1033,6 +1036,13 @@ public final class Boom implements Task {
     private BlockPos away(BoryaEntity who) {
         // От ядерного заряда Alex's Caves - сначала намного дальше.
         for (double[] range : NuclearBombs.runFrom(this.tnt)) {
+            BlockPos far = this.away(who, range[0], range[1]);
+            if (far != null) {
+                return far;
+            }
+        }
+        // От бочек Scorched Guns - тоже дальше.
+        for (double[] range : ScorchedKegs.runFrom(this.tnt)) {
             BlockPos far = this.away(who, range[0], range[1]);
             if (far != null) {
                 return far;
