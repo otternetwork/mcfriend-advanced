@@ -56,6 +56,8 @@ public final class Husbandry implements Task {
     private static final long LATER = 6000L;
     /** Пару, которой ванильный canMate отказал после кормёжки, не кормит игровые сутки. */
     private static final long NO_MATE = 24000L;
+    /** Сам искал и не нашёл, чем заняться: до следующего поиска. */
+    private static final long IDLE_PAUSE = 40L;
     private static final Predicate<ItemStack> THIS_SHEARS = s -> !s.isEmpty() && s.getItem() instanceof ShearsItem;
 
     private enum Mode {
@@ -127,6 +129,9 @@ public final class Husbandry implements Task {
         if (!this.foundWork(world3, who, center)) {
             if (ask) {
                 who.resetRequestWordBeast();
+            } else {
+                // Дел нет - сам смотрит снова через 2 с, а не каждый тик. Просьба из колеса этого не ждёт.
+                this.trackTimeN = world3.getGameTime() + IDLE_PAUSE;
             }
             this.sayNotGrip(who, world3, ask);
             return false;
