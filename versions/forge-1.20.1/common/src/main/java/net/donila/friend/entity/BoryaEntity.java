@@ -122,6 +122,8 @@ import net.donila.friend.task.Flower;
 import net.donila.friend.task.Flowers;
 import net.donila.friend.task.Valuables;
 import net.donila.friend.task.Mine;
+import net.donila.friend.task.PlayerSpells;
+import net.donila.friend.task.ThingMemory;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wood.Request;
 import net.minecraft.ChatFormatting;
@@ -1197,7 +1199,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean addEffect(MobEffectInstance effect, Entity source) {
-        return super.addEffect(weaker(effect), source);
+        boolean added = super.addEffect(weaker(effect), source);
+        if (added && !this.level().isClientSide && effect.getEffect().isBeneficial() && PlayerSpells.castOn(this)) {
+            this.reactToPotion(effect.getEffect());
+        }
+
+        return added;
     }
 
     private static MobEffectInstance weaker(MobEffectInstance effect) {

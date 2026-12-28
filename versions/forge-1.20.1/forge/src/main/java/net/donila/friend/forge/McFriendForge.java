@@ -66,6 +66,9 @@ public final class McFriendForge {
         PlayerDropsRescue.register();
         DimensionGuard.register();
         SpectatorEvents.register();
+        net.donila.friend.task.PlayerSpells.register((type, callback) ->
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                type.asSubclass(net.minecraftforge.eventbus.api.Event.class), callback::accept));
         SleepGuardEvents.register();
         // "Боря, ..." in chat: any player near Borya may ask, he answers through the model.
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (ServerChatEvent event) ->
