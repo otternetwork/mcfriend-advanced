@@ -1037,8 +1037,10 @@ public class NothingToDo implements Task {
     private void thinks2(BoryaEntity who) {
         this.thoughtSilent = AmbientTalk.silence(who.getRandom());
         this.thoughtNotEarly = who.tickCount + (int) this.thoughtSilent;
-        ResourceLocation kind = AmbientTalk.kind(who.getRandom());
-        Lines.Phrase phrase = Lines.aboutIt(kind, who, who.met(), who.getRandom());
+        // Знакомая вещь мода рядом занимает место мысли, разговора или шутки, лишней реплики нет.
+        ModThings.Topic thing = ModThings.topic(who);
+        ResourceLocation kind = thing != null ? thing.lines() : AmbientTalk.kind(who.getRandom());
+        Lines.Phrase phrase = thing != null ? thing.phrase() : Lines.aboutIt(kind, who, who.met(), who.getRandom());
         if (phrase != null && !phrase.empty()) {
             this.notLook(who);
             if (this.walking(who)) {
@@ -1058,13 +1060,14 @@ public class NothingToDo implements Task {
                 inFar = towardYouDat.normalize().yRot((float)corner2);
             }
 
-            // Шутку рассказывают игроку, а не в сторону.
-            Vec3 lookAt = Lines.JOKE.equals(kind) ? this.player.getEyePosition() : who.getEyePosition().add(inFar.scale(24.0));
+            // Шутку рассказывают игроку, а не в сторону; о вещи говорят, глядя на неё.
+            Vec3 lookAt = thing != null ? thing.point() : Lines.JOKE.equals(kind) ? this.player.getEyePosition() : who.getEyePosition().add(inFar.scale(24.0));
             who.eyes().look2(lookAt, false);
             who.bubble().sayWithFaceSkin(phrase, this.masterN, kind.getPath());
             this.beganPhrase(who, phrase);
             who.said().willSay(kind, who.level().getGameTime());
             who.met().met(kind);
+            ModThings.talked(who, thing);
             this.left = Math.round(phrase.lasts() * 20.0F) + 60;
             String what = Lines.THOUGHT.equals(kind) ? "мысль вслух" : kind.getPath();
             McFriend.LOGGER.info("Боря: {} — «{}»", what, phrase.text());

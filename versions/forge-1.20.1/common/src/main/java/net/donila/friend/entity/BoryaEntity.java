@@ -220,6 +220,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Bubble bubble = new Bubble(this, SAYS);
     private final Said said = new Said();
     private final Met met = new Met();
+    private final ThingMemory modThings = new ThingMemory();
     private ResourceLocation ordered2;
     private long orderedWhen;
     private boolean crouch;
@@ -769,6 +770,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public Met met() {
         return this.met;
+    }
+
+    public ThingMemory modThings() {
+        return this.modThings;
     }
 
     public void crouch(boolean must) {
@@ -4642,6 +4647,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.bed.load(nbt);
         this.eventHome.load(nbt, this.level().getGameTime());
         this.met.load(nbt);
+        this.modThings.load(nbt, this.level().getGameTime());
         this.said.load(nbt, this.level().getGameTime());
         this.firewood = nbt.contains("Дрова") ? Request.load(nbt.getCompound("Дрова")) : null;
         this.mineOrder.load(nbt);
@@ -4764,6 +4770,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.bed.save(nbt);
         this.eventHome.save(nbt);
         this.met.save(nbt);
+        this.modThings.save(nbt);
         this.said.save(nbt);
         if (this.firewood != null) {
             nbt.put("Дрова", this.firewood.save());

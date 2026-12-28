@@ -130,6 +130,7 @@ public class McFriend {
             net.donila.friend.task.Colonies.register();
             net.donila.friend.task.Cobblemon.register();
             net.donila.friend.task.FriendsAndFoes.register();
+            net.donila.friend.task.ModThings.register();
             net.donila.friend.task.ToolKind.register();
             net.donila.friend.task.Jewellery.register();
             net.donila.friend.diary.DiaryBook.register();
