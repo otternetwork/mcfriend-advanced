@@ -118,6 +118,8 @@ import net.donila.friend.task.Flower;
 import net.donila.friend.task.Flowers;
 import net.donila.friend.task.Valuables;
 import net.donila.friend.task.Mine;
+import net.donila.friend.task.PlayerSpells;
+import net.donila.friend.task.ThingMemory;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wood.Request;
 import net.minecraft.ChatFormatting;
@@ -217,6 +219,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Bubble bubble = new Bubble(this, SAYS);
     private final Said said = new Said();
     private final Met met = new Met();
+    private final ThingMemory modThings = new ThingMemory();
     private ResourceLocation ordered2;
     private long orderedWhen;
     private boolean crouch;
@@ -771,6 +774,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.met;
     }
 
+    public ThingMemory modThings() {
+        return this.modThings;
+    }
+
     public void crouch(boolean must) {
         if (must && !this.crouch) {
             this.whereCrouch = this.position();
@@ -1196,7 +1203,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean addEffect(MobEffectInstance effect, Entity source) {
-        return super.addEffect(weaker(effect), source);
+        boolean added = super.addEffect(weaker(effect), source);
+        if (added && !this.level().isClientSide && effect.getEffect().value().isBeneficial() && PlayerSpells.castOn(this)) {
+            this.reactToPotion(effect.getEffect().value());
+        }
+
+        return added;
     }
 
     private static MobEffectInstance weaker(MobEffectInstance effect) {
@@ -4589,6 +4601,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.bed.load(nbt);
         this.eventHome.load(nbt, this.level().getGameTime());
         this.met.load(nbt);
+        this.modThings.load(nbt, this.level().getGameTime());
         this.said.load(nbt, this.level().getGameTime());
         this.craftOrder.load(nbt);
         this.orderQueue.load(nbt);
@@ -4711,6 +4724,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.bed.save(nbt);
         this.eventHome.save(nbt);
         this.met.save(nbt);
+        this.modThings.save(nbt);
         this.said.save(nbt);
         this.craftOrder.save(nbt);
         this.orderQueue.save(nbt);

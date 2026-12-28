@@ -1,0 +1,173 @@
+[
+  {
+    "line": "thing_fridge",
+    "blocks": [
+      "cookingforblockheads:fridge",
+      "cookingforblockheads:white_fridge",
+      "cookingforblockheads:orange_fridge",
+      "cookingforblockheads:magenta_fridge",
+      "cookingforblockheads:light_blue_fridge",
+      "cookingforblockheads:yellow_fridge",
+      "cookingforblockheads:lime_fridge",
+      "cookingforblockheads:pink_fridge",
+      "cookingforblockheads:gray_fridge",
+      "cookingforblockheads:light_gray_fridge",
+      "cookingforblockheads:cyan_fridge",
+      "cookingforblockheads:purple_fridge",
+      "cookingforblockheads:blue_fridge",
+      "cookingforblockheads:brown_fridge",
+      "cookingforblockheads:green_fridge",
+      "cookingforblockheads:red_fridge",
+      "cookingforblockheads:black_fridge"
+    ]
+  },
+  {
+    "line": "thing_cow_jar",
+    "blocks": [
+      "cookingforblockheads:cow_jar"
+    ]
+  },
+  {
+    "line": "thing_waystone",
+    "blocks": [
+      "waystones:waystone",
+      "waystones:mossy_waystone",
+      "waystones:sandy_waystone",
+      "waystones:blackstone_waystone",
+      "waystones:deepslate_waystone",
+      "waystones:end_stone_waystone",
+      "waystones:mud_bricks_waystone",
+      "waystones:prismarine_waystone",
+      "waystones:purpur_waystone",
+      "waystones:red_nether_bricks_waystone"
+    ]
+  },
+  {
+    "line": "thing_blood_altar",
+    "blocks": [
+      "bloodmagic:altar",
+      "bloodmagic:blood_altar"
+    ]
+  },
+  {
+    "line": "thing_smeltery",
+    "blocks": [
+      "tconstruct:smeltery_controller"
+    ]
+  },
+  {
+    "line": "thing_water_wheel",
+    "blocks": [
+      "create:water_wheel",
+      "create:large_water_wheel",
+      "create:water_wheel_structure"
+    ]
+  },
+  {
+    "line": "thing_globe",
+    "blocks": [
+      "supplementaries:globe",
+      "supplementaries:globe_sepia"
+    ]
+  },
+  {
+    "line": "thing_lootr",
+    "blocks": [
+      "lootr:lootr_chest",
+      "lootr:lootr_trapped_chest",
+      "lootr:lootr_barrel"
+    ]
+  },
+  {
+    "line": "thing_network",
+    "off": {"state": "offline", "energy_type": "off"},
+    "blocks": [
+      "ae2:controller",
+      "refinedstorage:controller",
+      "refinedstorage:white_controller",
+      "refinedstorage:orange_controller",
+      "refinedstorage:magenta_controller",
+      "refinedstorage:light_blue_controller",
+      "refinedstorage:yellow_controller",
+      "refinedstorage:lime_controller",
+      "refinedstorage:pink_controller",
+      "refinedstorage:gray_controller",
+      "refinedstorage:light_gray_controller",
+      "refinedstorage:cyan_controller",
+      "refinedstorage:purple_controller",
+      "refinedstorage:blue_controller",
+      "refinedstorage:brown_controller",
+      "refinedstorage:green_controller",
+      "refinedstorage:red_controller",
+      "refinedstorage:black_controller",
+      "refinedstorage:disk_drive"
+    ]
+  },
+  {
+    "line": "thing_wine_barrel",
+    "blocks": [
+      "vinery:fermentation_barrel"
+    ]
+  },
+  {
+    "line": "thing_forest_portal",
+    "blocks": [
+      "twilightforest:twilight_portal"
+    ]
+  },
+  {
+    "line": "thing_backpack",
+    "blocks": [
+      "sophisticatedbackpacks:backpack",
+      "sophisticatedbackpacks:copper_backpack",
+      "sophisticatedbackpacks:iron_backpack",
+      "sophisticatedbackpacks:gold_backpack",
+      "sophisticatedbackpacks:diamond_backpack",
+      "sophisticatedbackpacks:netherite_backpack",
+      "travelersbackpack:bat",
+      "travelersbackpack:bee",
+      "travelersbackpack:blaze",
+      "travelersbackpack:bookshelf",
+      "travelersbackpack:cactus",
+      "travelersbackpack:cake",
+      "travelersbackpack:chicken",
+      "travelersbackpack:coal",
+      "travelersbackpack:cow",
+      "travelersbackpack:creeper",
+      "travelersbackpack:diamond",
+      "travelersbackpack:dragon",
+      "travelersbackpack:emerald",
+      "travelersbackpack:end",
+      "travelersbackpack:enderman",
+      "travelersbackpack:fox",
+      "travelersbackpack:ghast",
+      "travelersbackpack:gold",
+      "travelersbackpack:hay",
+      "travelersbackpack:horse",
+      "travelersbackpack:iron",
+      "travelersbackpack:iron_golem",
+      "travelersbackpack:lapis",
+      "travelersbackpack:magma_cube",
+      "travelersbackpack:melon",
+      "travelersbackpack:nether",
+      "travelersbackpack:netherite",
+      "travelersbackpack:ocelot",
+      "travelersbackpack:pig",
+      "travelersbackpack:pumpkin",
+      "travelersbackpack:quartz",
+      "travelersbackpack:redstone",
+      "travelersbackpack:sandstone",
+      "travelersbackpack:sheep",
+      "travelersbackpack:skeleton",
+      "travelersbackpack:snow",
+      "travelersbackpack:spider",
+      "travelersbackpack:sponge",
+      "travelersbackpack:squid",
+      "travelersbackpack:standard",
+      "travelersbackpack:villager",
+      "travelersbackpack:warden",
+      "travelersbackpack:wither",
+      "travelersbackpack:wolf"
+    ]
+  }
+]

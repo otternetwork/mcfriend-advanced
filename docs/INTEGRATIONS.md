@@ -170,7 +170,8 @@ Forge 1.20.1 и NeoForge 1.21.1 (ветки version/main и version/1.21). Зе�
 колонии для Бори закрыта, если правила колонии не дают игроку рядом с ним (до
 32 блоков) и ломать, и ставить блоки. Нет игрока рядом - тоже закрыта. На
 закрытой земле он не берётся за рубку, шахту, копание, постройку, огород,
-скотину, готовку и крафт со своим верстаком, бросает начатое, не выбирает там
+скотину, готовку и крафт со своим верстаком, бросает начатое (и раз за заход
+говорит почему, `colony_closed`, если игрок рядом), не выбирает там
 деревья, не копает путь и не ставит мост. Колония проверяется по кускам вокруг
 Бори раз в 2 секунды, только чтением через API MineColonies. Данные колонии он
 не меняет.
@@ -430,6 +431,33 @@ Zombie Awareness отсутствует на Fabric 1.16.5. Naturalist отсу�
 зависимости доступны на страницах [Zombie Awareness](https://modrinth.com/mod/zombie-awareness),
 [Naturalist](https://modrinth.com/mod/naturalist) и [Alex’s Mobs](https://modrinth.com/mod/alexs-mobs).
 
+## Вещи и существа модов
+
+Боря замечает вещи других модов: холодильник, корову в банке, путевые камни, кровавый алтарь, плавильню Tinkers',
+водяное колесо, глобус, сундуки Lootr, сеть AE2 и Refined Storage, винную бочку, портал Сумеречного леса, рюкзак на
+полу. Список блоков - `assets/mcfriend/lines/mod_things.json`, общий для 1.20.1 и 1.21.1; незнакомые id пропускаются.
+
+- Новый вид в 8 блоках, который он видит: если Боря свободен, а игрок не дальше 12 блоков, он смотрит на вещь и
+  говорит одну строку `[новое]`. Занят, спит, говорит, злится или один - вид молча становится знакомым. Из нескольких
+  новых удивляет один. Убрали и вернули - всё равно знакомо.
+- Что стоит в 16 блоках от него и от дома при загрузке мира или смене дома, знакомо молча. В старом мире он не
+  удивляется ничему, пока дом хоть раз не загрузится.
+- Знакомая вещь в 10 блоках, которую он видит, примерно в одном случае из трёх становится темой реплики между делом
+  вместо мысли, разговора или шутки (`AmbientTalk`, если включён): не дважды подряд и не чаще раза в игровые сутки на
+  вид. Лишних реплик от этого не бывает.
+- Контроллер AE2 или Refined Storage без энергии он не замечает (поле `off` в списке). У дисковода Refined Storage и
+  водяного колеса состояния в блоке нет: о них он говорит и тогда, когда они стоят.
+
+Существа без угрозы (светящийся кот Alex's Caves, стражник Guard Villagers, робит, звёздный зверёк Ars, житель колонии,
+сиба, огненная гончая и камешек Quark, Supply Scamp, счастливый гаст, фамильяры Occultism) - обычные файлы реплик
+`lines/<мод>_<существо>.md`: Боря подходит и говорит, как с коровой, об одном виде не чаще раза в 30 минут, сколько бы
+их ни было вокруг. С гончей, что нацелилась на игрока или на него, он не говорит.
+
+Лечение и добрый эффект от заклинания игрока (Iron's Spells, Ars Nouveau) - та же реакция, что на зелье
+(`task/PlayerSpells.java`); если Боря цел, на лечение он молчит.
+
+Код: `task/ModThings.java`, `task/ThingMemory.java`. Выключатель - `mod_things` (вещи; существ и заклинаний не касается).
+
 ## Серверные настройки
 
 Ключи читаются из `config/mcfriend-server.properties` при запуске. Все перечисленные флаги включены по умолчанию.
@@ -440,6 +468,7 @@ Zombie Awareness отсутствует на Fabric 1.16.5. Naturalist отсу�
 | Dynamic Trees | `dynamictrees` | `dynamictrees.felling`, `dynamictrees.planting` |
 | Farmer’s Delight | `farmersdelight` | `farmersdelight.tomatoes`, `farmersdelight.wildCrops`, `farmersdelight.food` |
 | Friends & Foes | `friendsandfoes` | `friendsandfoes.illusions`, `friendsandfoes.glare`, `friendsandfoes.remarks` |
+| Вещи модов | `mod_things` | |
 | Zombie Awareness | `zombieawareness` | `zombieawareness.noise`, `zombieawareness.blood`, `zombieawareness.warnings`, `zombieawareness.diary` |
 | Weather2 | `weather2` | `weather2.warnings`, `weather2.shelter`, `weather2.diary`, `weather2.stormRadius` (48), `weather2.tornadoRadius` (160), `weather2.shelterRadius` (80) |
 | Naturalist | `naturalist` | `naturalist.avoidance`, `naturalist.remarks`, `naturalist.diary`, `naturalist.dangerousSpecies` |

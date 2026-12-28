@@ -78,6 +78,9 @@ public final class McFriendNeoForge {
         BackpackCaptureGuard.register();
         OwnedMobsTruce.register();
         SpectatorEvents.register();
+        net.donila.friend.task.PlayerSpells.register((type, callback) ->
+            NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept));
         // Jade sorts its registries in FMLLoadCompleteEvent; setup comes before it.
         modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) ->
             event.enqueueWork(net.donila.friend.okno.JadeBorya::registerServerData));

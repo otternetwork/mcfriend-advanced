@@ -65,6 +65,16 @@ public final class Said {
                 return 600L;
             }
 
+            // Раз в игровые сутки на вид считает ThingMemory.
+            if (kind.getPath().startsWith("thing_")) {
+                return 20L;
+            }
+
+            // Раз за заход считает ColonyVisit.
+            if (Lines.COLONY_CLOSED.equals(kind)) {
+                return 1200L;
+            }
+
             // Мирится раз за обиду - пауза не нужна.
             if (Lines.MADE_UP.equals(kind)) {
                 return 20L;

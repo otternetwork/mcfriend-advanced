@@ -132,6 +132,7 @@ public class McFriend {
             net.donila.friend.task.Colonies.register();
             net.donila.friend.task.Cobblemon.register();
             net.donila.friend.task.FriendsAndFoes.register();
+            net.donila.friend.task.ModThings.register();
             net.donila.friend.task.BoryaTeleport.register();
             net.donila.friend.home.XaeroWaypoint.register();
             net.donila.friend.box.PlacedBackpackModule.register();
