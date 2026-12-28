@@ -602,17 +602,25 @@ public final class CraftOrderTask implements Task {
             Item last = this.supplying;
             this.supplying = Items.AIR;
             int have = supplyCount(last, bag, stored);
+            boolean mining = CraftPlanner.source(last) == CraftPlanner.Source.MINE;
+            // Копал, а запаса не прибавилось: его убавил кто-то другой (игрок взял из сундука). Место не пустое, вещь
+            // не «не добыть». Но так - меньше SUPPLY_TRIES раз подряд, чтобы не копать без конца в сундук с воронкой.
+            boolean takenAway = mining && have <= this.supplyHad && who.mineOrder().minedSinceStart() > 0
+                && this.supplyTries.getOrDefault(last, 0) < SUPPLY_TRIES;
             if (have > this.supplyHad) {
                 // Поход удался: SUPPLY_TRIES ограничивает только пустые, большой заказ добывается в несколько походов.
                 this.supplyTries.remove(last);
-                if (CraftPlanner.source(last) == CraftPlanner.Source.MINE) {
-                    // Кирка своё отработала: сломалась - можно сделать себе ещё одну (startSupply). Иначе с одними
-                    // досками заказ вставал бы на второй сломанной.
-                    this.supplyTries.remove(Items.WOODEN_PICKAXE);
-                }
             }
 
-            if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
+            if (mining && have > this.supplyHad || takenAway) {
+                // Кирка своё отработала: сломалась - можно сделать себе ещё одну (startSupply). Иначе с одними
+                // досками заказ вставал бы на второй сломанной.
+                this.supplyTries.remove(Items.WOODEN_PICKAXE);
+            }
+
+            if (takenAway) {
+                McFriend.LOGGER.info("Боря: заказ — {} накопал, но запас убавился (было {}, стало {})", new Object[]{last, this.supplyHad, have});
+            } else if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
                 this.failed(last, now2);
                 if (CraftPlanner.source(last) == CraftPlanner.Source.WOOD) {
                     // Рубка не принесла ни одного бревна: деревьев рядом нет, другие брёвна - тоже не добыть.

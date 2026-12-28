@@ -32,6 +32,8 @@ public final class MineOrder {
     private String block = "";
     private int want;
     private int mined;
+    /** Сколько добыто с последнего start, помнится и после cancel; в сохранение не идёт. */
+    private int minedSinceStart;
     private UUID asker;
     private BlockPos center;
     private boolean waitingTool;
@@ -50,6 +52,7 @@ public final class MineOrder {
         this.block = BuiltInRegistries.BLOCK.getKey(block).toString();
         this.want = want;
         this.mined = 0;
+        this.minedSinceStart = 0;
         this.asker = asker;
         this.center = center.immutable();
         this.waitingTool = false;
@@ -88,6 +91,7 @@ public final class MineOrder {
         }
 
         this.mined = Math.min(this.want, this.mined + howMany);
+        this.minedSinceStart += howMany;
         return this.mined >= this.want;
     }
 
@@ -105,6 +109,10 @@ public final class MineOrder {
 
     public int mined() {
         return this.mined;
+    }
+
+    public int minedSinceStart() {
+        return this.minedSinceStart;
     }
 
     public int left() {
