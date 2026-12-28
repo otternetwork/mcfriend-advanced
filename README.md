@@ -246,8 +246,9 @@ on the loaders where the mod exists; exceptions are marked below.
   and wakes them up after the mod's rescue time (or, with `hardcorerevival.revive=false`, guards them and calls other
   players for help) (Forge 1.20.1 and all 1.21.1 loaders).
 - **After death:** with Corail Tombstone he remembers your grave as he does with GraveStone and Corpse, leads you to it
-  and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1). With Corpse, if his bag is
-  full when you ask him to move the items, he offers it again once you have freed some room.
+  and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1). With Corpse he can
+  take everything out of your body and hand it to you right there; what does not fit stays with him, apart from his bag,
+  until you have room. He helps every player this way, one at a time, each only to their own grave or body.
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
   in the mine and brings it back to you in the morning.
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone

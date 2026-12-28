@@ -30,7 +30,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Вещи погибшего игрока: игрок погиб недалеко от Бори, его вещи высыпались на землю (обычная смерть без
- * keepInventory, без могилы GraveStone и без тела Corpse - те забирают вещи сами, их ведёт {@code modules/recovery}),
+ * keepInventory, без могилы GraveStone и без тела Corpse - те забирают вещи сами, их ведёт {@code modules/recovery};
+ * вещи, которые Боря по просьбе хозяина достал из тела Corpse, тоже лежат здесь: {@link #keep}),
  * и Боря бежит их собирать ({@link SavesThings}), пока они не пропали. Собранное лежит отдельно от его мешка: не
  * тратится, не уходит в сундук, не дарится. Отдаёт он всё тому игроку, чьи это вещи, когда тот подходит к нему
  * ({@link #GIVES} блока) или когда игрок недалеко и Боря свободен - сам идёт к нему. Игрок не в сети или далеко -
@@ -237,6 +238,21 @@ public final class Rescue {
         return true;
     }
 
+    /** Вещи из тела погибшего (Corpse): переложены все разом, поэтому «выпало» и «поднял» растут поровну. */
+    public void keep(UUID whose, String name, List<ItemStack> things) {
+        if (things.isEmpty()) {
+            return;
+        }
+
+        Kept his = this.kept.computeIfAbsent(whose, owner -> new Kept());
+        int count = count(things);
+        his.name = name;
+        his.things.addAll(things);
+        his.dropped += count;
+        his.gathered += count;
+        his.told = false;
+    }
+
     /** Хозяин в этом мире недалеко, а вещи его уже собраны: к нему можно сходить. */
     ServerPlayer toVisit(BoryaEntity who, ServerLevel level) {
         for (Map.Entry<UUID, Kept> entry : this.kept.entrySet()) {
@@ -305,9 +321,9 @@ public final class Rescue {
     }
 
     /** Отдать хозяину рядом: в его инвентарь, сколько влезет; остальное ждёт следующей встречи. */
-    void give(BoryaEntity who, ServerPlayer owner) {
+    public void give(BoryaEntity who, ServerPlayer owner) {
         Kept his = this.kept.get(owner.getUUID());
-        if (his != null && !his.things.isEmpty() && receiver((ServerLevel)who.level(), owner.getUUID()) == owner) {
+        if (his != null && !his.things.isEmpty() && owner.distanceTo(who) <= GIVES && receiver((ServerLevel)who.level(), owner.getUUID()) == owner) {
             this.give(who, owner, his, who.level().getGameTime());
         }
     }

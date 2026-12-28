@@ -9,11 +9,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 
 record RecoveryTarget(String provider, UUID owner, UUID death, ResourceLocation dimension, BlockPos pos,
-                      UUID entity, boolean transferUsed) {
-    RecoveryTarget used() {
-        return new RecoveryTarget(provider, owner, death, dimension, pos, entity, true);
-    }
-
+                      UUID entity) {
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("provider", provider);
@@ -22,7 +18,6 @@ record RecoveryTarget(String provider, UUID owner, UUID death, ResourceLocation 
         tag.putString("dimension", dimension.toString());
         tag.putLong("pos", pos.asLong());
         if (entity != null) tag.putUUID("entity", entity);
-        tag.putBoolean("transferUsed", transferUsed);
         return tag;
     }
 
@@ -37,7 +32,7 @@ record RecoveryTarget(String provider, UUID owner, UUID death, ResourceLocation 
             UUID entity = saved.hasUUID("entity") ? saved.getUUID("entity") : null;
             if (provider.equals("corpse") && entity == null) continue;
             targets.put(owner, new RecoveryTarget(provider, owner, saved.getUUID("death"), dimension,
-                BlockPos.of(saved.getLong("pos")), entity, saved.getBoolean("transferUsed")));
+                BlockPos.of(saved.getLong("pos")), entity));
         }
         return targets;
     }

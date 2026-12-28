@@ -96,6 +96,20 @@ final class RecoveryAdapter {
             items(death, itemLists.get(2)), items(death, itemLists.get(3)));
     }
 
+    boolean empty(Object corpse) {
+        try {
+            for (List<ItemStack> inventory : contents(corpse)) {
+                for (ItemStack stack : inventory) {
+                    if (!stack.isEmpty()) return false;
+                }
+            }
+            return true;
+        } catch (ReflectiveOperationException | ClassCastException failure) {
+            fail(failure);
+            return true;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private static List<ItemStack> items(Object death, Method accessor) throws ReflectiveOperationException {
         return (List<ItemStack>) accessor.invoke(death);
