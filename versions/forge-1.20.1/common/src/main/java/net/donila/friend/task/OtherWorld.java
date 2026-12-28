@@ -228,7 +228,8 @@ public final class OtherWorld {
                     who.calledBy(you);
                     who.flip("ходить за мной", true);
                     who.behindMeFromHere(you.blockPosition(), world3.getGameTime());
-                    boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null, this.fromHell ? Set.of("из ада") : Set.of());
+                    Set<String> hell = this.fromHell ? Set.of("из ада") : Set.of();
+                    boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null, hell);
                     McFriend.LOGGER.info("Боря: ты догнал меня по дороге домой — снова «иди за мной»{}", willSay ? ", рад" : "");
                 }
             }

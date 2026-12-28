@@ -174,7 +174,8 @@ public final class Weather2Module implements FriendModule {
         if (!quiet) watch.nextRemark = now + REMARK_PAUSE;
         if (worst == DANGER && FriendModules.option(ID + ".diary", true)) {
             borya.diary().write(now, worstIsCyclone ? "укрылся от бури" : "укрылся от торнадо",
-                (worstIsCyclone ? "морской циклон подошёл" : "воронка подошла") + " ближе " + shelterRadius + " блоков", "", 1, "Weather2");
+                (worstIsCyclone ? "морской циклон подошёл" : "воронка подошла")
+                    + " ближе " + shelterRadius + " блоков", "", 1, "Weather2");
         }
     }
 

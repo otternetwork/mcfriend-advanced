@@ -45,7 +45,7 @@ public final class ExposureModule implements FriendModule {
         register(subscribe, loader, null);
     }
 
-    /** {@code legacyTag} reads the photo of Exposure 1.7 (1.20.1). Exposure 1.9 there has the same classes as on 1.21.1. */
+    /** {@code legacyTag} reads the photo of Exposure 1.7 (1.20.1). Exposure 1.9 has the same classes as on 1.21.1. */
     public static void register(BiConsumer<Class<?>, Consumer<Object>> subscribe, String loader,
                                 Function<ItemStack, CompoundTag> legacyTag) {
         boolean legacy = legacyTag != null && present(SOURCE + loader + ".api.event.ModifyFrameDataEvent");
