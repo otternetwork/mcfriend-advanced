@@ -107,6 +107,10 @@ public final class Sleep implements Task {
     private int went;
     private boolean arrived;
     private int steppedBack;
+    // С этого часа ночи из-за дождя он уже не встаёт: большую часть проспал.
+    static final long SLEEPS_ON_FROM = 20000L;
+    private BlockPos gotUpFrom;
+    private long gotUpNight = -1L;
     // Кровать, до которой не дошёл, - до какого тика её не брать (BoryaBed.UNREACHABLE_RETRY), а не до утра.
     private final Map<BlockPos, Long> bad = new HashMap<>();
     static final int NEARBY_TIE = 24;
@@ -526,6 +530,9 @@ public final class Sleep implements Task {
             }
 
             this.youSetDown = false;
+            this.layDownDry = !(this.bed != null && who.level() instanceof ServerLevel world3
+                && BoryaBed.underRain(world3, this.bed));
+            this.aboutWet = false;
             who.bubble().sleep(true);
             McFriend.LOGGER.info("Боря: сплю дальше");
         } else {
@@ -690,11 +697,7 @@ public final class Sleep implements Task {
                                         this.wet = true;
                                         this.wetWithoutStrength = true;
                                     } else if (who.bed().mayAgainCarry(world3)) {
-                                        this.search2 = true;
-                                        this.search = 0;
-                                        this.look2 = 0;
-                                        this.canopy.search(who, this.bed, Set.of());
-                                        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.bed.toShortString());
+                                        this.searchesCanopy(who);
                                         return;
                                     } else {
                                         who.bed().wet(who, "под навес этой ночью не унести");
@@ -741,7 +744,12 @@ public final class Sleep implements Task {
                     this.layDownDay = false;
                 }
 
-                if (!this.aboutWet && this.layDownDry && who.tickCount % 20 == 0 && BoryaBed.underRain(world3, this.bed)) {
+                if (this.layDownDry && who.tickCount % 20 == 0 && BoryaBed.underRain(world3, this.bed)) {
+                    if (this.risesFromRain(who, world3)) {
+                        this.getsUpToCarry(who, world3);
+                        return;
+                    }
+
                     this.aboutWet = true;
                 }
 
@@ -794,6 +802,48 @@ public final class Sleep implements Task {
         }
 
         return !who.bed().mayAgainCarry(world3) || !this.wet && who.meters().value("энергия") >= STRENGTH_CARRY;
+    }
+
+    // Дождь пошёл, когда он уже спал: встаёт перенести свою кровать, как перед сном. Из-за одной кровати - раз за ночь:
+    // дождь то идёт, то нет, и он вставал бы без конца. Под утро спит дальше; пока спит игрок, не встаёт: ночь вот-вот
+    // пропустят, а без спящего Бори её не пропустить (NightSkip).
+    private boolean risesFromRain(BoryaEntity who, ServerLevel world3) {
+        long nightNow = world3.getDayTime() / 24000L;
+        return this.bed != null
+            && this.bed.equals(who.bed().where())
+            && !(this.bed.equals(this.gotUpFrom) && nightNow == this.gotUpNight)
+            && nights(world3)
+            && world3.getDayTime() % 24000L < SLEEPS_ON_FROM
+            && timeToAlongTime(world3, who)
+            && timeToLieDown(world3, who)
+            && who.bed().mayAgainCarry(world3)
+            && who.meters().value("энергия") >= STRENGTH_CARRY
+            && world3.players().stream().noneMatch(ServerPlayer::isSleeping)
+            && this.monsterByBed(who) == null;
+    }
+
+    private void getsUpToCarry(BoryaEntity who, ServerLevel world3) {
+        this.gotUpFrom = this.bed.immutable();
+        this.gotUpNight = world3.getDayTime() / 24000L;
+        who.stopSleeping();
+        who.bubble().sleep(false);
+        this.layDown = false;
+        this.layDownIn = -1L;
+        this.foreign = false;
+        this.wet = false;
+        this.wetWithoutStrength = false;
+        this.wished = false;
+        this.arrived = true;
+        McFriend.LOGGER.info("Боря: проснулся — дождь льёт на кровать {}", this.bed.toShortString());
+        this.searchesCanopy(who);
+    }
+
+    private void searchesCanopy(BoryaEntity who) {
+        this.search2 = true;
+        this.search = 0;
+        this.look2 = 0;
+        this.canopy.search(who, this.bed, Set.of());
+        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.bed.toShortString());
     }
 
     private void searchCanopy(BoryaEntity who, ServerLevel world3) {
