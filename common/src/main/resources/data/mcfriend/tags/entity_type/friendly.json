@@ -7,6 +7,9 @@
     {"id": "guardvillagers:guard", "required": false},
     {"id": "minecraft:copper_golem", "required": false},
     {"id": "pixelmon:npc", "required": false},
-    {"id": "legendary_monsters:stratling", "required": false}
+    {"id": "legendary_monsters:stratling", "required": false},
+    {"id": "friendsandfoes:copper_golem", "required": false},
+    {"id": "friendsandfoes:tuff_golem", "required": false},
+    {"id": "friendsandfoes:rascal", "required": false}
   ]
 }

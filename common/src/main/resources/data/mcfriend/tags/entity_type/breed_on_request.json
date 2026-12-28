@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "friendsandfoes:penguin", "required": false },
+    { "id": "friendsandfoes:crab", "required": false }
+  ]
+}

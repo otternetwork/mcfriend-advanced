@@ -136,6 +136,12 @@ final class Confidence {
     }
 
     private static double howMany(BoryaEntity who, Mob m) {
+        // Копия иллюзиониста лопается от одного удара: драку меряет настоящий, а от стрел копий Боря
+        // уклоняется как прежде.
+        if (FriendsAndFoes.copy(m)) {
+            return 0.0;
+        }
+
         double weight = weight(m, Gear.netheriteAll(who));
         boolean unknown = weight == NOT_FROM_TABLE || ModdedStrength.judges(m);
         return Threat.onPrepWhomGen(m) instanceof Player && close(m) ? weight / (unknown ? 2.0 : 5.0) : weight;

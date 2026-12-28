@@ -220,6 +220,10 @@ on the loaders where the mod exists; exceptions are marked below.
 - **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the player with him
   break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
+- **Friends & Foes:** he goes for the real Illusioner and doesn't mistake the copies for an army; when your tame Glare
+  grumbles at a dark corner of his home, he offers to put a torch there ("House check" skill). He has a line for each new
+  creature, leaves Maulers unfed, breeds Penguins and Crabs only when asked, steps around crab eggs, and counts the
+  golems and the Rascal as friends (Forge and NeoForge 1.20.1, Fabric and NeoForge 1.21.1).
 - **Guard Villagers:** guards are friends: their stray arrows don't hurt Borya or make him angry, they never target
   him, he never fights them (Forge 1.20.1, NeoForge and Fabric 1.21.1).
 - **Handcrafted, Macaw's Furniture and Another Furniture:** he never breaks furniture on his way, and chairs, benches

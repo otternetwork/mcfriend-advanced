@@ -80,20 +80,49 @@ Fire. Увидев босса впервые, он советует игроку
 Выключатель - `bosses.byStrength` (тогда все незнакомые враги весят одинаково, как
 раньше).
 
-Ещё пять модов - только теги, в игре не проверено (id, здоровье и урон сверены по jar для Forge 1.20.1 и NeoForge
+Ещё четыре мода - только теги, в игре не проверено (id, здоровье и урон сверены по jar для Forge 1.20.1 и NeoForge
 1.21.1). В теги внесено лишь то, что оценка по здоровью и урону не видит или занижает:
 
 - Aquamirae (7.1.14 и 7.2.13): капитан Корнелия - в `mcfriend:bosses`. У неё 300 здоровья, но оно берётся из
   настроек мода, а в атрибуте урон 1: с уменьшенным здоровьем оценка сочла бы её слабой.
 - Bosses of Mass Destruction (1.1.2 и 1.3.3): Ночной лич, Обсидилит, Перчатка Незера и Цветок пустоты - в `mcfriend:bosses`.
   У мода они не `Enemy`, и оценка по силе их не видит (250-350 здоровья).
-- Friends & Foes (5.0.9): Инферно (`wildfire`) - в `mcfriend:bosses` (120 здоровья, меньше порога), Ледолог (`iceologer`) - в
-  `mcfriend:dangerous` (24 здоровья, но его глыба льда бьёт на 12, а в атрибутах этого нет).
 - Deeper and Darker (1.3.3 и 1.4.1): тегов нет. `stalker` (200 здоровья) - босс и по здоровью, остальных врагов
   оценка судит по их обычным атрибутам.
 - Legendary Monsters (2.2.4): Бомбер - в `mcfriend:dangerous` (взрывается, как крипер), торговец Стратлинг - в
   `mcfriend:friendly` (для игры он `Monster`, но на игроков первым не нападает). У боссов и мини-боссов мода 150 и
   больше здоровья, их Боря узнаёт сам.
+
+## Friends & Foes
+
+Forge и NeoForge 1.20.1, Fabric и NeoForge 1.21.1 (Friends & Foes 5.0.9). Для Forge 1.21.1 у мода сборки нет. **В игре
+ещё не проверено.** Мод под CC-BY-NC-ND: Боря знает его существ по id, а копию иллюзиониста и ворчание остроликого
+спрашивает у открытых методов самого мода через отражение (`task/FriendsAndFoes.java`, `task/OptionalMethod.java`). Нет
+метода - нет и поведения, в логе одно предупреждение.
+
+Всегда, без выключателя (теги данных, их можно дополнить датапаком):
+
+- Прожору (`mauler`) не разводит и не жалуется, что кормить нечем: корма для него в моде нет
+  (`mcfriend:never_breed`). Пингвинов и крабов разводит только по просьбе на колесе (`mcfriend:breed_on_request`).
+- Кладку крабов обходит, потому что от шагов она бьётся (`mcfriend:hazards`), а оказавшись на ней, сходит. Кладки
+  крабов и пингвинов не ломает (`never_break`).
+- Тотемы заморозки и иллюзии, корону Инферно и её осколок не выбрасывает (`never_toss`).
+- Медный голем, туфовый голем и негодник (`rascal`) - свои (`friendly`).
+- Инферно (`wildfire`) - в `mcfriend:bosses` (120 здоровья, меньше порога), Ледолог (`iceologer`) - в
+  `mcfriend:dangerous` (24 здоровья, но его глыба льда бьёт на 12, а в атрибутах этого нет).
+
+С модулем `friendsandfoes`:
+
+- `friendsandfoes.illusions`: копия иллюзиониста весит в счёте врагов ноль, от её стрел Боря уклоняется как от обычных.
+  В драке он бьёт настоящего, если тот не дальше 16 блоков, замечен и не невидим, и говорит об этом раз за драку. Пока
+  настоящий невидим (3 с после разделения), Боря бьёт ближнюю копию, которую видит.
+- `friendsandfoes.glare`: ручной остроликий в 12 блоках ворчит на тёмное место в доме Бори - Боря спрашивает, поставить
+  ли туда факел. Нужны навык «Обход дома», факел в мешке или сундуках дома и правило mobGriefing. Ответ, поход и
+  установка - общие с обходом дома (`HouseWalk.offerDark`), «да» ждёт минуту. Не чаще раза в 2 минуты, трёх раз в день и
+  раза в день об одном угле (клетки ближе 4 блоков), не ближе 16 блоков к спавнеру. После перезапуска вопрос забыт.
+- `friendsandfoes.remarks`: одна реплика о каждом новом существе (остроликий, пингвин, краб, прожора, коровоцвет, медный
+  и туфовый големы, негодник, балянус), раз на вид за мир, между репликами не меньше 2 минут. О негоднике - только когда
+  игрок его уже нашёл (в 5 блоках и видит его), чтобы не портить прятки.
 
 ## Quark
 
@@ -393,6 +422,7 @@ Zombie Awareness отсутствует на Fabric 1.16.5. Naturalist отсу�
 | Exposure | `exposure` | `exposure.pose`, `exposure.remarks`, `exposure.captions`, `exposure.diary` |
 | Dynamic Trees | `dynamictrees` | `dynamictrees.felling`, `dynamictrees.planting` |
 | Farmer’s Delight | `farmersdelight` | `farmersdelight.tomatoes`, `farmersdelight.wildCrops`, `farmersdelight.food` |
+| Friends & Foes | `friendsandfoes` | `friendsandfoes.illusions`, `friendsandfoes.glare`, `friendsandfoes.remarks` |
 | Zombie Awareness | `zombieawareness` | `zombieawareness.noise`, `zombieawareness.blood`, `zombieawareness.warnings`, `zombieawareness.diary` |
 | Weather2 | `weather2` | `weather2.warnings`, `weather2.shelter`, `weather2.diary`, `weather2.stormRadius` (48), `weather2.tornadoRadius` (160), `weather2.shelterRadius` (80) |
 | Naturalist | `naturalist` | `naturalist.avoidance`, `naturalist.remarks`, `naturalist.diary`, `naturalist.dangerousSpecies` |

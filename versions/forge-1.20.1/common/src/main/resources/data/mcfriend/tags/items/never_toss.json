@@ -90,6 +90,10 @@
     {"id": "#vinery:grape_seeds", "required": false},
     {"id": "vinery:apple_juice", "required": false},
     {"id": "vinery:apple_tree_sapling", "required": false},
-    {"id": "vinery:dark_cherry_sapling", "required": false}
+    {"id": "vinery:dark_cherry_sapling", "required": false},
+    {"id": "friendsandfoes:totem_of_freezing", "required": false},
+    {"id": "friendsandfoes:totem_of_illusion", "required": false},
+    {"id": "friendsandfoes:wildfire_crown", "required": false},
+    {"id": "friendsandfoes:wildfire_crown_fragment", "required": false}
   ]
 }

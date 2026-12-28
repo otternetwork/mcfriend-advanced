@@ -18,10 +18,13 @@ import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Sheep;
@@ -58,6 +61,12 @@ public final class Husbandry implements Task {
     private static final long NO_MATE = 24000L;
     /** Сам искал и не нашёл, чем заняться: до следующего поиска. */
     private static final long IDLE_PAUSE = 40L;
+    /** Корма для них нет вовсе (isFood всегда false): Боря не разводит их и не жалуется, что кормить нечем. */
+    private static final TagKey<EntityType<?>> NEVER_BREED =
+        TagKey.create(Registries.ENTITY_TYPE, McFriend.id("never_breed"));
+    /** Дикие звери, которых он разводит только по просьбе из колеса: сам рыбу и ламинарию на них не тратит. */
+    private static final TagKey<EntityType<?>> BREED_ON_REQUEST =
+        TagKey.create(Registries.ENTITY_TYPE, McFriend.id("breed_on_request"));
     private static final Predicate<ItemStack> THIS_SHEARS = s -> !s.isEmpty() && s.getItem() instanceof ShearsItem;
 
     private enum Mode {
@@ -126,7 +135,7 @@ public final class Husbandry implements Task {
             return false;
         }
 
-        if (!this.foundWork(world3, who, center)) {
+        if (!this.foundWork(world3, who, center, ask)) {
             if (ask) {
                 who.resetRequestWordBeast();
             } else {
@@ -395,7 +404,7 @@ public final class Husbandry implements Task {
 
     private void nextTask(ServerLevel world3, BoryaEntity who) {
         BlockPos ts = HouseholdChests.center(who);
-        if (ts == null || !this.foundWork(world3, who, ts)) {
+        if (ts == null || !this.foundWork(world3, who, ts, this.askedRun)) {
             if (ts != null) {
                 // По просьбе и ещё ни одной пары не свёл (например, оставил недостижимого зверя) - отвечает почему.
                 this.sayNotGrip(who, world3, this.askedRun && this.steamReady == 0);
@@ -410,7 +419,7 @@ public final class Husbandry implements Task {
         }
     }
 
-    private boolean foundWork(ServerLevel world3, BoryaEntity who, BlockPos center) {
+    private boolean foundWork(ServerLevel world3, BoryaEntity who, BlockPos center, boolean asked) {
         this.mode2 = null;
         this.first = null;
         this.second = null;
@@ -424,7 +433,9 @@ public final class Husbandry implements Task {
         long now2 = world3.getGameTime();
         this.later.values().removeIf(to -> now2 >= to);
         this.noMate.retainAll(this.later.keySet());
-        List<Animal> beast = world3.getEntitiesOfClass(Animal.class, zones, a -> readyTowardBreeding(a) && !this.later.containsKey(a.getUUID()));
+        List<Animal> beast = world3.getEntitiesOfClass(Animal.class, zones,
+            a -> readyTowardBreeding(a) && (asked || !a.getType().is(BREED_ON_REQUEST))
+                && !this.later.containsKey(a.getUUID()));
 
         Animal candidateWithoutFodder = null;
         for (int i = 0; i < beast.size(); i++) {
@@ -518,7 +529,8 @@ public final class Husbandry implements Task {
     }
 
     private static boolean readyTowardBreeding(Animal a) {
-        if (!a.isAlive() || a.isBaby() || a.getAge() != 0 || a.isInLove() || Cobblemon.peaceful(a)) {
+        if (!a.isAlive() || a.isBaby() || a.getAge() != 0 || a.isInLove() || Cobblemon.peaceful(a)
+            || a.getType().is(NEVER_BREED)) {
             return false;
         }
         // Мул бесплоден, а неприручённые лошади, волки и кошки корм съедят, но пары не составят (canMate).

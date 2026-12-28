@@ -134,7 +134,16 @@ public final class Said {
                 return 200L;
             }
 
-            if (kind.getPath().equals("wildlife_spotted")) {
+            // Раз на вид и вопросы о факеле считают FriendsAndFoes и GlareQuestions, здесь - только паузы.
+            if (Lines.FAF_GLARE_TORCH.equals(kind)) {
+                return 20L;
+            }
+
+            if (Lines.FIGHT_ILLUSION.equals(kind)) {
+                return 600L;
+            }
+
+            if (Lines.FAF_MEET.equals(kind) || kind.getPath().equals("wildlife_spotted")) {
                 return 2400L;
             }
 

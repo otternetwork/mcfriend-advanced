@@ -26,7 +26,8 @@ public final class Remark {
         Lines.FIGHT_PAST,
         Lines.FIGHT_IN_SHIELD,
         Lines.FIGHT_CREEPER_BOUNCE,
-        Lines.FIGHT_CREEPER_SHIELD
+        Lines.FIGHT_CREEPER_SHIELD,
+        Lines.FIGHT_ILLUSION
     );
     private static final Set<ResourceLocation> IN_FIGHT = Set.of(
         Lines.FIGHT_NOTICED,
