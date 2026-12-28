@@ -60,6 +60,9 @@ public final class Farming implements Task {
     private static final Predicate<ItemStack> THIS_SEEDS = s -> !s.isEmpty() && SOWING.containsKey(s.getItem());
     private static final Predicate<ItemStack> THIS_HOE = s -> !s.isEmpty() && s.getItem() instanceof HoeItem;
 
+    /** Сам искал и не нашёл, чем заняться: до следующего поиска. */
+    private static final long IDLE_PAUSE = 40L;
+
     private enum Task {
         WITH_TAKE,
         PICK_TOMATO,
@@ -132,6 +135,9 @@ public final class Farming implements Task {
             if (ask) {
                 who.resetRequestWordBed();
                 this.sayNotGrip(who);
+            } else {
+                // Дел нет - сам смотрит снова через 2 с, а не каждый тик. Просьба из колеса этого не ждёт.
+                this.trackTimeN = world3.getGameTime() + IDLE_PAUSE;
             }
             return false;
         }
