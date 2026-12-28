@@ -7,6 +7,7 @@ import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.entity.vehicle.ChestBoat;
@@ -19,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
 
 public final class BoatModule implements FriendModule {
     private static final String PILOT = "mcfriend.boat.pilot:";
+    // From the boat's middle to his: clear of the hull (1.375 wide) at any angle.
+    private static final double BESIDE = 1.5;
 
     public static void registerSettings() {
         FriendModules.define("boats.boardDistance", "3");
@@ -89,9 +92,11 @@ public final class BoatModule implements FriendModule {
 
     private static void tryLeave(BoryaEntity borya, Boat boat, String tag) {
         Level level = borya.level();
-        Player player = level.getPlayerByUUID(UUID.fromString(tag.substring(PILOT.length())));
-        // Keep the seat during a disconnect or a brief exit beside the boat.
-        if (player == null || player.getVehicle() == boat
+        UUID pilot = UUID.fromString(tag.substring(PILOT.length()));
+        Player player = level.getPlayerByUUID(pilot);
+        // Keep the seat during a disconnect or a brief exit beside the boat. Online but not in this world: you went
+        // through a portal without him, and he does not wait for you in the boat.
+        if (player == null ? !online(level, pilot) : player.getVehicle() == boat
                 || player.distanceTo(boat) <= FriendModules.integer("boats.leaveDistance", 3, 32)) return;
 
         BlockPos origin = boat.blockPosition();
@@ -119,6 +124,35 @@ public final class BoatModule implements FriendModule {
             borya.stopRiding();
             borya.setPos(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
             borya.removeTag(tag);
+        } else if ((boat.isInWater() || boat.onGround())
+                && boat.getPassengers().stream().noneMatch(Player.class::isInstance)) {
+            // No shore in reach, the same rule as AircraftModule.seated. You are in this world: into the water beside
+            // the boat, he swims after you on his own. You are in another one: dry land or home, never water.
+            borya.stopRiding();
+            borya.removeTag(tag);
+            if (player == null) {
+                SeatOnLogout.toSafeGround(borya, origin, "игрок в другом мире, а он в лодке");
+            } else {
+                intoWater(borya, boat, player);
+                McFriend.LOGGER.info("Боря: игрок ушёл от лодки, берега рядом нет - вылез к нему, {}",
+                    borya.blockPosition().toShortString());
+            }
         }
+    }
+
+    /** The player is on the server, whatever world they are in. */
+    private static boolean online(Level level, UUID player) {
+        return level.getServer() != null && level.getServer().getPlayerList().getPlayer(player) != null;
+    }
+
+    /** Off the boat's top, where vanilla leaves a passenger on open water: beside the hull, on the player's side. */
+    private static void intoWater(BoryaEntity borya, Boat boat, Player player) {
+        Vec3 toPlayer = new Vec3(player.getX() - boat.getX(), 0.0, player.getZ() - boat.getZ()).normalize();
+        // Straight up or down from the boat there is no side to choose: he stays where vanilla put him.
+        if (toPlayer.lengthSqr() == 0.0) return;
+        Vec3 beside = boat.position().add(toPlayer.scale(BESIDE));
+        if (!borya.level().getFluidState(BlockPos.containing(beside)).is(FluidTags.WATER)
+                || !borya.level().noCollision(borya, borya.getBoundingBox().move(beside.subtract(borya.position())))) return;
+        borya.setPos(beside.x, beside.y, beside.z);
     }
 }
