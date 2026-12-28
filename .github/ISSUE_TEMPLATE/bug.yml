@@ -1,65 +1,63 @@
-name: Баг
-description: Что-то работает не так или игра падает
-title: "[Баг] "
-labels: ["bug", "needs-triage"]
+name: Bug report / Ошибка
+description: Something doesn't work, or the game crashes / Что-то работает не так или игра падает
+title: "[Bug] "
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Спасибо, что сообщаете! Сначала проверьте, что у вас последний релиз и такого Issue ещё нет.
+        Thanks for reporting! English or Russian, whichever is easier for you. Please check first that you have the [latest release](https://github.com/otternetwork/mcfriend-advanced/releases/latest).
+
+        Спасибо, что сообщаете! Пишите по-русски или по-английски, как удобнее. Сначала проверьте, что у вас [последний релиз](https://github.com/otternetwork/mcfriend-advanced/releases/latest).
   - type: dropdown
     id: target
     attributes:
-      label: Версия и загрузчик
+      label: Minecraft and loader / Версия и загрузчик
       options:
         - 1.21.1 Fabric
-        - 1.21.1 Forge
         - 1.21.1 NeoForge
+        - 1.21.1 Forge
         - 1.20.1 Forge
-        - 1.16.5 Fabric
-        - 1.16.5 Forge
+        - 1.20.1 NeoForge
     validations:
       required: true
   - type: input
     id: mod_version
     attributes:
-      label: Версия мода
-      placeholder: "1.0.0"
+      label: Borya Packmate version / Версия мода
+      description: It is in the jar's file name / Она есть в имени файла jar
+      placeholder: "1.3.5-packmate"
     validations:
       required: true
   - type: dropdown
     id: side
     attributes:
-      label: Где
+      label: Where / Где
       options:
-        - Одиночная игра
-        - Сервер
+        - Singleplayer / Одиночная игра
+        - Opened to friends (LAN, Essential and similar) / Мир, открытый для друзей
+        - Dedicated server / Выделенный сервер
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
-      label: Что произошло
-      description: И что вы ожидали вместо этого.
+      label: What happened / Что произошло
+      description: And what did you expect instead? A screenshot or video helps. / И чего вы ожидали? Скриншот или видео помогут.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Как повторить
-      placeholder: |
-        1. Призвать Борю
-        2. ...
-    validations:
-      required: true
+      label: How to repeat it / Как повторить
+      description: If you don't know, write what you and Borya were doing. / Если не знаете, напишите, что делали вы и Боря.
   - type: textarea
     id: log
     attributes:
-      label: Лог или краш-репорт
-      description: "`logs/latest.log` или файл из `crash-reports/`. Можно ссылкой на mclo.gs."
-      render: shell
+      label: Log or crash report / Лог или краш-репорт
+      description: "`logs/latest.log` or the file from `crash-reports/`: attach it here or paste a link from https://mclo.gs. For a server, the server's log too. / `logs/latest.log` или файл из `crash-reports/`: приложите сюда или дайте ссылку с https://mclo.gs. Если играете на сервере, то и лог сервера."
   - type: textarea
     id: mods
     attributes:
-      label: Другие моды
-      description: Список или хотя бы крупные (оптимизация, шейдеры, другие компаньоны).
+      label: Other mods / Другие моды
+      description: The modpack name or a list, and any other Borya add-on or translation. / Название сборки или список, а также другие дополнения и переводы для Бори.

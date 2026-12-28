@@ -1,34 +1,26 @@
-name: Идея
-description: Новая возможность или улучшение для Бори
-title: "[Идея] "
-labels: ["enhancement", "needs-triage"]
+name: Idea or mod support / Идея или поддержка мода
+description: A new feature, a mod Borya should know, or a better translation / Новая возможность, мод, который Боря должен знать, или перевод
+title: "[Idea] "
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Сырые идеи удобнее сначала обсудить в [Ideas](https://github.com/Sollarix-Software/mcfriend-advanced/discussions/categories/ideas). Сюда — когда понятно, что нужно сделать.
+        English or Russian, whichever is easier for you. / Пишите по-русски или по-английски, как удобнее.
   - type: textarea
     id: what
     attributes:
-      label: Что должен уметь Боря
-      description: Опишите так, как это увидит игрок.
+      label: What should Borya do / Что должен уметь Боря
+      description: Describe it the way a player would see it. For a mod, add its link and what goes wrong with it now. / Опишите так, как это увидит игрок. Для мода дайте ссылку и напишите, что с ним сейчас не так.
     validations:
       required: true
   - type: textarea
     id: why
     attributes:
-      label: Зачем
-      description: Какую проблему или неудобство это решает.
-    validations:
-      required: true
-  - type: textarea
-    id: lines
+      label: Why / Зачем
+      description: What problem does it solve? / Какую проблему это решает?
+  - type: input
+    id: target
     attributes:
-      label: Реплики Бори
-      description: Если у фичи есть реплики — примеры в его голосе.
-  - type: checkboxes
-    id: help
-    attributes:
-      label: Участие
-      options:
-        - label: Готов сделать PR сам
+      label: Your Minecraft version and loader / Ваша версия и загрузчик
+      placeholder: "1.21.1 Fabric"
