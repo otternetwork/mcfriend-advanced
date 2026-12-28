@@ -248,6 +248,7 @@ public final class Farming implements Task {
 
     @Override
     public void end(BoryaEntity who) {
+        this.stopOwnWalk(who);
         if (who.level() instanceof ServerLevel world3) {
             this.toChest.closes2(world3);
             if (this.tomatoes > 0) {
@@ -286,7 +287,17 @@ public final class Farming implements Task {
         return focus != null ? focus : HouseholdChests.center(who);
     }
 
+    // Иначе он дойдёт до брошенной цели, а грядку, ставшую землёй, по дороге сломает. Чужую дорогу (приказ игрока,
+    // бегство от огня) не трогает.
+    private void stopOwnWalk(BoryaEntity who) {
+        if (this.parcel.go2(who)) {
+            who.stop();
+        }
+        this.toChest.stop(who);
+    }
+
     private void nextGoals(ServerLevel world3, BoryaEntity who) {
+        this.stopOwnWalk(who);
         BlockPos ts = center(who);
         this.goals2 = ts == null ? null : this.foundGoals(world3, who, ts, who.askedBed2());
         if (ts != null && this.goals2 == null && this.askedRun && this.made == 0) {
