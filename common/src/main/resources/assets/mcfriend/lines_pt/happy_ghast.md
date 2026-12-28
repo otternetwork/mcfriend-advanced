@@ -1,4 +1,5 @@
 # Ghast feliz
+издалека 16
 1. Os do Nether choram, e esse sorri. Soltaram ele? [взгляд удивление]
 2. Grande, macio e flutua. Isso é uma cama voadora. [взгляд радость]
 3. Uma nuvem com cara. Sem chuva, espero. [взгляд прищур]

@@ -20,9 +20,13 @@ import net.minecraft.world.phys.Vec3;
 public final class ThingMemory {
     /** Об одном виде - не чаще раза в игровые сутки. */
     static final long DAY = 24000L;
+    /** Вещь простояла столько рядом или дома, и ею уже пользуются: удивляться поздно, даже если он её не видел. */
+    static final long STOOD = 1200L;
     private static final String SAVED = "Вещи модов";
     private final Set<String> familiar = new LinkedHashSet<>();
     private final Map<String, Long> lastSaid = new HashMap<>();
+    /** Когда новый вид впервые оказался рядом или дома. Не сохраняется. */
+    private final Map<String, Long> since = new HashMap<>();
     /** Вид последней реплики между делом; пусто - она была о другом. */
     private String lastTopic = "";
     /** Вещи дома хоть раз учтены: до этого удивляться нельзя. */
@@ -66,6 +70,16 @@ public final class ThingMemory {
         }
 
         return surprise;
+    }
+
+    /** Эти виды стоят рядом или дома: простоявшее {@link #STOOD} знакомо молча. */
+    void standing(Collection<String> kinds, long now) {
+        for (String kind : kinds) {
+            Long first = this.since.putIfAbsent(kind, now);
+            if (first != null && now - first >= STOOD) {
+                this.familiar.add(kind);
+            }
+        }
     }
 
     boolean knows(String kind) {
@@ -134,6 +148,7 @@ public final class ThingMemory {
         CompoundTag all = tag.getCompound(SAVED);
         this.familiar.clear();
         this.lastSaid.clear();
+        this.since.clear();
         ListTag known = all.getList("знает", Tag.TAG_STRING);
         for (int i = 0; i < known.size(); i++) {
             this.familiar.add(known.getString(i));

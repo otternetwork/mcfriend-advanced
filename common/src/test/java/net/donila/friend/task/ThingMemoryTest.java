@@ -47,6 +47,17 @@ class ThingMemoryTest {
     }
 
     @Test
+    void whatPlayersHaveUsedForAWhileIsNoSurpriseEvenUnseen() {
+        ThingMemory memory = new ThingMemory();
+        memory.standing(List.of("thing_fridge"), 100L);
+        memory.standing(List.of("thing_fridge"), 100L + ThingMemory.STOOD - 1);
+        assertFalse(memory.knows("thing_fridge"));
+        memory.standing(List.of("thing_fridge"), 100L + ThingMemory.STOOD);
+        assertNull(memory.notice(List.of(FRIDGE), true));
+        assertEquals("thing_globe", memory.notice(List.of(FRIDGE, GLOBE), true));
+    }
+
+    @Test
     void whatStoodThereBeforeIsNoSurprise() {
         ThingMemory memory = new ThingMemory();
         memory.learn(List.of("thing_fridge"));

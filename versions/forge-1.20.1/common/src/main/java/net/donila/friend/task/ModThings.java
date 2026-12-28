@@ -54,6 +54,8 @@ public final class ModThings implements FriendModule {
     private static final int NOTICES = 8;
     private static final int TALKS = 10;
     private static final int HOME = 16;
+    /** Как часто смотреть, что нового стоит дома, пока он в другом месте. */
+    private static final int HOME_EVERY = 1200;
     private static final double PLAYER_NEAR = 12.0;
     /** Видна ли вещь, проверяется у стольких ближайших блоков вида. */
     private static final int LOOKS_AT = 4;
@@ -147,6 +149,10 @@ public final class ModThings implements FriendModule {
         }
 
         boolean homePending = this.settle(borya, memory);
+        if (borya.tickCount % HOME_EVERY == 0) {
+            this.lookHome(borya, memory);
+        }
+
         Map<String, List<BlockPos>> found = scan(borya.level(), borya.blockPosition(), NOTICES,
             state -> working(state, memory, false));
         if (found.isEmpty()) {
@@ -159,6 +165,7 @@ public final class ModThings implements FriendModule {
         found.keySet().forEach(kind -> sightings.add(new ThingMemory.Sighting(kind, seen.containsKey(kind))));
         String surprise = memory.notice(sightings, free);
         if (surprise == null) {
+            memory.standing(found.keySet(), borya.level().getGameTime());
             return;
         }
 
@@ -204,6 +211,16 @@ public final class ModThings implements FriendModule {
         memory.homeSeen = centre;
         memory.settle();
         return false;
+    }
+
+    /** Новое дома, чего он ещё не видел, скоро станет знакомым: хозяева этим уже пользуются. */
+    private void lookHome(BoryaEntity borya, ThingMemory memory) {
+        if (memory.homeSeen == null) {
+            return;
+        }
+
+        BlockPos middle = BlockPos.containing(memory.homeSeen);
+        memory.standing(scan(borya.level(), middle, HOME, state -> working(state, memory, false)).keySet(), borya.level().getGameTime());
     }
 
     private static boolean free(BoryaEntity borya) {

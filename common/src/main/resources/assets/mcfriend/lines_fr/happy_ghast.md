@@ -1,4 +1,5 @@
 # Ghast heureux
+издалека 16
 1. Ceux du Nether pleurent, et lui, il sourit. On l'a libéré ? [взгляд удивление]
 2. Grand, moelleux et il flotte. C'est un lit volant, ça. [взгляд радость]
 3. Un nuage avec un visage. Sans pluie, j'espère. [взгляд прищур]

@@ -1,4 +1,5 @@
 # Glücklicher Ghast
+издалека 16
 1. Die im Nether heulen, und der hier lächelt. Haben die ihn laufen lassen? [взгляд удивление]
 2. Groß, weich und schwebt. Das ist ja ein fliegendes Bett. [взгляд радость]
 3. Eine Wolke mit Gesicht. Hoffentlich ohne Regen. [взгляд прищур]
