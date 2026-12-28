@@ -1,0 +1,32 @@
+// JUnit 5 tests of common/, one set for both trees: common/src/test/java is compiled against the common/ of the
+// loader project that applies this script. What differs between the game versions and loaders (starting the
+// registries, load and save signatures) is in the project's own src/test/java. Runs with `test`, so with every
+// `build`; the jars take only the main source set.
+
+def repositoryRoot = buildscript.sourceFile.parentFile.parentFile
+
+sourceSets {
+    test {
+        java {
+            srcDirs = ['src/test/java', new File(repositoryRoot, 'common/src/test/java')]
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
+}
+
+tasks.named('test', Test).configure {
+    useJUnitPlatform()
+    maxHeapSize = '768m'
+    maxParallelForks = 1
+    defaultCharacterEncoding = 'UTF-8'
+    // The game writes logs/ into the working directory.
+    workingDir = temporaryDir
+    testLogging {
+        events 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}

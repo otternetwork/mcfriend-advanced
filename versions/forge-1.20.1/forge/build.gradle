@@ -112,6 +112,8 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 17
 }
 
+apply from: '../../../gradle/unit-tests.gradle'
+
 // Forge discovers a development mod by looking for mods.toml and the @Mod classes in the same
 // directory, so resources are staged next to the compiled classes instead of build/resources/main.
 sourceSets.main.output.resourcesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
