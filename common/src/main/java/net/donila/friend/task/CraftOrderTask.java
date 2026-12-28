@@ -80,7 +80,9 @@ public final class CraftOrderTask implements Task {
     private List<BlockPos> storages = List.of();
     private final ToTheChest chest = new ToTheChest();
     private boolean atChest;
+    /** Сколько походов к сундуку подряд ничего не дали и сколько оставалось взять, когда начался нынешний. */
     private int emptyVisits;
+    private int leftBeforeVisit;
     private BlockPos table;
     private BlockPos tempTable;
     private BlockPos furnacePos;
@@ -720,13 +722,13 @@ public final class CraftOrderTask implements Task {
 
             this.chest.began2(who, where);
             this.atChest = true;
+            this.leftBeforeVisit = this.leftToFetch();
         }
 
-        int before = this.leftToFetch();
         ToTheChest.Result result = this.chest.tick(world3, who, box -> this.takeFrom(box, who.bag(), order));
         if (result == ToTheChest.Result.READY) {
             this.atChest = false;
-            this.emptyVisits = this.leftToFetch() < before ? 0 : this.emptyVisits + 1;
+            this.emptyVisits = this.leftToFetch() < this.leftBeforeVisit ? 0 : this.emptyVisits + 1;
         } else if (result == ToTheChest.Result.NOT_STEPPED_TO) {
             this.chest.closes2(world3);
             this.atChest = false;
