@@ -727,10 +727,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     // Ведя игрока домой, он идёт и под дождь: игрок шагает следом, а дождь кончится нескоро.
+    // Сухим он бережётся, только пока на него ничего не падает: стоя под снегом, он шёл бы лишь по снегу, а все цели
+    // под дождём отвергал, и на краю снежного биома так и стоял бы, голодный, пока дождь не кончится.
     private boolean staysDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
             && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
-            && !this.inRain(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
+            && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
+    }
+
+    // Дождь или снег на ногах или на голове.
+    private boolean underPrecipitation(BlockPos feet, BlockPos head) {
+        net.minecraft.world.level.biome.Biome.Precipitation none = net.minecraft.world.level.biome.Biome.Precipitation.NONE;
+        return Weather.falls(this.level(), feet) != none || Weather.falls(this.level(), head) != none;
     }
 
     // К своей кровати под дождём он идёт и мокрым: дойдя, переносит её под навес.

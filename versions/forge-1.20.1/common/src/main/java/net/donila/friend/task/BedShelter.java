@@ -249,9 +249,22 @@ public final class BedShelter {
         } else {
             this.tryName2 = this.candidate.remove(0);
             this.path++;
+            // Он уже стоит там, где встанет с новой кровати: место достижимо. Искать путь из клетки в неё же нельзя:
+            // поиск сразу кончается, и Router.route() отдаёт пустой недошедший путь (0 клеток) - навес отвергался.
+            if (who.blockPosition().equals(this.tryName2.gettingUp())) {
+                this.found();
+                return;
+            }
+
             this.road = Thinker.start(who.level(), who.blockPosition(), this.tryName2.gettingUp(), who.body(), 0.0, false);
             this.step2 = BedShelter.Step.PATH;
         }
+    }
+
+    private void found() {
+        this.found2 = this.tryName2;
+        this.step2 = BedShelter.Step.FOUND;
+        McFriend.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.found2.word(), this.pillar, this.path});
     }
 
     private void waitRoad(BoryaEntity who) {
@@ -259,9 +272,7 @@ public final class BedShelter {
             Route answer = this.road.answer();
             this.road = null;
             if (answer.reached()) {
-                this.found2 = this.tryName2;
-                this.step2 = BedShelter.Step.FOUND;
-                McFriend.LOGGER.info("Боря: навес для кровати — {} (столбов {}, путей {})", new Object[]{this.found2.word(), this.pillar, this.path});
+                this.found();
             } else {
                 McFriend.LOGGER.info("Боря: навес для кровати {} — не дойти: {}", this.tryName2.head().toShortString(), answer.why());
                 this.failure2.add(this.tryName2.head());
