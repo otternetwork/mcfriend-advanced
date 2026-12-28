@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Properties;
 import net.donila.friend.GameBootstrap;
 import net.donila.friend.module.FriendModules;
@@ -45,6 +46,18 @@ class DisplayCopyTest {
     private BoryaEntity borya;
     private float[] dropChances;
 
+    /** Whether he raises the shield is in entity data, made only by the constructor; here he never does. */
+    private static final class IdleBorya extends BoryaEntity {
+        private IdleBorya() {
+            super(null, null);
+        }
+
+        @Override
+        public boolean isUsingItem() {
+            return false;
+        }
+    }
+
     @BeforeAll
     static void startGame() throws ReflectiveOperationException {
         GameBootstrap.start();
@@ -62,8 +75,9 @@ class DisplayCopyTest {
 
     @BeforeEach
     void makeBorya() throws ReflectiveOperationException {
-        this.borya = (BoryaEntity)unsafe.allocateInstance(BoryaEntity.class);
+        this.borya = (BoryaEntity)unsafe.allocateInstance(IdleBorya.class);
         set(Entity.class, Level.class, this.borya, level);
+        setNamed(WalkerEntity.class, "bagUnread", this.borya, new ArrayList<Tag>());
         // The first tick puts things on without a sound and without a game event.
         setNamed(Entity.class, "firstTick", this.borya, true);
         setNamed(Mob.class, "handItems", this.borya, NonNullList.withSize(2, ItemStack.EMPTY));
