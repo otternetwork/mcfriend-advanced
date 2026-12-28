@@ -157,6 +157,7 @@ public final class WorldSkills extends SavedData {
         p.pointsMine = TAG.getInt("очкиШахты");
         p.levelNMine = TAG.getInt("уровеньШахты");
         p.experienceMine = TAG.getInt("опытШахты");
+        MineProgress.repair(p);
         p.wallMineShow = TAG.contains("стенкиШахтыПоказаны") ? numbers(TAG, "стенкиШахтыПоказаны") : null;
         p.nodeMineShow = TAG.contains("узлыШахтыПоказаны") ? lines2(TAG, "узлыШахтыПоказаны") : null;
         p.tierMineShow = TAG.contains("ступеньШахтыПоказана") ? TAG.getInt("ступеньШахтыПоказана") : null;
