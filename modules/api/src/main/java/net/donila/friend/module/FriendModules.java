@@ -44,7 +44,7 @@ public final class FriendModules {
             if (value != null) migrated.setProperty(key, value);
         }
         settings = new SettingsFile(directory.resolve("mcfriend-server.properties"), migrated);
-        define("carryon.ownerOnly", "true");
+        define("carryon.ownerOnly", "false");
         define("carryon.remarks", "true");
         BoatModule.registerSettings();
         register("carryon", "carryon", CarryOnModule::new);

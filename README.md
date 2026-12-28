@@ -272,7 +272,7 @@ fork and taken by Sollarix.
 - **Borya notices more:**
   - different kinds of damage, potions (also splash and lingering ones), music discs, fireworks and TNT minecarts;
   - he takes a nod or a head shake as an answer to his questions;
-  - he reacts to PatPat and pings, and carries a torch in the dark;
+  - he reacts to PatPat and to any player's pings, and carries a torch in the dark;
   - he rides a boat with you, eats in the boat and waits out the rain under a roof.
 - **Looks:** a 3D tail and built-in cat skins (the six skins were redrawn).
 - **Convenience:**
@@ -288,7 +288,7 @@ fork and taken by Sollarix.
     Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
   - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
   - storage and carrying: an Applied Energistics 2 or Refined Storage network as his home storage, Butchercraft carcasses, Carry On
-    (you carry Borya);
+    (any player can carry Borya);
   - fun and voice: Emotecraft, Exposure photos, Simple Voice Chat and Plasmo Voice.
 - **Kenshelent's features on Forge 1.20.1:** the features listed below first came to Sollarix on 1.21.1 only.
   otternetwork brought them to Forge 1.20.1, MrHelenberg added his fixes, and otternetwork fixed what turned up in

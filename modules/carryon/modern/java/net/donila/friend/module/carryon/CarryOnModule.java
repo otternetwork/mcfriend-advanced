@@ -22,7 +22,7 @@ public final class CarryOnModule implements FriendModule {
 
     @Override
     public boolean canPickUp(BoryaEntity borya, UUID player) {
-        if (!FriendModules.option("carryon.ownerOnly", true)) return true;
+        if (!FriendModules.option("carryon.ownerOnly", false)) return true;
         return borya.home().home() == null || borya.home().home().whose() == null || player.equals(borya.home().home().whose());
     }
 

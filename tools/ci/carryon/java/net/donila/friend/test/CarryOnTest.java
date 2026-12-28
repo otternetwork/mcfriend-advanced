@@ -77,7 +77,10 @@ public final class CarryOnTest {
             home.put("Дом", ownerTag);
             original.home().load(home);
             require(FriendModules.canPickUp(original, owner), "owner may carry");
-            require(!FriendModules.canPickUp(original, UUID.randomUUID()), "stranger may not carry");
+            require(FriendModules.canPickUp(original, UUID.randomUUID()), "any player may carry by default");
+            FriendModules.setOption("carryon.ownerOnly", true);
+            require(!FriendModules.canPickUp(original, UUID.randomUUID()), "ownerOnly: stranger may not carry");
+            FriendModules.setOption("carryon.ownerOnly", false);
             // The test jar is reobfuscated separately, so bind inherited calls to Entity.
             Entity source = original;
             source.addTag("ci_original_tag");
