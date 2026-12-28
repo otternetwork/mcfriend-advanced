@@ -2577,6 +2577,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         super.dropCustomDeathLoot(world, source, causedByPlayer);
         this.diaryBook.dropOnDeath(this);
         this.life.dropOnDeath(this);
+        this.gear.tool().dropAll(this, "погиб");
     }
 
     private void perished2() {
