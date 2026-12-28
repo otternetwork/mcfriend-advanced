@@ -1,31 +1,18 @@
-# Безопасность
+# Security / Безопасность
 
-## Какие версии получают исправления
+Security fixes go into the **latest release** of Borya Packmate for Minecraft 1.21.1 (Fabric, Forge, NeoForge) and
+1.20.1 (Forge, NeoForge). Older releases are not fixed: please update from
+[Releases](https://github.com/otternetwork/mcfriend-advanced/releases).
 
-Исправления уязвимостей выходят для **последнего релиза** mcfriend-advanced под каждую поддерживаемую связку «версия Minecraft + загрузчик»:
+**Please don't open a public issue for a vulnerability.** Report it privately: the **Security** tab ->
+**Report a vulnerability**. Tell us the mod version, Minecraft version and loader, what the problem is and how to
+repeat it.
 
-| Minecraft | Загрузчики |
-|---|---|
-| 1.21.1 | Fabric, Forge, NeoForge |
-| 1.20.1 | Forge, NeoForge |
-| 1.16.5 | Fabric, Forge |
+---
 
-Старые релизы не исправляются, обновитесь до последнего со страницы [Releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases).
+Исправления уязвимостей выходят только в **последнем релизе** Borya Packmate для Minecraft 1.21.1 (Fabric, Forge,
+NeoForge) и 1.20.1 (Forge, NeoForge). Старые релизы не исправляются, обновитесь со страницы
+[Releases](https://github.com/otternetwork/mcfriend-advanced/releases).
 
-## Как сообщить об уязвимости
-
-**Не открывайте публичный Issue или обсуждение.** Пока проблема не исправлена, её описание поможет только тем, кто захочет ею воспользоваться.
-
-Сообщите приватно: вкладка **Security** → **Report a vulnerability**. Увидят сообщение только мейнтейнеры.
-
-Опишите:
-
-- версию мода, Minecraft и загрузчик;
-- что именно уязвимо и чем это грозит игроку или серверу;
-- шаги воспроизведения и, если есть, лог или пример.
-
-## Что будет дальше
-
-- Ответим в течение **7 дней**.
-- Подтвердим проблему или объясним, почему не считаем её уязвимостью.
-- Выпустим исправление и опубликуем advisory. Если хотите, укажем вас в благодарностях.
+**Не открывайте публичный Issue про уязвимость.** Сообщите приватно: вкладка **Security** ->
+**Report a vulnerability**. Напишите версию мода, Minecraft и загрузчик, в чём проблема и как её повторить.
