@@ -696,6 +696,9 @@ public final class Sleep implements Task {
                                         this.canopy.search(who, this.bed, Set.of());
                                         McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.bed.toShortString());
                                         return;
+                                    } else {
+                                        who.bed().wet(who, "под навес этой ночью не унести");
+                                        this.wet = true;
                                     }
                                 }
 
@@ -782,11 +785,15 @@ public final class Sleep implements Task {
         return true;
     }
 
-    // Идёт к своей кровати, на которую льёт, чтобы перенести её под навес: тогда и сам шагает под дождь.
+    // Идёт к своей кровати, на которую льёт, чтобы перенести её под навес: тогда и сам шагает под дождь. А если этой ночью
+    // её уже не унести, спит в мокрой: иначе простоял бы под крышей до утра.
     public boolean goesForWetOwnBed(BoryaEntity who) {
-        return !this.ended && this.bed != null && !this.foreign && !this.wet
-            && who.level() instanceof ServerLevel world3 && BoryaBed.underRain(world3, this.bed)
-            && who.bed().mayAgainCarry(world3) && who.meters().value("энергия") >= STRENGTH_CARRY;
+        if (this.ended || this.bed == null || this.foreign
+            || !(who.level() instanceof ServerLevel world3) || !BoryaBed.underRain(world3, this.bed)) {
+            return false;
+        }
+
+        return !who.bed().mayAgainCarry(world3) || !this.wet && who.meters().value("энергия") >= STRENGTH_CARRY;
     }
 
     private void searchCanopy(BoryaEntity who, ServerLevel world3) {
@@ -818,6 +825,7 @@ public final class Sleep implements Task {
                         this.search2 = false;
                         this.canopy.throwName2();
                         who.bed().wet(who, whySo);
+                        who.bed().leaveWet(world3, this.bed);
                         this.wet = true;
                         this.lieDown(who);
                     }
