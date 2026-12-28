@@ -33,6 +33,10 @@ public final class Carved implements BlockGetter {
         this.drained = drained;
     }
 
+    BlockGetter under() {
+        return this.under;
+    }
+
     public BlockState getBlockState(BlockPos pos) {
         if (!this.laid.isEmpty() && this.laid.contains(pos)) {
             return this.brick;

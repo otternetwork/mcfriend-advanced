@@ -123,6 +123,7 @@ public class McFriend {
             net.donila.friend.task.TaczCombat.register();
             net.donila.friend.task.ModdedRock.register();
             net.donila.friend.move.ImmersiveWires.register();
+            net.donila.friend.move.TrapZones.register();
             net.donila.friend.task.AnyFurnace.register();
             net.donila.friend.module.boats.AircraftModule.register();
             net.donila.friend.module.boats.SeatOnLogout.register();

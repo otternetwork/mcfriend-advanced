@@ -4,6 +4,7 @@ import net.minecraft.world.phys.AABB;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.module.SecurityCraftProtection;
+import net.donila.friend.move.TrapZones;
 import net.minecraft.core.BlockPos;
 import net.donila.friend.module.WildlifeModule;
 import net.donila.friend.module.ZombieAwarenessModule;
@@ -36,7 +37,9 @@ public final class IntegrationWorld {
         var world = who.level();
         var feet = who.blockPosition();
         for (BlockPos cell : BlockPos.betweenClosed(feet.offset(-2, -1, -2), feet.offset(2, 1, 2))) {
-            if (world.hasChunkAt(cell) && SecurityCraftProtection.trap(world.getBlockState(cell).getBlock())) return true;
+            if (!world.hasChunkAt(cell)) continue;
+            var state = world.getBlockState(cell);
+            if (SecurityCraftProtection.trap(state.getBlock()) || TrapZones.trap(world, cell, state)) return true;
         }
         return false;
     }

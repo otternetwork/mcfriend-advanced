@@ -29,14 +29,18 @@ public final class Snapshot implements BlockGetter {
     // Куски закрытых для Бори колоний MineColonies на момент снимка (task/Colonies).
     private final LongSet closedColonies;
 
+    // Ловушки модов с настройками на момент снимка (TrapZones).
+    private final TrapZones.Zones trapZones;
+
     private Snapshot(Map<Long, LevelChunk> chunks, int minY, int height, boolean ultraWarm, LongSet shockingWires,
-                     LongSet closedColonies) {
+                     LongSet closedColonies, TrapZones.Zones trapZones) {
         this.chunks = chunks;
         this.minY = minY;
         this.height = height;
         this.ultraWarm = ultraWarm;
         this.shockingWires = shockingWires;
         this.closedColonies = closedColonies;
+        this.trapZones = trapZones;
     }
 
     public boolean ultraWarm() {
@@ -49,6 +53,10 @@ public final class Snapshot implements BlockGetter {
 
     public LongSet closedColonies() {
         return this.closedColonies;
+    }
+
+    TrapZones.Zones trapZones() {
+        return this.trapZones;
     }
 
     public LevelChunkSection section(int sectionX, int sectionY, int sectionZ) {
@@ -88,7 +96,8 @@ public final class Snapshot implements BlockGetter {
         }
 
         return new Snapshot(taken, level.getMinBuildHeight(), level.getHeight(), level.dimensionType().ultraWarm(),
-            ImmersiveWires.cells(level), net.donila.friend.task.Colonies.closedChunks(level));
+            ImmersiveWires.cells(level), net.donila.friend.task.Colonies.closedChunks(level),
+            TrapZones.of(level));
     }
 
     public int unknown() {
