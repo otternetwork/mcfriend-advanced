@@ -66,10 +66,10 @@ section. The mod integrations below are developed here.
 - **For server owners:** the log line at startup names the exact build.
 - **Fixes in this fork:** Dynamic Trees: he picks up the wood only after the falling tree has landed, waits a few
   seconds while someone stands where the tree will fall, and a player behind him no longer stops the felling; one
-  broken line in the settings file no longer resets the other settings.
+  broken line in the settings file no longer resets the other settings, and a file he can't read is kept as a backup.
 - **Sollarix's 1.21.1 features brought to 1.20.1:** he answers chat messages addressed to him ("Боря, ..."), notices
   placed dynamite and TNT minecarts and catches the fuse earlier, Plasmo Voice, dialogue choices in each player's
-  language and an English prompt for AI replies, the Building and TaCZ buttons in the Borya skill branch header.
+  language and an English prompt for AI replies, the Building and TaCZ buttons in the Borya skill branch.
 
 ### New things Borya does (Minecraft 1.20.1 and 1.21.1)
 
@@ -82,7 +82,8 @@ marked *(1.20.1 only)*.
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
   A queue of up to 6 orders that he works through one by one; anyone can add, reorder or remove them, and the queue
   survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
-  he makes goes into his bag, never into his tool slots.
+  he makes goes into his bag, never into his tool slots. If an order ends only partly done, he says so and how much
+  he made.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below
   its minimum; `/borya supplies` shows and sets the minimums for everyone.
@@ -91,9 +92,11 @@ marked *(1.20.1 only)*.
 - **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
   agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
   and says so at the end, and he stops to eat when hungry; from the home chests he takes only as many blocks as the
-  repair needs), filling a pit you point at, repairing trampled garden
-  plots and holes in beds (he no longer hoes lawns and paths next to a field), no trampling of farmland by himself
-  and paths around crop beds when there is a way around, bringing loot home from never-opened loot chests. When you
+  repair needs; cauldrons and composters come back empty), filling a pit you point at, repairing trampled garden
+  plots and holes in beds (he needs a hoe for it, and he no longer hoes lawns and paths next to a field), no trampling
+  of farmland by himself and paths around crop beds when there is a way around, bringing loot home from never-opened
+  loot chests. On a bed he replants what grew there; if he doesn't know that, the crop most common around it; if that
+  is unknown too or he has no such seeds, any seeds he has. He harvests ripe torchflowers as well. When you
   ask him from the wheel to work the beds or feed the animals and there is nothing he can do, he says why (no seeds,
   no hoe, no feed, no shears, he can't get there, or nothing to do).
 - **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
@@ -106,10 +109,12 @@ marked *(1.20.1 only)*.
   stage; any player can end a trip with "End the trip", also while he is still preparing. "Coal and iron" needs a
   stone pickaxe or better (greyed in the wheel, and he won't set off without one).
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
-  block, sleep guard - he fights the monsters that keep you from sleeping), crossbow and accuracy, modest growth
-  from activity. Admins can give Borya-branch points with `/borya tree add`. House walk: once a day he looks over the
-  home and offers small fixes, and does them only after a player agrees. The skills window opens without a stall,
-  and a click buys the skill that is under the cursor at that moment.
+  block, sleep guard - he fights the monsters that keep you from sleeping, needs the Combat skill), crossbow and
+  accuracy, modest growth from activity. The combat branch has 17 levels, enough points for all its 17 skills. The
+  first gardening skill and the first herding skill come free with their branches. Admins can give Borya-branch points
+  with `/borya tree add`. House walk: once a day he looks over the home and offers small fixes, and does them only
+  after a player agrees. The skills window opens without a stall, and a click buys the skill that is under the cursor
+  at that moment.
 - **Life:** on a new world he appears next to the first player who joins, whenever that happens (also on a server
   that ran for a while before anyone came), following you through Nether portals and back, "Follow me" follows the
   player who picked it (anyone can
@@ -125,10 +130,13 @@ marked *(1.20.1 only)*.
   at the door. Now and then he snatches the food you're eating, as a joke (`foodTheft` in `mcfriend.json` turns it
   off; idea from Madiii765's borya-is-stealing, CC0). "Это наш дом" far from the old home asks first. When you log
   out while sitting in a boat or an aircraft with him, he gets off first onto dry land (or goes home), so he stays
-  in the world for everyone. He doesn't get into an empty boat nobody steers, and gets out of one he was left in.
+  in the world for everyone. He doesn't get into an empty boat nobody steers, and gets out of one he was left in:
+  onto the shore, or in open water into the water to swim after you.
 - **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
   his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
-  your language must be installed there).
+  your language must be installed there). On the Behavior page, "AI chat replies" sets how close you must be for him to
+  answer your chat messages through the AI (4 to 24 blocks), and with Ping Wheel installed "Bridges to Ping Wheel
+  pings" lets him place blocks from his bag to reach your ping.
 
 ### Integrations with other mods (Minecraft 1.20.1 and 1.21.1)
 
@@ -138,10 +146,11 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Storage:** iron chests (Iron Chests) and barrels count as his home storage everywhere; he also uses Storage
   Drawers and Functional Storage drawers (only drawers that already hold the item, locks and void upgrades
   respected), Occultism dimensional storage, placed Sophisticated Backpacks and Sophisticated Storage chests and
-  barrels (filters respected, nothing put where a void or compacting upgrade would destroy or change it). Contents
-  seen through a controller or a Tom's Simple Storage connector are not counted twice. Items move only through the mods' own transfer code, so nothing
-  is duplicated or lost; trapped and locked containers are left alone, and so is the owner-locked Supplementaries
-  safe. Lootr chests, barrels and shulker boxes are never his storage, so every player keeps their own loot. A placed
+  barrels (filters respected, nothing put where a void or compacting upgrade would destroy or change it, ones with an
+  Infinity Upgrade not used). Contents seen through a controller or a Tom's Simple Storage connector are not counted
+  twice. Items move only through the mods' own transfer code, so nothing is duplicated or lost;
+  trapped and locked containers are left alone, and so is the owner-locked Supplementaries safe. Lootr chests, barrels
+  and shulker boxes are never his storage, so every player keeps their own loot. A placed
   Traveler's Backpack is not his storage, since the mod also puts a dead player's backpack down that
   way: he never breaks one, leaves the one placed on your death, or dropped, for you, never throws a backpack away
   (with everything in it), and its sleeping bags are never his bed.
@@ -182,7 +191,13 @@ on the loaders where the mod exists; exceptions are marked below.
   never digs multiblock parts in his mine (Forge 1.20.1, NeoForge 1.21.1).
 - **Bosses:** he never fights the bosses of L_Ender's Cataclysm and Mowzie's Mobs (Ignis, the Leviathan, the
   Netherite Monstrosity, Frostmaw, the Ferrous Wroughtnaut, Umvuthi and others, plus any mod's boss in the common
-  bosses tag), backs away from them and warns you the first time (Forge 1.20.1, NeoForge 1.21.1).
+  bosses tag), backs away from them and warns you the first time (Forge 1.20.1, NeoForge 1.21.1). The same goes for
+  Captain Cornelia (Aquamirae), the four bosses of Bosses of Mass Destruction, the Wildfire (Friends & Foes) and the
+  bosses of Legendary Monsters. He also keeps away from the Iceologer (Friends & Foes) and the Bomber (Legendary
+  Monsters), and the Stratling trader (Legendary Monsters) is a friend.
+- **Unknown modded enemies:** he judges them by health and damage: he fights the weak ones, avoids the strong ones and
+  treats one with 150 health or more as a boss. `bosses.byStrength=false` in `mcfriend-server.properties` turns this
+  off.
 - **Alex's Caves:** Borya flees lit nuclear bombs and triggered Nucleepers far beyond their blast. He steps around
   primal magma, radioactive waste and tesla bulbs, and never digs next to acid. He doesn't fight Tremorzilla,
   Luxtructosaurus, Hullbreaker, Forsaken or other dangerous cave mobs, and treats player-tamed dinosaurs as friends
@@ -207,8 +222,9 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Handcrafted, Macaw's Furniture and Another Furniture:** he never breaks furniture on his way, and chairs, benches
   and sofas are not beds to him (the Handcrafted fancy bed is a real bed, so he can sleep in it); Another Furniture
   drawers are storage, its shelves and flower boxes are not.
-- **Cobblemon:** he never attacks, fears or breeds Pokémon and calls you over to see each new wild species (up to 20)
-  (Fabric and NeoForge 1.21.1, Forge 1.20.1).
+- **Cobblemon:** he never attacks, fears or breeds Pokémon and calls you over to see each new wild species (up to 20).
+  He never fells apricorn trees and never breaks PCs, healing machines, pastures, fossil machines, display cases or
+  gilded chests (Fabric and NeoForge 1.21.1, Forge 1.20.1).
 - **Pixelmon:** the same goes for Pokémon, and trainers and other NPCs are friends. He never fells apricorn or berry
   trees or breaks their fruit leaves, and never breaks PCs, healers, day cares, trade machines, PokéStops, shrines or
   Pixelmon furniture. The Box and Fridge work as home chests, machines don't. He never tosses Poké Balls, candies,
@@ -228,8 +244,8 @@ on the loaders where the mod exists; exceptions are marked below.
   in the mine and brings it back to you in the morning.
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
   the drops he is about to pick up (not on Fabric), a player's TeleportCraft `/sethome` helps him find home *(1.20.1
-  only)*, his debug items are hidden in JEI, and he has a few new remarks (a whole tree felled at once, being
-  teleported by a spell - not on Fabric, some Additional Structures buildings).
+  only)*, his debug items are hidden in JEI and in the creative tab, and he has a few new remarks (a whole tree felled
+  at once, being teleported by a spell - not on Fabric, some Additional Structures buildings).
 
 ## What Sollarix added on top of norwenkenji's port
 
@@ -375,6 +391,7 @@ common/                        shared mod code for 1.21.1
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...
     client/                    window, camera, sprites, client mixins
   src/main/resources/          assets, mcfriend.mixins.json, mcfriend.client.mixins.json
+  src/test/java/               unit tests, one set for 1.21.1 and 1.20.1
 
 loaders/
   fabric-1.21.1/               entry point, tweaks, network, events, registry
@@ -387,7 +404,7 @@ versions/
 
 docs/                          architecture, contributing, review, the author's permission
 tools/                         build-all.ps1, review.ps1
-.github/                       CODEOWNERS, PR template, CI
+.github/                       CODEOWNERS, issue forms, PR template, SECURITY.md, CI
 ```
 
 ## Building
@@ -408,6 +425,8 @@ $env:JAVA_HOME = '<path>\jdk-21'
 cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
+
+`build` also runs the unit tests in `loaders/neoforge-1.21.1` and `versions/forge-1.20.1/forge`.
 
 To build the four default Gradle targets at once and get a table of jars and SHA-256 sums:
 `.\tools\build-all.ps1`. NeoForge 1.20.1 and Fabric 1.16.5 are also Gradle targets, but are not
@@ -443,9 +462,11 @@ Details are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) and [`docs/REVIEW.
 A port to a new loader or version lives in `loaders/` or `versions/`, and the shared code
 is not touched without need.
 
-Bugs and suggestions go to [Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues). Problems with
-this fork's own changes (see “What it has on top of Sollarix's port”) go to
-[this fork's Issues](https://github.com/otternetwork/mcfriend-advanced/issues).
+Bugs and suggestions for Borya Packmate go to
+[this fork's Issues](https://github.com/otternetwork/mcfriend-advanced/issues): there are forms in English and
+Russian. Problems with Sollarix's own builds, 1.16.5 included, go to
+[Sollarix's Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues). Please report a vulnerability
+privately, see [`.github/SECURITY.md`](.github/SECURITY.md).
 How to cut a release and maintain the repository — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
 
 ## Authors and license
