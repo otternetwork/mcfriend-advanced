@@ -132,7 +132,7 @@ public final class Appearance extends SavedData {
         }
 
         stale.forEach(Runnable::run);
-        BoryaEntity borya = appeared(player);
+        BoryaEntity borya = appeared(player, true);
         if (borya == null) {
             McFriend.LOGGER.warn("Боря: первый вход {} — не появился, попробую при следующем входе", name);
             return;
@@ -146,7 +146,11 @@ public final class Appearance extends SavedData {
         this.setDirty();
     }
 
-    public static BoryaEntity appeared(ServerPlayer player) {
+    /**
+     * Боря появляется рядом с игроком. Земля и кирка бывшего хозяина ({@code starterKit}) — только при первом появлении:
+     * вернувшийся после смерти Боря её не получает, старая лежит там, где он умер.
+     */
+    public static BoryaEntity appeared(ServerPlayer player, boolean starterKit) {
         ServerLevel world3 = player.serverLevel();
         if (Departure.leave2(world3)) {
             McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда — не появляюсь");
@@ -158,9 +162,12 @@ public final class Appearance extends SavedData {
             return null;
         }
 
-        borya.bag().setItem(35, new ItemStack(Items.DIRT, 64));
-        borya.bag().setItem(36, new ItemStack(Items.DIRT, 64));
-        borya.bag().setItem(27, FormerOwnerPickaxe.newName());
+        if (starterKit) {
+            borya.bag().setItem(35, new ItemStack(Items.DIRT, 64));
+            borya.bag().setItem(36, new ItemStack(Items.DIRT, 64));
+            borya.bag().setItem(27, FormerOwnerPickaxe.newName());
+            McFriend.LOGGER.info("Боря: первое появление — в мешке стартовый набор: 2x64 земли и кирка бывшего хозяина");
+        }
         BlockPos ya = player.blockPosition();
         BlockPos place3 = Spots.near(world3, Spots.of(world3), ya, 2, 4, 4, 3, ya, borya.getBbHeight());
         Vec3 where = Vec3.atBottomCenterOf(place3 != null ? place3 : ya);

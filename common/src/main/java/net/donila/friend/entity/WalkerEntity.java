@@ -466,16 +466,35 @@ public class WalkerEntity extends PathfinderMob {
             }
         }
 
+        int unread = this.bagUnread.size();
+        int moved = 0;
+        int notFit = 0;
         for (ItemStack stack : homeless) {
             ItemStack rest = this.bag.addItem(stack);
-            if (!rest.isEmpty()) {
+            if (rest.isEmpty()) {
+                moved++;
+            } else {
+                notFit++;
                 this.bagUnread.add(rest.save(this.registryAccess()));
             }
         }
 
-        if (!homeless.isEmpty() || !this.bagUnread.isEmpty()) {
-            McFriend.LOGGER.warn("Мешок {}: {} записей без своего места (из них {} — излишек большой стопки), {} не прочитано или не влезло — сохраню как есть",
-                this.getName().getString(), homeless.size(), oversized, this.bagUnread.size());
+        // Пишем только то, что случилось: переложенное в свободные места и сохранённое как есть.
+        List<String> happened = new ArrayList<>();
+        if (moved > 0) {
+            happened.add(moved + " записей без своего места переложил в свободные места");
+        }
+        if (notFit > 0) {
+            happened.add(notFit + " записей без своего места не влезло — сохраню как есть");
+        }
+        if (oversized > 0) {
+            happened.add("из записей без места " + oversized + " — излишек большой стопки");
+        }
+        if (unread > 0) {
+            happened.add(unread + " записей не прочитано (предмет неизвестен) — сохраню как есть");
+        }
+        if (moved > 0 || notFit > 0 || unread > 0) {
+            McFriend.LOGGER.warn("Мешок {}: {}", this.getName().getString(), String.join("; ", happened));
         }
     }
 

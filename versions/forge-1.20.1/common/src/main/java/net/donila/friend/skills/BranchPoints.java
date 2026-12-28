@@ -205,7 +205,7 @@ public final class BranchPoints {
 
     private static void holiday(BoryaEntity who, ServerLevel world3, ResourceLocation line) {
         world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, who.getX(), who.getY() + 1.0, who.getZ(), 24, 0.45, 0.8, 0.45, 0.04);
-        who.showLevelN();
+        who.showLevelMarker();
         Remark.say2(who, line, null);
     }
 

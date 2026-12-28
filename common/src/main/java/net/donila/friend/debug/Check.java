@@ -1063,7 +1063,8 @@ public final class Check {
                 }
             }
 
-            this.borya = Appearance.appeared(this.you);
+            // Сцена проверки — как первое появление в новом мире, со стартовым набором.
+            this.borya = Appearance.appeared(this.you, true);
             if (this.borya != null && this.homeBorya != null) {
                 this.borya.home().setDown2(this.homeBorya);
             }
