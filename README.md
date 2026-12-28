@@ -64,10 +64,9 @@ section. The mod integrations below are developed here.
 
 - **Old command name:** `/боря очнись` still works next to `/borya wakeup`.
 - **For server owners:** the log line at startup names the exact build.
-- **Fixes offered to Sollarix:** Dynamic Trees: he picks up the wood only after the falling tree has landed, waits a
-  few seconds while someone stands where the tree will fall, and a player behind him no longer stops the felling;
-  one broken line in the settings file no longer resets the
-  other settings.
+- **Fixes in this fork:** Dynamic Trees: he picks up the wood only after the falling tree has landed, waits a few
+  seconds while someone stands where the tree will fall, and a player behind him no longer stops the felling; one
+  broken line in the settings file no longer resets the other settings.
 - **Sollarix's 1.21.1 features brought to 1.20.1:** he answers chat messages addressed to him ("Боря, ..."), notices
   placed dynamite and TNT minecarts and catches the fuse earlier, Plasmo Voice, dialogue choices in each player's
   language and an English prompt for AI replies, the Building and TaCZ buttons in the Borya skill branch header.
