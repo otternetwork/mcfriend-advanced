@@ -45,6 +45,8 @@ public final class Sleep implements Task {
     static final int RANK = 3;
     static final int FAR = 48;
     static final double LIE_DOWN = 2.0;
+    static final double STAY_BY_BED = 2.5;
+    static final int STEPS_BACK = 3;
     static final double LIE_DOWN_ALONG_HEIGHT = 1.5;
     static final long NIGHTS_WITH = 12542L;
     static final long NIGHTS_TO = 23460L;
@@ -103,6 +105,12 @@ public final class Sleep implements Task {
     private boolean ended;
     private int trip = -1;
     private int went;
+    private boolean arrived;
+    private int steppedBack;
+    // С этого часа ночи из-за дождя он уже не встаёт: большую часть проспал.
+    static final long SLEEPS_ON_FROM = 20000L;
+    private BlockPos gotUpFrom;
+    private long gotUpNight = -1L;
     // Кровать, до которой не дошёл, - до какого тика её не брать (BoryaBed.UNREACHABLE_RETRY), а не до утра.
     private final Map<BlockPos, Long> bad = new HashMap<>();
     static final int NEARBY_TIE = 24;
@@ -485,6 +493,8 @@ public final class Sleep implements Task {
         this.ended = false;
         this.cannotLieDown = false;
         this.went = 0;
+        this.arrived = false;
+        this.steppedBack = 0;
         this.trip = -1;
         this.search2 = false;
         this.breaks = -1;
@@ -520,6 +530,9 @@ public final class Sleep implements Task {
             }
 
             this.youSetDown = false;
+            this.layDownDry = !(this.bed != null && who.level() instanceof ServerLevel world3
+                && BoryaBed.underRain(world3, this.bed));
+            this.aboutWet = false;
             who.bubble().sleep(true);
             McFriend.LOGGER.info("Боря: сплю дальше");
         } else {
@@ -657,7 +670,7 @@ public final class Sleep implements Task {
                             }
                         }
 
-                        if (nearby(who, this.bed)) {
+                        if (this.byBed(who)) {
                             if (this.go2(who)) {
                                 who.stop();
                             }
@@ -684,22 +697,23 @@ public final class Sleep implements Task {
                                         this.wet = true;
                                         this.wetWithoutStrength = true;
                                     } else if (who.bed().mayAgainCarry(world3)) {
-                                        this.search2 = true;
-                                        this.search = 0;
-                                        this.look2 = 0;
-                                        this.canopy.search(who, this.bed, Set.of());
-                                        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.bed.toShortString());
+                                        this.searchesCanopy(who);
                                         return;
+                                    } else {
+                                        who.bed().wet(who, "под навес этой ночью не унести");
+                                        this.wet = true;
                                     }
                                 }
 
                                 this.lieDown(who);
                             }
                         } else if (!this.go2(who)) {
-                            this.notPassed(
-                                who,
-                                String.format(Locale.ROOT, "ноги встали в %.1f бл от кровати", who.position().distanceTo(Vec3.atBottomCenterOf(this.bed)))
-                            );
+                            if (!this.stepsBack(who)) {
+                                this.notPassed(
+                                    who,
+                                    String.format(Locale.ROOT, "ноги встали в %.1f бл от кровати", who.position().distanceTo(Vec3.atBottomCenterOf(this.bed)))
+                                );
+                            }
                         } else {
                             if (++this.went > this.goTick) {
                                 who.stop();
@@ -730,7 +744,12 @@ public final class Sleep implements Task {
                     this.layDownDay = false;
                 }
 
-                if (!this.aboutWet && this.layDownDry && who.tickCount % 20 == 0 && BoryaBed.underRain(world3, this.bed)) {
+                if (this.layDownDry && who.tickCount % 20 == 0 && BoryaBed.underRain(world3, this.bed)) {
+                    if (this.risesFromRain(who, world3)) {
+                        this.getsUpToCarry(who, world3);
+                        return;
+                    }
+
                     this.aboutWet = true;
                 }
 
@@ -750,11 +769,81 @@ public final class Sleep implements Task {
         }
     }
 
-    // Идёт к своей кровати, на которую льёт, чтобы перенести её под навес: тогда и сам шагает под дождь.
+    // Дойдя, он сам встаёт у края LIE_DOWN и ждёт, пока договорит, а ноги ещё скользят: отъехав на волос, он считал бы,
+    // что не дошёл, и полминуты не брал бы кровать. Поэтому дошедшему край чуть дальше.
+    private boolean byBed(BoryaEntity who) {
+        if (!nearby(who, this.bed, this.arrived ? STAY_BY_BED : LIE_DOWN)) {
+            return false;
+        }
+
+        this.arrived = true;
+        return true;
+    }
+
+    // Дошёл, но его сдвинули от кровати дальше края: подходит снова, а не бросает её на полминуты.
+    private boolean stepsBack(BoryaEntity who) {
+        if (!this.arrived || this.steppedBack >= STEPS_BACK || !who.sendTo(this.bed)) {
+            return false;
+        }
+
+        this.arrived = false;
+        this.steppedBack++;
+        this.trip = who.trip();
+        McFriend.LOGGER.info("Боря: сдвинулся от кровати {} — подхожу снова", this.bed.toShortString());
+        return true;
+    }
+
+    // Идёт к своей кровати, на которую льёт, чтобы перенести её под навес: тогда и сам шагает под дождь. А если этой ночью
+    // её уже не унести, спит в мокрой: иначе простоял бы под крышей до утра.
     public boolean goesForWetOwnBed(BoryaEntity who) {
-        return !this.ended && this.bed != null && !this.foreign && !this.wet
-            && who.level() instanceof ServerLevel world3 && BoryaBed.underRain(world3, this.bed)
-            && who.bed().mayAgainCarry(world3) && who.meters().value("энергия") >= STRENGTH_CARRY;
+        if (this.ended || this.bed == null || this.foreign
+            || !(who.level() instanceof ServerLevel world3) || !BoryaBed.underRain(world3, this.bed)) {
+            return false;
+        }
+
+        return !who.bed().mayAgainCarry(world3) || !this.wet && who.meters().value("энергия") >= STRENGTH_CARRY;
+    }
+
+    // Дождь пошёл, когда он уже спал: встаёт перенести свою кровать, как перед сном. Из-за одной кровати - раз за ночь:
+    // дождь то идёт, то нет, и он вставал бы без конца. Под утро спит дальше; пока спит игрок, не встаёт: ночь вот-вот
+    // пропустят, а без спящего Бори её не пропустить (NightSkip).
+    private boolean risesFromRain(BoryaEntity who, ServerLevel world3) {
+        long nightNow = world3.getDayTime() / 24000L;
+        return this.bed != null
+            && this.bed.equals(who.bed().where())
+            && !(this.bed.equals(this.gotUpFrom) && nightNow == this.gotUpNight)
+            && nights(world3)
+            && world3.getDayTime() % 24000L < SLEEPS_ON_FROM
+            && timeToAlongTime(world3, who)
+            && timeToLieDown(world3, who)
+            && who.bed().mayAgainCarry(world3)
+            && who.meters().value("энергия") >= STRENGTH_CARRY
+            && world3.players().stream().noneMatch(ServerPlayer::isSleeping)
+            && this.monsterByBed(who) == null;
+    }
+
+    private void getsUpToCarry(BoryaEntity who, ServerLevel world3) {
+        this.gotUpFrom = this.bed.immutable();
+        this.gotUpNight = world3.getDayTime() / 24000L;
+        who.stopSleeping();
+        who.bubble().sleep(false);
+        this.layDown = false;
+        this.layDownIn = -1L;
+        this.foreign = false;
+        this.wet = false;
+        this.wetWithoutStrength = false;
+        this.wished = false;
+        this.arrived = true;
+        McFriend.LOGGER.info("Боря: проснулся — дождь льёт на кровать {}", this.bed.toShortString());
+        this.searchesCanopy(who);
+    }
+
+    private void searchesCanopy(BoryaEntity who) {
+        this.search2 = true;
+        this.search = 0;
+        this.look2 = 0;
+        this.canopy.search(who, this.bed, Set.of());
+        McFriend.LOGGER.info("Боря: на кровать {} льёт — ищу навес", this.bed.toShortString());
     }
 
     private void searchCanopy(BoryaEntity who, ServerLevel world3) {
@@ -786,6 +875,7 @@ public final class Sleep implements Task {
                         this.search2 = false;
                         this.canopy.throwName2();
                         who.bed().wet(who, whySo);
+                        who.bed().leaveWet(world3, this.bed);
                         this.wet = true;
                         this.lieDown(who);
                     }
@@ -883,6 +973,7 @@ public final class Sleep implements Task {
             this.bed = whereTo;
             this.foreign = true;
             this.went = 0;
+            this.arrived = false;
             who.bed().replacement(world3, whereTo);
             if (!who.sendTo(whereTo)) {
                 return false;
@@ -1206,6 +1297,7 @@ public final class Sleep implements Task {
                 this.bed = other;
                 this.foreign = !other.equals(who.bed().where());
                 this.went = 0;
+                this.arrived = false;
                 this.trip = who.trip();
                 if (this.foreign) {
                     who.bed().replacement(world3, other);
@@ -1394,14 +1486,18 @@ public final class Sleep implements Task {
     }
 
     static boolean nearby(BoryaEntity who, BlockPos bed) {
-        if (nearest(who, bed) && seesBed(who, bed)) {
+        return nearby(who, bed, LIE_DOWN);
+    }
+
+    private static boolean nearby(BoryaEntity who, BlockPos bed, double far) {
+        if (nearest(who, bed, far) && seesBed(who, bed)) {
             return true;
         }
 
         BlockState s = who.level().getBlockState(bed);
         if (s.getBlock() instanceof BedBlock && s.hasProperty(BedBlock.FACING)) {
             BlockPos foot = bed.relative(((Direction)s.getValue(BedBlock.FACING)).getOpposite());
-            return nearest(who, foot) && seesBed(who, foot);
+            return nearest(who, foot, far) && seesBed(who, foot);
         }
 
         return false;
@@ -1427,11 +1523,11 @@ public final class Sleep implements Task {
         return false;
     }
 
-    private static boolean nearest(BoryaEntity who, BlockPos cell) {
+    private static boolean nearest(BoryaEntity who, BlockPos cell, double far) {
         Vec3 toward = Vec3.atBottomCenterOf(cell);
         double dx = who.getX() - toward.x;
         double dz = who.getZ() - toward.z;
-        return Math.sqrt(dx * dx + dz * dz) <= 2.0 && Math.abs(who.getY() - toward.y) <= 1.5;
+        return Math.sqrt(dx * dx + dz * dz) <= far && Math.abs(who.getY() - toward.y) <= 1.5;
     }
 
     private static boolean worldStorm(BoryaEntity who) {

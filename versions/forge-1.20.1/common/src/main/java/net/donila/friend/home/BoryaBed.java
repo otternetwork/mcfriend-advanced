@@ -78,6 +78,9 @@ public final class BoryaBed {
     private int cracks = -1;
     private int transfer;
     private long nightsTransfer = -1L;
+    // Кровать под дождём, которую этой ночью под навес уже не унести: не снимается или навеса нет. В ней он спит и мокрым.
+    private BlockPos leftWet;
+    private long nightsLeftWet = -1L;
     static final double SAW_PLACE = 16.0;
     private long wholeSaw = -1L;
     static final int ON_PREP_EYE = 40;
@@ -177,6 +180,7 @@ public final class BoryaBed {
         this.assigned = true;
         this.unreachable = null;
         this.unreachableTo = -1L;
+        this.leftWet = null;
         Sleep sleep = who.tasks().find(Sleep.class);
         if (sleep != null) {
             sleep.forgetFailure(this.where);
@@ -474,7 +478,17 @@ public final class BoryaBed {
     }
 
     public boolean mayAgainCarry(ServerLevel world3) {
-        return world3.getDayTime() / 24000L != this.nightsTransfer || this.transfer < 2;
+        return (world3.getDayTime() / 24000L != this.nightsTransfer || this.transfer < 2) && !this.leftWet(world3);
+    }
+
+    /** Свою кровать этой ночью он оставляет под дождём и больше не пробует её унести. */
+    public void leaveWet(ServerLevel world3, BlockPos bed) {
+        this.leftWet = bed.immutable();
+        this.nightsLeftWet = world3.getDayTime() / 24000L;
+    }
+
+    private boolean leftWet(ServerLevel world3) {
+        return this.leftWet != null && this.leftWet.equals(this.where) && world3.getDayTime() / 24000L == this.nightsLeftWet;
     }
 
     public void take(BoryaEntity who, ServerLevel world3, BlockPos whereTo, Direction look3) {
@@ -495,6 +509,7 @@ public final class BoryaBed {
             // кровать в руке была бы второй.
             if (!world3.destroyBlock(head, false, who) || world3.getBlockState(head).getBlock() instanceof BedBlock) {
                 McFriend.LOGGER.info("Боря: кровать {} не снимается, оставляю", head.toShortString());
+                this.leaveWet(world3, head);
                 return;
             }
 
