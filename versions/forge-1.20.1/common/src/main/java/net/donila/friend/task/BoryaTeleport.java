@@ -3,6 +3,8 @@ package net.donila.friend.task;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +31,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -40,18 +43,28 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Teleporting with Borya on a server with TeleportCraft: a player goes to Borya ({@code /borya tp}, {@code /tpa borya},
- * the far wheel), or calls him over ({@code /borya come}, the far wheel). Only while the mod {@code teleportcraft} is
- * loaded: without a teleport mod nobody gets a free teleport. Borya is shared, so he does not take a request while
- * another player is with him or he is busy with another player's job; the reply points to {@code /tpa <player>}, and
- * TeleportCraft's own accept step decides.
+ * Teleporting with Borya on a server with a teleport mod: a player goes to Borya ({@code /borya tp}, {@code /tpa borya},
+ * the far wheel), or calls him over ({@code /borya come}, the far wheel). Only while the server already has a teleport
+ * mod (see {@link #teleportModPresent}): without one nobody gets a free teleport. Borya is shared, so he does not take
+ * a request while another player is with him or he is busy with another player's job; the reply points to
+ * {@code /tpa <player>}, and the teleport mod's own accept step decides.
+ *
+ * <p>The gate: TeleportCraft or a mod from {@code teleportcraft.mods} is loaded, or (with
+ * {@code teleportcraft.detectTpa}) another mod registered a root {@code tpa} command. With TeleportCraft our
+ * {@code borya}/{@code боря} are registered together with its {@code tpa}; to another mod's node they are added once
+ * all mods registered their commands (first server tick and after every {@code /reload}), and only when the node is a
+ * plain literal without a redirect or fork, so its requirement and arguments stay as they are.
  *
  * <p>A player's teleport posts the loader's teleport-command event first (the loader installs it, see
  * {@link #teleportCommand}), so TeleportCraft's {@code /back} remembers where the player came from, and other mods
  * can veto it.
  */
 public final class BoryaTeleport implements FriendModule {
+    // Also the prefix of the settings: servers already have teleportcraft.* in their file (1.21.1 uses teleport.*).
     public static final String ID = "teleportcraft";
+    // Mods known to bring /tpa besides TeleportCraft; a server adds its own here.
+    static final String TELEPORT_MODS = "teleportcraft,ftbessentials,essential_commands";
+    private static final String[] TPA_NAMES = new String[]{"borya", "боря"};
     // Far-wheel items.
     public static final String TO_BORYA = "перенестись_к_боре";
     public static final String CALL = "позови_борю";
@@ -69,6 +82,9 @@ public final class BoryaTeleport implements FriendModule {
     private static final Map<UUID, Long> CALLED_IN = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SAID_IN = new ConcurrentHashMap<>();
     private static volatile TeleportCommand teleportCommand = (player, x, y, z) -> true;
+    // Another mod's root "tpa" seen in the current command tree; the tree it was checked in.
+    private static volatile boolean tpaFromMod;
+    private static Commands checkedIn;
 
     /** The loader's teleport-command event: false when a mod cancelled the teleport. */
     public interface TeleportCommand {
@@ -84,7 +100,10 @@ public final class BoryaTeleport implements FriendModule {
         FriendModules.define(ID + ".fairRadius", "32");
         FriendModules.define(ID + ".toBoryaCooldown", "30");
         FriendModules.define(ID + ".callCooldown", "60");
-        FriendModules.register(ID, ID, BoryaTeleport::new);
+        FriendModules.define(ID + ".mods", TELEPORT_MODS);
+        FriendModules.define(ID + ".detectTpa", "true");
+        // No required mod: the gate is checked on every request (teleportModPresent).
+        FriendModules.register(ID, null, BoryaTeleport::new);
     }
 
     /** Called by the loader once: Forge posts {@code EntityTeleportEvent.TeleportCommand} here. */
@@ -100,10 +119,77 @@ public final class BoryaTeleport implements FriendModule {
     @Override
     public void init() {
         Platform.get().events().registerCommands((dispatcher, registry, environment) -> commands(dispatcher));
+        if (!teleportCraft()) {
+            Platform.get().events().serverTickEnd(BoryaTeleport::checkTpa);
+            Platform.get().events().serverStopped(server -> {
+                checkedIn = null;
+                tpaFromMod = false;
+            });
+        }
     }
 
     static boolean option(String key) {
-        return FriendModules.enabled(ID) && FriendModules.option(ID, true) && FriendModules.option(ID + "." + key, true);
+        return FriendModules.enabled(ID)
+            && FriendModules.option(ID, true)
+            && FriendModules.option(ID + "." + key, true)
+            && teleportModPresent();
+    }
+
+    private static boolean teleportCraft() {
+        return Platform.get().isModLoaded("teleportcraft");
+    }
+
+    /** The server already has a teleport mod: TeleportCraft, one from {@code .mods}, or another mod owns /tpa. */
+    public static boolean teleportModPresent() {
+        if (teleportCraft() || tpaFromMod && FriendModules.option(ID + ".detectTpa", true)) {
+            return true;
+        }
+
+        for (String modId : FriendModules.text(ID + ".mods", TELEPORT_MODS).split(",")) {
+            String trimmed = modId.trim().toLowerCase(Locale.ROOT);
+            if (!trimmed.isEmpty() && Platform.get().isModLoaded(trimmed)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Once per command tree: the first tick after start and after every /reload (it builds a new Commands). By then
+    // every mod has registered its commands, whatever the loader's listener order.
+    private static void checkTpa(MinecraftServer server) {
+        Commands commands = server.getCommands();
+        if (commands == checkedIn) {
+            return;
+        }
+
+        checkedIn = commands;
+        CommandNode<CommandSourceStack> tpa = commands.getDispatcher().getRoot().getChild("tpa");
+        tpaFromMod = tpa != null;
+        if (tpa == null) {
+            McFriend.LOGGER.info("Боря: /tpa на сервере нет, перенос к Боре - только с модом из {}.mods", ID);
+        } else if (!(tpa instanceof LiteralCommandNode) || tpa.getRedirect() != null || tpa.isFork()) {
+            // A redirect or a fork would send our children elsewhere or run them per target: /borya tp only.
+            McFriend.LOGGER.info("Боря: /tpa другого мода перенаправлен, borya к нему не добавляю - есть /borya tp");
+        } else {
+            for (String name : TPA_NAMES) {
+                if (tpa.getChild(name) == null) {
+                    tpa.addChild(
+                        Commands.literal(name)
+                            .requires(source -> player(source) && option("tpaAlias") && option("toBorya"))
+                            .executes(c -> toBorya(c))
+                            .build()
+                    );
+                }
+            }
+
+            McFriend.LOGGER.info("Боря: /tpa другого мода найден, добавил /tpa borya и /tpa боря");
+        }
+
+        // After /reload the players already got the tree without our children and with the old gate.
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            commands.sendCommands(player);
+        }
     }
 
     /** True when a player can use {@code /borya tp} or {@code /borya come}; then {@code /borya} needs no op. */
@@ -112,7 +198,8 @@ public final class BoryaTeleport implements FriendModule {
     }
 
     // TeleportCraft's "tpa" root has no requirement and no redirect, so these literals merge into it whatever the
-    // order (Brigadier keeps the first root's requirement). A literal always wins over its player argument.
+    // order (Brigadier keeps the first root's requirement). A literal always wins over its player argument. Another
+    // mod's "tpa" gets them later (checkTpa): registering the root first would drop that mod's requirement.
     private static void commands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("borya")
@@ -120,8 +207,12 @@ public final class BoryaTeleport implements FriendModule {
                 .then(Commands.literal("tp").requires(source -> player(source) && option("toBorya")).executes(c -> toBorya(c)))
                 .then(Commands.literal("come").requires(source -> player(source) && option("call")).executes(c -> call(c)))
         );
+        if (!teleportCraft()) {
+            return;
+        }
+
         LiteralArgumentBuilder<CommandSourceStack> tpa = Commands.literal("tpa");
-        for (String name : new String[]{"borya", "боря"}) {
+        for (String name : TPA_NAMES) {
             tpa.then(Commands.literal(name).requires(source -> player(source) && option("tpaAlias") && option("toBorya")).executes(c -> toBorya(c)));
         }
         dispatcher.register(tpa);

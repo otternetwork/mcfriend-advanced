@@ -177,9 +177,9 @@ on the loaders where the mod exists; exceptions are marked below.
   only).
 - **Worlds and travel:** every portal is a hazard he walks around, mods can't pull him into other dimensions, and if
   he ends up there anyway he returns home on his own. With Waystones he comes along on warps in the same world when
-  he follows you. With TeleportCraft: `/tpa borya` (also `/borya tp`) takes you to him, `/borya come` calls him to
-  you, and `/back` works after it. On 1.21.1 this works when the server has a teleport mod or another `/tpa`
-  command (there `/back` doesn't see it on Fabric).
+  he follows you. With TeleportCraft, FTB Essentials or another mod with a `/tpa` command: `/tpa borya`
+  (also `/borya tp`) takes you to him and `/borya come` calls him to you. TeleportCraft's `/back` works after it
+  (on Fabric `/back` doesn't see it).
 - **Immersive Aircraft:** Borya boards as a passenger when the player he follows sits in an aircraft with a free seat
   (never an empty or armed one, never the last seat a player nearby may want); he gets off only when it has landed
   and stopped, onto solid ground; toggle `immersiveAircraft` (not on Forge 1.21.1).
