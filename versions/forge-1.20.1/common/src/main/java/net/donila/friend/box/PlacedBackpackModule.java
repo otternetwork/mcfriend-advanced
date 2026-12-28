@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 //   Боре рюкзак носить нельзя). Сами установленные улучшения лежат в своём обработчике мода (UpgradeHandler), не в
 //   слотах рюкзака, - их Боря не видит вовсе.
 // - С улучшением «кормление» (feeding) рюкзак кормит игроков рядом: еду из него Боря не берёт и своей не считает.
+// - Улучшение «бесконечность» (infinity) - бесконечный запас: такой рюкзак не считаем вовсе.
 // Выключатель sophisticatedbackpacks.storage=false: рюкзак - по общему правилу ядра.
 public final class PlacedBackpackModule implements FriendModule {
     private static final String ID = "sophisticatedbackpacks.storage";
@@ -73,6 +74,10 @@ public final class PlacedBackpackModule implements FriendModule {
         boolean changesInserted = false;
         boolean feeds = false;
         for (Object upgrade : bySlot.values()) {
+            if (api.infinity.isInstance(upgrade)) {
+                return null;
+            }
+
             changesInserted |= api.overflowResponse.isInstance(upgrade) || api.insertResponse.isInstance(upgrade);
             feeds |= api.feeding.isInstance(upgrade);
         }
@@ -143,6 +148,7 @@ public final class PlacedBackpackModule implements FriendModule {
         final Class<?> overflowResponse;
         final Class<?> insertResponse;
         final Class<?> feeding;
+        final Class<?> infinity;
         final Method storageWrapper;
         final Method upgradeHandler;
         final Method slotWrappers;
@@ -154,6 +160,7 @@ public final class PlacedBackpackModule implements FriendModule {
             overflowResponse = core("upgrades.IOverflowResponseUpgrade");
             insertResponse = core("upgrades.IInsertResponseUpgrade");
             feeding = core("upgrades.feeding.FeedingUpgradeWrapper");
+            infinity = core("upgrades.infinity.InfinityUpgradeItem$Wrapper");
             storageWrapper = backpack.getMethod("getStorageWrapper");
             upgradeHandler = core("api.IStorageWrapper").getMethod("getUpgradeHandler");
             slotWrappers = core("upgrades.UpgradeHandler").getMethod("getSlotWrappers");
