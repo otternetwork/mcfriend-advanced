@@ -76,6 +76,17 @@ public final class MineProgress {
         }
     }
 
+    /**
+     * Загрузка: кирка открыта, а уровень остался нулевым - опыт копился бы выше предела без очков. Ставит первый
+     * уровень и выдаёт очки за накопленное. До урока с киркой нулевой уровень - норма, такие миры не трогает.
+     */
+    static void repair(WorldSkills skills) {
+        if (skills.levelNMine <= 0 && skills.opens2.contains(OpenSkills.MINE + "." + PICKAXE)) {
+            skills.levelNMine = 1;
+        }
+        lifts(skills);
+    }
+
     private static void lifts(WorldSkills n2) {
         while (n2.levelNMine >= 1 && n2.levelNMine < LAST && n2.experienceMine >= PRICE[n2.levelNMine - 1]) {
             n2.experienceMine = n2.experienceMine - PRICE[n2.levelNMine - 1];
