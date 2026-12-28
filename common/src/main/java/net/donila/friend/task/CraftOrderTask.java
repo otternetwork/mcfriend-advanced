@@ -10,8 +10,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.function.ToIntBiFunction;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -71,6 +73,8 @@ public final class CraftOrderTask implements Task {
     static final int FURNACE_WAITS = 30;
     /** Сколько помнить через заказы, что вещь добыть не вышло ({@link #failedUntil}): 10 минут. */
     static final long FAILED_MEMORY = 20 * 60 * 10L;
+    /** Сколько обходить хранилище мода, с которым не вышло ({@link #passedBy}): 5 минут или до нового заказа. */
+    static final long PASS_BY = 20 * 60 * 5L;
     private Phase phase = Phase.PLAN;
     private boolean ended;
     private CraftPlanner.Plan plan;
@@ -80,6 +84,13 @@ public final class CraftOrderTask implements Task {
     private List<BlockPos> storages = List.of();
     private final ToTheChest chest = new ToTheChest();
     private boolean atChest;
+    /** Нынешний поход - к хранилищу мода, и переложил ли он там хоть что-то. */
+    private boolean atMod;
+    private boolean movedAtMod;
+    /** Возвращает в хранилище мода только то, что взял из него ({@link CraftStock#modOrigin}). */
+    private boolean toOrigin;
+    /** Хранилища модов, до которых он не дошёл или которые ничего не отдали: до какого тика обходить. */
+    private final Map<BlockPos, Long> passedBy = new HashMap<>();
     /** Сколько походов к сундуку подряд ничего не дали и сколько оставалось взять, когда начался нынешний. */
     private int emptyVisits;
     private int leftBeforeVisit;
@@ -232,6 +243,7 @@ public final class CraftOrderTask implements Task {
             this.orderSeen = order.number();
             this.supplyTries.clear();
             this.unobtainable.clear();
+            this.passedBy.clear();
             // Что недавно (FAILED_MEMORY) не вышло добыть для прежних заказов - и этому заказу «только попросить».
             long now = who.level().getGameTime();
             this.failedUntil.values().removeIf(until -> until <= now);
@@ -328,7 +340,7 @@ public final class CraftOrderTask implements Task {
         }
 
         int howMany = this.prereq ? 1 : order.left();
-        this.storages = CraftStock.storages(who, world3);
+        this.storages = this.withoutPassedBy(CraftStock.everywhere(who, world3), now2);
         Map<Item, List<CraftPlanner.Way>> ways = CraftPlanner.index(world3.getRecipeManager(), world3.registryAccess());
         this.unworn = CraftPlanner.smithingBases(ways);
         Map<Item, Integer> bag = CraftStock.bag(who, this.unworn);
@@ -720,20 +732,65 @@ public final class CraftOrderTask implements Task {
                 return;
             }
 
-            this.chest.began2(who, where);
-            this.atChest = true;
+            this.goToStorage(who, world3, where);
             this.leftBeforeVisit = this.leftToFetch();
         }
 
-        ToTheChest.Result result = this.chest.tick(world3, who, box -> this.takeFrom(box, who.bag(), order));
+        Container bag = who.bag();
+        ToTheChest.Result result = this.chest.tick(
+            world3,
+            who,
+            box -> this.takeFrom((fits, howMany) -> fromStorage(box, bag, fits, howMany), order),
+            store -> this.takeFrom((fits, howMany) -> store.take(fits, howMany, new GeneralCells(bag)), order)
+        );
         if (result == ToTheChest.Result.READY) {
             this.atChest = false;
-            this.emptyVisits = this.leftToFetch() < this.leftBeforeVisit ? 0 : this.emptyVisits + 1;
+            boolean took = this.leftToFetch() < this.leftBeforeVisit;
+            this.emptyVisits = took ? 0 : this.emptyVisits + 1;
+            BlockPos where = this.chest.chest();
+            if (!took && this.atMod && CraftStock.freeSlots(who) > 0 && this.stillShows(world3, where)) {
+                // Показывает вещь, а не отдаёт (место в мешке есть): без него, прикинуть заново.
+                this.passBy(who, world3, where, "ничего не отдало");
+                this.phase = Phase.PLAN;
+            }
         } else if (result == ToTheChest.Result.NOT_STEPPED_TO) {
             this.chest.closes2(world3);
             this.atChest = false;
-            this.unreachable = true;
+            if (this.atMod) {
+                this.passBy(who, world3, this.chest.chest(), "не дошёл");
+                this.phase = Phase.PLAN;
+            } else {
+                this.unreachable = true;
+            }
         }
+    }
+
+    // Пойти к хранилищу: дальше его ведёт ToTheChest.
+    private void goToStorage(BoryaEntity who, ServerLevel world3, BlockPos where) {
+        this.chest.began2(who, where);
+        this.atChest = true;
+        this.atMod = CraftStock.modStorage(world3, where);
+        this.movedAtMod = false;
+        this.toOrigin = false;
+    }
+
+    // В хранилище ещё видно что-то из того, что осталось взять.
+    private boolean stillShows(ServerLevel world3, BlockPos where) {
+        List<BlockPos> only = List.of(where);
+        return this.fetchLeft.keySet().stream().anyMatch(item -> CraftStock.with(world3, only, item, this.unworn) != null);
+    }
+
+    // С хранилищем мода не вышло: PASS_BY обходить его. Из-за одного такого заказ не встаёт.
+    private void passBy(BoryaEntity who, ServerLevel world3, BlockPos where, String why) {
+        this.chest.stop(who);
+        this.passedBy.put(where, world3.getGameTime() + PASS_BY);
+        this.replans = 0;
+        McFriend.LOGGER.info("Боря: заказ — хранилище мода {}: {}, пока обхожусь без него", where.toShortString(), why);
+    }
+
+    private List<BlockPos> withoutPassedBy(List<BlockPos> storages, long now2) {
+        this.passedBy.values().removeIf(until -> until <= now2);
+        return storages.stream().filter(where -> !this.passedBy.containsKey(where)).toList();
     }
 
     private int leftToFetch() {
@@ -741,10 +798,11 @@ public final class CraftOrderTask implements Task {
     }
 
     // У сундука: взять всё из плана, что в нём есть, ровно столько, сколько переложилось; запомнить взятое.
-    private void takeFrom(Container box, Container bag, CraftOrder order) {
+    // take - как брать отсюда (что подходит, сколько): из сундука fromStorage, из хранилища мода SlotStore.take.
+    private void takeFrom(ToIntBiFunction<Predicate<ItemStack>, Integer> take, CraftOrder order) {
         for (Item item : List.copyOf(this.fetchLeft.keySet())) {
             int want = this.fetchLeft.get(item);
-            int moved = fromStorage(box, bag, stack -> CraftStock.material(stack, this.unworn) && stack.is(item), want);
+            int moved = take.applyAsInt(stack -> CraftStock.material(stack, this.unworn) && stack.is(item), want);
             if (moved >= want) {
                 this.fetchLeft.remove(item);
             } else if (moved > 0) {
@@ -821,7 +879,15 @@ public final class CraftOrderTask implements Task {
         }
 
         if (!this.atChest) {
-            BlockPos where = WoodenThings.chestWhereTo(who, world3, stack -> back.containsKey(stack.getItem()) && CraftStock.unworn(stack));
+            // Сначала взятое из хранилища мода - туда же, остальное - в сундук, нет места в сундуках - в хранилище мода.
+            Predicate<ItemStack> what = stack -> back.containsKey(stack.getItem()) && CraftStock.unworn(stack);
+            List<BlockPos> modStorages = this.withoutPassedBy(CraftStock.modStorages(who, world3), now2);
+            BlockPos origin = CraftStock.modOrigin(who, world3, modStorages, what);
+            BlockPos where = origin != null ? origin : WoodenThings.chestWhereTo(who, world3, what);
+            if (where == null) {
+                where = CraftStock.modWithRoom(who, world3, modStorages, what);
+            }
+
             if (where == null) {
                 McFriend.LOGGER.info("Боря: заказ отменён — взятое из сундуков и сделанное {} класть некуда, оставляю в мешке", back);
                 order.forgetFetched();
@@ -829,18 +895,30 @@ public final class CraftOrderTask implements Task {
                 return;
             }
 
-            this.chest.began2(who, where);
-            this.atChest = true;
+            this.goToStorage(who, world3, where);
+            this.toOrigin = origin != null;
         }
 
         ToTheChest.Result result = this.chest.tick(world3, who, box -> {
             for (Map.Entry<Item, Integer> entry : back.entrySet()) {
                 int moved = toStorage(who.bag(), box, entry.getKey(), entry.getValue());
                 if (moved > 0) {
+                    order.returned(entry.getKey(), moved);
                     McFriend.LOGGER.info("Боря: заказ отменён — вернул в сундук {} × {}", entry.getKey(), moved);
                 }
             }
-        });
+        }, store -> this.giveBackTo(who, world3, store, back, order));
+        if (this.atMod && result != ToTheChest.Result.GO) {
+            // Хранилище мода берёт не всё: что осталось - следующим походом. Ничего не легло или не дошёл - без него.
+            this.chest.closes2(world3);
+            this.atChest = false;
+            if (!this.movedAtMod) {
+                this.passBy(who, world3, this.chest.chest(), "вернуть туда не вышло");
+            }
+
+            return;
+        }
+
         if (result == ToTheChest.Result.READY || result == ToTheChest.Result.NOT_STEPPED_TO) {
             if (result == ToTheChest.Result.NOT_STEPPED_TO) {
                 this.chest.closes2(world3);
@@ -850,6 +928,25 @@ public final class CraftOrderTask implements Task {
             this.atChest = false;
             order.forgetFetched();
             this.ended = true;
+        }
+    }
+
+    // Взятое и сделанное - в хранилище мода, сколько оно примет; toOrigin - только то, что взято из него.
+    private void giveBackTo(
+        BoryaEntity who, ServerLevel world3, SlotStore store, Map<Item, Integer> back, CraftOrder order
+    ) {
+        Set<ItemStack> stockStacks = stockStacks(who.bag());
+        for (Map.Entry<Item, Integer> entry : back.entrySet()) {
+            Predicate<ItemStack> fits = stack -> stockStacks.contains(stack)
+                && stack.is(entry.getKey())
+                && CraftStock.unworn(stack)
+                && (!this.toOrigin || store.where().equals(StockOrder.origin(who, world3, stack)));
+            int moved = store.putFrom(who.bag(), fits, entry.getValue());
+            if (moved > 0) {
+                this.movedAtMod = true;
+                order.returned(entry.getKey(), moved);
+                McFriend.LOGGER.info("Боря: заказ отменён — вернул в хранилище мода {} × {}", entry.getKey(), moved);
+            }
         }
     }
 
@@ -909,12 +1006,18 @@ public final class CraftOrderTask implements Task {
      * если это такая же вещь. Box.move берёт только стопки этих клеток (сравнение по самой стопке, не по виду).
      */
     private static int toStorage(Container bag, Container box, Item item, int howMany) {
+        Set<ItemStack> stockStacks = stockStacks(bag);
+        return Box.move(bag, box, stack -> stockStacks.contains(stack) && stack.is(item) && CraftStock.unworn(stack), howMany);
+    }
+
+    // Сами стопки клеток запаса (сравнение по ссылке).
+    private static Set<ItemStack> stockStacks(Container bag) {
         Set<ItemStack> stockStacks = Collections.newSetFromMap(new IdentityHashMap<>());
         for (int i : CraftStock.stockSlots(bag)) {
             stockStacks.add(bag.getItem(i));
         }
 
-        return Box.move(bag, box, stack -> stockStacks.contains(stack) && stack.is(item) && CraftStock.unworn(stack), howMany);
+        return stockStacks;
     }
 
     // ---- шаги ----
@@ -1497,12 +1600,17 @@ public final class CraftOrderTask implements Task {
             if (!this.atChest) {
                 BlockPos where = WoodenThings.chestWhereTo(who, world3, stack -> stack.is(target));
                 if (where == null) {
+                    // В сундуках места нет: в хранилище мода, если оно такое принимает.
+                    List<BlockPos> modStorages = this.withoutPassedBy(CraftStock.modStorages(who, world3), now2);
+                    where = CraftStock.modWithRoom(who, world3, modStorages, stack -> stack.is(target));
+                }
+
+                if (where == null) {
                     this.done(who, world3, order, "отдать некому и класть некуда: в мешке");
                     return;
                 }
 
-                this.chest.began2(who, where);
-                this.atChest = true;
+                this.goToStorage(who, world3, where);
             }
 
             order.phase("Кладёт заказ в сундук");
@@ -1512,8 +1620,20 @@ public final class CraftOrderTask implements Task {
                 order.delivered(moved);
                 order.putAway(moved);
                 McFriend.LOGGER.info("Боря: заказ — положил в сундук {} × {}", target, moved);
+            }, store -> {
+                int moved = store.putFrom(who.bag(), stack -> stack.is(target), want);
+                this.movedAtMod = moved > 0;
+                order.delivered(moved);
+                order.putAway(moved);
+                McFriend.LOGGER.info("Боря: заказ — положил в хранилище мода {} × {}", target, moved);
             });
-            if (result == ToTheChest.Result.READY) {
+            if (this.atMod && result != ToTheChest.Result.GO) {
+                this.chest.closes2(world3);
+                this.atChest = false;
+                if (!this.movedAtMod) {
+                    this.passBy(who, world3, this.chest.chest(), "положить туда не вышло");
+                }
+            } else if (result == ToTheChest.Result.READY) {
                 this.atChest = false;
             } else if (result == ToTheChest.Result.NOT_STEPPED_TO) {
                 this.chest.closes2(world3);
@@ -1650,7 +1770,7 @@ public final class CraftOrderTask implements Task {
         }
 
         Map<Item, Integer> bag = CraftStock.bag(who, watched);
-        Map<Item, Integer> stored = CraftStock.stored(world3, CraftStock.storages(who, world3), watched);
+        Map<Item, Integer> stored = CraftStock.stored(world3, CraftStock.everywhere(who, world3), watched);
         int count = 0;
         for (Item one : watched) {
             count += bag.getOrDefault(one, 0) + stored.getOrDefault(one, 0);

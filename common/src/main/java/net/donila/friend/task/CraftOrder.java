@@ -327,6 +327,16 @@ public final class CraftOrder {
         return back;
     }
 
+    /** Столько этой вещи уже отнёс обратно: сначала в счёт взятого, остальное - в счёт сделанного. */
+    public void returned(Item item, int howMany) {
+        int beyondFetched = howMany - this.fetched.getOrDefault(item, 0);
+        if (howMany > 0) {
+            this.fetched.computeIfPresent(item, (one, had) -> had > howMany ? had - howMany : null);
+        }
+
+        this.usedUp(item, beyondFetched);
+    }
+
     /** Забыть взятое и сделанное. */
     public void forgetFetched() {
         this.fetched.clear();

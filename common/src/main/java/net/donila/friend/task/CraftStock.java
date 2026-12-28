@@ -1,12 +1,18 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import net.donila.friend.box.Box;
+import net.donila.friend.box.SlotStore;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.minecraft.core.BlockPos;
@@ -27,10 +33,80 @@ import net.minecraft.world.level.block.state.properties.ChestType;
  * проверит сундук ещё раз. Какие хранилища годятся, решается здесь и только здесь (сюда же встанут приоритеты
  * хранилищ, когда они будут): только дом ({@link WoodenThings#chestHome}: сундуки, бочки, большие контейнеры
  * внутри дома, без ловушек, замков и шалкеров), без дома - только мешок; сундук с неразыгранной добычей
- * (LootTable) - не наш. Хранилища модов без Container (ящики, поставленные рюкзаки) заказ пока не трогает.
+ * (LootTable) - не наш. За ними - хранилища модов без Container ({@link #modStorages}: ящики, поставленные рюкзаки,
+ * Occultism): есть вещь и в сундуке, и там - он, как и раньше, идёт к сундуку.
  */
 final class CraftStock {
+    /** Больше этого одной вещи не считаем: ящик может показать и 2^31-1, а запасы складываются. */
+    static final int COUNTED = 1_000_000;
+
     private CraftStock() {
+    }
+
+    /** Всё, откуда заказ может брать: сначала {@link #storages}, за ними {@link #modStorages}. */
+    static List<BlockPos> everywhere(BoryaEntity who, ServerLevel world3) {
+        List<BlockPos> found = storages(who, world3);
+        found.addAll(modStorages(who, world3));
+        return found;
+    }
+
+    /** Хранилища модов дома (только через {@link Storage#handler}), ближние первыми; один запас - один раз. */
+    static List<BlockPos> modStorages(BoryaEntity who, ServerLevel world3) {
+        return once(WoodenThings.handlerHome(who, world3), where -> Storage.handler(world3, where));
+    }
+
+    /** Без мест, где хранилища нет, и без тех, что показывают содержимое уже взятого ({@link SlotStore#inventory}). */
+    static List<BlockPos> once(List<BlockPos> places, Function<BlockPos, SlotStore> storeAt) {
+        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos where : places) {
+            SlotStore store = storeAt.apply(where);
+            if (store != null && seen.add(store.inventory())) {
+                found.add(where);
+            }
+        }
+
+        return found;
+    }
+
+    /** На этом месте хранилище мода, а не сундук. */
+    static boolean modStorage(ServerLevel world3, BlockPos where) {
+        return Box.at(world3, where) == null && Storage.handler(world3, where) != null;
+    }
+
+    /** Первое из этих хранилищ модов, куда по его правилам ляжет хоть что-то подходящее из мешка, или null. */
+    static BlockPos modWithRoom(
+        BoryaEntity who, ServerLevel world3, List<BlockPos> modStorages, Predicate<ItemStack> what
+    ) {
+        Container sack = who.bag();
+        for (BlockPos where : modStorages) {
+            SlotStore store = Storage.handler(world3, where);
+            for (int i = 0; store != null && i < sack.getContainerSize(); i++) {
+                ItemStack stack = sack.getItem(i);
+                if (!stack.isEmpty() && what.test(stack) && store.room(stack) > 0) {
+                    return where;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** То из этих хранилищ модов, откуда он взял подходящую вещь из запаса мешка и куда она ещё влезет, или null. */
+    static BlockPos modOrigin(
+        BoryaEntity who, ServerLevel world3, List<BlockPos> modStorages, Predicate<ItemStack> what
+    ) {
+        Container sack = who.bag();
+        for (int i : stockSlots(sack)) {
+            ItemStack stack = sack.getItem(i);
+            BlockPos origin = !stack.isEmpty() && what.test(stack) ? StockOrder.origin(who, world3, stack) : null;
+            SlotStore store = origin != null && modStorages.contains(origin) ? Storage.handler(world3, origin) : null;
+            if (store != null && store.room(stack) > 0) {
+                return origin;
+            }
+        }
+
+        return null;
     }
 
     /** Хранилища дома, откуда заказ может брать, ближние первыми; у двойного сундука - одна половина. */
@@ -96,6 +172,11 @@ final class CraftStock {
         for (BlockPos where : storages) {
             Container box = Box.at(world3, where);
             if (box == null) {
+                SlotStore store = Storage.handler(world3, where);
+                if (store != null) {
+                    addStored(counts, store, unworn);
+                }
+
                 continue;
             }
 
@@ -110,11 +191,26 @@ final class CraftStock {
         return counts;
     }
 
-    /** Ближнее хранилище, где есть эта вещь. */
+    /** Запас хранилища мода: только слоты, откуда Боре можно брать. */
+    static void addStored(Map<Item, Integer> counts, SlotStore store, Set<Item> unworn) {
+        for (int slot = 0; slot < store.size(); slot++) {
+            ItemStack stack = store.takeable(slot);
+            if (material(stack, unworn)) {
+                int more = Math.min(stack.getCount(), COUNTED);
+                counts.merge(stack.getItem(), more, (had, added) -> Math.min(had, COUNTED) + added);
+            }
+        }
+
+        counts.replaceAll((item, howMany) -> Math.min(howMany, COUNTED));
+    }
+
+    /** Первое по порядку хранилище, где есть эта вещь. */
     static BlockPos with(ServerLevel world3, List<BlockPos> storages, Item item, Set<Item> unworn) {
+        Predicate<ItemStack> fits = stack -> material(stack, unworn) && stack.is(item);
         for (BlockPos where : storages) {
             Container box = Box.at(world3, where);
-            if (box != null && Box.has(box, stack -> material(stack, unworn) && stack.is(item))) {
+            SlotStore store = box == null ? Storage.handler(world3, where) : null;
+            if (box != null ? Box.has(box, fits) : store != null && store.has(fits)) {
                 return where;
             }
         }

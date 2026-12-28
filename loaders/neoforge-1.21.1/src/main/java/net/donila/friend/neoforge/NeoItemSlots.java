@@ -158,6 +158,12 @@ public final class NeoItemSlots implements ItemSlots {
         }
     }
 
+    /** Parts of one multiblock storage hand out the same handler: the same contents. */
+    @Override
+    public Object inventory() {
+        return handler;
+    }
+
     @Override
     public int size() {
         return handler.getSlots();

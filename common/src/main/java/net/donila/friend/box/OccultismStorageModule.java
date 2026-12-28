@@ -118,6 +118,12 @@ public final class OccultismStorageModule implements FriendModule {
 
     // Слоты контроллера (своего или того, что за червоточиной): всё, кроме mayPut, - прямо в обработчик мода.
     private record Controller(Object controller, ItemSlots plain) implements ItemSlots {
+        // Две червоточины к одному далёкому контроллеру - один запас.
+        @Override
+        public Object inventory() {
+            return this.controller;
+        }
+
         @Override
         public int size() {
             return this.plain.size();

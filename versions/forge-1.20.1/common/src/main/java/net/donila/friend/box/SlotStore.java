@@ -63,6 +63,11 @@ public final class SlotStore {
         return this.where;
     }
 
+    // Чьё это содержимое (ItemSlots.inventory): тот же объект у другого блока - тот же запас. Сравнивать по ссылке.
+    public Object inventory() {
+        return this.slots.inventory();
+    }
+
     public int size() {
         return this.slots.size();
     }

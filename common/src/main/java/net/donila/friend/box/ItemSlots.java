@@ -39,6 +39,12 @@ public interface ItemSlots {
         return true;
     }
 
+    // Чьё это содержимое: один и тот же объект у двух блоков - один и тот же запас, считать его надо один раз.
+    // Сравнивать только по ссылке (==).
+    default Object inventory() {
+        return this;
+    }
+
     // Слоты блока или null, если у него их нет (или лоадер их не даёт).
     static ItemSlots of(BlockEntity entity) {
         Source source = Holder.source;
