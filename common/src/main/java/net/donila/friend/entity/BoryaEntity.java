@@ -3583,6 +3583,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     // какие дела можно брать, решает NetherTrip.allows.
     private void netherAiStep() {
         this.notes.tidy(this.level().getGameTime());
+        this.waitedDrops.tick(this, !this.wants.isEmpty(), this::wantsLifts);
         this.gather();
 
         for (Panel.Flip flip : Panel.flips(this.getId())) {
