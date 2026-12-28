@@ -939,6 +939,8 @@ public final class Lines {
         McFriend.id("patpat_enough"),
         McFriend.id("handlight_torch"),
         McFriend.id("butchercraft_carcass"),
+        McFriend.id("ae2_deposit"),
+        McFriend.id("rs_deposit"),
         McFriend.id("pingwheel_ack"),
         McFriend.id("pingwheel_enough"),
         McFriend.id("pingwheel_refuse"),
