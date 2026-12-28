@@ -79,7 +79,7 @@ public final class MarkScreen extends Screen {
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         int withTop = this.floor.getY();
-        List<FormattedCharSequence> lines2 = this.font.split(Component.translatable("mcfriend.mark.hint"), Math.min(360, this.width - 40));
+        List<FormattedCharSequence> lines2 = this.font.split(Component.translatable("mcfriend.mark.hint_log"), Math.min(360, this.width - 40));
         int where = withTop - 8 - lines2.size() * (9 + 1);
         context.drawCenteredString(this.font, this.title, this.width / 2, where - 9 - 6, 16777215);
 

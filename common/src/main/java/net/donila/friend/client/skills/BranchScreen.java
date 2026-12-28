@@ -460,6 +460,7 @@ public class BranchScreen extends Screen {
         String need = switch (n.id()) {
             case BoryaSkills.BAG_III -> BoryaSkills.BAG_II;
             case BoryaSkills.RICH_CATCH -> BoryaSkills.FISHING;
+            case BoryaSkills.SLEEP_GUARD -> "бой";
             case BoryaSkills.TACZ_RELOAD -> BoryaSkills.TACZ_SINGLE;
             case BoryaSkills.TACZ_SEQUENCE -> BoryaSkills.TACZ_RELOAD;
             case BoryaSkills.BUILD_I -> BoryaSkills.BUILD_UNLOCK;
@@ -511,9 +512,12 @@ public class BranchScreen extends Screen {
         return OpenSkills.BORYA.equals(this.branch.id()) && BoryaSkills.bit(n.id()) != 0;
     }
 
-    /** Без Corpse, GraveStone и PlayerRevive узлы помощи не рисуются. Очки и сохранения не трогаем. */
+    /**
+     * Узлы помощи не рисуются без Corpse, GraveStone и PlayerRevive и на загрузчике, где для навыка не подключён ни
+     * один мод. Очки и сохранения не трогаем.
+     */
     private boolean shown(Branches.Node n) {
-        return !this.recovery(n) || RecoveryNetwork.modsPresent();
+        return !this.recovery(n) || RecoveryNetwork.shown(n.id());
     }
 
     private boolean may(Branches.Node n) {

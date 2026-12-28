@@ -4,13 +4,16 @@ import net.donila.friend.mind.Settings;
 
 /** Player-facing behaviour flags already stored in mcfriend.json. */
 public final class BoryaPreferences {
-    private static final double[] HEARING = {4, 8, 16, 32, 64};
+    /** The chat answers (BoryaChat) never reach farther. */
+    private static final double MAX_HEARING = 24;
+    private static final double[] HEARING = {4, 8, 16, MAX_HEARING};
 
     private BoryaPreferences() {
     }
 
+    /** An old file may still hold 32 or 64: it works as the maximum and is shown so. */
     public static String hearingText() {
-        double value = Settings.get().hearingRange;
+        double value = Math.min(MAX_HEARING, Settings.get().hearingRange);
         if (value == Math.rint(value)) return Long.toString(Math.round(value));
         return Double.toString(value);
     }

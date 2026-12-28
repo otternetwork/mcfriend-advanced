@@ -149,6 +149,15 @@ public final class RecoveryModule {
         return provider != null && provider.enabled() ? provider : null;
     }
 
+    /** False: no mod for this skill is wired on this loader, so installing one would not help. */
+    public static boolean supports(String skill) {
+        return switch (skill) {
+            case BoryaSkills.FIRST_AID -> supported || hardcoreRevivalOnly;
+            case BoryaSkills.RETURN_ITEMS -> supported;
+            default -> false;
+        };
+    }
+
     public static boolean available(String skill) {
         return switch (skill) {
             case BoryaSkills.FIRST_AID -> DownedPlayerModule.available();

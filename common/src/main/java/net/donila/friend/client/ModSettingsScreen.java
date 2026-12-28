@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.donila.friend.client.glow.GlowConfigScreen;
+import net.donila.friend.module.pingwheel.PingWheelModule;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.AiProvider;
 import net.donila.friend.settings.AiSettings;
@@ -202,21 +203,22 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initBehavior() {
-        place(7 * row, true);
+        boolean pingWheel = IntegrationOptions.available().contains(PingWheelModule.ID);
+        place((pingWheel ? 5 : 4) * row, true);
         int x = innerX();
         int w = innerW();
         int y = contentY;
-        addHint(hearingLine(), button -> {
+        // Only the AI answers in chat (BoryaChat) are limited by this distance.
+        addHint(chatRangeLine(), button -> {
             BoryaPreferences.cycleHearing();
-            button.setMessage(hearingLine());
-        }, x, y, w, "mcfriend.settings.behavior.hearing.hint");
+            button.setMessage(chatRangeLine());
+        }, x, y, w, "mcfriend.settings.behavior.chat_range.hint");
         y += row;
-        y = toggle(x, y, w, "mcfriend.settings.behavior.explain", "mcfriend.settings.behavior.explain.hint",
-            BoryaPreferences::explain, BoryaPreferences::toggleExplain);
-        y = toggle(x, y, w, "mcfriend.settings.behavior.paths", "mcfriend.settings.behavior.paths.hint",
-            BoryaPreferences::showPaths, BoryaPreferences::togglePaths);
-        y = toggle(x, y, w, "mcfriend.settings.behavior.lay", "mcfriend.settings.behavior.lay.hint",
-            BoryaPreferences::lay, BoryaPreferences::toggleLay);
+        if (pingWheel) {
+            // Only walks ordered by a player (Ping Wheel) obey this switch, his own walks do not.
+            y = toggle(x, y, w, "mcfriend.settings.behavior.ping_blocks", "mcfriend.settings.behavior.ping_blocks.hint",
+                BoryaPreferences::lay, BoryaPreferences::toggleLay);
+        }
         y = toggle(x, y, w, "mcfriend.settings.behavior.hits", "mcfriend.settings.behavior.hits.hint",
             HitReactions::enabled, HitReactions::toggle);
         // Talk and jokes between jobs (AmbientTalk); the server's own file, so one switch for everyone.
@@ -607,8 +609,8 @@ public final class ModSettingsScreen extends Screen {
         return Component.translatable(key);
     }
 
-    private static Component hearingLine() {
-        return Component.translatable("mcfriend.settings.behavior.hearing", BoryaPreferences.hearingText());
+    private static Component chatRangeLine() {
+        return Component.translatable("mcfriend.settings.behavior.chat_range", BoryaPreferences.hearingText());
     }
 
     private static Component line(String nameKey, boolean on) {

@@ -60,7 +60,7 @@ public final class RecoveryNetwork {
      * сообщённый сервером.
      */
     @ClientOnly
-    public static boolean modsPresent() {
+    private static boolean modsPresent() {
         Platform platform = Platform.get();
         return state.availability != 0
             || platform.isModLoaded("playerrevive")
@@ -68,6 +68,12 @@ public final class RecoveryNetwork {
             || platform.isModLoaded("gravestone")
             || platform.isModLoaded("corpse")
             || platform.isModLoaded("tombstone");
+    }
+
+    /** Рисовать ли узел: сервер уже даёт навык или его можно получить на этом загрузчике, поставив мод. */
+    @ClientOnly
+    public static boolean shown(String id) {
+        return available(id) || RecoveryModule.supports(id) && modsPresent();
     }
 
     @ClientOnly
