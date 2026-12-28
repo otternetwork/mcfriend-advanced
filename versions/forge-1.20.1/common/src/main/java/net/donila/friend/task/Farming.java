@@ -171,6 +171,11 @@ public final class Farming implements Task {
             return;
         }
 
+        // Попросили, когда он уже взялся за грядки сам: ответ нужен и тут, а end() просьбу снимет.
+        if (who.askedBed2()) {
+            this.askedRun = true;
+        }
+
         if (this.goals2.task2() == Task.SEEDS_FROM_CHEST || this.goals2.task2() == Task.HOE_FROM_CHEST) {
             Predicate<ItemStack> what = this.goals2.task2() == Task.SEEDS_FROM_CHEST ? THIS_SEEDS : THIS_HOE;
             int howMany = this.goals2.task2() == Task.SEEDS_FROM_CHEST ? 16 : 1;
