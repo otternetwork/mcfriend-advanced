@@ -160,7 +160,7 @@ public final class Husbandry implements Task {
     @Override
     public void tick(BoryaEntity who) {
         if (!(who.level() instanceof ServerLevel world3) || this.mode2 == null) {
-            this.clearAway();
+            this.clearAway(who);
             return;
         }
 
@@ -204,7 +204,7 @@ public final class Husbandry implements Task {
         }
         who.onFoot(false);
         who.resetRequestWordBeast();
-        this.clearAway();
+        this.clearAway(who);
     }
 
     @Override
@@ -276,7 +276,7 @@ public final class Husbandry implements Task {
         this.steamReady++;
         this.countedPoints(who);
         if (this.steamReady >= this.limitSteam()) {
-            this.clearAway();
+            this.clearAway(who);
             return;
         }
         this.nextTask(world3, who);
@@ -319,7 +319,7 @@ public final class Husbandry implements Task {
         this.steamReady++;
         this.countedPoints(who);
         if (this.steamReady >= this.limitSteam()) {
-            this.clearAway();
+            this.clearAway(who);
             return;
         }
         this.nextTask(world3, who);
@@ -400,7 +400,7 @@ public final class Husbandry implements Task {
                 // По просьбе и ещё ни одной пары не свёл (например, оставил недостижимого зверя) - отвечает почему.
                 this.sayNotGrip(who, world3, this.askedRun && this.steamReady == 0);
             }
-            this.clearAway();
+            this.clearAway(who);
             return;
         }
         this.alongFodderFirst = false;
@@ -545,7 +545,12 @@ public final class Husbandry implements Task {
         return steam;
     }
 
-    private void clearAway() {
+    private void clearAway(BoryaEntity who) {
+        // Иначе он дойдёт до брошенной цели, а что встало на пути, сломает. Чужой поход (приказ, бегство) не трогает.
+        if (this.parcel.go2(who)) {
+            who.stop();
+        }
+        this.toChest.stop(who);
         this.mode2 = null;
         this.first = null;
         this.second = null;

@@ -612,6 +612,11 @@ public final class PitFill implements Task {
         if (this.atChest && who.level() instanceof ServerLevel world3) {
             this.toChest.closes2(world3);
         }
+        // Иначе он дойдёт до засыпанной клетки и раскопает её. Чужой поход (приказ, бегство) не трогает.
+        if (this.parcel.go2(who)) {
+            who.stop();
+        }
+        this.toChest.stop(who);
         this.atChest = false;
         this.jumpedOver = null;
         this.parcel.reset();
