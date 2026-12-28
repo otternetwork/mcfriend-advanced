@@ -94,6 +94,25 @@ public final class OwnLoading extends SavedData {
         }
     }
 
+    /** Копия, что вернул перенос в другой мир: держит своё место сразу, а не со своего первого тика. null - не перенёсся. */
+    static void holdMoved(Entity moved) {
+        // В незагруженном куске тика не будет, и без этого он пропал бы там, пока рядом не пройдёт игрок.
+        if (moved instanceof BoryaEntity borya && borya.level() instanceof ServerLevel) {
+            hold(borya);
+        }
+    }
+
+    /**
+     * То же для переноса, который копию не возвращает (/tp): будит место прибытия, а свой билет он возьмёт с первого
+     * тика. Запись о месте нужна и до него: по ней его ищут после перезапуска и не зовут второго ({@link BringBack}).
+     */
+    static void arrives(ServerLevel level, UUID borya, ChunkPos where) {
+        OwnLoading data = of(level);
+        data.where.put(borya, where.toLong());
+        data.setDirty();
+        level.getChunkSource().addRegionTicket(ALARM, where, Settings.get().ownLoading(), where);
+    }
+
     // Переход в другой мир (портал, /tp) убирает прежнюю копию через setRemoved, мимо BoryaEntity.remove: билет, запись
     // и поиск пути снимаем здесь, иначе то место осталось бы загруженным до перезапуска.
     private static void leavesLevel(Entity entity, ServerLevel level) {

@@ -2288,6 +2288,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
             trip.leaving(this, newName.dimension());
             Entity moved = super.changeDimension(newName);
+            OwnLoading.holdMoved(moved);
             trip.left(this, moved);
             return moved;
         } else if (!OtherWorld.top(newName)) {
@@ -2298,7 +2299,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 );
             return null;
         } else {
-            return super.changeDimension(newName);
+            Entity moved = super.changeDimension(newName);
+            OwnLoading.holdMoved(moved);
+            return moved;
         }
     }
 
@@ -2335,6 +2338,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.ownWorldMove = false;
             }
 
+            OwnLoading.holdMoved(moved);
             // Потом, как при переносе домой, на место, где можно стоять: у дома, иначе у точки появления мира.
             // Не нашлось нигде — остаётся на поверхности.
             if (moved instanceof BoryaEntity there
@@ -3953,8 +3957,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean teleportTo(ServerLevel world, double destX, double destY, double destZ, Set<RelativeMovement> flags, float yaw, float pitch) {
+        boolean otherWorld = world != this.level();
         boolean cameOut = super.teleportTo(world, destX, destY, destZ, flags, yaw, pitch);
-        this.holdAfterTransfer();
+        if (cameOut && otherWorld) {
+            OwnLoading.arrives(world, this.getUUID(), new ChunkPos(BlockPos.containing(destX, destY, destZ)));
+        } else {
+            this.holdAfterTransfer();
+        }
         return cameOut;
     }
 
