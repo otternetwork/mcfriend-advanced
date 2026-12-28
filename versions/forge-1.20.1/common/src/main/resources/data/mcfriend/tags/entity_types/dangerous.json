@@ -9,6 +9,8 @@
     { "id": "alexscaves:gum_worm", "required": false },
     { "id": "alexscaves:magnetron", "required": false },
     { "id": "alexscaves:deep_one_knight", "required": false },
-    { "id": "alexscaves:deep_one_mage", "required": false }
+    { "id": "alexscaves:deep_one_mage", "required": false },
+    { "id": "friendsandfoes:iceologer", "required": false },
+    { "id": "legendary_monsters:bomber", "required": false }
   ]
 }

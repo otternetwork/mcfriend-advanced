@@ -18,6 +18,12 @@
     { "id": "alexscaves:luxtructosaurus", "required": false },
     { "id": "alexscaves:hullbreaker", "required": false },
     { "id": "alexscaves:forsaken", "required": false },
-    { "id": "alexscaves:nucleeper", "required": false }
+    { "id": "alexscaves:nucleeper", "required": false },
+    { "id": "aquamirae:captain_cornelia", "required": false },
+    { "id": "bosses_of_mass_destruction:lich", "required": false },
+    { "id": "bosses_of_mass_destruction:obsidilith", "required": false },
+    { "id": "bosses_of_mass_destruction:gauntlet", "required": false },
+    { "id": "bosses_of_mass_destruction:void_blossom", "required": false },
+    { "id": "friendsandfoes:wildfire", "required": false }
   ]
 }

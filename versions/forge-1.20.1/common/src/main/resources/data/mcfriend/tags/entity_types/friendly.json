@@ -14,6 +14,7 @@
     {"id": "pixelmon:npc_relearner", "required": false},
     {"id": "pixelmon:npc_chatting", "required": false},
     {"id": "pixelmon:npc_oldfisherman", "required": false},
-    {"id": "pixelmon:quest_giver", "required": false}
+    {"id": "pixelmon:quest_giver", "required": false},
+    {"id": "legendary_monsters:stratling", "required": false}
   ]
 }
