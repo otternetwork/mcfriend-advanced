@@ -129,7 +129,7 @@
   "mcfriend.recovery.skill.return_items": "Вернуться за вещами",
   "mcfriend.recovery.skill.return_items.desc": "Боря помогает найти и охранять вашу могилу или тело.",
   "mcfriend.recovery.unavailable.first_aid": "На сервере нужен включённый %s.",
-  "mcfriend.recovery.unavailable.return_items": "На сервере нужен включённый GraveStone или Corpse.",
+  "mcfriend.recovery.unavailable.return_items": "На сервере нужен включённый GraveStone, Corail Tombstone или Corpse.",
   "mcfriend.recovery.revive_hold": "Боря: Держись!",
   "mcfriend.recovery.revive_start": "Боря: Сейчас подниму.",
   "mcfriend.recovery.revive_call": "Боря: Помогите! Игрок ранен!",

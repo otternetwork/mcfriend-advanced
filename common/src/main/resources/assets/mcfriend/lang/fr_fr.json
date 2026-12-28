@@ -206,7 +206,7 @@
   "mcfriend.recovery.skill.return_items": "Retourner chercher les affaires",
   "mcfriend.recovery.skill.return_items.desc": "Borya aide à trouver et à surveiller ta tombe ou ton corps.",
   "mcfriend.recovery.unavailable.first_aid": "Le serveur a besoin que %s soit activé.",
-  "mcfriend.recovery.unavailable.return_items": "Le serveur a besoin que GraveStone ou Corpse soit activé.",
+  "mcfriend.recovery.unavailable.return_items": "Le serveur a besoin que GraveStone, Corail Tombstone ou Corpse soit activé.",
   "mcfriend.recovery.revive_hold": "Borya : Tiens bon !",
   "mcfriend.recovery.revive_start": "Borya : Je te relève tout de suite.",
   "mcfriend.recovery.revive_call": "Borya : À l'aide ! Un joueur est blessé !",

@@ -129,7 +129,7 @@
   "mcfriend.recovery.skill.return_items": "Return for items",
   "mcfriend.recovery.skill.return_items.desc": "Borya helps find and guard your grave or body.",
   "mcfriend.recovery.unavailable.first_aid": "The server needs an active %s integration.",
-  "mcfriend.recovery.unavailable.return_items": "The server needs an active GraveStone or Corpse integration.",
+  "mcfriend.recovery.unavailable.return_items": "The server needs an active GraveStone, Corail Tombstone or Corpse integration.",
   "mcfriend.recovery.revive_hold": "Borya: Hang in there!",
   "mcfriend.recovery.revive_start": "Borya: I’ll get you back up.",
   "mcfriend.recovery.revive_call": "Borya: Help! Someone is down!",

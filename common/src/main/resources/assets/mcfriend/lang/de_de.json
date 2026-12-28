@@ -206,7 +206,7 @@
   "mcfriend.recovery.skill.return_items": "Sachen zurückholen",
   "mcfriend.recovery.skill.return_items.desc": "Borja hilft, dein Grab oder deinen Körper zu finden und zu bewachen.",
   "mcfriend.recovery.unavailable.first_aid": "Auf dem Server muss %s eingeschaltet sein.",
-  "mcfriend.recovery.unavailable.return_items": "Auf dem Server muss GraveStone oder Corpse eingeschaltet sein.",
+  "mcfriend.recovery.unavailable.return_items": "Auf dem Server muss GraveStone, Corail Tombstone oder Corpse eingeschaltet sein.",
   "mcfriend.recovery.revive_hold": "Borja: Halt durch!",
   "mcfriend.recovery.revive_start": "Borja: Ich richt dich gleich auf.",
   "mcfriend.recovery.revive_call": "Borja: Hilfe! Ein Spieler ist verletzt!",

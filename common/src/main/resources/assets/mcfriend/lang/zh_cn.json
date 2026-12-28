@@ -206,7 +206,7 @@
   "mcfriend.recovery.skill.return_items": "回去取东西",
   "mcfriend.recovery.skill.return_items.desc": "鲍里亚帮忙寻找并看守你的坟墓或遗体。",
   "mcfriend.recovery.unavailable.first_aid": "服务器需要启用%s。",
-  "mcfriend.recovery.unavailable.return_items": "服务器需要启用GraveStone或Corpse。",
+  "mcfriend.recovery.unavailable.return_items": "服务器需要启用GraveStone、Corail Tombstone或Corpse。",
   "mcfriend.recovery.revive_hold": "鲍里亚：撑住！",
   "mcfriend.recovery.revive_start": "鲍里亚：我这就扶你起来。",
   "mcfriend.recovery.revive_call": "鲍里亚：救命！有玩家受伤了！",

@@ -206,7 +206,7 @@
   "mcfriend.recovery.skill.return_items": "持ち物を取りに戻る",
   "mcfriend.recovery.skill.return_items.desc": "ボリャがお前の墓か体を見つけて守るのを手伝う。",
   "mcfriend.recovery.unavailable.first_aid": "サーバーで%sを有効にする必要がある。",
-  "mcfriend.recovery.unavailable.return_items": "サーバーでGraveStoneかCorpseを有効にする必要がある。",
+  "mcfriend.recovery.unavailable.return_items": "サーバーでGraveStoneかCorail TombstoneかCorpseを有効にする必要がある。",
   "mcfriend.recovery.revive_hold": "ボリャ：持ちこたえて！",
   "mcfriend.recovery.revive_start": "ボリャ：今起こす。",
   "mcfriend.recovery.revive_call": "ボリャ：助けて！プレイヤーが負傷した！",
