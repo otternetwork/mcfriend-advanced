@@ -16,6 +16,7 @@ import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Enemies;
+import net.donila.friend.task.Rescue;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -209,7 +211,7 @@ public final class RecoveryModule {
         RecoveryTarget former = data.targets.get(identity.owner());
         if (former != null && former.death().equals(identity.death())) return;
         data.targets.put(identity.owner(), new RecoveryTarget(selected.id, identity.owner(), identity.death(),
-            level.dimension().location(), pos.immutable(), entity, false));
+            level.dimension().location(), pos.immutable(), entity));
         data.setDirty();
         missingCorpse.remove(identity.owner());
         if (entity == null || !option(CORPSE, "guard") || !BoryaSkills.learned(BoryaSkills.RETURN_ITEMS)
@@ -264,7 +266,7 @@ public final class RecoveryModule {
             missingCorpse.remove(target.owner());
             if (object instanceof Entity corpse && !target.pos().equals(corpse.blockPosition())) {
                 target = new RecoveryTarget(target.provider(), target.owner(), target.death(), target.dimension(),
-                    corpse.blockPosition(), target.entity(), target.transferUsed());
+                    corpse.blockPosition(), target.entity());
                 data.targets.put(target.owner(), target);
                 data.setDirty();
             }
@@ -302,7 +304,7 @@ public final class RecoveryModule {
         if (route != null && route.owner.equals(player.getUUID()) && route.death.equals(target.death())) {
             if (canOffer(player, borya, target, route)) {
                 if (route.offer == null) route.offer = UUID.randomUUID();
-                String folder = text(player, "Перенести вещи в рюкзак Бори?", "Move the items into Borya’s bag?");
+                String folder = text(player, "Достать твои вещи из тела?", "Take your items out of the body?");
                 answers.add(new WheelShow.Answer(YES + route.offer, text(player, "Да", "Yes"), true, "", folder));
                 answers.add(new WheelShow.Answer(NO + route.offer, text(player, "Нет", "No"), true, "", folder));
             }
@@ -342,34 +344,38 @@ public final class RecoveryModule {
         route.offer = null;
         Object corpse = find(player.serverLevel(), target);
         if (!valid(target, corpse)) return false;
-        RecoveryVersion data = RecoveryVersion.get(player.serverLevel().getServer());
+        List<ItemStack> items;
         try {
-            int count = CorpseTransfer.carry(selected.adapter, corpse, borya.bag());
-            // AUDIT-0048: мешок полон и ничего не перенеслось - перенос не израсходован, можно предложить ещё раз.
-            if (count > 0) {
-                data.targets.put(target.owner(), target.used());
-                data.setDirty();
-            }
-            McFriend.LOGGER.info("Corpse recovery for player {} and death {} moved {} items to Borya {}",
-                player.getUUID(), target.death(), count, borya.getUUID());
-            if (count > 0) note(borya, player, CORPSE, "corpse_carried");
-            say(player, CORPSE, count > 0 ? "corpse_carried" : "corpse_bag_full");
-            return true;
+            items = CorpseTransfer.take(selected.adapter, corpse);
         } catch (ReflectiveOperationException | RuntimeException failure) {
             route.declined = true;
             McFriend.LOGGER.error("Corpse recovery failed for player {} and death {}", player.getUUID(), target.death(), failure);
             say(player, CORPSE, "corpse_transfer_failed");
             return false;
         }
+        Rescue rescue = borya.life().rescue();
+        rescue.keep(player.getUUID(), player.getGameProfile().getName(), items);
+        // The body is empty now: nothing to guard or to come back for, and he is free for another player.
+        routes.remove(borya.getUUID());
+        RecoveryVersion data = RecoveryVersion.get(player.serverLevel().getServer());
+        data.targets.remove(target.owner());
+        data.setDirty();
+        McFriend.LOGGER.info("Corpse recovery for player {} and death {} moved {} stacks to Borya {}",
+            player.getUUID(), target.death(), items.size(), borya.getUUID());
+        note(borya, player, CORPSE, "corpse_carried");
+        say(player, CORPSE, "corpse_carried");
+        rescue.give(borya, player);
+        return true;
     }
 
     private static boolean canOffer(ServerPlayer player, BoryaEntity borya, RecoveryTarget target, Route route) {
-        return route.owner.equals(player.getUUID()) && route.death.equals(target.death())
-            && target.provider().equals(CORPSE) && option(CORPSE, "transfer") && !target.transferUsed()
-            && !route.declined && route.arrived && player.distanceToSqr(Vec3.atCenterOf(target.pos())) <= 36
-            && borya.distanceToSqr(Vec3.atCenterOf(target.pos())) <= 16
-            && !danger(borya, target.pos()) && player.serverLevel().hasChunkAt(target.pos())
-            && valid(target, find(player.serverLevel(), target));
+        if (!route.owner.equals(player.getUUID()) || !route.death.equals(target.death())
+            || !target.provider().equals(CORPSE) || !option(CORPSE, "transfer")
+            || route.declined || !route.arrived || player.distanceToSqr(Vec3.atCenterOf(target.pos())) > 36
+            || borya.distanceToSqr(Vec3.atCenterOf(target.pos())) > 16
+            || danger(borya, target.pos()) || !player.serverLevel().hasChunkAt(target.pos())) return false;
+        Object corpse = find(player.serverLevel(), target);
+        return valid(target, corpse) && !selected.adapter.empty(corpse);
     }
 
     static BlockPos destination(BoryaEntity borya) {
@@ -425,8 +431,7 @@ public final class RecoveryModule {
     /** He guards a new body unasked for the owner of his home and for the player he follows. */
     private static boolean accompanies(BoryaEntity borya, ServerPlayer player) {
         var home = borya.home().home();
-        if (home != null && home.whose() != null) return home.whose().equals(player.getUUID());
-        return borya.tasks().boatCompanion() == player;
+        return home != null && player.getUUID().equals(home.whose()) || borya.tasks().boatCompanion() == player;
     }
 
     private static String text(ServerPlayer player, String russian, String english) {

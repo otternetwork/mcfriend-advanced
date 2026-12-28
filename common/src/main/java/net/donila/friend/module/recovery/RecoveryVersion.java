@@ -6,7 +6,6 @@ import java.util.UUID;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 
 final class RecoveryVersion extends SavedData {
@@ -26,9 +25,5 @@ final class RecoveryVersion extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
         return RecoveryTarget.saveAll(tag, targets);
-    }
-
-    static boolean sameStack(ItemStack first, ItemStack second) {
-        return ItemStack.isSameItemSameComponents(first, second);
     }
 }
