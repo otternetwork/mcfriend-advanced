@@ -484,7 +484,7 @@ public final class CraftOrderTask implements Task {
 
         // Партия, которая влезет в мешок: иначе пополам.
         int batch = howMany;
-        while (!fits(who, found) && batch > 1) {
+        while (!fits(who, found, 0) && batch > 1) {
             batch = Math.max(1, batch / 2);
             CraftPlanner.Plan smaller = new CraftPlanner(ways, bag, stored, tableNear, furnaceNear, stations).plan(this.goal, batch);
             if (smaller == null || !smaller.complete()) {
@@ -494,7 +494,7 @@ public final class CraftOrderTask implements Task {
             found = smaller;
         }
 
-        if (!fits(who, found)) {
+        if (!fits(who, found, batch > 1 ? 0 : 1)) {
             this.bagFull(who, world3, order, now2);
             return;
         }
@@ -562,7 +562,7 @@ public final class CraftOrderTask implements Task {
     // План «взять заказанное из сундуков»: без шагов, только к сундуку; сколько взял - уже сделано (takeFrom).
     private void takeStock(BoryaEntity who, ServerLevel world3, CraftOrder order, int take, int howMany, long now2) {
         CraftPlanner.Plan stock = new CraftPlanner.Plan(this.goal, List.of(), Map.of(this.goal, take), Map.of(), Set.of(this.goal), 0, take, false, false);
-        if (!fits(who, stock)) {
+        if (!fits(who, stock, 1)) {
             this.bagFull(who, world3, order, now2);
             return;
         }
@@ -580,8 +580,10 @@ public final class CraftOrderTask implements Task {
         McFriend.LOGGER.info("Боря: заказ — {} × {} уже есть в сундуках: беру оттуда, сделать останется {}", new Object[]{this.goal, take, howMany - take});
     }
 
-    // Влезет ли в мешок то, что надо взять из сундуков, и сделанное (грубо: по стопкам).
-    private static boolean fits(BoryaEntity who, CraftPlanner.Plan found) {
+    // Влезет ли в мешок то, что надо взять из сундуков, и сделанное (грубо: по стопкам). spare - сколько мест освободит
+    // само дело: одна вещь тратит вход целиком (1), а от полных стопок на партию место не освобождается (0) - иначе
+    // первой готовой вещи некуда лечь, и заказ ходит к сундуку без конца.
+    private static boolean fits(BoryaEntity who, CraftPlanner.Plan found, int spare) {
         int slots = 0;
         for (Map.Entry<Item, Integer> entry : found.fetch().entrySet()) {
             int stack = Math.max(1, new ItemStack(entry.getKey()).getMaxStackSize());
@@ -590,7 +592,7 @@ public final class CraftOrderTask implements Task {
 
         int stack = Math.max(1, new ItemStack(found.target()).getMaxStackSize());
         slots += (found.made() + stack - 1) / stack;
-        return slots <= CraftStock.freeSlots(who) + 1;
+        return slots <= CraftStock.freeSlots(who) + spare;
     }
 
     private void supply(
