@@ -986,11 +986,13 @@ public final class BlockStock {
                 || s.is(Blocks.DEAD_BUSH);
         }
 
-        static boolean mayDig(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Player you) {
-            if (byPlayer(world3, toward)) {
-                return false;
-            }
+        // Блок для ямы «копает себе землю»: mayDig и не у игрока (byPlayer). Только для своих блоков (next, fit,
+        // Blocks.dig2): mayDig без этой проверки выбирает место (foundPlace), которое берут и DigsStone, и Grove.
+        static boolean mayDigOwn(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Player you) {
+            return !byPlayer(world3, toward) && mayDig(world3, toward, home, you);
+        }
 
+        static boolean mayDig(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Player you) {
             if (world3.isLoaded(toward) && ground(world3.getBlockState(toward)) && withTopMay(world3.getBlockState(toward.above()))) {
                 int sky = world3.getHeight(Types.MOTION_BLOCKING, toward.getX(), toward.getZ());
 
@@ -1051,7 +1053,7 @@ public final class BlockStock {
                             int in = this.top(dx, dz);
                             if (in != Integer.MIN_VALUE) {
                                 BlockPos toward = new BlockPos(this.center.getX() + dx, in - layer2, this.center.getZ() + dz);
-                                if (!this.skipped.contains(toward.asLong()) && mayDig(world3, toward, home, you)) {
+                                if (!this.skipped.contains(toward.asLong()) && mayDigOwn(world3, toward, home, you)) {
                                     double d3 = who.distanceToSqr(Vec3.atCenterOf(toward));
                                     if (d3 < nearest) {
                                         nearest = d3;
@@ -1088,7 +1090,7 @@ public final class BlockStock {
                 for (int dx = -r; dx <= r; dx++) {
                     for (int dz = -r; dz <= r; dz++) {
                         int in = this.top(dx, dz);
-                        if (in != Integer.MIN_VALUE && mayDig(world3, new BlockPos(this.center.getX() + dx, in - layer2, this.center.getZ() + dz), home, you)) {
+                        if (in != Integer.MIN_VALUE && mayDigOwn(world3, new BlockPos(this.center.getX() + dx, in - layer2, this.center.getZ() + dz), home, you)) {
                             if (++fit >= grip2) {
                                 return fit;
                             }

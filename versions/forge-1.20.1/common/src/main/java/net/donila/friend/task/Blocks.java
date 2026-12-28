@@ -616,7 +616,7 @@ public final class Blocks implements Task {
         if (this.pit == null) {
             this.ended = true;
         } else {
-            if (this.goals2 != null && !BlockStock.Pit.mayDig(world3, this.goals2, home, this.you)) {
+            if (this.goals2 != null && !BlockStock.Pit.mayDigOwn(world3, this.goals2, home, this.you)) {
                 world3.destroyBlockProgress(who.getId(), this.goals2, -1);
                 this.newName();
             }
