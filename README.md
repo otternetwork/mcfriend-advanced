@@ -215,8 +215,9 @@ on the loaders where the mod exists; exceptions are marked below.
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
   that already hold the item or are locked to it; not the creative bin) (Forge 1.20.1, NeoForge 1.21.1).
 - **Refined Storage:** like an AE2 network, an RS network at home takes his surplus through an interface or grid
-  and gives you food and tools with `/mcfriend_rs take`, with your Security Manager rights; RS blocks themselves are
-  not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and Fabric 1.21.1 with RS 2).
+  (only while he follows a player at home) and gives you food and tools with `/mcfriend_rs take`, with your Security
+  Manager rights; RS blocks themselves are not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and
+  Fabric 1.21.1 with RS 2).
 - **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the player with him
   break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
@@ -284,11 +285,11 @@ fork and taken by Sollarix.
 - **Works with other mods** (only when that mod is installed; some only on certain versions):
   - nature and farming: Dynamic Trees (he fells them at the base), Farmer's Delight, Serene Seasons, Naturalist,
     Alex's Mobs, Weather2;
-  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons, minds
-    Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
+  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons,
+    reacts to From The Fog, Zombie Awareness and Tough As Nails;
   - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
-  - storage and carrying: an Applied Energistics 2 or Refined Storage network as his home storage, Butchercraft carcasses, Carry On
-    (any player can carry Borya);
+  - storage and carrying: at home, while he follows you, he puts his surplus into an Applied Energistics 2 or Refined
+    Storage network; Butchercraft carcasses; Carry On (any player can carry Borya);
   - fun and voice: Emotecraft, Exposure photos, Simple Voice Chat and Plasmo Voice.
 - **Kenshelent's features on Forge 1.20.1:** the features listed below first came to Sollarix on 1.21.1 only.
   otternetwork brought them to Forge 1.20.1, MrHelenberg added his fixes, and otternetwork fixed what turned up in
@@ -301,7 +302,7 @@ fork and taken by Sollarix.
   - he leaves his burrow when the monsters can't reach him *(otternetwork)*;
   - he finds the bed in a new home *(otternetwork)*;
   - he doesn't lie down in a bed through a wall, a monster behind a wall doesn't keep him awake, "Иди домой" stops
-    ore mining near you, and AE2 deposits work while he stands at home *(otternetwork)*;
+    ore mining near you, and AE2 deposits work while he follows you at home *(otternetwork)*;
   - `/time set day` no longer makes him think it is the world's first day *(otternetwork)*;
   - in his mine, torches go on the walls, not on the steps or on blocks he is about to dig, and he doesn't freeze
     on the emergency stairs when his pickaxe breaks or it rains *(otternetwork)*;
