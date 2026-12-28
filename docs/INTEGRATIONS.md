@@ -207,6 +207,10 @@ Fabric и NeoForge 1.21.1, Forge 1.20.1 (Cobblemon 1.8.4 и 1.5.2). Все по�
 породу, не больше 20 пород). Покемонов с хозяином не замечает. Выключатель `cobblemon` выключает только эту
 реплику, мирными покемоны остаются всегда.
 
+Абрикорновые деревья он не рубит (`apricorn_log` и `apricorn_leaves` в теге `mcfriend:fruit_trees`). ПК, лечащую
+машину, пастбище, монитор, резервуар и анализатор окаменелостей, машину ТМ, витрину, сундук Гиммигула и позолоченные
+сундуки не ломает (тег `mcfriend:never_break`).
+
 ## Pixelmon
 
 Forge 1.20.1 (Pixelmon 9.2.3) и NeoForge 1.21.1 (9.4.x); других сборок Pixelmon нет. Мод закрытый ("all rights
@@ -454,7 +458,9 @@ Zombie Awareness отсутствует на Fabric 1.16.5. Naturalist отсу�
 точке Боря отказывается, при частых пингах ворчит, а после удачного подхода может запомнить, кто показал место.
 
 Настройки — `pingwheel`, `pingwheel.commands`, `pingwheel.range` (16 блоков по умолчанию, допустимо 4–48),
-`pingwheel.oreOffers`, `pingwheel.hostileMobs`, `pingwheel.remarks`, `pingwheel.diary`.
+`pingwheel.oreOffers`, `pingwheel.hostileMobs`, `pingwheel.remarks`, `pingwheel.diary`. Ставить ли блоки из мешка по
+пути к метке, решает пункт «Мосты по метке Ping Wheel» на странице «Поведение» настроек Бори (виден только с Ping
+Wheel, на 1.20.1 и 1.21.1).
 Ping Wheel работает на сервере и клиентах, которые пользуются пингами.
 
 ### Свет в руке
@@ -544,6 +550,8 @@ Seasons для этой грядки больше нуля (с учётом ег
 Интеграции доступны на двух указанных сборках. На других целях навыки недоступны, кроме одного:
 на Fabric 1.21.1 и Forge 1.21.1 (Hardcore Revival 21.1.22, тот же публичный API Balm) «Первая помощь» работает с
 Hardcore Revival (`RecoveryModule.enableHardcoreRevival`); PlayerRevive и моды могил там не подключены.
+Навык, для которого на этом загрузчике не подключён ни один мод, в окне навыков не показывается
+(`RecoveryModule.supports`); уже купленный остаётся в сохранении.
 JAR сторонних модов, CreativeCore и Balm устанавливаются отдельно. Hardcore Revival есть и для Fabric 1.20.1, но
 там «Первая помощь» недоступна; NeoForge 1.20.1 у мода нет.
 
