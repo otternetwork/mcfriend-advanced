@@ -149,7 +149,7 @@ public final class Received implements Task {
 
     public static void byTakeFromHand(BoryaEntity who) {
         ItemStack in = who.getOffhandItem();
-        if (ToolKind.tool(in) || Tools.genus(in) != null) {
+        if (who.offHandHasCopy() && (ToolKind.tool(in) || Tools.genus(in) != null)) {
             who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }

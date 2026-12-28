@@ -781,9 +781,7 @@ public final class Mines implements Task {
         }
 
         if (who.getOffhandItem().isEmpty()) {
-            who.setItemSlot(EquipmentSlot.OFFHAND, thing2.copyWithCount(1));
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
-            who.pickaxe().show2 = thing2.getItem();
+            who.showsCopy(thing2);
         }
 
         who.show2(true);

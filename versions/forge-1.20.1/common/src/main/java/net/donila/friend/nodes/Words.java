@@ -26,7 +26,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -564,9 +563,7 @@ public final class Words {
 
                 ItemStack held = run.who.getMainHandItem();
                 if (held.isEmpty() || run.who.stow(held).isEmpty()) {
-                    this.costume = this.food.copyWithCount(1);
-                    run.who.setItemInHand(InteractionHand.MAIN_HAND, this.costume);
-                    run.who.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+                    this.costume = run.who.holdsCopy(this.food);
                     this.dressed = true;
                 }
 
@@ -632,13 +629,7 @@ public final class Words {
                 this.food = ItemStack.EMPTY;
                 if (this.dressed) {
                     this.dressed = false;
-                    if (run.who.getMainHandItem() == this.costume) {
-                        run.who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                        run.who.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
-                    } else {
-                        Words.strip(run.who.bag(), this.costume);
-                    }
-
+                    run.who.putsCopyAway(this.costume);
                     this.costume = ItemStack.EMPTY;
                 }
             }
@@ -648,16 +639,6 @@ public final class Words {
                 return "ест";
             }
         };
-    }
-
-    private static void strip(Container bag, ItemStack stack) {
-        for (int slot = 0; slot < bag.getContainerSize(); slot++) {
-            if (bag.getItem(slot) == stack) {
-                bag.setItem(slot, ItemStack.EMPTY);
-                bag.setChanged();
-                return;
-            }
-        }
     }
 
     private static Action instant(Consumer<Run> what) {

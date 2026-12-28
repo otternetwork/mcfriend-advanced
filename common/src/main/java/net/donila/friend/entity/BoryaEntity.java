@@ -133,6 +133,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -582,21 +583,103 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
-    // Ванильное сохранение уже записало руки: вместо копии пишем то, что в левой руке на самом деле.
+    // Копия еды в правой руке, пока он жуёт (сама еда - в мешке).
+    private ItemStack heldCopy;
+
+    /**
+     * Взять в правую руку копию еды из мешка. Прежнее из руки уже убрано. Возвращённую копию отдают в
+     * {@link #putsCopyAway}, когда дожевал или бросил. В сохранение мира она не попадает, как и {@link #showsCopy}.
+     */
+    public ItemStack holdsCopy(ItemStack what) {
+        this.putsCopyAway(this.heldCopy);
+        this.heldCopy = what.copyWithCount(1);
+        this.setItemInHand(InteractionHand.MAIN_HAND, this.heldCopy);
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        return this.heldCopy;
+    }
+
+    /** Убрать эту копию из правой руки, а если руку успели занять другим - из мешка. Не та копия - ничего не делает. */
+    public void putsCopyAway(ItemStack copy) {
+        if (this.heldCopy == null || copy != this.heldCopy) {
+            return;
+        }
+
+        this.heldCopy = null;
+        if (this.getMainHandItem() == copy) {
+            this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        } else {
+            for (int slot = 0; slot < this.bag().getContainerSize(); slot++) {
+                if (this.bag().getItem(slot) == copy) {
+                    this.bag().setItem(slot, ItemStack.EMPTY);
+                    break;
+                }
+            }
+        }
+
+        // Шанс 0 был у копии: что бы ни было в руке теперь, это настоящая вещь, и при гибели она выпадает.
+        this.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
+    }
+
+    @Override
+    protected boolean displayCopy(ItemStack stack) {
+        return stack == this.heldCopy || stack == this.shownCopy;
+    }
+
+    // Ванильное сохранение уже записало руки: вместо копий пишем то, что в руках на самом деле.
     private void savesUnderCopy(CompoundTag nbt) {
+        if (this.heldCopy != null) {
+            if (this.getMainHandItem() == this.heldCopy) {
+                savesHand(nbt, 0, new CompoundTag());
+            }
+
+            savesHandChance(nbt, 0, 2.0F);
+        }
+
         ItemStack now = this.getOffhandItem();
         if (this.shownCopy == null || now != this.shownCopy && !now.isEmpty()) {
             return;
         }
 
+        savesHand(nbt, 1, this.underCopy.isEmpty() ? new CompoundTag() : this.underCopy.save(this.registryAccess()));
+        savesHandChance(nbt, 1, 0.085F);
+    }
+
+    private static void savesHand(CompoundTag nbt, int hand, Tag what) {
         ListTag hands = nbt.getList("HandItems", 10);
-        if (hands.size() > 1) {
-            hands.set(1, this.underCopy.isEmpty() ? new CompoundTag() : this.underCopy.save(this.registryAccess()));
+        if (hands.size() > hand) {
+            hands.set(hand, what);
+        }
+    }
+
+    private static void savesHandChance(CompoundTag nbt, int hand, float chance) {
+        ListTag chances = nbt.getList("HandDropChances", 5);
+        if (chances.size() > hand) {
+            chances.set(hand, FloatTag.valueOf(chance));
+        }
+    }
+
+    /** Шанс выпасть 0 бывает только у копии напоказ: настоящую вещь из левой руки по одному её виду не убираем. */
+    public boolean offHandHasCopy() {
+        return this.getEquipmentDropChance(EquipmentSlot.OFFHAND) <= 0.0F;
+    }
+
+    // Руки только что прочитаны из сохранения: прежние копии к ним не относятся. Старые сохранения писали копию как
+    // вещь: известные виды убираем из левой руки, остальное с шансом 0 не отличить от настоящего - оставляем, и
+    // пусть при гибели выпадает.
+    private void handsLoaded() {
+        this.shownCopy = null;
+        this.underCopy = ItemStack.EMPTY;
+        this.heldCopy = null;
+        Flower.byTakeFromHand(this);
+        HoldsFish.byTakeFromHand(this);
+        Received.byTakeFromHand(this);
+        Pickaxe.byTakeFromHand(this);
+        if (this.offHandHasCopy()) {
+            this.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }
 
-        ListTag chances = nbt.getList("HandDropChances", 5);
-        if (chances.size() > 1) {
-            chances.set(1, FloatTag.valueOf(0.085F));
+        if (this.getEquipmentDropChance(EquipmentSlot.MAINHAND) <= 0.0F) {
+            this.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
         }
     }
 
@@ -2571,6 +2654,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             }
         } else {
             this.hidesCopy();
+            this.putsCopyAway(this.heldCopy);
             super.die(damageSource);
         }
     }
@@ -4428,9 +4512,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.foundFood = nbt.hasUUID("НайдиЕды") ? nbt.getUUID("НайдиЕды") : null;
         this.foundFoodWith = nbt.getLong("НайдиЕдыС");
         this.foundFoodBehindMe = nbt.getBoolean("НайдиЕдыЗаМной");
-        Flower.byTakeFromHand(this);
-        HoldsFish.byTakeFromHand(this);
-        Received.byTakeFromHand(this);
+        this.handsLoaded();
         this.flowers.load(nbt);
         this.fish.load(nbt);
         this.meters.load(nbt);
