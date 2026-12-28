@@ -4139,7 +4139,9 @@ public class WalkerEntity extends PathfinderMob {
 
     private BlockPos cooler(BlockPos destination) {
         Heat around = Heat.of(this.level());
-        if (around.body(destination) < 3) {
+        // Горит и бежит в воду: огонь рядом с ней не повод встать поодаль и гореть дальше.
+        boolean putsOut = this.isOnFire() && Terrain.wet(this.level(), destination);
+        if (!putsOut && around.body(destination) < 3) {
             Route aside = Escape.find(this.level(), destination, this.body(), around);
             if (!aside.moves().isEmpty()) {
                 return aside.moves().get(aside.moves().size() - 1).to();
