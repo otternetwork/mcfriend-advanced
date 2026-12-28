@@ -1,5 +1,6 @@
 package net.donila.friend.skills;
 
+import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -150,7 +151,8 @@ public final class BranchPoints {
         if (!own2(branch)) {
             return;
         }
-        int goals2 = Math.max(0, Math.min(MAX_POINTS, tier));
+        // Первый навык открытой ветки бесплатный и остаётся (openFirst).
+        int goals2 = Math.max(opensBranch(branch) ? 1 : 0, Math.min(MAX_POINTS, tier));
         OpenSkills.closesBranch(branch);
         List<String> node = BranchPerks.orderly(branch);
         for (int i = 0; i < Math.min(goals2, node.size()); i++) {
@@ -225,6 +227,37 @@ public final class BranchPoints {
             p.pointsHerdAfter = 0L;
             p.reactionHerdTier = 0;
         }
+        openFirst(p);
         p.changed();
+    }
+
+    /**
+     * Первый навык грядок и зверей открывается вместе с веткой, бесплатно: он считается заработанным и сразу
+     * потраченным очком, поэтому свободных очков столько же, сколько было. Второй раз ничего не меняет. Старым
+     * сохранениям с открытой веткой навык выдаёт загрузка; купленный раньше остаётся купленным, очко не возвращается.
+     * Блокировку не берёт: OpenSkills вызывает его под своей.
+     */
+    static void openFirst(WorldSkills p) {
+        if (firstMissing(p, BoryaSkills.BED, OpenSkills.GARDEN, BranchPerks.HOE_TREE)) {
+            p.earnedGarden = Math.min(MAX_POINTS, Math.max(0, p.earnedGarden) + 1);
+            // Боря уже отметит саму ветку, отдельно радоваться бесплатному навыку не нужно.
+            p.reactionGardenTier++;
+            addOpened(p, OpenSkills.GARDEN, BranchPerks.HOE_TREE);
+        }
+        if (firstMissing(p, BoryaSkills.BEAST, OpenSkills.HERD, BranchPerks.SEEDS)) {
+            p.earnedHerd = Math.min(MAX_POINTS, Math.max(0, p.earnedHerd) + 1);
+            p.reactionHerdTier++;
+            addOpened(p, OpenSkills.HERD, BranchPerks.SEEDS);
+        }
+    }
+
+    private static boolean firstMissing(WorldSkills p, String boryaNode, String branch, String first) {
+        return p.opens2.contains(OpenSkills.BORYA + "." + boryaNode) && !p.opens2.contains(branch + "." + first);
+    }
+
+    private static void addOpened(WorldSkills p, String branch, String first) {
+        List<String> opened = new ArrayList<>(p.opens2);
+        opened.add(branch + "." + first);
+        p.opens2 = List.copyOf(opened);
     }
 }

@@ -35,6 +35,7 @@ public final class OpenSkills {
             List<String> newOnes = new ArrayList<>(list2());
             newOnes.add(key);
             saved(newOnes);
+            BranchPoints.openFirst(WorldSkills.get());
         }
     }
 

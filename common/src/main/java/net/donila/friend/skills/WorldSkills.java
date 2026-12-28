@@ -166,6 +166,7 @@ public final class WorldSkills extends SavedData {
         p.reactionHerdOpens = TAG.getBoolean("реакцияСтадаОткрыт");
         p.reactionGardenTier = TAG.getInt("реакцияСадаСтупень");
         p.reactionHerdTier = TAG.getInt("реакцияСтадаСтупень");
+        BranchPoints.openFirst(p);
         p.supplyMinimums = TAG.getCompound("supplyMinimums").copy();
         return p;
     }
