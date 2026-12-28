@@ -2462,13 +2462,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    // Новое очко навыка: метка уровня и строка «научился новому».
     public void showLevelN() {
-        this.levelNShowTo = this.tickCount + 60;
+        this.showLevelMarker();
         long now2 = this.level().getGameTime();
         this.remindSkillAfter = now2 + 7200L + this.random.nextInt(2400);
         if (!this.level().isClientSide && this.isAlive() && !this.isSleeping() && !this.inFaint() && !this.bubble.say()) {
             this.bubble.say2(NEW_SKILL[this.random.nextInt(NEW_SKILL.length)]);
         }
+    }
+
+    // Только метка уровня, без строки об очке: праздник ступени ветки говорит свою строку.
+    public void showLevelMarker() {
+        this.levelNShowTo = this.tickCount + 60;
     }
 
     public boolean wounded() {
