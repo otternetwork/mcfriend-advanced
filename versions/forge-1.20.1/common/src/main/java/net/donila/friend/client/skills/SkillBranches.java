@@ -278,22 +278,6 @@ public final class SkillBranches {
             0.0F,
             0,
             List.of(object("brick", 0.0F, -1.0F, List.of()))
-        ),
-        new SkillBranches.Branch(
-            "friend",
-            "Дружба",
-            16093882,
-            -150,
-            2,
-            0.5F,
-            0,
-            List.of(
-                picture2("heart_1", false, 0.5F, 0.5F),
-                picture2("heart_2", false, 0.5F, 0.5F),
-                picture2("heart_3", false, 0.5F, 0.5F),
-                picture2("heart_4", false, 0.5F, 0.5F),
-                picture2("heart_5", true, 0.5F, 0.5F)
-            )
         )
     );
 
