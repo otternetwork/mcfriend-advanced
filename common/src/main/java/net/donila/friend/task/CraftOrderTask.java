@@ -797,6 +797,10 @@ public final class CraftOrderTask implements Task {
         }
 
         this.unloadTrips = 0;
+        if (this.prereq) {
+            // Кирку не дал сделать полный мешок: попытка не потрачена, место появится - сделает (startSupply).
+            this.supplyTries.remove(Items.WOODEN_PICKAXE);
+        }
         this.stuck(who, world3, order, "Мешок полон");
     }
 
