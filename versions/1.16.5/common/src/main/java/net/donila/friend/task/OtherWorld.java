@@ -194,7 +194,8 @@ public final class OtherWorld {
         who.stop();
         who.flip("ходить за мной", true);
         who.behindMeFromHere(you.getBlockPos(), world3.getTime());
-        boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null);
+        // Общая реплика с меткой [из ада]: сюда здесь попадают только вернувшись из ада.
+        boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null, Set.of("из ада"));
         McFriend.LOGGER.info("Боря: ты догнал меня по дороге домой — снова «иди за мной»{}", (willSay ? ", рад" : ""));
     }
 

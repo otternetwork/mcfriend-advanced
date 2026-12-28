@@ -29,6 +29,8 @@ public final class OtherWorld {
     private boolean homeOnFoot;
     private BlockPos whereTo;
     private boolean youReturn;
+    // Вернулся из ада, а не из Края или мира другого мода: только тогда спросит, как там в аду.
+    private boolean fromHell;
     private final Set<Long> hold3 = new HashSet<>();
     private boolean dragonVictory;
     private final NetherTrip netherTrip = new NetherTrip();
@@ -113,6 +115,7 @@ public final class OtherWorld {
         if (whereTo == OtherWorld.World.TOP) {
             if (this.homeOnFoot && fromWhere != OtherWorld.World.TOP) {
                 this.youReturn = true;
+                this.fromHell = fromWhere == OtherWorld.World.HELL;
                 McFriend.LOGGER.info("Боря: ты вернулся из {}, я иду домой — догонишь, пойду с тобой", fromWhere.from2());
             }
         } else if (fromWhere == OtherWorld.World.TOP) {
@@ -226,7 +229,7 @@ public final class OtherWorld {
                     who.calledBy(you);
                     who.flip("ходить за мной", true);
                     who.behindMeFromHere(you.blockPosition(), world3.getGameTime());
-                    boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null);
+                    boolean willSay = Remark.say2(who, Lines.MINE_RETURN, null, this.fromHell ? Set.of("из ада") : Set.of());
                     McFriend.LOGGER.info("Боря: ты догнал меня по дороге домой — снова «иди за мной»{}", willSay ? ", рад" : "");
                 }
             }
@@ -290,6 +293,7 @@ public final class OtherWorld {
         CompoundTag my2 = new CompoundTag();
         my2.putBoolean("домойПешком", this.homeOnFoot);
         my2.putBoolean("тыВернулся", this.youReturn);
+        my2.putBoolean("изАда", this.fromHell);
         my2.putBoolean("драконПобеждён", this.dragonVictory);
         if (this.whereTo != null) {
             my2.putLong("куда", this.whereTo.asLong());
@@ -305,6 +309,7 @@ public final class OtherWorld {
             CompoundTag my2 = tag.getCompound("mcfriend_другой_мир");
             this.homeOnFoot = my2.getBoolean("домойПешком");
             this.youReturn = my2.getBoolean("тыВернулся");
+            this.fromHell = my2.getBoolean("изАда");
             this.dragonVictory = my2.getBoolean("драконПобеждён");
             this.whereTo = my2.contains("куда") ? BlockPos.of(my2.getLong("куда")) : null;
             this.hold3.clear();

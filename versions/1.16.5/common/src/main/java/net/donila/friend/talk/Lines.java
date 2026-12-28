@@ -568,6 +568,7 @@ public final class Lines {
         all.add(IRON_NO);
         // Ad Astra: климат планеты. Модуля на 1.16.5 нет, метки нужны, чтобы общий файл реплик читался без предупреждений.
         all.addAll(List.of("холод", "жара", "легко"));
+        all.add("из ада");
         all.addAll(Structures.mark2());
         for (HomeGuess.Tier tier : HomeGuess.Tier.values()) {
             all.add(tier.word2);

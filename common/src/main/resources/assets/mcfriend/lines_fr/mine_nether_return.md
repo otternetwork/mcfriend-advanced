@@ -6,7 +6,7 @@
 3. T'es revenu ! On y va ensemble ! [тебе]
 4. Je t'ai attendu si longtemps ! [тебе]
 5. Tu m'as rattrapé ! [тебе]
-6. C'est comment, l'enfer ? Chaud ? [тебе] [взгляд вопрос] [голос вопрос]
+6. C'est comment, l'enfer ? Chaud ? [тебе] [из ада] [взгляд вопрос] [голос вопрос]
 7. Je croyais que tu reviendrais jamais ! [тебе]
 8. Ouais, de nouveau ensemble ! [тебе]
 9. Te voilà ! [тебе]

@@ -1529,6 +1529,8 @@ public final class Lines {
         all.add("железа нет");
         // Ad Astra: климат планеты (AdAstraConditions передаёт метку в exists и need).
         all.addAll(List.of("холод", "жара", "легко"));
+        // MINE_RETURN: игрок вернулся именно из ада, а не из мира другого мода (OtherWorld).
+        all.add("из ада");
         all.addAll(Structures.mark2());
 
         for (HomeGuess.Tier with : HomeGuess.Tier.values()) {

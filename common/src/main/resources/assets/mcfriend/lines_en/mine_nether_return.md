@@ -6,7 +6,7 @@
 3. You're back! Let's go together! [тебе]
 4. I waited so long for you! [тебе]
 5. You caught up to me! [тебе]
-6. How's hell? Hot? [тебе] [взгляд вопрос] [голос вопрос]
+6. How's hell? Hot? [тебе] [из ада] [взгляд вопрос] [голос вопрос]
 7. I thought you'd never come back! [тебе]
 8. Yay, together again! [тебе]
 9. There you are! [тебе]
