@@ -138,6 +138,6 @@
     {"id": "lootr:lootr_barrel", "required": false},
     {"id": "lootr:lootr_shulker", "required": false},
     {"id": "lootr:lootr_inventory", "required": false},
-    {"id": "lootr:lootr_decorated_pot", "required": false}
+    {"id": "lootr:decorated_pot", "required": false}
   ]
 }

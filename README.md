@@ -288,7 +288,7 @@ fork and taken by Sollarix.
     Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
   - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
   - storage and carrying: an Applied Energistics 2 or Refined Storage network as his home storage, Butchercraft carcasses, Carry On
-    (you carry Borya, he carries chests);
+    (you carry Borya);
   - fun and voice: Emotecraft, Exposure photos, Simple Voice Chat and Plasmo Voice.
 - **Kenshelent's features on Forge 1.20.1:** the features listed below first came to Sollarix on 1.21.1 only.
   otternetwork brought them to Forge 1.20.1, MrHelenberg added his fixes, and otternetwork fixed what turned up in

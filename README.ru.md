@@ -286,7 +286,7 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
     следит за кислородом Ad Astra, реагирует на From The Fog, Zombie Awareness и Tough As Nails;
   - бой: дальность оружия Better Combat, Combat Roll, оружие TaCZ (первый этап, по умолчанию выключено);
   - склад и переноска: сеть Applied Energistics 2 или Refined Storage как домашний склад, туши Butchercraft, Carry On (ты носишь
-    Борю, он носит сундуки);
+    Борю);
   - веселье и голос: Emotecraft, фото Exposure, Simple Voice Chat и Plasmo Voice.
 - **Возможности Kenshelent на Forge 1.20.1:** перечисленное ниже сначала пришло в Sollarix только на 1.21.1.
   otternetwork перенёс это на Forge 1.20.1, MrHelenberg добавил свои исправления, а otternetwork исправил то, что
