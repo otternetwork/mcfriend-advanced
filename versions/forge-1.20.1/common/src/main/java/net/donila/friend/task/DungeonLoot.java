@@ -1,10 +1,12 @@
 package net.donila.friend.task;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
@@ -116,6 +118,8 @@ public final class DungeonLoot implements Task {
     private BlockPos store;
     private int stores;
     private int homeTries;
+    // Хранилища дома, до которых с этой добычей не дошёл: второй раз к ним не идёт.
+    private final Set<BlockPos> storesNoRoad = new HashSet<>();
     private long lookIn = Long.MIN_VALUE / 2;
     private boolean byChest;
     private BlockPos opened;
@@ -277,6 +281,14 @@ public final class DungeonLoot implements Task {
     }
 
     private void notReached() {
+        if (this.chest == null && this.store != null) {
+            this.storesNoRoad.add(this.store);
+            if (++this.homeTries >= HOME_TRIES) {
+                McFriend.LOGGER.info("Боря: лут из сундука — до хранилищ дома не дойти, остаётся в мешке");
+                this.forget();
+            }
+        }
+
         this.chest = null;
         this.ended = true;
     }
@@ -322,6 +334,7 @@ public final class DungeonLoot implements Task {
         if (took > 0) {
             who.bubble().say2(TOOK[who.getRandom().nextInt(TOOK.length)]);
             this.homeTries = 0;
+            this.storesNoRoad.clear();
             this.lookIn = Long.MIN_VALUE / 2;
             who.cancelGuideHome();
             who.flip("ходить за мной", false);
@@ -537,6 +550,7 @@ public final class DungeonLoot implements Task {
         this.loot.clear();
         this.store = null;
         this.homeTries = 0;
+        this.storesNoRoad.clear();
     }
 
     private static boolean nearHome(BoryaEntity who, HomeMemory.Home home) {
@@ -550,7 +564,7 @@ public final class DungeonLoot implements Task {
         BlockPos best = null;
         double nearest = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(cx - 24, home.lower() - 1, cz - 24, cx + 24, home.top() + 1, cz + 24)) {
-            if (!world3.isLoaded(p) || !BoryaBed.inHome(home, p) || Butchercraft.meatStock(world3, p) || !Excess.storage(who, world3, p, false)) {
+            if (this.storesNoRoad.contains(p) || !world3.isLoaded(p) || !BoryaBed.inHome(home, p) || Butchercraft.meatStock(world3, p) || !Excess.storage(who, world3, p, false)) {
                 continue;
             }
 
