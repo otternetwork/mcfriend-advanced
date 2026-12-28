@@ -1343,8 +1343,14 @@ public final class CraftOrderTask implements Task {
         int waiting = Smelting.waiting(furnace);
         if (ready < order.furnaceCount() && waiting > 0) {
             if (!lit && Furnace.fire(world3, furnace) <= 0 && !Smelting.fuel(who, world3, furnace, waiting * 200)) {
-                // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново.
-                Smelting.takeBack(who, furnace, furnace.getItem(Furnace.ENTRANCE).getItem());
+                // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново. Вход, который плавится не
+                // в то, что ждёт заказ, положил игрок: он остаётся в печке.
+                ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
+                if (Stations.cooked(world3, entrance) == output) {
+                    Smelting.takeBack(who, furnace, entrance.getItem());
+                } else {
+                    McFriend.LOGGER.info("Боря: заказ — в печке {} чужое {}, не трогаю", where.toShortString(), entrance.getItem());
+                }
             } else {
                 // Печка плавит (готового стало больше или плавка продвинулась) - ожидание не в счёт тиков без
                 // продвижения. Стоит (выход занят чужим, огонь не берётся) - считается, как и было.
