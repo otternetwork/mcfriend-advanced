@@ -2574,10 +2574,23 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel world, DamageSource source, boolean causedByPlayer) {
+        this.ownGearAlwaysDrops();
         super.dropCustomDeathLoot(world, source, causedByPlayer);
         this.diaryBook.dropOnDeath(this);
         this.life.dropOnDeath(this);
         this.gear.tool().dropAll(this, "погиб");
+    }
+
+    /**
+     * Щит, броня и вещь в руке выпадают всегда и целыми, а не с ванильным шансом 8,5%. Шанс 0 - копия напоказ (еда,
+     * ягоды, добыча): настоящая лежит в мешке, копия не выпадает.
+     */
+    private void ownGearAlwaysDrops() {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (this.getEquipmentDropChance(slot) > 0.0F) {
+                this.setDropChance(slot, 2.0F);
+            }
+        }
     }
 
     private void perished2() {
