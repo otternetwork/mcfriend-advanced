@@ -188,10 +188,23 @@ public final class GoesOut implements Task {
                 McFriend.LOGGER.info("Боря: горю — к {} не добежал за {} с, бросаю", this.whereTo.toShortString(), 8);
                 this.ended = true;
                 this.notSearchTo = who.tickCount + 60;
-            } else if (!this.underRain && !who.isInWater() && who.goalsMove() == null) {
-                this.stepsIn(who);
+            } else if (!this.underRain && !who.isInWater()) {
+                if (who.goalsMove() == null) {
+                    this.stepsIn(who);
+                } else if ((who.getRoute() == null || who.getRoute().moves().isEmpty()) && this.waterNextCell(who)) {
+                    // Вода в соседней клетке, а путь ещё ищется (на занятом сервере - секунды): шагает без него.
+                    who.stop();
+                    this.stepsIn(who);
+                }
             }
         }
+    }
+
+    // Рядом по стороне, не наискосок: угол между клетками мешать не может.
+    private boolean waterNextCell(BoryaEntity who) {
+        BlockPos feet = who.blockPosition();
+        int sideways = Math.abs(feet.getX() - this.whereTo.getX()) + Math.abs(feet.getZ() - this.whereTo.getZ());
+        return sideways <= 1 && Math.abs(feet.getY() - this.whereTo.getY()) <= 1;
     }
 
     /**

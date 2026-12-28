@@ -883,8 +883,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.keepsDry() && !this.wetForFood();
     }
 
+    // Горящему дождь нужен: под крышей он иначе отказывался бы идти под него и горел дальше (GoesOut).
     private boolean keepsDry() {
-        return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
+        return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger() && !this.isOnFire()
             && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
             && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
     }
