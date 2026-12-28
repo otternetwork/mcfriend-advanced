@@ -83,12 +83,13 @@ marked *(1.20.1 only)*.
   A queue of up to 6 orders that he works through one by one; anyone can add, reorder or remove them, and the queue
   survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
   he makes goes into his bag, never into his tool slots. If an order ends only partly done, he says so and how much
-  he made.
+  he made. Ordered items already in his bag count, and he waits for his own ingots in the furnace instead of mining more.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below
   its minimum; `/borya supplies` shows and sets the minimums for everyone.
 - **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
-  smoker near home.
+  smoker near home. For himself he hunts only until he has eaten enough or carries enough food.
+- **Sleep:** he carries his bed out of the rain, also when it starts after he fell asleep.
 - **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
   agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
   and says so at the end, and he stops to eat when hungry; from the home chests he takes only as many blocks as the
