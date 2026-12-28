@@ -6,6 +6,8 @@
     {"id": "pixelmon:berry_log_aguav", "required": false},
     {"id": "pixelmon:berry_log_apicot", "required": false},
     {"id": "pixelmon:berry_log_aspear", "required": false},
+    {"id": "cobblemon:apricorn_log", "required": false},
+    {"id": "cobblemon:apricorn_leaves", "required": false},
     {"id": "vinery:apple_log", "required": false},
     {"id": "vinery:apple_leaves", "required": false},
     {"id": "vinery:dark_cherry_log", "required": false},
