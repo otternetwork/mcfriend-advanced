@@ -80,7 +80,9 @@ public final class CraftOrderTask implements Task {
     private List<BlockPos> storages = List.of();
     private final ToTheChest chest = new ToTheChest();
     private boolean atChest;
+    /** Сколько походов к сундуку подряд ничего не дали и сколько оставалось взять, когда начался нынешний. */
     private int emptyVisits;
+    private int leftBeforeVisit;
     private BlockPos table;
     private BlockPos tempTable;
     private BlockPos furnacePos;
@@ -720,13 +722,13 @@ public final class CraftOrderTask implements Task {
 
             this.chest.began2(who, where);
             this.atChest = true;
+            this.leftBeforeVisit = this.leftToFetch();
         }
 
-        int before = this.leftToFetch();
         ToTheChest.Result result = this.chest.tick(world3, who, box -> this.takeFrom(box, who.bag(), order));
         if (result == ToTheChest.Result.READY) {
             this.atChest = false;
-            this.emptyVisits = this.leftToFetch() < before ? 0 : this.emptyVisits + 1;
+            this.emptyVisits = this.leftToFetch() < this.leftBeforeVisit ? 0 : this.emptyVisits + 1;
         } else if (result == ToTheChest.Result.NOT_STEPPED_TO) {
             this.chest.closes2(world3);
             this.atChest = false;
@@ -1341,8 +1343,14 @@ public final class CraftOrderTask implements Task {
         int waiting = Smelting.waiting(furnace);
         if (ready < order.furnaceCount() && waiting > 0) {
             if (!lit && Furnace.fire(world3, furnace) <= 0 && !Smelting.fuel(who, world3, furnace, waiting * 200)) {
-                // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново.
-                Smelting.takeBack(who, furnace, furnace.getItem(Furnace.ENTRANCE).getItem());
+                // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново. Вход, который плавится не
+                // в то, что ждёт заказ, положил игрок: он остаётся в печке.
+                ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
+                if (Stations.cooked(world3, entrance) == output) {
+                    Smelting.takeBack(who, furnace, entrance.getItem());
+                } else {
+                    McFriend.LOGGER.info("Боря: заказ — в печке {} чужое {}, не трогаю", where.toShortString(), entrance.getItem());
+                }
             } else {
                 // Печка плавит (готового стало больше или плавка продвинулась) - ожидание не в счёт тиков без
                 // продвижения. Стоит (выход занят чужим, огонь не берётся) - считается, как и было.
@@ -1524,13 +1532,23 @@ public final class CraftOrderTask implements Task {
 
     private void done(BoryaEntity who, ServerLevel world3, CraftOrder order, String how) {
         int made = Math.min(order.made(), order.count());
-        McFriend.LOGGER.info("Боря: заказ — готово: {} × {} ({})", new Object[]{order.itemId(), made, how});
+        ItemStack thing = new ItemStack(order.item(), Math.max(1, Math.min(64, made)));
         this.dropTemp(who, world3);
-        Remark.say2(who, Lines.CRAFT_ORDER_DONE, this);
-        tell(who, world3, order, "Боря, заказ готов:", new ItemStack(order.item(), Math.max(1, Math.min(64, made))), made);
-        // Заказ выполнен: оставшееся от взятого и сделанного (8 сырой меди из распакованного блока) он относит обратно
-        // в сундук тем же путём, что и при отмене (claims -> GIVE_BACK, не больше того, что ещё в мешке).
-        order.clear();
+        if (made < order.count()) {
+            // Мешок полон, а отдать некому и класть некуда: заказ кончается недоделанным и так и говорит.
+            McFriend.LOGGER.info("Боря: заказ — сделан не весь: {} × {} из {} ({})", new Object[]{order.itemId(), made, order.count(), how});
+            Remark.say2(who, Lines.CRAFT_ORDER_PARTIAL, this);
+            tell(who, world3, order, "Боря, заказ сделан не весь:", thing, made + "/" + order.count());
+        } else {
+            McFriend.LOGGER.info("Боря: заказ — готово: {} × {} ({})", new Object[]{order.itemId(), made, how});
+            Remark.say2(who, Lines.CRAFT_ORDER_DONE, this);
+            tell(who, world3, order, "Боря, заказ готов:", thing, made);
+        }
+
+        // Заказ кончился: оставшееся от взятого и сделанного (8 сырой меди из распакованного блока) он относит обратно
+        // в сундук тем же путём, что и при отмене (claims -> GIVE_BACK, не больше того, что ещё в мешке). Что не влезло
+        // в мешок и осталось в печке, забирает оттуда тоже как при отмене: одна попытка, печки нет - забывает.
+        order.cancelled();
         this.ended = true;
     }
 
@@ -1547,6 +1565,11 @@ public final class CraftOrderTask implements Task {
 
     /** Сообщение в чат попросившему и игрокам рядом: текст на их языке и вещь (её имя переводит клиент). */
     static void tell(BoryaEntity who, ServerLevel world3, CraftOrder order, String russian, ItemStack thing, int howMany) {
+        tell(who, world3, order, russian, thing, String.valueOf(howMany));
+    }
+
+    /** То же, а сколько - готовой строкой: «27/40». */
+    static void tell(BoryaEntity who, ServerLevel world3, CraftOrder order, String russian, ItemStack thing, String howMany) {
         for (ServerPlayer player : world3.players()) {
             boolean asked = player.getUUID().equals(order.askedBy());
             if (asked || player.distanceTo(who) <= TELL_FAR) {

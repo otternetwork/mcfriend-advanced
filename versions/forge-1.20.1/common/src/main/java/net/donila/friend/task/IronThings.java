@@ -81,7 +81,7 @@ public final class IronThings {
     public static int inChest(BoryaEntity who, ServerLevel world3) {
         int all2 = 0;
 
-        for (BlockPos p : WoodenThings.chestHome(who, world3)) {
+        for (BlockPos p : WoodenThings.chestHomeOnce(who, world3)) {
             Container boxN = Box.at(world3, p);
             if (boxN != null) {
                 all2 += Box.count(boxN, IronThings::iron);

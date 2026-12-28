@@ -2577,6 +2577,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         super.dropCustomDeathLoot(world, source, causedByPlayer);
         this.diaryBook.dropOnDeath(this);
         this.life.dropOnDeath(this);
+        this.gear.tool().dropAll(this, "погиб");
     }
 
     private void perished2() {
@@ -3583,6 +3584,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     // какие дела можно брать, решает NetherTrip.allows.
     private void netherAiStep() {
         this.notes.tidy(this.level().getGameTime());
+        this.waitedDrops.tick(this, !this.wants.isEmpty(), this::wantsLifts);
         this.gather();
 
         for (Panel.Flip flip : Panel.flips(this.getId())) {

@@ -36,6 +36,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -1166,13 +1167,17 @@ public final class HomeRepair implements Task {
     /**
      * What goes back for a blown block: grass, podzol, mycelium and a path can't be had without Silk Touch (they
      * drop dirt), so dirt goes back there - the grass grows over it again. Before, the crater's top layer waited
-     * for grass blocks forever and the job never ended.
+     * for grass blocks forever and the job never ended. A filled cauldron and a composter go back empty: he pays
+     * with the empty block's item, so the lava, water, powder snow or bone meal in them would be free.
      */
     static BlockState fillState(BlockState state) {
         Block block = state.getBlock();
         if (block == Blocks.GRASS_BLOCK || block == Blocks.PODZOL || block == Blocks.MYCELIUM || block == Blocks.DIRT_PATH) {
             return Blocks.DIRT.defaultBlockState();
         }
+        // Water, lava and powder snow cauldrons are blocks of their own with the item of the empty one.
+        if (block.asItem() == Items.CAULDRON) return Blocks.CAULDRON.defaultBlockState();
+        if (block == Blocks.COMPOSTER) return Blocks.COMPOSTER.defaultBlockState();
         return state;
     }
 

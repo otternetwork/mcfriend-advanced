@@ -1,1 +1,0 @@
-Сборка для ребят: /borya wakeup работает без читов (debug/BoryaCommand).

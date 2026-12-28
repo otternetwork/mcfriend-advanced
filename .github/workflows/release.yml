@@ -13,7 +13,7 @@ name: release
 #      на этом коммите (push или workflow_dispatch) зелёный для пяти выпускаемых целей;
 #   2. сборка пяти целей с -Pmod_version=<версия тега> (otter: без 1.16.5);
 #   3. build provenance attestation для всех jar;
-#   4. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
+#   4. найти черновик Release Drafter с тем же tag_name, иначе создать новый;
 #   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
 #   6. только потом опубликовать;
 #   7. выложить каждый jar на Modrinth отдельной версией. Если секрета
@@ -310,11 +310,9 @@ jobs:
           fi
 
           notes="$(mktemp)"
-          stale_rd=""
 
-          # Текст: существующий релиз/черновик на этот тег, иначе черновик
-          # Release Drafter с тем же tag_name или name, иначе любой черновик
-          # драфтера (на случай, если резолвер угадал другую версию).
+          # Текст: только черновик ровно на этот тег (в том числе от Release Drafter),
+          # иначе запасная строка. Черновики на других тегах не читаем и не удаляем.
           if gh release view "$TAG" >/dev/null 2>&1; then
             is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
             if [ "$is_draft" = "true" ]; then
@@ -325,25 +323,8 @@ jobs:
               exit 1
             fi
           else
-            rd_tag="$(gh release list --limit 50 --json tagName,name,isDraft \
-              --jq '.[] | select(.isDraft==true and (.tagName==env.TAG or .name==env.TAG)) | .tagName' \
-              | head -1 || true)"
-            if [ -z "$rd_tag" ]; then
-              rd_tag="$(gh release list --limit 50 --json tagName,name,isDraft \
-                --jq '.[] | select(.isDraft==true) | .tagName' \
-                | head -1 || true)"
-              if [ -n "$rd_tag" ] && [ "$rd_tag" != "$TAG" ]; then
-                echo "Черновик Release Drafter на другом теге ($rd_tag), забираем только текст"
-                stale_rd="$rd_tag"
-              fi
-            fi
-            if [ -n "$rd_tag" ]; then
-              echo "Забираем текст у Release Drafter (draft tag=$rd_tag)"
-              gh release view "$rd_tag" --json body --jq '.body' > "$notes"
-            else
-              echo "Черновика Release Drafter нет, пишем запасные заметки"
-              printf 'Build %s.\n' "$TAG" > "$notes"
-            fi
+            echo "Черновика на теге $TAG нет, пишем запасные заметки"
+            printf 'Build %s.\n' "$TAG" > "$notes"
           fi
 
           body="$(mktemp)"
@@ -415,16 +396,6 @@ jobs:
             gh release edit "$TAG" --draft=false --latest --title "$TAG"
           fi
           echo "Опубликован $TAG (prerelease=$PRERELEASE). Больше этот релиз не изменяем."
-
-          # Старый черновик драфтера с другим тегом больше не нужен, иначе
-          # он продолжит дописываться. Удаляем только draft, никогда — опубликованный.
-          if [ -n "${stale_rd}" ] && [ "$stale_rd" != "$TAG" ]; then
-            still_draft="$(gh release view "$stale_rd" --json isDraft --jq '.isDraft' || true)"
-            if [ "$still_draft" = "true" ]; then
-              echo "Удаляем оставшийся черновик Release Drafter ($stale_rd)"
-              gh release delete "$stale_rd" --yes
-            fi
-          fi
 
   # После успешной публикации GitHub-релиза (или по ручному повтору, если
   # этот шаг раньше упал). Ассеты берутся из уже вышедшего релиза.

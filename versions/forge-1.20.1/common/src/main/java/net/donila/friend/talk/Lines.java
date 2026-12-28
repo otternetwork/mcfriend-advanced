@@ -190,6 +190,7 @@ public final class Lines {
     // Order to make a thing (task/CraftOrderTask, task/Orders).
     public static final ResourceLocation CRAFT_ORDER_START = McFriend.id("craft_order_start");
     public static final ResourceLocation CRAFT_ORDER_DONE = McFriend.id("craft_order_done");
+    public static final ResourceLocation CRAFT_ORDER_PARTIAL = McFriend.id("craft_order_partial");
     public static final ResourceLocation CRAFT_ORDER_MISSING = McFriend.id("craft_order_missing");
     public static final ResourceLocation CRAFT_ORDER_STUCK = McFriend.id("craft_order_stuck");
     public static final ResourceLocation CRAFT_ORDER_CANCEL = McFriend.id("craft_order_cancel");
@@ -1340,6 +1341,7 @@ public final class Lines {
         PIT_DONE,
         CRAFT_ORDER_START,
         CRAFT_ORDER_DONE,
+        CRAFT_ORDER_PARTIAL,
         CRAFT_ORDER_MISSING,
         CRAFT_ORDER_STUCK,
         CRAFT_ORDER_CANCEL,
