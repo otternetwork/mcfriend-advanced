@@ -32,7 +32,6 @@ public final class HoldsFish implements Task {
     private int lookWith2;
     private int lookWith;
     private int notGoTo;
-    private ItemStack wasLeft = ItemStack.EMPTY;
     private boolean hold2;
     private boolean ended;
 
@@ -76,7 +75,6 @@ public final class HoldsFish implements Task {
         this.you = null;
         this.hand = null;
         this.youWas = null;
-        this.wasLeft = ItemStack.EMPTY;
         this.hold2 = false;
         if (who.fish().existsGift(who.level().getGameTime())) {
             this.look2(who);
@@ -142,13 +140,8 @@ public final class HoldsFish implements Task {
         this.you = gift2.offFrom();
         this.takeIn = who.tickCount;
         this.lookWith2 = -1;
-        if (!this.hold2) {
-            this.wasLeft = who.getOffhandItem();
-            this.hold2 = true;
-        }
-
-        who.setItemSlot(EquipmentSlot.OFFHAND, gift2.what().copyWithCount(1));
-        who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        this.hold2 = true;
+        who.showsCopy(gift2.what());
         who.fish().forgets();
         this.hand = whereHand(who);
         who.eyes().look2(this.hand, false);
@@ -234,9 +227,7 @@ public final class HoldsFish implements Task {
         byTakeFromHand(who);
         if (this.hold2) {
             this.hold2 = false;
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
-            this.wasLeft = ItemStack.EMPTY;
+            who.hidesCopy();
         }
 
         Gaze.release2(who, this.hand);

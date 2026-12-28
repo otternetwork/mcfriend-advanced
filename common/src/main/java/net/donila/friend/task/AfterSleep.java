@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BedItem;
@@ -33,7 +32,6 @@ public final class AfterSleep implements Task {
     private int trip = -1;
     private boolean ended;
     private boolean inHand;
-    private ItemStack wasLeft = ItemStack.EMPTY;
 
     @Override
     public String name() {
@@ -76,7 +74,6 @@ public final class AfterSleep implements Task {
         this.parcel.reset();
         this.trip = -1;
         this.inHand = false;
-        this.wasLeft = ItemStack.EMPTY;
         if (!(who.level() instanceof ServerLevel world3)) {
             this.ended = true;
         } else {
@@ -167,9 +164,7 @@ public final class AfterSleep implements Task {
         for (int i = 0; i < who.bag().getContainerSize(); i++) {
             ItemStack s = who.bag().getItem(i);
             if (s.getItem() instanceof BedItem) {
-                this.wasLeft = who.getOffhandItem();
-                who.setItemSlot(EquipmentSlot.OFFHAND, s.copyWithCount(1));
-                who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+                who.showsCopy(s);
                 this.inHand = true;
                 return;
             }
@@ -178,12 +173,10 @@ public final class AfterSleep implements Task {
 
     private void byTake(BoryaEntity who) {
         if (this.inHand) {
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+            who.hidesCopy();
         }
 
         this.inHand = false;
-        this.wasLeft = ItemStack.EMPTY;
     }
 
     @Override

@@ -39,7 +39,6 @@ final class Workshop {
     private int tick2;
     private int knock;
     private boolean show3;
-    private ItemStack wasLeft = ItemStack.EMPTY;
     private ItemStack made2 = ItemStack.EMPTY;
     private int trip = -1;
     private BlockPos sentOff;
@@ -256,12 +255,7 @@ final class Workshop {
     }
 
     private void show2(BoryaEntity who, ItemStack thing2) {
-        if (!this.show3) {
-            this.wasLeft = who.getOffhandItem().copy();
-        }
-
-        who.setItemSlot(EquipmentSlot.OFFHAND, thing2.copyWithCount(1));
-        who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        who.showsCopy(thing2);
         who.show2(true);
         this.show3 = true;
     }
@@ -270,9 +264,7 @@ final class Workshop {
         if (this.show3) {
             this.show3 = false;
             who.show2(false);
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
-            this.wasLeft = ItemStack.EMPTY;
+            who.hidesCopy();
         }
     }
 
