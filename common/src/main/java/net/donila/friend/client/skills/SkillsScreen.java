@@ -621,7 +621,9 @@ public class SkillsScreen extends Screen {
         }
 
         g.drawCenteredString(this.font, in.name(), m.x(), m.y() + 15 + 7, above ? 16777045 : (darker ? 9079434 : 16777215));
-        if (locked(in.id()) && Boolean.TRUE.equals(this.aboveLocked.get(in.id()))) {
+        // У боя свой замок (цепи), в locked() его нет.
+        boolean fightLocked = above && "fight".equals(in.id()) && !OpenSkills.fight();
+        if (fightLocked || locked(in.id()) && Boolean.TRUE.equals(this.aboveLocked.get(in.id()))) {
             g.drawCenteredString(this.font, Language.tr("Откроется позже"), m.x(), m.y() + 15 + 18, 11184810);
         }
     }

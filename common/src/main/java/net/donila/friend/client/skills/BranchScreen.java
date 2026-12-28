@@ -84,37 +84,42 @@ public class BranchScreen extends Screen {
         this.frameY = (float)(Math.floor((window.getHeight() - HEIGHT * pixels) / 2.0 + 3.0 * pixels) / guiScale);
 
         if (this.branch == Branches.BORYA) {
-            addBranchButton("mcfriend.build.branch", this::openBuilding, true);
+            List<Button> pages = new ArrayList<>();
             if (HomeSkillNetwork.taczAvailable()) {
-                addBranchButton("mcfriend.tacz.branch", () -> {
-                    this.back = true;
-                    this.minecraft.setScreen(new BranchScreen(this.parent, Branches.TACZ));
-                }, false);
+                pages.add(this.pageButton(Component.translatable("mcfriend.tacz.branch"), Branches.TACZ));
             }
-            // Вторая страница ветки «Боря»: на первой нет мест. Кнопка - под «Строительством».
-            addBranchButton(Component.literal(Language.tr("Ещё умения") + " ›"), () -> {
-                this.back = true;
-                this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BORYA_MORE));
-            }, true, 1);
+            pages.add(this.pageButton(Component.translatable("mcfriend.build.branch"), Branches.BUILDING));
+            // Вторая страница ветки «Боря»: на первой нет мест.
+            pages.add(this.pageButton(Component.literal(Language.tr("Ещё умения") + " ›"), Branches.BORYA_MORE));
+            this.placeUnderFrame(pages);
         }
     }
 
-    private void addBranchButton(String key, Runnable action, boolean right) {
-        addBranchButton(Component.translatable(key), action, right, 0);
-    }
-
-    private void addBranchButton(Component label, Runnable action, boolean right, int row) {
+    private Button pageButton(Component label, Branches.Branch page) {
         int width = Math.max(this.font.width(label) + 10, Math.round(120 * this.frameScale));
-        int height = Math.max(14, Math.round(20 * this.frameScale));
-        int x = right ? Math.round(this.frameX + (WIDTH - 16) * this.frameScale) - width
-            : Math.round(this.frameX + 16 * this.frameScale);
-        int y = Math.round(this.frameY + 13 * this.frameScale) + row * (height + 2);
-        this.addRenderableWidget(Button.builder(label, button -> action.run()).bounds(x, y, width, height).build());
+        int height = Math.max(14, Math.min(20, Math.round(20 * this.frameScale)));
+        return Button.builder(label, button -> {
+            this.back = true;
+            this.minecraft.setScreen(new BranchScreen(this.parent, page));
+        }).bounds(0, 0, width, height).build();
     }
 
-    private void openBuilding() {
-        this.back = true;
-        this.minecraft.setScreen(new BranchScreen(this.parent, Branches.BUILDING));
+    /** Кнопки страниц - в ряд под рамкой: внутри они закрывали очки и узлы. Рамка не выше 75 % окна, место внизу есть. */
+    private void placeUnderFrame(List<Button> pages) {
+        int gap = 4;
+        int total = -gap;
+        for (Button page : pages) {
+            total += page.getWidth() + gap;
+        }
+
+        int x = Math.round(this.frameX + WIDTH * this.frameScale / 2.0F - total / 2.0F);
+        int y = Math.round(this.frameY + HEIGHT * this.frameScale) + 3;
+        for (Button page : pages) {
+            page.setX(x);
+            page.setY(Math.min(y, this.height - page.getHeight() - 2));
+            this.addRenderableWidget(page);
+            x += page.getWidth() + gap;
+        }
     }
 
     public void onClose() {
@@ -282,12 +287,16 @@ public class BranchScreen extends Screen {
         }
 
         this.experience(context);
-        if (this.under != null) {
-            this.hintText(context, this.under, now, (this.width - x0) / k);
-        }
-
         pose.popPose();
         super.render(context, mouseX, mouseY, delta);
+        // Подсказка - после кнопок, иначе они лягут поверх неё.
+        if (this.under != null) {
+            pose.pushPose();
+            pose.translate(x0, y0, 0.0F);
+            pose.scale(k, k, 1.0F);
+            this.hintText(context, this.under, now, (this.width - x0) / k);
+            pose.popPose();
+        }
     }
 
     @Override
