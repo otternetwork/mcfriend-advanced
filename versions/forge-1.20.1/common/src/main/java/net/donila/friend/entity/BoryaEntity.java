@@ -3651,6 +3651,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.grumbling3();
         this.changeDue();
         this.whenYouWillCome();
+        this.throwName2.tick(this);
         this.lookOnPrepThrow();
         this.grumblingLook();
         this.lookForNowSay2();

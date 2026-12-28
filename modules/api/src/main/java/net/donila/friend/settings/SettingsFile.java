@@ -3,11 +3,9 @@ package net.donila.friend.settings;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
-import java.io.Writer;
-import java.nio.file.AtomicMoveNotSupportedException;
+import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -26,6 +24,8 @@ public final class SettingsFile {
 
     private final Path path;
     private final Properties values;
+    /** Something in the file could not be read: the first save keeps the original bytes in a backup next to it. */
+    private boolean preserveOriginal;
 
     public SettingsFile(Path path) {
         this(path, new Properties());
@@ -42,9 +42,12 @@ public final class SettingsFile {
                 McFriend.LOGGER.warn("Bad escape in settings {}, reading them line by line: {}", path, e.getMessage());
                 loaded.clear();
                 loadByLine(path, loaded);
+                preserveOriginal = true;
             } catch (IOException e) {
+                // Also a file in another encoding (saved as ANSI): the read stops at the first letter that isn't UTF-8.
                 McFriend.LOGGER.warn("Could not read settings from {}", path, e);
                 loaded.clear();
+                preserveOriginal = true;
             }
         }
         this.values = loaded;
@@ -123,20 +126,11 @@ public final class SettingsFile {
 
     private void save() {
         try {
-            Files.createDirectories(path.getParent());
-            Path temporary = Files.createTempFile(path.getParent(), "mcfriend-", ".tmp");
-            try {
-                try (Writer writer = Files.newBufferedWriter(temporary)) {
-                    values.store(writer, "McFriend");
-                }
-                try {
-                    Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-                } catch (AtomicMoveNotSupportedException e) {
-                    Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
-                }
-            } finally {
-                Files.deleteIfExists(temporary);
-            }
+            StringWriter writer = new StringWriter();
+            values.store(writer, "McFriend");
+            Path backup = MindConfigFile.replace(path, writer.toString(), preserveOriginal);
+            preserveOriginal = false;
+            if (backup != null) McFriend.LOGGER.warn("Original settings preserved at {}", backup);
         } catch (IOException e) {
             McFriend.LOGGER.warn("Could not save settings to {}", path, e);
         }

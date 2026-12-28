@@ -45,7 +45,6 @@ public final class BoryaCommand {
     private static final int SCATTER_BLOCK = 3;
     private static final int LOT = 24;
     private static final double NOT_CLOSE = 1.5;
-    private static final boolean FOR_KIDS = BoryaCommand.class.getClassLoader().getResource("mcfriend-dlya-rebyat.txt") != null;
 
     /**
      * Кто видит корень {@code /borya}: другие команды под ним (BringBack) спрашивают то же, чтобы узел не сузился.
@@ -55,7 +54,7 @@ public final class BoryaCommand {
      * player and a non-op sees that one too.
      */
     public static boolean rootAllowed(CommandSourceStack who2) {
-        return FOR_KIDS || who2.hasPermission(2) || net.donila.friend.task.BoryaTeleport.commands() || who2.isPlayer();
+        return who2.hasPermission(2) || net.donila.friend.task.BoryaTeleport.commands() || who2.isPlayer();
     }
 
     private BoryaCommand() {
@@ -67,13 +66,13 @@ public final class BoryaCommand {
                     // Our build only: keep the old Russian name of /borya wakeup that players already know.
                     dispatcher.register(
                         Commands.literal("боря")
-                            .requires(who2 -> FOR_KIDS || who2.hasPermission(2))
+                            .requires(who2 -> who2.hasPermission(2))
                             .then(Commands.literal("очнись").executes(c -> wakeUp(c.getSource())))
                     );
                     dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
                                 .requires(BoryaCommand::rootAllowed))
-                            .then(Commands.literal("wakeup").requires(who2 -> FOR_KIDS || who2.hasPermission(2)).executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
+                            .then(Commands.literal("wakeup").requires(who2 -> who2.hasPermission(2)).executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
                         .then(
                             ((LiteralArgumentBuilder)Commands.literal("mob").requires(who2 -> who2.hasPermission(2)))
                                 .then(

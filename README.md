@@ -62,7 +62,7 @@ theirs and gets none of this fork's changes.
 Changes you get only in this fork. Bug fixes are offered to Sollarix; once Sollarix takes one, it moves to the next
 section. The mod integrations below are developed here.
 
-- **Old command name:** `/боря очнись` still works next to `/borya wakeup`.
+- **Old command name:** `/боря очнись` still works next to `/borya wakeup`; both are for operators only.
 - **For server owners:** the log line at startup names the exact build.
 - **Fixes in this fork:** Dynamic Trees: he picks up the wood only after the falling tree has landed, waits a few
   seconds while someone stands where the tree will fall, and a player behind him no longer stops the felling; one
