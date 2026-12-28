@@ -45,9 +45,11 @@ public final class ExposureModule implements FriendModule {
         register(subscribe, loader, null);
     }
 
+    /** {@code legacyTag} reads the photo of Exposure 1.7 (1.20.1). Exposure 1.9 there has the same classes as on 1.21.1. */
     public static void register(BiConsumer<Class<?>, Consumer<Object>> subscribe, String loader,
                                 Function<ItemStack, CompoundTag> legacyTag) {
-        legacyPhotographTag = legacyTag;
+        boolean legacy = legacyTag != null && present(SOURCE + loader + ".api.event.ModifyFrameDataEvent");
+        legacyPhotographTag = legacy ? legacyTag : null;
         FriendModules.register(ID, ID, () -> {
             try {
                 if (subscribe == null) {
@@ -56,7 +58,7 @@ public final class ExposureModule implements FriendModule {
                 } else {
                     String prefix = SOURCE + loader + ".api.event.";
                     Class<?> added = Class.forName(prefix + "FrameAddedEvent");
-                    if (legacyTag != null) {
+                    if (legacy) {
                         subscribe.accept(Class.forName(prefix + "ModifyFrameDataEvent"), ExposureModule::legacyMetadataEvent);
                         subscribe.accept(added, ExposureModule::legacyAddedEvent);
                     } else {
@@ -69,6 +71,15 @@ public final class ExposureModule implements FriendModule {
             }
             return new ExposureModule();
         });
+    }
+
+    private static boolean present(String className) {
+        try {
+            Class.forName(className, false, ExposureModule.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError absent) {
+            return false;
+        }
     }
 
     private static void fabric(String name, Consumer<Object[]> callback) throws ReflectiveOperationException {
