@@ -140,6 +140,7 @@ public final class Weather2Module implements FriendModule {
         Set<Long> present = new HashSet<>();
         long worstId = 0L;
         int worst = 0;
+        boolean worstIsCyclone = false;
         for (Object entry : new ArrayList<Object>((List<?>) stormList.invoke(weather))) {
             if (!stormClass.isInstance(entry) || dead.getBoolean(entry)) continue;
             long id = stormId.getLong(entry);
@@ -147,7 +148,9 @@ public final class Weather2Module implements FriendModule {
             double distance = IntegrationWorld.flatDistance(borya, position.get(entry));
             if (Double.isNaN(distance)) continue;
             int level = 0;
-            if ((Boolean) tornado.invoke(entry) || (Boolean) cyclone.invoke(entry)) {
+            boolean funnel = (Boolean) tornado.invoke(entry);
+            boolean seaCyclone = !funnel && (Boolean) cyclone.invoke(entry);
+            if (funnel || seaCyclone) {
                 level = distance <= shelterRadius ? DANGER : distance <= tornadoRadius ? TORNADO : 0;
             } else if (stage.getInt(entry) >= thunder && distance <= stormRadius) {
                 level = STORM;
@@ -155,18 +158,23 @@ public final class Weather2Module implements FriendModule {
             if (level > worst || level == worst && level > 0 && warnedLevel(watch, id) < warnedLevel(watch, worstId)) {
                 worst = level;
                 worstId = id;
+                worstIsCyclone = seaCyclone;
             }
         }
         watch.warned.keySet().retainAll(present);
 
         if (worst == DANGER && FriendModules.option(ID + ".shelter", true)) watch.shelterUntil = now + SHELTER_HOLD;
         if (worst == 0 || worst <= warnedLevel(watch, worstId)) return;
-        boolean quiet = !FriendModules.option(ID + ".warnings", true);
-        if (!quiet && (now < watch.nextRemark || !say(borya, REMARKS[worst]))) return;
+        // A sea cyclone has no funnel: one storm warning, the closer approach only sends him to shelter.
+        boolean quiet = !FriendModules.option(ID + ".warnings", true)
+            || worstIsCyclone && warnedLevel(watch, worstId) > 0;
+        String remark = REMARKS[worstIsCyclone ? STORM : worst];
+        if (!quiet && (now < watch.nextRemark || !say(borya, remark))) return;
         watch.warned.put(worstId, worst);
         if (!quiet) watch.nextRemark = now + REMARK_PAUSE;
         if (worst == DANGER && FriendModules.option(ID + ".diary", true)) {
-            borya.diary().write(now, "укрылся от торнадо", "воронка подошла ближе " + shelterRadius + " блоков", "", 1, "Weather2");
+            borya.diary().write(now, worstIsCyclone ? "укрылся от бури" : "укрылся от торнадо",
+                (worstIsCyclone ? "морской циклон подошёл" : "воронка подошла") + " ближе " + shelterRadius + " блоков", "", 1, "Weather2");
         }
     }
 
