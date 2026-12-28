@@ -995,7 +995,7 @@
   "Боря живёт только в обычном мире: позови его там": "Borya só vive na Superfície: chame-o lá",
   "Боря лежит без сознания (%s, у %d %d %d): подними его": "Borya está desmaiado (%s, em %d %d %d): levante-o",
   "Боря и так в мире (%s, у %d %d %d)": "Borya já está no mundo (%s, em %d %d %d)",
-  "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз через пару секунд": "Borya está em algum lugar do mundo (%s, perto de %d %d), mas esse lugar não está carregado. Estou carregando: tente de novo em alguns segundos",
+  "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз чуть позже": "Borya está em algum lugar do mundo (%s, perto de %d %d), mas esse lugar não está carregado. Estou carregando: tente de novo um pouco mais tarde",
   "Боря у игрока %s, на руках или в вещах: пусть отпустит его": "Borya está com %s, no colo ou entre as coisas dele: peça para soltá-lo",
   "Боря сохранён у игрока %s, а он не в сети: пусть зайдёт и отпустит его": "Borya está salvo com o jogador %s, que está offline: ele precisa entrar e soltá-lo",
   "Не вышло позвать Борю: попробуй ещё раз": "Não deu para chamar o Borya: tente de novo",

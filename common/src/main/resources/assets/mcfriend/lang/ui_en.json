@@ -1009,7 +1009,7 @@
   "Боря живёт только в обычном мире: позови его там": "Borya lives only in the Overworld: call him there",
   "Боря лежит без сознания (%s, у %d %d %d): подними его": "Borya is lying unconscious (%s, at %d %d %d): revive him",
   "Боря и так в мире (%s, у %d %d %d)": "Borya is already in the world (%s, at %d %d %d)",
-  "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз через пару секунд": "Borya is somewhere in the world (%s, near %d %d), but that place isn't loaded. Waking it up: try again in a couple of seconds",
+  "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз чуть позже": "Borya is somewhere in the world (%s, near %d %d), but that place isn't loaded. Waking it up: try again a bit later",
   "Боря у игрока %s, на руках или в вещах: пусть отпустит его": "Borya is with %s, carried or among their things: ask them to let him go",
   "Боря сохранён у игрока %s, а он не в сети: пусть зайдёт и отпустит его": "Borya is saved with player %s, who is offline: they need to log in and let him go",
   "Не вышло позвать Борю: попробуй ещё раз": "Couldn't call Borya: try again",

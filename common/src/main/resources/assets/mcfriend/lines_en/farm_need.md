@@ -10,3 +10,6 @@
 7. I can't get to that bed — there's no way through. Clear a path and I'll see to it. [не дойти] [тебе]
 8. I can't reach the crops — something's in the way. [взгляд прищур] [не дойти] [тебе]
 9. Everything's harvested and planted — let it grow. [нечего] [тебе]
+10. There's more ripe further out. Stand there and fine, I'll come. [взгляд прищур] [спелое дальше] [тебе]
+11. My paws don't reach the far beds. Go closer to them. [спелое дальше] [тебе]
+12. More ripe stuff over there. Too lazy to go alone. Come with me. [спелое дальше] [тебе]

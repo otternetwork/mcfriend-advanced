@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.recovery.RecoveryModule;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -264,6 +265,9 @@ final class Branches {
         }
 
         public String what() {
+            if (BoryaSkills.FIRST_AID.equals(this.id)) {
+                return Component.translatable(this.what, RecoveryModule.firstAidMods()).getString();
+            }
             return (BoryaSkills.bit(this.id) != 0 || this.id.startsWith("tacz_")) ? Component.translatable(this.what).getString() : Language.tr(this.what);
         }
     }

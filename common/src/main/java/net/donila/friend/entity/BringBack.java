@@ -126,7 +126,7 @@ public final class BringBack {
                 int radius = Settings.get().ownLoading();
                 level.getChunkSource().addRegionTicket(OwnLoading.ALARM, piece, radius, piece);
                 return String.format(Locale.ROOT,
-                    tr(player, "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз через пару секунд"),
+                    tr(player, "Боря где-то в мире (%s, у %d %d), но там не загружено. Бужу то место: попробуй ещё раз чуть позже"),
                     level.dimension().location().toString(), piece.getMiddleBlockX(), piece.getMiddleBlockZ());
             }
         }
