@@ -590,9 +590,6 @@ public class BranchScreen extends Screen {
                 line.add(new FightScreen.TextRow(piece3, 8026746));
             }
         }
-        if (Branches.BUGGED2.contains(n.id())) {
-            line.add(new FightScreen.TextRow("Пока очень забаговано", 16733525));
-        }
 
         if (!n.place3()) {
             line.add(new FightScreen.TextRow("Место в древе — не решено", 9079434));

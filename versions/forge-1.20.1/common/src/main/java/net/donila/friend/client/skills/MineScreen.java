@@ -2179,14 +2179,13 @@ public class MineScreen extends Screen {
             line.add(new FightScreen.TextRow(s, 5636095));
         }
 
-        if ("сам".equals(n.id())) {
-            line.add(new FightScreen.TextRow("Пока очень забаговано", 16733525));
-        }
-
         MineScreen.Kind in = this.kind(n);
         if (in != MineScreen.Kind.EXISTS && (this.take == null || this.take.n != n)) {
             if (pickaxe(n)) {
                 line.add(new FightScreen.TextRow("Откроется сама, в шахте с тобой", 9079434));
+                // Условия из Pickaxe.timeToLearns.
+                line.add(new FightScreen.TextRow("Вместе в шахте 10 минут и 2 вида руды", 9079434));
+                line.add(new FightScreen.TextRow("или просто 30 минут вместе", 9079434));
             } else if (MineProgress.soon(n.id())) {
                 line.add(new FightScreen.TextRow("Скоро", 9079434));
             } else if (in == MineScreen.Kind.MAY) {

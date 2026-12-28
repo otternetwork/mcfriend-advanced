@@ -17,9 +17,6 @@ import net.minecraft.world.item.Items;
 
 @ClientOnly
 final class Branches {
-    static final Set<String> BUGGED2 = Set.of("шахта", "добыча");
-    static final String BUGGED = "Пока очень забаговано";
-    static final int BUGGED_COLOR = 16733525;
     private static final String[] MATERIAL = new String[]{"Деревянные", "Каменные и золотые", "Железные", "Алмазные", "Незеритовые"};
     private static final String[] THAN = new String[]{"деревянными", "каменными и золотыми", "железными", "алмазными", "незеритовыми"};
     private static final Item[][] TOOL = new Item[][]{
@@ -184,15 +181,6 @@ final class Branches {
         node.add(new Branches.Node(BoryaSkills.BUILD_UNLOCK, 1, 5, Branches.Kind.MAY, new ItemStack(Items.BRICK),
             -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING,
             "Строительство", "Открывает ветку строительства. Боря чинит разрывы в заборах дома до 2 блоков."));
-        int[][] empty = new int[][]{{3, 5}};
-
-        for (int[] p : empty) {
-            node.add(
-                new Branches.Node(
-                    "?" + p[0] + p[1], p[0], p[1], Branches.Kind.EMPTY, ItemStack.EMPTY, 0.0F, 0.0F, 0.0F, 0.0F, List.of(), true, Branches.Sign.NOTHING, "", ""
-                )
-            );
-        }
 
         BORYA = new Branches.Branch(
             "borya",
