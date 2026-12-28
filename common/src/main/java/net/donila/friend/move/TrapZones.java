@@ -4,7 +4,9 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,16 +36,22 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 // нет, их Боря не обходит. Клеймор бьёт не под собой, а по клеткам перед собой - они тоже ловушка.
 // Путь ищется в другом потоке по Snapshot, где блок-сущностей нет, поэтому раз в REFRESH тиков на потоке сервера
 // просматриваются блок-сущности кусков вокруг каждого Бори, а поиск пути читает готовое (как ImmersiveWires).
+// Immersive Engineering: включённая катушка Теслы бьёт током случайного живого в 6 блоках (в слабом режиме - в 3).
+// Её зона - наценка к пути, а не запрет: иначе Боря не вышел бы из неё и не дошёл бы до дела или игрока внутри.
 public final class TrapZones {
     private static final int REFRESH = 100;
     /** Кусков в каждую сторону: столько же берёт снимок для поиска пути (160 блоков). */
     private static final int CHUNKS = 10;
     /** Дальность клеймора, если мод её не отдал: его значение по умолчанию. */
     private static final int CLAYMORE_RANGE = 5;
-    private static final Zones NONE = new Zones(0L, LongSets.EMPTY_SET, LongSets.EMPTY_SET);
+    private static final int COIL_RADIUS = 6;
+    /** Шаг в зоне катушки стоит как столько лишних шагов. */
+    private static final double COIL_TOLL = 8.0;
+    private static final Zones NONE = new Zones(0L, LongSets.EMPTY_SET, LongSets.EMPTY_SET, List.of());
     private static final Map<ResourceKey<Level>, Zones> ZONES = new ConcurrentHashMap<>();
     private static final Set<String> BROKEN = ConcurrentHashMap.newKeySet();
     private static boolean securityCraft;
+    private static boolean immersiveEngineering;
 
     private TrapZones() {
     }
@@ -52,6 +60,7 @@ public final class TrapZones {
         ZONES.clear();
         BROKEN.clear();
         securityCraft = Platform.get().isModLoaded("securitycraft");
+        immersiveEngineering = Platform.get().isModLoaded("immersiveengineering");
         Platform.get().events().serverStarted(server -> ZONES.clear());
     }
 
@@ -76,6 +85,21 @@ public final class TrapZones {
     private static boolean mine(Zones zones, BlockPos pos, BlockState state) {
         return SecurityCraftProtection.mine(state.getBlock()) && armed(state)
             && !zones.harmlessMines().contains(pos.asLong());
+    }
+
+    /** Включённые катушки Теслы вокруг: поиск пути берёт их один раз, в начале. */
+    static List<Coil> coils(BlockGetter level) {
+        return zones(level).coils();
+    }
+
+    /** Наценка за шаг в эту клетку. */
+    static double toll(List<Coil> coils, BlockPos feet, double walkCost) {
+        for (Coil coil : coils) {
+            if (coil.reaches(feet)) {
+                return COIL_TOLL * walkCost;
+            }
+        }
+        return 0.0;
     }
 
     /** Мина не обезврежена кусачками. */
@@ -105,7 +129,7 @@ public final class TrapZones {
 
     /** Ловушки этого мира. Пересчитывает только на потоке сервера, другим потокам - последнее. */
     static Zones of(Level level) {
-        if (!securityCraft || !(level instanceof ServerLevel server)) {
+        if (!securityCraft && !immersiveEngineering || !(level instanceof ServerLevel server)) {
             return NONE;
         }
 
@@ -127,16 +151,19 @@ public final class TrapZones {
     private static Zones read(ServerLevel level, long now) {
         LongOpenHashSet claymoreFront = new LongOpenHashSet();
         LongOpenHashSet harmlessMines = new LongOpenHashSet();
-        if (SecurityCraftProtection.active()) {
-            Block claymore = block("securitycraft:claymore");
-            for (LevelChunk chunk : chunksNearBorya(level)) {
-                for (BlockEntity entity : chunk.getBlockEntities().values()) {
-                    BlockState state = entity.getBlockState();
-                    if (!SecurityCraftProtection.mine(state.getBlock()) || !armed(state)) {
-                        continue;
+        List<Coil> coils = new ArrayList<>();
+        Block claymore = block("securitycraft:claymore");
+        Block teslaCoil = block("immersiveengineering:tesla_coil");
+        for (LevelChunk chunk : chunksNearBorya(level)) {
+            for (BlockEntity entity : chunk.getBlockEntities().values()) {
+                BlockState state = entity.getBlockState();
+                BlockPos pos = entity.getBlockPos();
+                if (immersiveEngineering && state.is(teslaCoil)) {
+                    // Нужны сигнал и хоть какая-то энергия; у верхней половины катушки энергии нет никогда.
+                    if (Boolean.TRUE.equals(call(entity, "canRun", 1))) {
+                        coils.add(new Coil(pos.immutable(), lowPower(entity) ? COIL_RADIUS / 2 : COIL_RADIUS));
                     }
-
-                    BlockPos pos = entity.getBlockPos();
+                } else if (SecurityCraftProtection.mine(state.getBlock()) && armed(state)) {
                     if (Boolean.FALSE.equals(call(call(entity, "getTargetingMode"), "allowsMobs"))) {
                         harmlessMines.add(pos.asLong());
                     } else if (state.is(claymore) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
@@ -146,7 +173,7 @@ public final class TrapZones {
                 }
             }
         }
-        return new Zones(now, claymoreFront, harmlessMines);
+        return new Zones(now, claymoreFront, harmlessMines, List.copyOf(coils));
     }
 
     private static Set<LevelChunk> chunksNearBorya(ServerLevel level) {
@@ -168,6 +195,14 @@ public final class TrapZones {
 
     private static Block block(String id) {
         return BuiltInRegistries.BLOCK.get(ResourceLocation.tryParse(id));
+    }
+
+    private static boolean lowPower(BlockEntity teslaCoil) {
+        try {
+            return teslaCoil.getClass().getField("lowPower").getBoolean(teslaCoil);
+        } catch (ReflectiveOperationException absent) {
+            return false;
+        }
     }
 
     private static int claymoreRange(BlockEntity claymore) {
@@ -195,13 +230,24 @@ public final class TrapZones {
             return target.getClass().getMethod(method, types).invoke(target, arguments);
         } catch (InvocationTargetException | NoSuchMethodException | IllegalAccessException | LinkageError error) {
             if (BROKEN.add(target.getClass().getName() + "." + method)) {
-                McFriend.LOGGER.warn("{}.{} is not available, the trap keeps its default settings for Borya",
+                McFriend.LOGGER.warn("{}.{} is not available, Borya assumes the default settings of the block",
                     target.getClass().getName(), method, error);
             }
             return null;
         }
     }
 
-    record Zones(long taken, LongSet claymoreFront, LongSet harmlessMines) {
+    record Zones(long taken, LongSet claymoreFront, LongSet harmlessMines, List<Coil> coils) {
+    }
+
+    /** Включённая катушка Теслы. */
+    record Coil(BlockPos at, int radius) {
+        /** Достанет ли до стоящего в этой клетке: мод берёт куб вокруг катушки, задевает и голову. */
+        boolean reaches(BlockPos feet) {
+            int above = feet.getY() - this.at.getY();
+            return Math.abs(feet.getX() - this.at.getX()) <= this.radius
+                && Math.abs(feet.getZ() - this.at.getZ()) <= this.radius
+                && above <= this.radius && above >= -this.radius - 1;
+        }
     }
 }

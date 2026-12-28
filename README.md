@@ -190,8 +190,8 @@ on the loaders where the mod exists; exceptions are marked below.
   Minimap waypoint you can add.
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
-- **Immersive Engineering:** he walks around razor wire, Tesla coils, conveyors and bare (uninsulated) wires, and
-  never digs multiblock parts in his mine (Forge 1.20.1, NeoForge 1.21.1).
+- **Immersive Engineering:** he walks around razor wire, conveyors and bare (uninsulated) wires, keeps his paths out
+  of reach of a running Tesla coil when there is another way, and never digs multiblock parts in his mine (Forge 1.20.1, NeoForge 1.21.1).
 - **Bosses:** he never fights the bosses of L_Ender's Cataclysm and Mowzie's Mobs (Ignis, the Leviathan, the
   Netherite Monstrosity, Frostmaw, the Ferrous Wroughtnaut, Umvuthi and others, plus any mod's boss in the common
   bosses tag), backs away from them and warns you the first time (Forge 1.20.1, NeoForge 1.21.1). The same goes for
