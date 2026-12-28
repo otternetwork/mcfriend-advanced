@@ -239,7 +239,7 @@ public final class HoldsFish implements Task {
 
     public static void byTakeFromHand(BoryaEntity who) {
         ItemStack in = who.getOffhandItem();
-        if (!in.isEmpty() && Fish.fish(in)) {
+        if (who.offHandHasCopy() && !in.isEmpty() && Fish.fish(in)) {
             who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }

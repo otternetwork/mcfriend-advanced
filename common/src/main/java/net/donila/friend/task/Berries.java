@@ -20,7 +20,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -487,9 +486,7 @@ public final class Berries implements Task {
             ItemStack held = who.getMainHandItem();
             ItemStack notFits = held.isEmpty() ? ItemStack.EMPTY : who.stow(held);
             if (notFits.isEmpty()) {
-                this.costume = this.inSack.copyWithCount(1);
-                who.setItemInHand(InteractionHand.MAIN_HAND, this.costume);
-                who.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+                this.costume = who.holdsCopy(this.inSack);
                 this.inHand = true;
             } else {
                 who.setItemInHand(InteractionHand.MAIN_HAND, notFits);
@@ -563,20 +560,7 @@ public final class Berries implements Task {
                 who.stopUsingItem();
             }
 
-            if (who.getMainHandItem() == this.costume) {
-                who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                who.setDropChance(EquipmentSlot.MAINHAND, 2.0F);
-            } else {
-                Container sack = who.bag();
-
-                for (int i = 0; i < sack.getContainerSize(); i++) {
-                    if (sack.getItem(i) == this.costume) {
-                        sack.setItem(i, ItemStack.EMPTY);
-                        break;
-                    }
-                }
-            }
-
+            who.putsCopyAway(this.costume);
             this.costume = ItemStack.EMPTY;
         }
     }

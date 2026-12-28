@@ -101,8 +101,6 @@ public final class Pickaxe {
     private int selfLogBookIn = -1073741824;
     private final Map<BlockPos, int[]> banOffFrom = new HashMap<>();
     private final Map<BlockPos, Integer> deferred2 = new HashMap<>();
-    Item show2;
-    private boolean afterLoaded = true;
     long oreYouDatIn = -1L;
     UUID oreYouDatWhomDat;
     static final long ASKED_ACROSS_PREP = 1200L;
@@ -168,14 +166,6 @@ public final class Pickaxe {
 
             this.askedPickaxe(world3, who);
             this.noSecond(world3, who);
-            if (this.afterLoaded) {
-                this.afterLoaded = false;
-                if (show3(who.getOffhandItem()) && !(who.tasks().current() instanceof Mines)) {
-                    this.show2 = who.getOffhandItem().getItem();
-                    byTakeShow(who);
-                }
-            }
-
             if (this.windowWait && Underground.free(who) && !who.bubble().say()) {
                 Player you = you(world3, who, 64.0);
                 if (you != null) {
@@ -1250,14 +1240,15 @@ public final class Pickaxe {
 
     static void byTakeShow(BoryaEntity who) {
         who.show2(false);
-        Received.byTakeFromHand(who);
-        Pickaxe toward = who.pickaxe();
-        if (toward.show2 != null && who.getOffhandItem().is(toward.show2)) {
+        who.hidesCopy();
+    }
+
+    // Старые сохранения: первая находка, которую он показывал в левой руке, записана как вещь.
+    public static void byTakeFromHand(BoryaEntity who) {
+        if (who.offHandHasCopy() && show3(who.getOffhandItem())) {
             who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }
-
-        toward.show2 = null;
     }
 
     Player oreYouDat(BoryaEntity who) {

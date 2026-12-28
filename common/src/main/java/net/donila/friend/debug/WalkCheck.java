@@ -681,6 +681,7 @@ public final class WalkCheck {
             WalkCheck.FlowerRow lines = all.get(n2);
             with.whenName(who2 -> !who2.bubble().say(), who2 -> with.acrossPrep(20, thatOne -> {
                 thatOne.setItemSlot(EquipmentSlot.OFFHAND, lines.inHand().copy());
+                thatOne.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
                 thatOne.eyes().look2(with.you);
                 thatOne.bubble().sayWithFaceSkin(lines.phrase(), WalkCheck.class, lines.kind().getPath());
                 with.you.displayClientMessage(Component.literal(lines.inChat()).withStyle(ChatFormatting.AQUA), false);

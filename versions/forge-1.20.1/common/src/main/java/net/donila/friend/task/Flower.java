@@ -239,7 +239,7 @@ public final class Flower implements Task {
     }
 
     public static void byTakeFromHand(BoryaEntity who) {
-        if (who.getOffhandItem().is(ItemTags.FLOWERS)) {
+        if (who.offHandHasCopy() && who.getOffhandItem().is(ItemTags.FLOWERS)) {
             who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
             who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
         }

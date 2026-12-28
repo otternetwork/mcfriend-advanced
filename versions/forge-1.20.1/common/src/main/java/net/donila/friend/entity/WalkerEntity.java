@@ -411,12 +411,17 @@ public class WalkerEntity extends PathfinderMob {
         return this.bag.addItem(stack);
     }
 
+    // Копия вещи напоказ, а не настоящая вещь: в сохранение не пишется.
+    protected boolean displayCopy(ItemStack stack) {
+        return false;
+    }
+
     private void writeBag(CompoundTag tag) {
         ListTag list = new ListTag();
 
         for (int slot = 0; slot < this.bag.getContainerSize(); slot++) {
             ItemStack stack = this.bag.getItem(slot);
-            if (!stack.isEmpty()) {
+            if (!stack.isEmpty() && !this.displayCopy(stack)) {
                 CompoundTag one = new CompoundTag();
                 one.putByte("Место", (byte)slot);
                 list.add(stack.save(one));
