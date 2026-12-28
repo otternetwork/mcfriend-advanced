@@ -31,6 +31,7 @@ public final class Tasks {
     private final StuckGuard stuck = new StuckGuard();
     private final Idle boatIdle = new Idle(true, 50.0F);
     private int boatTalkIn = -1;
+    private final ColonyVisit colonyVisit = new ColonyVisit();
     /** С какой просьбой из колеса ({@link #askMark}) он последний раз брался за дело. */
     private final Map<Task, Long> askTaken = new IdentityHashMap<>();
 
@@ -288,6 +289,10 @@ public final class Tasks {
     }
 
     private void step(BoryaEntity who) {
+        if (Colonies.closed(who.level(), who.blockPosition())) {
+            this.colonyVisit.inside(who.level().getGameTime());
+        }
+
         if (who.ordered()) {
             this.drop(who, "приказ человека", true);
         } else if (who.fleeing()) {
@@ -302,6 +307,7 @@ public final class Tasks {
                 who.freed();
             } else if (this.current != null && !Colonies.allows(who, this.current)) {
                 this.drop(who, "зашёл в чужую колонию", true);
+                this.tellColonyClosed(who);
             }
 
             for (Task task : this.all) {
@@ -375,6 +381,14 @@ public final class Tasks {
             this.drop(who, why, true);
         } catch (RuntimeException fault) {
             this.fault(who, fault);
+        }
+    }
+
+    /** Почему бросил работу: колония не даёт. Раз за заход и только при игроке рядом. */
+    private void tellColonyClosed(BoryaEntity who) {
+        if (!this.colonyVisit.told() && !who.bubble().say() && !who.isSleeping() && !who.inFaint()
+            && who.level().getNearestPlayer(who, 16.0) != null && Remark.say2(who, Lines.COLONY_CLOSED, null)) {
+            this.colonyVisit.tell();
         }
     }
 
