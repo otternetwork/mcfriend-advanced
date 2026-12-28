@@ -683,6 +683,10 @@ public final class Lines {
     public static final ResourceLocation FIGHT_CREEPER_WHOLE = McFriend.id("fight_creeper_safe");
     public static final ResourceLocation FIGHT_CREEPER_GRAZES = McFriend.id("fight_creeper_hurt");
     public static final ResourceLocation FIGHT_CREEPER_SHIELD = McFriend.id("fight_creeper_pit");
+    // Friends & Foes (task/FriendsAndFoes): настоящий иллюзионист среди копий, новое существо, ворчащий остроликий.
+    public static final ResourceLocation FIGHT_ILLUSION = McFriend.id("faf_illusion");
+    public static final ResourceLocation FAF_MEET = McFriend.id("faf_meet");
+    public static final ResourceLocation FAF_GLARE_TORCH = McFriend.id("faf_glare_torch");
     public static final ResourceLocation FIGHT_THROW2 = McFriend.id("foe_escort_left");
     public static final ResourceLocation FIGHT_WITH_BY_YOU_AGAIN = McFriend.id("foe_with_you_again");
     public static final ResourceLocation FIGHT_FAR_SELF = McFriend.id("foe_escort_self");
@@ -895,6 +899,9 @@ public final class Lines {
         McFriend.id("dynamic_tree_planted"),
         McFriend.id("wildlife_spotted"),
         McFriend.id("wildlife_danger"),
+        FIGHT_ILLUSION,
+        FAF_MEET,
+        FAF_GLARE_TORCH,
         McFriend.id("za_night_work"),
         McFriend.id("za_blood"),
         McFriend.id("za_crowd"),
@@ -1443,6 +1450,9 @@ public final class Lines {
         all.addAll(List.of("нет корма", "нет ножниц", "не дойти", "некого"));
         // Почему не берётся за грядки (farm_need, Farming.sayNotGrip); «не дойти» - общая с хозяйством.
         all.addAll(List.of("нет семян", "нет мотыги", "нечего"));
+        // Существа Friends & Foes (faf_meet, FriendsAndFoes.MEETS).
+        all.addAll(List.of("остроликий", "пингвин", "краб", "прожора",
+            "коровоцвет", "медный голем", "туфовый голем", "негодник", "балянус"));
         all.addAll(List.of("один злой", "много злых"));
         all.addAll(
             List.of(

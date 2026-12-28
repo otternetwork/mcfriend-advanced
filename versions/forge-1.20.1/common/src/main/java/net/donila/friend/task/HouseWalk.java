@@ -17,6 +17,8 @@ import net.donila.friend.home.HomeMemory;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
+import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
 import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +29,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -44,7 +47,9 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrappedChestBlock;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -83,6 +88,8 @@ public final class HouseWalk implements Task {
     static final double ANIMALS = 8.0;
     /** Ближе этого игрок с открытым окном контейнера - сундуком пользуются. */
     static final double PLAYER_AT_IT = 8.0;
+    /** Ближе этого к спавнеру факел по ворчанию остроликого не предлагает. */
+    static final int SPAWNER_NEAR = 16;
 
     /** Что можно поправить, в порядке важности. */
     enum Kind {
@@ -126,6 +133,7 @@ public final class HouseWalk implements Task {
     private Finding chore;
     private long choreUntil;
     private UUID asker;
+    private final GlareQuestions glareQuestions = new GlareQuestions();
     private boolean atChest;
     private int chestVisits;
     // Сундук, который не разобрал, потому что его держали открытым, и до какого игрового тика (getGameTime: команда
@@ -194,6 +202,56 @@ public final class HouseWalk implements Task {
         McFriend.LOGGER.info("Боря: обход — {} {}: да ({})", asked.kind(), asked.where().toShortString(), player.getName().getString());
         borya.bubble().say2("Сейчас сделаю.");
         return true;
+    }
+
+    /**
+     * Вопрос о факеле в тёмной клетке дома, на которую ворчит остроликий (FriendsAndFoes): дальше всё как у найденного
+     * на обходе - ответ на колесе, факел из мешка или сундука. Дневной обход и его вопрос не сбивает.
+     * false - не спросил.
+     */
+    boolean offerDark(BoryaEntity who, BlockPos where) {
+        if (!(who.level() instanceof ServerLevel world)) {
+            return false;
+        }
+
+        long now = world.getGameTime();
+        long today = world.getDayTime() / 24000L;
+        HomeMemory.Home home = who.home().primaryHome();
+        boolean busy = this.chore != null || this.offer != null && now < this.offerUntil;
+        if (busy || home == null || !this.glareQuestions.may(now, today, where) || !BoryaSkills.houseWalk()
+            || !calm(who) || !OtherWorld.top(world) || !BoryaBed.inHome(home, where) || Colonies.closed(world, where)
+            || !world.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            return false;
+        }
+
+        Finding found = new Finding(Kind.DARK, where);
+        if (!still(world, who, found) || spawnerNear(world, where) || have(who, world, need(world, found)) < 1
+            || !Remark.say2(who, Lines.FAF_GLARE_TORCH, null)) {
+            return false;
+        }
+
+        this.offer = found;
+        this.offerUntil = now + ASK_FOR;
+        this.glareQuestions.asked(now, today, where);
+        Gaze.eye3(who, Vec3.atCenterOf(where));
+        McFriend.LOGGER.info("Боря: остроликий ворчит на тёмное место {}, спрашиваю про факел", where.toShortString());
+        return true;
+    }
+
+    // Рядом спавнер (ферма монстров): там темно нарочно. Только загруженное, по блокам с данными, а не по всем клеткам.
+    private static boolean spawnerNear(ServerLevel world, BlockPos where) {
+        for (int x = where.getX() - SPAWNER_NEAR >> 4; x <= where.getX() + SPAWNER_NEAR >> 4; x++) {
+            for (int z = where.getZ() - SPAWNER_NEAR >> 4; z <= where.getZ() + SPAWNER_NEAR >> 4; z++) {
+                LevelChunk chunk = world.getChunkSource().getChunkNow(x, z);
+                if (chunk != null && chunk.getBlockEntities().values().stream().anyMatch(
+                    entity -> entity instanceof SpawnerBlockEntity
+                        && entity.getBlockPos().closerThan(where, SPAWNER_NEAR))) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     // --- Дело ---
@@ -641,7 +699,10 @@ public final class HouseWalk implements Task {
 
     private String putTorch(BoryaEntity who, ServerLevel world, BlockPos p) {
         BlockState torch = Blocks.TORCH.defaultBlockState();
-        if (!this.mayBuild(world, List.of(p)) || !world.isEmptyBlock(p) || !world.getEntities(null, new AABB(p)).isEmpty() || !torch.canSurvive(world, p)
+        // Остроликий висит у самого тёмного места: факелу он не мешает, остальные мобы и игроки - как раньше.
+        boolean occupied = !world.getEntities((Entity)null, new AABB(p),
+            entity -> !FriendsAndFoes.glare(entity)).isEmpty();
+        if (!this.mayBuild(world, List.of(p)) || !world.isEmptyBlock(p) || occupied || !torch.canSurvive(world, p)
             || Toss.take(who.bag(), new ItemStack(Items.TORCH), 1).isEmpty()) {
             return "";
         }

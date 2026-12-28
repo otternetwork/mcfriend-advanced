@@ -110,6 +110,8 @@ public final class Fight implements Task {
     private final Set<String> groupBroken = new HashSet<>();
     private UUID bounceWillSayAboutIt;
     private UUID shieldWillSayAboutIt;
+    /** Настоящий иллюзионист, о котором Боря уже сказал, что чует его среди копий. */
+    private UUID smelledOut;
     private boolean creeperDashed;
     private static final Map<UUID, Long> CREEPER_BRAWL = new ConcurrentHashMap<>();
     private final Map<UUID, AbstractArrow> fliesBorya = new HashMap<>();
@@ -331,7 +333,7 @@ public final class Fight implements Task {
     }
 
     private Mob whomGen(BoryaEntity who) {
-        Mob target = fightTarget(who);
+        Mob target = FriendsAndFoes.realTarget(who, fightTarget(who));
         return IntegrationWorld.dangerous(target)
             || target != null && net.donila.friend.module.ZombieAwarenessModule.retreat(who, target) ? null : target;
     }
@@ -557,6 +559,11 @@ public final class Fight implements Task {
                 who.huntStrength(strengthHunt(who, m));
                 who.eyes().fight(17);
                 this.beforeBrawl(who, m, now2);
+                if (!m.getUUID().equals(this.smelledOut) && FriendsAndFoes.realAmongCopies(who, m)
+                    && Remark.say2(who, Lines.FIGHT_ILLUSION, this)) {
+                    this.smelledOut = m.getUUID();
+                }
+
                 this.harder = Math.min(this.harder, Confidence.strength(who, m));
                 who.gear().fightHim(who);
                 this.enemy(who, m, now2);
