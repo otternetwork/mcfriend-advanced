@@ -1204,18 +1204,20 @@ public class WalkerEntity extends PathfinderMob {
     public BlockPos whereStands() {
         BlockPos feet = this.blockPosition();
         double height = this.body().height();
-        if (!Terrain.standable(this.level(), feet, height) && Terrain.standable(this.level(), feet.above(), height)) {
-            return feet.above();
+        if (Terrain.standable(this.level(), feet, height)) {
+            return feet;
         }
 
-        if (this.onGround() && !this.isInWater() && !Terrain.standable(this.level(), feet, height)) {
+        // Сначала - на чём он правда стоит, на своей высоте: прижавшись к углу забора, он серединой заходит в клетку
+        // забора, и поиск считал бы его стоящим на заборе - дороги оттуда нет, и он толкался бы в угол.
+        if (this.onGround() && !this.isInWater()) {
             BlockPos support = this.cellSupport();
             if (support != null) {
                 return support;
             }
         }
 
-        return feet;
+        return Terrain.standable(this.level(), feet.above(), height) ? feet.above() : feet;
     }
 
     private void begin(boolean run, String why, boolean trial, boolean keep, BlockPos from) {
