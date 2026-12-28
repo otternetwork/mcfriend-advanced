@@ -544,7 +544,11 @@ public final class MineOrderTask implements Task {
             return "Боря злится";
         } else if (Tiredness.tired(borya)) {
             return "Боря устал";
-        } else if (borya.firewood() != null && borya.firewood().go2() || borya.ownMine().inTrip() || borya.foundFood() != null || borya.craftOrder().active()) {
+        } else if (borya.firewood() != null && borya.firewood().go2() && !borya.firewood().oneself
+            || borya.ownMine().inTrip()
+            || borya.foundFood() != null
+            || borya.craftOrder().active()) {
+            // Дрова себе - не поручение, как и в Orders.notFree: дорубит и возьмётся.
             return "Боря занят другим поручением";
         } else if (pickaxeNotLearned(sample.defaultBlockState())) {
             return "Боря ещё не умеет копать киркой";
