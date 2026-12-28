@@ -117,7 +117,8 @@ marked *(1.20.1 only)*.
   before), a diary he writes in a book and quill, Borya's Bell (and
   `/borya return`) to bring him back after he left for good (until then no frozen copy of him stays in the world),
   making up after a grudge with food or a flower, a
-  greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door, and now and then
+  greeting when you crouch three times, harmless departure lightning, no rain shelter inside a door (when he is half
+  empty he goes out in the rain for food, grumbling), dirt for his own blocks dug at least 8 blocks from players, and now and then
   a thought or a joke when he is idle outdoors (`ambientTalk` in the server's `mcfriend.json` turns it off).
   When a player dies, he gathers the dropped items and gives them back (unless a grave mod already took them). The
   Generous skill also brings gifts on occasions, counted in days spent together. When he leaves alone, he leaves a note
