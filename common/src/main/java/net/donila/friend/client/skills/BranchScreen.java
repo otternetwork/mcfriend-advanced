@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.recovery.RecoveryModule;
 import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.skills.BoryaProgress;
 import net.donila.friend.skills.HomeSkillNetwork;
@@ -569,9 +570,10 @@ public class BranchScreen extends Screen {
 
         FightScreen.TextRow how;
         if (this.recovery(n) && !RecoveryNetwork.available(n.id())) {
-            String key = BoryaSkills.FIRST_AID.equals(n.id())
-                ? "mcfriend.recovery.unavailable.first_aid" : "mcfriend.recovery.unavailable.return_items";
-            how = new FightScreen.TextRow(Component.translatable(key).getString(), 9079434);
+            Component required = BoryaSkills.FIRST_AID.equals(n.id())
+                ? Component.translatable("mcfriend.recovery.unavailable.first_aid", RecoveryModule.firstAidMods())
+                : Component.translatable("mcfriend.recovery.unavailable.return_items");
+            how = new FightScreen.TextRow(required.getString(), 9079434);
         } else if (this.kind(n) == Branches.Kind.EXISTS) {
             how = new FightScreen.TextRow("Взято", 5635925);
         } else if (!this.may(n)) {

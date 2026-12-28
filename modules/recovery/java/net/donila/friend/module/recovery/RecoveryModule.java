@@ -158,6 +158,13 @@ public final class RecoveryModule {
         };
     }
 
+    /** Names of the revive mods wired on this loader, for the texts of the first aid skill. */
+    public static Component firstAidMods() {
+        return supported
+            ? Component.translatable("mcfriend.recovery.first_aid_mods", PlayerReviveModule.TITLE, HardcoreRevivalModule.TITLE)
+            : Component.literal(HardcoreRevivalModule.TITLE);
+    }
+
     public static boolean available(String skill) {
         return switch (skill) {
             case BoryaSkills.FIRST_AID -> DownedPlayerModule.available();

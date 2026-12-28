@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 
 final class PlayerReviveModule extends DownedPlayerModule {
     static final String ID = "playerrevive";
+    static final String TITLE = "PlayerRevive";
 
     private Method getBleeding;
     private Method isBleeding;
@@ -17,7 +18,7 @@ final class PlayerReviveModule extends DownedPlayerModule {
 
     @Override public String id() { return ID; }
 
-    @Override String title() { return "PlayerRevive"; }
+    @Override String title() { return TITLE; }
 
     @Override
     void bind() throws ReflectiveOperationException {

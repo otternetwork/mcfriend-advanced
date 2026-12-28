@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
  */
 final class HardcoreRevivalModule extends DownedPlayerModule {
     static final String ID = "hardcorerevival";
+    static final String TITLE = "Hardcore Revival";
     private static final String PACKAGE = "net.blay09.mods.hardcorerevival.";
 
     private Method isKnockedOut;
@@ -30,7 +31,7 @@ final class HardcoreRevivalModule extends DownedPlayerModule {
 
     @Override public String id() { return ID; }
 
-    @Override String title() { return "Hardcore Revival"; }
+    @Override String title() { return TITLE; }
 
     @Override
     void bind() throws ReflectiveOperationException {
