@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Mob;
 // не ранить, пока цело его сердце, и драка с ним бесконечна). С ними Боря не дерётся (Fight, Confidence), от босса
 // отступает за FLEE блоков, от опасного - как от опасного зверя (7 блоков), через ту же задачу укрытия
 // (IntegrationWorld.retreatFrom).
+// Враг из мода без тега, но с огромным здоровьем - тоже босс (ModdedStrength).
 // Увидев босса впервые, говорит игроку держаться подальше (wildlife_danger, один раз на вид). Ванильные боссы из
 // c:bosses (иссушитель, дракон) - по своим правилам (Confidence.weight), не по этому. Приручённых не боится.
 // Выключатель bosses=false; теги дополняются датапаком.
@@ -31,6 +32,7 @@ public final class Bosses implements FriendModule {
 
     public static void register() {
         FriendModules.register(ID, null, Bosses::new);
+        FriendModules.define(ModdedStrength.OPTION, "true");
     }
 
     @Override
@@ -44,7 +46,8 @@ public final class Bosses implements FriendModule {
 
     /** Босс другого мода: не драться и держаться за FLEE блоков. */
     static boolean boss(Mob mob) {
-        return on() && mob.getType().is(BOSSES) && !"minecraft".equals(species(mob).getNamespace());
+        return on() && !"minecraft".equals(species(mob).getNamespace())
+            && (mob.getType().is(BOSSES) || ModdedStrength.boss(mob));
     }
 
     /** Моб из mcfriend:dangerous: не драться и отойти вблизи. */

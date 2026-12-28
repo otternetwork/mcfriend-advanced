@@ -30,6 +30,9 @@ final class Confidence {
     static final double CONFIDENCE_OFF_FROM = 10.0;
 
     static double weight(Mob m, boolean netheriteAll) {
+        if (ModdedStrength.judges(m)) {
+            return ModdedStrength.weight(m);
+        }
         EntityType<?> tr = m.getType();
         if (tr != EntityType.BEE
             && tr != EntityType.WARDEN
@@ -134,7 +137,8 @@ final class Confidence {
 
     private static double howMany(BoryaEntity who, Mob m) {
         double weight = weight(m, Gear.netheriteAll(who));
-        return Threat.onPrepWhomGen(m) instanceof Player && close(m) ? weight / (weight == 50.0 ? 2.0 : 5.0) : weight;
+        boolean unknown = weight == NOT_FROM_TABLE || ModdedStrength.judges(m);
+        return Threat.onPrepWhomGen(m) instanceof Player && close(m) ? weight / (unknown ? 2.0 : 5.0) : weight;
     }
 
     static boolean canManage(BoryaEntity who, Mob goals2) {
