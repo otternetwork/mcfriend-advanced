@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -251,7 +252,7 @@ public final class Moves {
                 for (Direction side : Plane.HORIZONTAL) {
                     BlockPos ahead = at.relative(side);
                     BlockPos under = ahead.below();
-                    if (canReplace(level, under) && canReplace(level, ahead)) {
+                    if (canReplace(level, under) && canReplace(level, ahead) && laying.lets(under)) {
                         BlockGetter after = new Carved(level, Set.of(), Set.of(under.immutable()), laying.state());
                         if (Terrain.standable(after, ahead, body.height()) && headroom(after, at, ahead, body)) {
                             double wet = intoWater(level, at, ahead, body);
@@ -265,7 +266,7 @@ public final class Moves {
                 if (body.canJump() && !Terrain.wet(level, at)) {
                     BlockPos up = at.above();
                     BlockPos over = up.above();
-                    if (canReplace(level, at) && canReplace(level, up) && canReplace(level, over)) {
+                    if (canReplace(level, at) && canReplace(level, up) && canReplace(level, over) && laying.lets(at)) {
                         BlockGetter after = new Carved(level, Set.of(), Set.of(at.immutable()), laying.state());
                         double wet = intoWater(level, at, up, body);
                         if (Terrain.standable(after, up, body.height()) && wet < 1000000.0) {
@@ -289,7 +290,8 @@ public final class Moves {
                 for (Direction side : Plane.HORIZONTAL) {
                     BlockPos cell = at.relative(side);
                     BlockPos up = cell.above();
-                    if (Terrain.wet(level, cell) && canReplace(level, cell) && !Terrain.wet(level, up) && leanOn(level, cell, at) != null) {
+                    if (Terrain.wet(level, cell) && canReplace(level, cell) && !Terrain.wet(level, up) && leanOn(level, cell, at) != null
+                        && laying.lets(cell)) {
                         BlockGetter after = new Carved(level, Set.of(), Set.of(cell.immutable()), laying.state());
                         if (Terrain.standable(after, up, body.height()) && Terrain.fits(after, at.above(), body.height()) && headroom(after, at, up, body)) {
                             Move exit = classify(after, at, up, side, body, body.walkCost(), Move.Kind.WALK);
@@ -1980,8 +1982,15 @@ public final class Moves {
         }
     }
 
-    public record Laying(boolean allowed, ItemStack brick, BlockState state, int stock, boolean careful) {
+    /** barred - где блоков не ставить (null - такого места нет); зовётся и из потока поиска пути. */
+    public record Laying(
+        boolean allowed, ItemStack brick, BlockState state, int stock, boolean careful, Predicate<BlockPos> barred
+    ) {
         public static final Moves.Laying NO = new Moves.Laying(false, ItemStack.EMPTY, null, 0);
+
+        public Laying(boolean allowed, ItemStack brick, BlockState state, int stock, boolean careful) {
+            this(allowed, brick, state, stock, careful, null);
+        }
 
         public Laying(boolean allowed, ItemStack brick, BlockState state, int stock) {
             this(allowed, brick, state, stock, false);
@@ -1992,7 +2001,15 @@ public final class Moves {
         }
 
         public Moves.Laying cautious() {
-            return new Moves.Laying(this.allowed, this.brick, this.state, this.stock, true);
+            return new Moves.Laying(this.allowed, this.brick, this.state, this.stock, true, this.barred);
+        }
+
+        public Moves.Laying barred(Predicate<BlockPos> where) {
+            return new Moves.Laying(this.allowed, this.brick, this.state, this.stock, this.careful, where);
+        }
+
+        public boolean lets(BlockPos cell) {
+            return this.barred == null || !this.barred.test(cell);
         }
     }
 

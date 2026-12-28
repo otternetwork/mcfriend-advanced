@@ -1055,6 +1055,11 @@ public class WalkerEntity extends PathfinderMob {
         return false;
     }
 
+    // Ставить блоки только на дороге, что доводит до цели: из куска, который не доводит, стройка вырезается.
+    protected boolean buildsOnlyToReach() {
+        return false;
+    }
+
     // Пока до игрока не дойти, следование пересчитывает путь каждые полсекунды и упирается в то же самое:
     // одну и ту же строку (по ключу) пишем в лог не чаще раза в REPEAT_GAP тиков.
     protected final boolean sayAgain(String key) {
@@ -1695,7 +1700,7 @@ public class WalkerEntity extends PathfinderMob {
                 found = Route.NONE;
             }
 
-            if (!found.reached() && found.exhausted() && this.body().laying().careful()) {
+            if (!found.reached() && (found.exhausted() || this.buildsOnlyToReach()) && this.body().laying().careful()) {
                 found = withoutBuilding(found);
             }
 

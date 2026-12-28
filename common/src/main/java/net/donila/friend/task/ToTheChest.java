@@ -32,6 +32,11 @@ final class ToTheChest {
         return this.chest;
     }
 
+    /** Дошёл до сундука и открыл его (или уже закрыл). */
+    boolean arrived() {
+        return this.step2 != 0;
+    }
+
     ToTheChest.Result tick(ServerLevel world3, BoryaEntity who, Consumer<Container> task2) {
         return this.tick(world3, who, task2, null);
     }
