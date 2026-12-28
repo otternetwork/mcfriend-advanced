@@ -11,6 +11,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.home.Placed;
 import net.donila.friend.home.Zones;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Moves;
@@ -393,6 +394,11 @@ public final class Burrow {
         for (BlockPos p : where) {
             BlockState s = world3.getBlockState(p);
             if (s.isAir() || world3.getBlockEntity(p) != null || !s.isCollisionShapeFullBlock(world3, p)) {
+                return -1.0;
+            }
+
+            // Поставленное игроком (мостовая, сарай, второй дом) не копает и спасаясь: дыра там осталась бы навсегда.
+            if (Placed.of(world3).exists(p)) {
                 return -1.0;
             }
 
