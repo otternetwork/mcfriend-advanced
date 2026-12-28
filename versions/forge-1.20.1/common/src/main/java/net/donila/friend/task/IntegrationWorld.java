@@ -97,7 +97,9 @@ public final class IntegrationWorld {
         for (Mob mob : who.level().getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(18),
                 candidate -> candidate.isAlive() && !candidate.isInvisible() && !tamed(candidate))) {
             ResourceLocation id = species(mob);
-            if (!WildlifeModule.ICE_AND_FIRE.equals(id.getNamespace()) || !WildlifeModule.dangerous(id.getNamespace(), id.getPath())) continue;
+            // От остальных опасных тварей мода он отходит вблизи, как от всех опасных зверей (retreatFrom).
+            if (!WildlifeModule.ICE_AND_FIRE.equals(id.getNamespace()) || !id.getPath().endsWith("_dragon")
+                || !WildlifeModule.dangerous(id.getNamespace(), id.getPath())) continue;
             double nearby = mob.distanceTo(who);
             if (nearby < distance && who.hasLineOfSight(mob)) {
                 nearest = mob;

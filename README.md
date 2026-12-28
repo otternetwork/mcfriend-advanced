@@ -284,8 +284,8 @@ fork and taken by Sollarix.
 - **Works with other mods** (only when that mod is installed; some only on certain versions):
   - nature and farming: Dynamic Trees (he fells them at the base), Farmer's Delight, Serene Seasons, Naturalist,
     Alex's Mobs, Weather2;
-  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons, minds
-    Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
+  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons and
+    other dangerous beasts, minds Ad Astra oxygen, reacts to From The Fog, Zombie Awareness and Tough As Nails;
   - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
   - storage and carrying: an Applied Energistics 2 or Refined Storage network as his home storage, Butchercraft carcasses, Carry On
     (you carry Borya);

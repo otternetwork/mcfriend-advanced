@@ -21,9 +21,11 @@ public final class WildlifeModule implements FriendModule {
         + "lion,mammoth,rhino,snake,coral_snake,rattlesnake,tiger";
     private static final String ALEX_DANGERS = "grizzly_bear,crocodile,bone_serpent,komodo_dragon,tiger,orca,elephant,"
         + "centipede_head,froststalker,void_worm,void_worm_part,warped_mosco,dropbear";
+    private static final String ICE_AND_FIRE_DANGERS = "fire_dragon,ice_dragon,lightning_dragon,sea_serpent,deathworm,"
+        + "cockatrice,gorgon,siren,troll,hydra,cyclops";
     private static final Set<String> naturalistDangers = new HashSet<>();
     private static final Set<String> alexDangers = new HashSet<>();
-    private static final Set<String> dragons = new HashSet<>();
+    private static final Set<String> iceAndFireDangers = new HashSet<>();
     private static final Map<BoryaEntity, FireThreat> dragonFire = new WeakHashMap<>();
 
     private final String id;
@@ -37,7 +39,7 @@ public final class WildlifeModule implements FriendModule {
     static void register() {
         settings(NATURALIST, NATURALIST_DANGERS, naturalistDangers);
         settings(ALEXS_MOBS, ALEX_DANGERS, alexDangers);
-        settings(ICE_AND_FIRE, "fire_dragon,ice_dragon,lightning_dragon", dragons);
+        settings(ICE_AND_FIRE, ICE_AND_FIRE_DANGERS, iceAndFireDangers);
         FriendModules.register(NATURALIST, NATURALIST, () -> new WildlifeModule(NATURALIST, "Naturalist"));
         FriendModules.register(ALEXS_MOBS, ALEXS_MOBS, () -> new WildlifeModule(ALEXS_MOBS, "Alex's Mobs"));
         FriendModules.register(ICE_AND_FIRE, ICE_AND_FIRE, () -> new WildlifeModule(ICE_AND_FIRE, "Ice and Fire"));
@@ -64,7 +66,7 @@ public final class WildlifeModule implements FriendModule {
                 && FriendModules.option(NATURALIST + ".avoidance", true);
         }
         if (ICE_AND_FIRE.equals(namespace)) {
-            return dragons.contains(species) && FriendModules.enabled(ICE_AND_FIRE)
+            return iceAndFireDangers.contains(species) && FriendModules.enabled(ICE_AND_FIRE)
                 && FriendModules.option(ICE_AND_FIRE + ".avoidance", true);
         }
         return ALEXS_MOBS.equals(namespace) && alexDangers.contains(species) && FriendModules.enabled(ALEXS_MOBS)
@@ -80,7 +82,7 @@ public final class WildlifeModule implements FriendModule {
     public static void registerDragonFire(BiConsumer<Class<?>, Consumer<Object>> subscribe) {
         if (!FriendModules.enabled(ICE_AND_FIRE)) return;
         try {
-            Class<?> type = Class.forName("com.github.alexthe666.iceandfire.api.event.DragonFireEvent");
+            Class<?> type = dragonFireEvent();
             java.lang.reflect.Method dragon = type.getMethod("getDragon");
             java.lang.reflect.Method x = type.getMethod("getTargetX");
             java.lang.reflect.Method y = type.getMethod("getTargetY");
@@ -96,6 +98,15 @@ public final class WildlifeModule implements FriendModule {
             });
         } catch (ReflectiveOperationException | LinkageError error) {
             McFriend.LOGGER.warn("Could not register the Ice and Fire dragon breath event", error);
+        }
+    }
+
+    /** The official mod (Forge) or the Community Edition (NeoForge 1.21.1): the same getters, another package. */
+    private static Class<?> dragonFireEvent() throws ClassNotFoundException {
+        try {
+            return Class.forName("com.github.alexthe666.iceandfire.api.event.DragonFireEvent");
+        } catch (ClassNotFoundException notOfficial) {
+            return Class.forName("com.iafenvoy.iceandfire.event.DragonFireEvent");
         }
     }
 
@@ -126,7 +137,7 @@ public final class WildlifeModule implements FriendModule {
         }
         if (borya.bubble().say() || !FriendModules.option(this.id + ".remarks", true)
                 || borya.diary().remembersWildlife("remark:" + key)) return;
-        Set<String> dangerousSpecies = ICE_AND_FIRE.equals(this.id) ? dragons
+        Set<String> dangerousSpecies = ICE_AND_FIRE.equals(this.id) ? iceAndFireDangers
             : NATURALIST.equals(this.id) ? naturalistDangers : alexDangers;
         boolean danger = !tamed && dangerousSpecies.contains(species);
         if (!danger && (!borya.tasks().withoutDoes() || borya.runsAwayNow())) return;

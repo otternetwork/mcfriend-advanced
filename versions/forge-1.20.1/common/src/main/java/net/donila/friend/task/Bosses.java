@@ -73,13 +73,16 @@ public final class Bosses implements FriendModule {
             }
 
             String key = "remark:" + ID + ":" + species(mob);
-            if (borya.diary().remembersWildlife(key)) {
+            // Про гидру и циклопа Ice and Fire мог уже предупредить WildlifeModule, у него свой ключ.
+            String wildlifeKey = "remark:" + species(mob);
+            if (borya.diary().remembersWildlife(key) || borya.diary().remembersWildlife(wildlifeKey)) {
                 continue;
             }
 
             if (Remark.say2(borya, McFriend.id("wildlife_danger"), null, Collections.emptySet(), Collections.emptySet(),
                 Collections.singletonMap("вещь", mob.getName().getString()))) {
                 borya.diary().rememberWildlife(key);
+                borya.diary().rememberWildlife(wildlifeKey);
             }
             return;
         }

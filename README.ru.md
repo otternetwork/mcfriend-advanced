@@ -282,8 +282,8 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 - **Работает с другими модами** (только если этот мод установлен; некоторые только на отдельных версиях):
   - природа и хозяйство: Dynamic Trees (рубит их у основания), Farmer's Delight, Serene Seasons, Naturalist,
     Alex's Mobs, Weather2;
-  - безопасность: обходит механизмы Create и ловушки SecurityCraft, держится подальше от драконов Ice and Fire,
-    следит за кислородом Ad Astra, реагирует на From The Fog, Zombie Awareness и Tough As Nails;
+  - безопасность: обходит механизмы Create и ловушки SecurityCraft, держится подальше от драконов и других опасных
+    тварей Ice and Fire, следит за кислородом Ad Astra, реагирует на From The Fog, Zombie Awareness и Tough As Nails;
   - бой: дальность оружия Better Combat, Combat Roll, оружие TaCZ (первый этап, по умолчанию выключено);
   - склад и переноска: сеть Applied Energistics 2 или Refined Storage как домашний склад, туши Butchercraft, Carry On (ты носишь
     Борю);
