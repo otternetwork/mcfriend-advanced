@@ -137,19 +137,7 @@ public final class Tools {
     }
 
     public void tick(BoryaEntity who) {
-        this.registries = who.registryAccess();
-        if (this.raw != null) {
-            for (int i = 0; i < this.raw.size(); i++) {
-                CompoundTag entry = this.raw.getCompound(i);
-                CompoundTag stored = entry.contains("Предмет", 10) ? entry.getCompound("Предмет") : entry;
-                ItemStack stack = ItemStack.parse(this.registries, stored).orElse(ItemStack.EMPTY);
-                if (!stack.isEmpty()) {
-                    UUID giver = entry.hasUUID("Даритель") ? entry.getUUID("Даритель") : null;
-                    this.temporaryGifts.put(stack, giver);
-                }
-            }
-            this.raw = null;
-        }
+        this.unpackSaved(who);
         if (!this.temporaryGifts.isEmpty() && who.tickCount % 20 == 0 && !(who.tasks().current() instanceof Tool)) {
             this.temporaryGifts.entrySet().removeIf(entry ->
                 this.wait.stream().noneMatch(gift -> gift.nowhere() && gift.what() == entry.getKey())
@@ -177,6 +165,42 @@ public final class Tools {
                 }
             }
         }
+    }
+
+    private void unpackSaved(BoryaEntity who) {
+        this.registries = who.registryAccess();
+        if (this.raw != null) {
+            for (int i = 0; i < this.raw.size(); i++) {
+                CompoundTag entry = this.raw.getCompound(i);
+                CompoundTag stored = entry.contains("Предмет", 10) ? entry.getCompound("Предмет") : entry;
+                ItemStack stack = ItemStack.parse(this.registries, stored).orElse(ItemStack.EMPTY);
+                if (!stack.isEmpty()) {
+                    UUID giver = entry.hasUUID("Даритель") ? entry.getUUID("Даритель") : null;
+                    this.temporaryGifts.put(stack, giver);
+                }
+            }
+            this.raw = null;
+        }
+    }
+
+    /**
+     * Боря погиб по-настоящему (/kill, пустота) или ушёл навсегда ({@link Departure}): инструменты, которые он держал,
+     * чтобы вернуть, ложатся на землю. В мешке их нет (туда они не влезли), с его вещами они не выпадают.
+     */
+    public void dropAll(BoryaEntity who, String why) {
+        this.unpackSaved(who);
+        if (this.temporaryGifts.isEmpty()) {
+            return;
+        }
+
+        int all = this.temporaryGifts.size();
+        for (ItemStack stack : this.temporaryGifts.keySet()) {
+            who.spawnAtLocation(stack);
+        }
+        this.temporaryGifts.clear();
+        this.wait.clear();
+        McFriend.LOGGER.info("Боря: {} - инструменты, что держал вернуть ({} шт.), лежат у {}",
+            new Object[]{why, all, who.blockPosition().toShortString()});
     }
 
     boolean waitHand(BoryaEntity who) {
@@ -562,7 +586,15 @@ public final class Tools {
         }
         int slot = player.getInventory().getFreeSlot();
         if (slot < 0) {
-            return false;
+            // Класть и тебе некуда - к ногам. Бросивший - Боря: своё брошенное он не подбирает (Drops.notFrom).
+            ItemEntity atFeet = new ItemEntity(who.level(), player.getX(), player.getY(), player.getZ(), stack.copy());
+            atFeet.setThrower(who);
+            atFeet.setPickUpDelay(10);
+            boolean lies = who.level().addFreshEntity(atFeet);
+            if (lies) {
+                McFriend.LOGGER.info("Боря: инструмент {} вернул - у тебя полно, положил к ногам", stack.getItem());
+            }
+            return lies;
         }
 
         player.getInventory().setItem(slot, stack);

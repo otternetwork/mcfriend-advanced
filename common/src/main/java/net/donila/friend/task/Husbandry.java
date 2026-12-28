@@ -25,6 +25,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Mule;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -52,6 +54,10 @@ public final class Husbandry implements Task {
     /** Зверь виден и не дальше 8 блоков: не дошёл - подходит ещё раз (Parcel, seen), а не бросает его после трёх. */
     private static final double SEEN_NEAR = 64.0;
     private static final long LATER = 6000L;
+    /** Пару, которой ванильный canMate отказал после кормёжки, не кормит игровые сутки. */
+    private static final long NO_MATE = 24000L;
+    /** Сам искал и не нашёл, чем заняться: до следующего поиска. */
+    private static final long IDLE_PAUSE = 40L;
     private static final Predicate<ItemStack> THIS_SHEARS = s -> !s.isEmpty() && s.getItem() instanceof ShearsItem;
 
     private enum Mode {
@@ -77,8 +83,10 @@ public final class Husbandry implements Task {
     private BlockPos chest;
     private Animal forFodder;
     private final Parcel parcel = new Parcel();
-    /** Звери, до которых не дошёл, и до какого тика их не брать. */
+    /** Звери, до которых не дошёл или чья пара не даёт потомства, и до какого тика их не брать. */
     private final Map<UUID, Long> later = new HashMap<>();
+    /** Те из later, кого он накормил зря: к ним он дошёл, и «не дойти» - не про них. */
+    private final Set<UUID> noMate = new HashSet<>();
     /** Почему последний foundWork не нашёл дела: метка реплики breed_need. */
     private String whyNot = "некого";
     private final ToTheChest toChest = new ToTheChest();
@@ -121,6 +129,9 @@ public final class Husbandry implements Task {
         if (!this.foundWork(world3, who, center)) {
             if (ask) {
                 who.resetRequestWordBeast();
+            } else {
+                // Дел нет - сам смотрит снова через 2 с, а не каждый тик. Просьба из колеса этого не ждёт.
+                this.trackTimeN = world3.getGameTime() + IDLE_PAUSE;
             }
             this.sayNotGrip(who, world3, ask);
             return false;
@@ -219,6 +230,8 @@ public final class Husbandry implements Task {
         }
 
         Predicate<ItemStack> fodder = fodderFor(goals2);
+        // Корм аксолотля - ведро с тропической рыбой: рыбу съели, ведро с водой остаётся, как у игрока.
+        boolean fishBucket = HouseholdChests.firstInSack(who, fodder).is(Items.TROPICAL_FISH_BUCKET);
         boolean save = BranchPerks.exists(OpenSkills.HERD, BranchPerks.GOLD_CARROT) && who.getRandom().nextDouble() < 0.35;
         if (!HouseholdChests.existsInSack(who, fodder)) {
             this.nextTask(world3, who);
@@ -227,6 +240,10 @@ public final class Husbandry implements Task {
         if (!save && !HouseholdChests.spendConsumable(who, fodder, 1)) {
             this.nextTask(world3, who);
             return;
+        }
+        if (!save && fishBucket) {
+            // В полный мешок не влезет - положит под ноги (placedThing).
+            HouseholdChests.placedThing(who, new ItemStack(Items.WATER_BUCKET));
         }
 
         who.swing(InteractionHand.MAIN_HAND);
@@ -238,6 +255,21 @@ public final class Husbandry implements Task {
         if (!this.alongFodderFirst) {
             this.alongFodderFirst = true;
             this.parcel.reset();
+            return;
+        }
+
+        // Спрашивать canMate можно только сейчас: ему нужно, чтобы влюблены были оба.
+        if (!this.first.canMate(this.second)) {
+            // Если первый успел остыть, пока он шёл ко второму, пара ни при чём: сутки ждёт только настоящий отказ.
+            if (this.first.isInLove()) {
+                long to = world3.getGameTime() + NO_MATE;
+                this.later.put(this.first.getUUID(), to);
+                this.later.put(this.second.getUUID(), to);
+                this.noMate.add(this.first.getUUID());
+                this.noMate.add(this.second.getUUID());
+                McFriend.LOGGER.info("Боря: {} - эта пара потомства не даст, сутки не кормлю", this.first.getName().getString());
+            }
+            this.nextTask(world3, who);
             return;
         }
 
@@ -391,6 +423,7 @@ public final class Husbandry implements Task {
         AABB zones = new AABB(center).inflate(r, 4.0, r);
         long now2 = world3.getGameTime();
         this.later.values().removeIf(to -> now2 >= to);
+        this.noMate.retainAll(this.later.keySet());
         List<Animal> beast = world3.getEntitiesOfClass(Animal.class, zones, a -> readyTowardBreeding(a) && !this.later.containsKey(a.getUUID()));
 
         Animal candidateWithoutFodder = null;
@@ -457,7 +490,7 @@ public final class Husbandry implements Task {
         } else if (candidateSheep != null) {
             this.whyNot = "нет ножниц";
         } else if (!this.later.isEmpty() && !world3.getEntitiesOfClass(Animal.class, zones,
-            a -> a.isAlive() && this.later.containsKey(a.getUUID())).isEmpty()) {
+            a -> a.isAlive() && this.later.containsKey(a.getUUID()) && !this.noMate.contains(a.getUUID())).isEmpty()) {
             this.whyNot = "не дойти";
         }
         return false;
@@ -488,7 +521,11 @@ public final class Husbandry implements Task {
         if (!a.isAlive() || a.isBaby() || a.getAge() != 0 || a.isInLove() || Cobblemon.peaceful(a)) {
             return false;
         }
-        return !(a instanceof TamableAnimal t && t.isOrderedToSit());
+        // Мул бесплоден, а неприручённые лошади, волки и кошки корм съедят, но пары не составят (canMate).
+        if (a instanceof AbstractHorse horse && (horse instanceof Mule || !horse.isTamed())) {
+            return false;
+        }
+        return !(a instanceof TamableAnimal t && (!t.isTame() || t.isOrderedToSit()));
     }
 
     private static Predicate<ItemStack> fodderFor(Animal a) {
