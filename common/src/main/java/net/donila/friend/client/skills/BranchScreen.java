@@ -10,7 +10,6 @@ import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.recovery.RecoveryModule;
@@ -480,13 +479,13 @@ public class BranchScreen extends Screen {
         };
         if (need != null) {
             Branches.Node item = nodeById(need);
-            return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
+            return item == null ? "" : item.name();
         }
         if (BoryaSkills.TACZ_SINGLE.equals(n.id())) {
-            return (Language.tr("Бой: уровень ") + 1).toLowerCase(Locale.ROOT);
+            return Language.tr("Бой: уровень ") + 1;
         }
         Branches.Node item = this.node(n.row(), n.st() - 1);
-        return item == null ? "" : item.name().toLowerCase(Locale.ROOT);
+        return item == null ? "" : item.name();
     }
 
     /** Нужный узел может быть на другой странице: «Мешок II» - у Бори, «Строительство» - не в своей ветке. */
