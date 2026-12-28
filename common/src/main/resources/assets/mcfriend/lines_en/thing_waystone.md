@@ -1,0 +1,8 @@
+# Travel stone: first look and opinions
+1. A stone with squiggles! Nothing in cat, though. [новое] [взгляд удивление]
+2. It tickles my whiskers. That's magic, I know the feeling. [новое] [взгляд настороженный]
+3. Touch it, and you're not here anymore. My paws take longer to notice.
+4. Fast, sure. But did anyone ask my stomach? [взгляд прищур]
+5. All stones just lie there. This one has a job.
+6. People used to walk. And slept better afterwards.
+7. I'd nap on it. But what if I wake up somewhere else. [взгляд прищур]
