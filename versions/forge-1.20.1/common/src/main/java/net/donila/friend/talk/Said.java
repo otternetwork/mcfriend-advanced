@@ -3,6 +3,7 @@ package net.donila.friend.talk;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.donila.friend.McFriend;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 
@@ -55,6 +56,11 @@ public final class Said {
                     : 20L;
             }
         } else {
+            long modPause = McFriend.MOD_ID.equals(kind.getNamespace()) ? ModPauses.ticks(kind.getPath()) : 0L;
+            if (modPause > 0L) {
+                return modPause;
+            }
+
             if (Lines.SHOVEL_NOT_CAN.equals(kind)) {
                 return 600L;
             }

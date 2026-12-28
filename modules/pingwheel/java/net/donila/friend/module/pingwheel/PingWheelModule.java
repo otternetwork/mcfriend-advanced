@@ -78,8 +78,11 @@ public final class PingWheelModule implements FriendModule {
             if (now >= intent.nextGrumble && say(borya, "pingwheel_enough")) intent.nextGrumble = now + 200;
             return;
         }
-        if (borya.ordered() || Wheel.waitAnswer(borya) || intent.ore != null || intent.hostile != null) return;
+        // Новая метка того же игрока заменяет его прежнее предложение сходить к руде.
+        boolean othersOffer = intent.ore != null && !player.getUUID().equals(intent.player);
+        if (borya.ordered() || Wheel.waitAnswer(borya) || othersOffer || intent.hostile != null) return;
         intent.nextPing = now + 60;
+        intent.ore = null;
 
         if (!level.getFluidState(target).isEmpty() || Terrain.painIn(level, target)) {
             say(borya, "pingwheel_refuse");
@@ -92,11 +95,11 @@ public final class PingWheelModule implements FriendModule {
         }
         if (entity == null && Underground.ore(level.getBlockState(target)) != null
                 && FriendModules.option(ID + ".oreOffers", true)) {
-            if (!borya.bubble().say() && Remark.say2(borya, McFriend.id("pingwheel_ore"), null)) {
-                intent.ore = target;
-                intent.player = player.getUUID();
-                intent.expires = now + 400;
-            }
+            // Ответ ждёт в колесе, даже если реплика сейчас не прозвучала.
+            intent.ore = target;
+            intent.player = player.getUUID();
+            intent.expires = now + 400;
+            if (!borya.bubble().say()) Remark.say2(borya, McFriend.id("pingwheel_ore"), null);
             return;
         }
         if (entity instanceof Mob mob && Enemies.angry(mob) && borya.hasLineOfSight(mob)

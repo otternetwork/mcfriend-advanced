@@ -54,7 +54,9 @@ public final class ToughAsNails implements FriendModule {
             String line = api.temperature(player, who.level(), who.blockPosition());
             if ((line.isEmpty() || line.startsWith("tan_ambient_")) && api.thirsty(player)) line = "tan_player_thirst";
             if (line.isEmpty()) continue;
-            if (who.answer2(McFriend.id(line), player)) reminders.put(player.getUUID(), now + REMINDER);
+            // Эту подсказку он недавно говорил - посмотрим, не нужна ли следующему игроку другая.
+            if (!who.answer2(McFriend.id(line), player)) continue;
+            reminders.put(player.getUUID(), now + REMINDER);
             return;
         }
     }

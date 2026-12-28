@@ -4,10 +4,14 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.face.Trick;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.talk.Remark;
+import net.donila.friend.task.Buildings;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 public final class PatPatModule implements FriendModule {
     private static final String ID = "patpat";
@@ -32,10 +36,13 @@ public final class PatPatModule implements FriendModule {
         }
 
         reaction.nextPat = now + 100;
+        boolean admired = false;
         if (FriendModules.option("patpat.remarks", true)) {
             reaction.pendingUntil = now + 80;
-            admire(borya, reaction);
+            admired = admire(borya, reaction);
         }
+        // Реплика мурчит сама. Без неё он всё равно радуется каждому поглаживанию, если не обижен.
+        if (!admired && !borya.angry() && !borya.poutsOnPrep(player)) purr(borya);
         if (FriendModules.option("patpat.diary", true) && now >= reaction.nextDiary
                 && borya.getRandom().nextInt(5) == 0) {
             reaction.nextDiary = now + 24000;
@@ -59,10 +66,15 @@ public final class PatPatModule implements FriendModule {
             && !borya.inFaint() && !borya.fightHimNow() && !borya.runsAwayNow();
     }
 
-    private static void admire(BoryaEntity borya, Reaction reaction) {
-        if (!borya.bubble().say() && Remark.say2(borya, McFriend.id("patpat_admire"), null)) {
-            reaction.pendingUntil = 0;
-        }
+    private static boolean admire(BoryaEntity borya, Reaction reaction) {
+        if (borya.bubble().say() || !Remark.say2(borya, McFriend.id("patpat_admire"), null)) return false;
+        reaction.pendingUntil = 0;
+        return true;
+    }
+
+    private static void purr(BoryaEntity borya) {
+        borya.eyes().antic(Trick.GLAD, 2.5F);
+        borya.level().playSound(null, borya, SoundEvents.CAT_PURR, SoundSource.NEUTRAL, Buildings.quiet(borya), 1.0F);
     }
 
     private static final class Reaction {
