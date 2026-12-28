@@ -23,11 +23,15 @@ import net.minecraft.world.phys.Vec3;
 public final class CombatIntegrations {
     private static final String BETTER_COMBAT = "bettercombat";
     private static final String COMBAT_ROLL = "combat_roll";
+    /** How far a player reaches without a weapon of the mod (the vanilla attack range). */
+    private static final double PLAYER_REACH = 3.0;
     private static final Map<BoryaEntity, Swing> SWINGS = new WeakHashMap<>();
     private static final Map<BoryaEntity, Long> NEXT_DODGE = new WeakHashMap<>();
     private static final Map<BoryaEntity, Long> NEXT_REMARK = new WeakHashMap<>();
     private static Method attributes;
     private static Method attackRange;
+    /** Since Better Combat 2.x for 1.21: added to the usual reach. Absent in the 1.20.1 builds. */
+    private static Method rangeBonus;
     private static boolean rolls;
 
     private CombatIntegrations() {}
@@ -35,6 +39,7 @@ public final class CombatIntegrations {
     public static void register() {
         attributes = null;
         attackRange = null;
+        rangeBonus = null;
         FriendModules.define(BETTER_COMBAT, "true");
         FriendModules.define(BETTER_COMBAT + ".avoidSwing", "true");
         FriendModules.define(COMBAT_ROLL, "true");
@@ -44,6 +49,7 @@ public final class CombatIntegrations {
             try {
                 attributes = Class.forName("net.bettercombat.logic.WeaponRegistry").getMethod("getAttributes", ItemStack.class);
                 attackRange = attributes.getReturnType().getMethod("attackRange");
+                rangeBonus = optional(attributes.getReturnType(), "rangeBonus");
                 Platform.get().events().livingDamaged((target, source, base, dealt, blocked) -> {
                     if (dealt > 0 && source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof Player player) {
                         observeSwing(player);
@@ -63,27 +69,44 @@ public final class CombatIntegrations {
         });
     }
 
-    public static double reach(BoryaEntity who, double fallback) {
-        return reach(who.getMainHandItem(), fallback);
+    private static Method optional(Class<?> type, String name) {
+        try {
+            return type.getMethod(name);
+        } catch (NoSuchMethodException absent) {
+            return null;
+        }
     }
 
-    private static double reach(ItemStack stack, double fallback) {
-        if (attributes == null || attackRange == null || stack.isEmpty()) return fallback;
+    public static double reach(BoryaEntity who, double fallback) {
+        double range = weaponReach(who.getMainHandItem(), fallback);
+        return range > 0 ? range : fallback;
+    }
+
+    /** Reach with this item for someone who reaches usual blocks without it; 0 if it is not a weapon of the mod. */
+    private static double weaponReach(ItemStack stack, double usual) {
+        if (attributes == null || attackRange == null || stack.isEmpty()) return 0;
         try {
             Object weapon = attributes.invoke(null, stack);
-            if (weapon == null) return fallback;
-            double range = ((Number) attackRange.invoke(weapon)).doubleValue();
-            return Double.isFinite(range) && range > 0 ? Math.min(7.0, range) : fallback;
+            if (weapon == null) return 0;
+            double absolute = ((Number) attackRange.invoke(weapon)).doubleValue();
+            double bonus = rangeBonus == null ? Double.NaN : ((Number) rangeBonus.invoke(weapon)).doubleValue();
+            return weaponReach(absolute, bonus, usual);
         } catch (ReflectiveOperationException | LinkageError error) {
             McFriend.LOGGER.warn("Could not read Better Combat weapon range", error);
             attributes = null;
-            return fallback;
+            return 0;
         }
+    }
+
+    /** The same rule as the mod's own: an absolute range wins, otherwise the bonus (NaN if there is none) is added. */
+    static double weaponReach(double absolute, double bonus, double usual) {
+        double range = absolute != 0 ? absolute : usual + bonus;
+        return Double.isFinite(range) && range > 0 ? Math.min(7.0, range) : 0;
     }
 
     private static void observeSwing(Player player) {
         if (!FriendModules.option(BETTER_COMBAT + ".avoidSwing", true) || player.level().isClientSide) return;
-        double range = reach(player.getMainHandItem(), 0);
+        double range = weaponReach(player.getMainHandItem(), PLAYER_REACH);
         if (range == 0) return;
         Vec3 look = player.getLookAngle();
         Vec3 facing = new Vec3(look.x, 0, look.z).normalize();
