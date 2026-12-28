@@ -1718,8 +1718,46 @@ public final class Eat implements Task {
         }
     }
 
+    // Хватит ли ему того, что уже есть: сыт, доест из мешка (сырое, что ждёт печки, - тоже еда) или возьмёт дома в
+    // сундуке. Просьба «Найди еды» - добыча для игрока, тут прежний запас.
+    private boolean enoughFood(BoryaEntity who, ServerLevel world3, long now2) {
+        if (who.foundFood() != null) {
+            return stock(who) >= 10.0;
+        }
+
+        double sated = satiety(who);
+        if (sated + stockForHimself(who) >= FOOD_LOWER) {
+            return true;
+        }
+
+        // По пути домой к сундуку за едой он не сворачивает (choicePlan).
+        return !who.inPathHome() && now2 >= this.chestNoRoomTo
+            && chestGreyHaired(who, world3, who.switched("ходить за мной") ? 32 : 64, this.homeCannotReach, now2) != null;
+    }
+
+    // Как stock, но без того, что он не съест: отложенного на заказ и того, что съесть не выходит.
+    private double stockForHimself(BoryaEntity who) {
+        double all2 = 0.0;
+        Container sack = who.bag();
+
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack s = sack.getItem(i);
+            if (maySelf(s) && !who.craftOrder().reserves(s) && !this.notEats.contains(s.getItem())) {
+                all2 += Food.restores(s) * s.getCount();
+            }
+        }
+
+        return all2;
+    }
+
     private boolean huntFar(BoryaEntity who, ServerLevel world3, long now2) {
-        if (!(stock(who) >= 10.0) && mayHunt(who, world3, satiety(who))) {
+        if (this.enoughFood(who, world3, now2)) {
+            McFriend.LOGGER.info("Боря: голоден — еды хватает (сытость {}, в мешке на {}), больше не охочусь",
+                String.format(Locale.ROOT, "%.1f", satiety(who)), String.format(Locale.ROOT, "%.1f", stock(who)));
+            return false;
+        }
+
+        if (mayHunt(who, world3, satiety(who))) {
             Animal more = this.foundBeast(who, world3, who.switched("ходить за мной") ? 16 : 64, now2);
             if (more == null) {
                 return false;
