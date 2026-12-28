@@ -1,4 +1,4 @@
 # season_summer
-1. L'été a commencé. Ce serait bien de s'asseoir au bord de l'eau.
-2. C'est déjà l'été. Au bord, il fait plus frais.
-3. L'été, j'aime regarder l'eau couler.
+1. L'été ! Je vais rester au soleil jusqu'à en avoir marre.
+2. Déjà l'été. Chaud, le manteau de fourrure, et impossible de l'enlever.
+3. L'été, j'aime regarder l'eau. Y a du poisson dedans.

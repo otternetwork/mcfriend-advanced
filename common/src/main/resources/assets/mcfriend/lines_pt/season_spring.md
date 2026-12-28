@@ -1,4 +1,4 @@
 # season_spring
 1. Primavera de novo. Logo tudo vai florir.
-2. Olha, a primavera chegou!
-3. Agora seria bom achar as primeiras flores.
+2. Primavera! Hora de trocar o pelo.
+3. Agora só falta achar as primeiras flores.

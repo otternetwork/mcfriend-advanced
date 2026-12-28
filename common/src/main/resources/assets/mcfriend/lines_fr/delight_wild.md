@@ -1,4 +1,4 @@
 # delight_wild
-1. J'ai trouvé une plante sauvage.
+1. Personne l'a planté, et ça a poussé. Malin.
 2. Regarde, ça a poussé tout seul !
-3. Il y a une plante sauvage ici. On va voir ?
+3. Ça poussait tout seul dans son coin. Comme moi.

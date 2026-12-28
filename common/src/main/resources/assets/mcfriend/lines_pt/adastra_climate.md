@@ -1,5 +1,5 @@
 # adastra_climate
 взгляд обычный
-1. [холод] Brr, que frio danado aqui.
-2. [жара] Aqui faz calor até na sombra.
+1. [холод] Brr! Até os bigodes tinem de frio.
+2. [жара] O chão parece uma frigideira. E eu aqui descalço.
 3. [легко] Andar aqui é tão leve que parece que eu pulo.

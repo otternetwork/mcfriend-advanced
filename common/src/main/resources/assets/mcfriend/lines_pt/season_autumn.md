@@ -1,4 +1,4 @@
 # season_autumn
-1. O outono começou. Hora de pensar nas reservas.
+1. Outono. Hora de juntar peixe e engordar.
 2. As folhas tão mudando. Chegou o outono.
-3. Já é outono. Tem que terminar as coisas antes do frio.
+3. Já é outono. Vou dormir mais perto da fornalha.

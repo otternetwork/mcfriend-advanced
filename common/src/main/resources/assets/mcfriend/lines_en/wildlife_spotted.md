@@ -1,4 +1,4 @@
 # wildlife_spotted
-1. Oh, look! {item}!
-2. Look over there, {item}!
-3. Is that {item}? Whoa!
+1. {item}! I'd like a sniff. From far away.
+2. Look, {item}! Never sniffed one of those before.
+3. {item}... Do we befriend it or eat it?

@@ -1,4 +1,4 @@
 # wildlife_spotted
-1. Oh, regarde, {item} !
-2. Regarde là-bas, {item} !
-3. C'est {item} ? Waouh !
+1. {item} ! Je le reniflerais bien. De loin.
+2. Regarde, {item} ! J'en avais encore jamais reniflé.
+3. {item}... C'est pour être copains ou pour manger ?

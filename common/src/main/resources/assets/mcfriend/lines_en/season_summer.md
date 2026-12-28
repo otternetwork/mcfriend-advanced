@@ -1,4 +1,4 @@
 # season_summer
-1. Summer is here. I'd like to sit by the water.
-2. It's summer now. It should be cooler by the shore.
-3. I like watching the water flow in summer.
+1. Summer! I'll lie in the sun till I'm sick of it.
+2. Summer already. Hot in this fur coat, and it doesn't come off.
+3. In summer I like watching the water. There's fish in it.

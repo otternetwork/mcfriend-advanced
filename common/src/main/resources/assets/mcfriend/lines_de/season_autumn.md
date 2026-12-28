@@ -1,4 +1,4 @@
 # season_autumn
-1. Der Herbst hat angefangen. Zeit, an die Vorräte zu denken.
+1. Herbst. Zeit, Fisch zu horten und dick zu werden.
 2. Die Blätter verfärben sich. Da ist der Herbst.
-3. Schon Herbst. Die Sachen müssen vor der Kälte fertig werden.
+3. Schon Herbst. Ich schlaf dann näher am Ofen.

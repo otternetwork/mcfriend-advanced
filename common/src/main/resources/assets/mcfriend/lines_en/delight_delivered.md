@@ -1,4 +1,4 @@
 # delight_delivered
-1. Here is what I gathered.
-2. Here you go. I brought it all back.
-3. Look how much I gathered!
+1. Here. It's wild, still smells of dirt.
+2. Here, picked some greens. I don't eat that stuff myself.
+3. Greens for you, and fish for me, please.

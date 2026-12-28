@@ -1,4 +1,4 @@
 # wildlife_spotted
-1. Oh, schau mal, {item}!
-2. Schau da drüben, {item}!
-3. Ist das {item}? Wow!
+1. {item}! Dran schnuppern wär was. Von Weitem.
+2. Guck mal, {item}! So was hab ich noch nie beschnuppert.
+3. {item}... Ist das zum Anfreunden oder zum Essen?

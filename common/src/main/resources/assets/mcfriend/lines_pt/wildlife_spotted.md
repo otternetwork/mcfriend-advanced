@@ -1,4 +1,4 @@
 # wildlife_spotted
-1. Ô, olha, {item}!
-2. Olha lá, {item}!
-3. Aquilo é {item}? Uau!
+1. {item}! Queria dar uma cheirada. De longe.
+2. Olha, {item}! Nunca cheirei um desses.
+3. {item}... É pra fazer amizade ou pra comer?

@@ -1,4 +1,4 @@
 # rs_deposit
-1. I put it in the network.
-2. The network took the items.
-3. I put the spare items in the Refined Storage network.
+1. Gave the spare stuff to the box with the lights. Didn't even sneeze.
+2. Put it inside, and it's empty in there. Where does it all go?
+3. Spare stuff's in. I'd climb into that box myself.

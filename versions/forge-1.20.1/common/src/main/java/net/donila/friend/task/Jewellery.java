@@ -33,7 +33,7 @@ public final class Jewellery {
     /** Что на нём ведёт себя странно: кольцо фамильяра игрока, амулет телепорта (без силы Края сбрасывает себя). */
     private static final TagKey<Item> NEVER_WEARS = TagKey.create(Registries.ITEM, McFriend.id("never_wears"));
     private static final String[] PUT_ON = new String[]{
-        "Это мне? Сейчас надену!",
+        "Это мне? Блестит! Чур, не отбирать.",
         "Ух ты, красота! Буду носить.",
         "Спасибо! Теперь я нарядный.",
         "Надел. Ну как, идёт мне?"

@@ -1,4 +1,4 @@
 # ae2_deposit
-1. I put it in the ME network.
-2. The network took the items.
-3. I put the spare items in the ME network.
+1. Stuck the spare stuff in the thing with the lights. It swallowed it.
+2. Whoosh - and it's gone. Hope it gives it back.
+3. Eats that much and never gets fat. Wish I could.

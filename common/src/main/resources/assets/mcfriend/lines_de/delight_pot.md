@@ -1,4 +1,4 @@
 # delight_pot
-1. Was ist im Topf?
-2. Was kocht da? Riecht interessant.
-3. Darf ich mal in den Topf gucken?
+1. Hier wird gekocht. Den Platz hab ich mir gemerkt.
+2. Du könntest mir einen Fisch kochen. Den Platz dafür hast du ja.
+3. Ich setz mich hierhin. Vielleicht fällt was runter.

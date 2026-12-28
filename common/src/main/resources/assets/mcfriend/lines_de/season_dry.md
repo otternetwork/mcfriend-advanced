@@ -1,4 +1,4 @@
 # season_dry
-1. Die Trockenzeit hat angefangen.
-2. Regen gibt's jetzt seltener.
-3. Sieht so aus, als fängt die trockene Zeit an.
+1. Trockenzeit. Trockene Pfoten, trockener Schwanz. Herrlich.
+2. Jetzt regnet's seltener. Endlich.
+3. Trocken ist es geworden. Himmel, bleib so.

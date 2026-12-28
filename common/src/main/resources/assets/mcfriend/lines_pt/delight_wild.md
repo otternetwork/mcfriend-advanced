@@ -1,4 +1,4 @@
 # delight_wild
-1. Achei uma planta selvagem.
+1. Ninguém plantou, e cresceu. Esperto.
 2. Olha, cresceu sozinha!
-3. Tem uma planta selvagem aqui. Vamos ver?
+3. Cresceu sozinho, por conta própria. Que nem eu.

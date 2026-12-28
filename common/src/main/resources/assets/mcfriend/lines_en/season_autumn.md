@@ -1,4 +1,4 @@
 # season_autumn
-1. Autumn is here. Time to think about supplies.
+1. Autumn. Time to stock up on fish and get fat.
 2. The leaves are changing. It must be autumn.
-3. It's autumn already. We'd better finish up before it gets cold.
+3. Autumn already. I'll be sleeping closer to the furnace.

@@ -1,4 +1,4 @@
 # patpat_enough
-1. Okay, das reicht.
+1. Genug, du hast mir das ganze Fell verwuschelt.
 2. Schon gut, ich hab genug Streicheleinheiten.
-3. Für heute reicht’s, ja?
+3. Streichelst du mich noch mal, beiß ich. Aus Liebe.

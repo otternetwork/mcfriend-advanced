@@ -1,4 +1,4 @@
 # delight_delivered
-1. Hier ist, was ich gesammelt habe.
-2. Hier, ich hab alles mitgebracht.
-3. Schau mal, wie viel ich gesammelt hab!
+1. Hier. Ist wild, riecht noch nach Erde.
+2. Da, hab Grünzeug gepflückt. Ich selber fress so was nicht.
+3. Für dich das Grünzeug, für mich lieber Fisch.

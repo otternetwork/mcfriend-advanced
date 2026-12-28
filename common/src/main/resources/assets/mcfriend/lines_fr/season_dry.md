@@ -1,4 +1,4 @@
 # season_dry
-1. La saison sèche a commencé.
-2. La pluie va se faire plus rare.
-3. On dirait que la période sèche commence.
+1. La saison sèche. Pattes sèches, queue sèche. Le bonheur.
+2. Il va moins pleuvoir. Enfin.
+3. C'est devenu sec. Le ciel, change rien.

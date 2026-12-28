@@ -1,4 +1,4 @@
 # delight_feast
-1. É pra todo mundo. Vou deixar aqui.
-2. Todo mundo pode se servir. Vou pôr aqui.
-3. Dá pra todo mundo. Vou deixar na mesa.
+1. Tem comida pra todo mundo. Vou só sentar aqui do lado.
+2. Um prato inteiro! Não toquei em nada. Ainda.
+3. Cheira tão bem que meus bigodes tremem. Quando a gente come?
