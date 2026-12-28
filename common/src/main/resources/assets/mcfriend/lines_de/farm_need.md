@@ -10,3 +10,6 @@
 7. Zu dem Beet komm ich nicht – da ist kein Durchgang. Mach mir einen Weg frei, dann kümmere ich mich. [не дойти] [тебе]
 8. Ich komm nicht an die Beete ran – irgendwas ist im Weg. [взгляд прищур] [не дойти] [тебе]
 9. Alles geerntet und gepflanzt – jetzt soll's wachsen. [нечего] [тебе]
+10. Weiter hinten ist auch was reif. Stell dich hin, dann komm ich halt. [взгляд прищур] [спелое дальше] [тебе]
+11. Bis zu den hinteren Beeten reichen meine Pfoten nicht. Geh näher ran. [спелое дальше] [тебе]
+12. Da drüben ist noch was reif. Allein bin ich zu faul. Komm mit. [спелое дальше] [тебе]

@@ -134,7 +134,7 @@ public final class Farming implements Task {
         if (foundItem == null) {
             if (ask) {
                 who.resetRequestWordBed();
-                this.sayNotGrip(who);
+                this.answerAsk(world3, who, center, false);
             } else {
                 // Дел нет - сам смотрит снова через 2 с, а не каждый тик. Просьба из колеса этого не ждёт.
                 this.trackTimeN = world3.getGameTime() + IDLE_PAUSE;
@@ -239,6 +239,10 @@ public final class Farming implements Task {
         }
 
         if (this.made >= this.limitBehindTimeN()) {
+            BlockPos center = center(who);
+            if (this.askedRun && center != null) {
+                this.answerAsk(world3, who, center, true);
+            }
             this.goals2 = null;
             return;
         }
@@ -300,9 +304,9 @@ public final class Farming implements Task {
         this.stopOwnWalk(who);
         BlockPos ts = center(who);
         this.goals2 = ts == null ? null : this.foundGoals(world3, who, ts, who.askedBed2());
-        if (ts != null && this.goals2 == null && this.askedRun && this.made == 0) {
+        if (ts != null && this.goals2 == null && this.askedRun) {
             // По просьбе и ещё ничего не сделал (например, бросил недостижимую грядку) - отвечает почему.
-            this.sayNotGrip(who);
+            this.answerAsk(world3, who, ts, this.made > 0);
         }
         if (this.goals2 != null && (this.goals2.task2() == Task.SEEDS_FROM_CHEST || this.goals2.task2() == Task.HOE_FROM_CHEST)) {
             this.toChest.began2(who, this.goals2.where());
@@ -310,11 +314,15 @@ public final class Farming implements Task {
         this.parcel.reset();
     }
 
+    private static int searchRadius() {
+        return 5 + SkillTiers.tier(OpenSkills.GARDEN);
+    }
+
     private Goal foundGoals(ServerLevel world3, BoryaEntity who, BlockPos center, boolean ask) {
         long now2 = world3.getGameTime();
         this.later.values().removeIf(to -> now2 >= to);
         this.whyNot = "нечего";
-        int r = 5 + SkillTiers.tier(OpenSkills.GARDEN);
+        int r = searchRadius();
         boolean existsSeeds = HouseholdChests.existsInSack(who, THIS_SEEDS);
         boolean canDig2 = BranchPerks.exists(OpenSkills.GARDEN, BranchPerks.HOE_STONE);
         // Починка грядок (GardenRepair) вскапывает и без навыка «вскапывает землю»: только то, что уже было пашней.
@@ -456,6 +464,33 @@ public final class Farming implements Task {
             }
         }
         return false;
+    }
+
+    /**
+     * Спелая грядка за радиусом поиска, но не дальше двух радиусов, на тех же высотах; null - такой нет. Сам он туда не
+     * идёт: только говорит игроку подойти ближе. Зовётся один раз в конце просьбы.
+     */
+    private BlockPos ripeFurther(ServerLevel world3, BlockPos center) {
+        int r = searchRadius();
+        int far = r * 2;
+        for (BlockPos toward : BlockPos.betweenClosed(
+            center.getX() - far, center.getY() - 3, center.getZ() - far,
+            center.getX() + far, center.getY() + 4, center.getZ() + far
+        )) {
+            boolean near = Math.abs(toward.getX() - center.getX()) <= r && Math.abs(toward.getZ() - center.getZ()) <= r;
+            if (near || !world3.isLoaded(toward)) {
+                continue;
+            }
+            BlockState st = world3.getBlockState(toward);
+            if (DelightModule.ripeTomato(st) && !this.later.containsKey(toward)) {
+                return toward.immutable();
+            }
+            BlockPos above = toward.above();
+            if (st.is(Blocks.FARMLAND) && !this.later.containsKey(above) && ripeHarvest(world3.getBlockState(above))) {
+                return above.immutable();
+            }
+        }
+        return null;
     }
 
     private Goal tillOrHoe(ServerLevel world3, BoryaEntity who, BlockPos underHoe, boolean existsHOE) {
@@ -655,9 +690,26 @@ public final class Farming implements Task {
     }
 
     /**
+     * Просьба кончилась: рядом дела нет или он сделал своё за раз. Спелое чуть дальше - зовёт подойти к нему; иначе
+     * говорит причину, только если ничего не сделал. «Не дойти» важнее: подойти ближе там не поможет. У грядки от обхода
+     * дома (gardenFocus) он ищет не у игрока, поэтому и не зовёт.
+     */
+    private void answerAsk(ServerLevel world3, BoryaEntity who, BlockPos center, boolean worked) {
+        boolean noWay = !worked && "не дойти".equals(this.whyNot);
+        BlockPos further = noWay || who.gardenFocus() != null ? null : this.ripeFurther(world3, center);
+        if (further != null) {
+            this.whyNot = "спелое дальше";
+            McFriend.LOGGER.info("Боря: грядки — спелое дальше, чем ищу (радиус {}): {}", searchRadius(), further.toShortString());
+        } else if (worked) {
+            return;
+        }
+        this.sayNotGrip(who);
+    }
+
+    /**
      * Ответ на просьбу из колеса, когда дела нет, с причиной из последнего foundGoals: нет семян, нет мотыги, не дойти
-     * или нечего. Говорится только на просьбу и всегда, мимо минутной паузы и общей паузы реплики (30 минут); сами по
-     * себе грядки об этом молчат.
+     * или нечего, либо «спелое дальше» из answerAsk. Говорится только на просьбу и всегда, мимо минутной паузы и общей
+     * паузы реплики (30 минут); сами по себе грядки об этом молчат.
      */
     private void sayNotGrip(BoryaEntity who) {
         who.said().forgets(Lines.FARMING_NO);
