@@ -1211,9 +1211,11 @@ public class WalkerEntity extends PathfinderMob {
     private void begin(boolean run, String why, boolean trial, boolean keep, BlockPos from) {
         BlockPos target = this.standIn(this.goal);
         if (!keep && target != this.goal && from.equals(target)) {
+            // Не stop() здесь: это внутри sendTo(), и задача запомнила бы уже снятый trip() как живой (ждала 60 с).
+            // Поиск из клетки в неё же сразу даёт дошедший путь из 0 ходов, и take() доводит до arrived().
             McFriend.LOGGER
                 .info(this.label() + "Ходок: в клетке цели {} не встать, стою у края в {} — дошёл", this.goal.toShortString(), target.toShortString());
-            this.stop();
+            this.begin(run, why, trial, keep, from, target);
         } else if (this.withBeganOutward(from)) {
             this.begin(run, why, trial, keep, from, this.exitUp != null ? this.exitUp : target);
         }
@@ -1672,7 +1674,7 @@ public class WalkerEntity extends PathfinderMob {
         if (this.rejoinAt >= 0) {
             int back = this.rejoinAt;
             this.rejoinAt = -1;
-            if (found.isEmpty()) {
+            if (found.isEmpty() && !found.reached()) {
                 McFriend.LOGGER.info(this.label() + "Ходок: вернуться на маршрут не вышло — считаю заново");
                 this.carryOn("возврат на маршрут не нашёлся");
             } else {
@@ -1684,7 +1686,7 @@ public class WalkerEntity extends PathfinderMob {
             }
         } else {
             if (!keep && !this.mustReach()) {
-                this.usuallyEmpty = found.isEmpty();
+                this.usuallyEmpty = found.isEmpty() && !found.reached();
                 this.usuallyExhausted = !found.reached() && found.exhausted();
             }
 
@@ -1733,6 +1735,9 @@ public class WalkerEntity extends PathfinderMob {
                 this.traced = 0;
                 if (trial && this.mayRunInstead() && !walkFits(this.route, this.away(), this.body())) {
                     this.begin(true, "пешком не годится", false);
+                } else if (this.route.isEmpty() && this.route.reached()) {
+                    // Путь из 0 ходов к цели: он уже стоит там, где встанет, - дошёл (Router, start == goal).
+                    this.arrived();
                 } else if (this.route.isEmpty()) {
                     if (this.tryHarder("дороги нет")) {
                         this.begin(this.thinkingRun, "вторая попытка", false);

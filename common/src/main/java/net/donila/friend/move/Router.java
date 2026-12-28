@@ -195,7 +195,9 @@ public final class Router {
             this.alongGround = Math.hypot(goal.getX() - start.getX(), goal.getZ() - start.getZ()) > 32.0;
             this.heat = Heat.of(level);
             if (start.equals(goal)) {
+                // Уже на месте: дошёл, путь из 0 ходов (а не «кончился лимит работы (0 клеток)»).
                 this.over = true;
+                this.reached = true;
             } else {
                 this.best.put(start, 0.0);
                 this.carved.put(start, Set.of());
@@ -529,10 +531,6 @@ public final class Router {
         }
 
         public Route route() {
-            if (this.start.equals(this.goal)) {
-                return Route.NONE;
-            }
-
             BlockPos end = this.reached ? this.goal : (this.closest.equals(this.start) ? this.closestAny : this.closest);
             return Router.build(this.cameFrom, this.start, end, this.reached, this.visited, this.queue.isEmpty(), this.clipped);
         }
