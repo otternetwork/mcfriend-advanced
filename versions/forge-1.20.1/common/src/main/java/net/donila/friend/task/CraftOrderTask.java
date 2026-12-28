@@ -7,14 +7,17 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.PlayerLanguage;
@@ -66,6 +69,7 @@ public final class CraftOrderTask implements Task {
     static final double ASKER_FAR = 64.0;
     static final double TELL_FAR = 32.0;
     static final long REACH_FOR = 1200L;
+    static final long WAY_OUT_EVERY = 1200L;
     /** Как часто смотреть на занятую печку, которую заказ ждёт, и сколько раз ждать её, пока не обойтись без неё. */
     static final long FURNACE_WAIT = 200L;
     static final int FURNACE_WAITS = 30;
@@ -97,6 +101,10 @@ public final class CraftOrderTask implements Task {
     private long sendNotBefore;
     private int sendFailed;
     private boolean unreachable;
+    /** Идёт первый поход заказа, которому можно строить дорогу ({@link #beginWayOut}); чей был последний и когда снова. */
+    private boolean wayOut;
+    private int wayOutOrder = -1;
+    private long wayOutNext;
     private int knock;
     private int tick2;
     private int replans;
@@ -261,6 +269,50 @@ public final class CraftOrderTask implements Task {
         this.knock = 0;
         this.tick2 = 0;
         this.emptyVisits = 0;
+        this.beginWayOut(who, order);
+    }
+
+    // За игроком он ходит и по своим столбам и мостам (через забор загона), и заказ может застать его там, откуда пешком
+    // не выйти. Поэтому первый поход заказа, начатый вне дома, без дороги пешком строит её - но не в доме и только если
+    // она доводит до цели. Дальше (и чаще раза в WAY_OUT_EVERY на заказ) - только пешком.
+    private void beginWayOut(BoryaEntity who, CraftOrder order) {
+        HomeMemory memory = who.home();
+        List<HomeMemory.Home> homes = Stream.of(memory.primaryHome(), memory.temporaryHome())
+            .filter(Objects::nonNull)
+            .toList();
+        Predicate<BlockPos> atHome = where -> homes.stream().anyMatch(home -> BoryaBed.inHome(home, where));
+        boolean again = order.number() == this.wayOutOrder && who.level().getGameTime() < this.wayOutNext;
+        this.wayOut = !again && !atHome.test(who.blockPosition());
+        if (this.wayOut) {
+            who.noBuildingIn(atHome);
+            who.buildingIfNo(true);
+        }
+    }
+
+    // Первый поход пошёл - отсчитать WAY_OUT_EVERY; дошёл до сундука или не дойти - дальше без стройки (до остального
+    // доходит near).
+    private void watchWayOut(BoryaEntity who, CraftOrder order, long now2) {
+        if (!this.wayOut) {
+            return;
+        }
+
+        if ((this.atChest || this.walkTarget != null) && (order.number() != this.wayOutOrder || now2 >= this.wayOutNext)) {
+            this.wayOutOrder = order.number();
+            this.wayOutNext = now2 + WAY_OUT_EVERY;
+        }
+
+        if (this.unreachable || this.atChest && this.chest.arrived()) {
+            this.endWayOut(who);
+        }
+    }
+
+    private void endWayOut(BoryaEntity who) {
+        if (this.wayOut) {
+            this.wayOut = false;
+            who.buildingIfNo(false);
+            who.building3(false);
+            who.noBuildingIn(null);
+        }
     }
 
     @Override
@@ -281,6 +333,7 @@ public final class CraftOrderTask implements Task {
             case GIVE_BACK -> this.giveBack(who, world3, order, now2);
         }
 
+        this.watchWayOut(who, order, now2);
         if (this.unreachable) {
             this.unreachable = false;
             if (this.phase == Phase.GIVE_BACK) {
@@ -338,6 +391,24 @@ public final class CraftOrderTask implements Task {
             return;
         }
 
+        // Заказанное уже есть у него в мешке (слитки из печки): делать только недостающее. Сделанным оно считается,
+        // лишь когда хватает на весь остаток заказа: до того его ещё могут потратить свои дела.
+        int inBag = this.prereq ? 0 : spareInBag(this.goal, bag, order);
+        if (inBag >= howMany) {
+            McFriend.LOGGER.info("Боря: заказ — {} × {} уже есть в мешке: отдаю", this.goal, howMany);
+            this.supplying = Items.AIR;
+            order.uses(Set.of(this.goal));
+            order.working();
+            order.made(howMany);
+            this.phase = Phase.DELIVER;
+            return;
+        }
+
+        if (inBag > 0) {
+            howMany -= inBag;
+            McFriend.LOGGER.info("Боря: заказ — {} × {} уже есть в мешке, не хватает ещё {}", new Object[]{this.goal, inBag, howMany});
+        }
+
         // Заказанное уже лежит в сундуках дома: сначала взять его оттуда, делать - только недостающее. Что этот же
         // заказ сам положил в сундук (отдать было некому, deliver), запасом не считается.
         this.fromStock = false;
@@ -380,8 +451,9 @@ public final class CraftOrderTask implements Task {
 
         if (!found.complete()) {
             order.uses(found.uses());
-            if (!busy.isEmpty() && !Collections.disjoint(Stations.coming(world3, busy), found.uses())) {
-                // Нужное плану сейчас плавится в занятой печке (слитки из его сырого железа): дождаться, а не добывать.
+            if (!busy.isEmpty() && (!Collections.disjoint(Stations.coming(world3, busy), found.uses()) || ownIngotsIn(who, busy, found.uses()))) {
+                // Нужное плану сейчас плавится в занятой печке (слитки из его сырого железа) или уже готово в ней и
+                // это его слитки: дождаться, а не добывать. Готовое заберёт в мешок его же дело с железом.
                 this.waitFurnace(who, world3, order, now2);
                 return;
             }
@@ -438,6 +510,23 @@ public final class CraftOrderTask implements Task {
                     found.furnace() ? ", своя печка" : ""
                 }
             );
+    }
+
+    // Сколько заказанного лежит в мешке сверх сделанного этим заказом и ещё не отданного. Инструменты и броня (стопка
+    // из одной вещи) не в счёт: это его снаряжение.
+    static int spareInBag(Item goal, Map<Item, Integer> bag, CraftOrder order) {
+        if (new ItemStack(goal).getMaxStackSize() <= 1) {
+            return 0;
+        }
+
+        return Math.max(0, bag.getOrDefault(goal, 0) - order.undelivered());
+    }
+
+    // Нужны ли плану слитки, что его дело с железом положило плавиться в одну из этих печей и ещё не забрало. Только
+    // своё, по счёту IronStock: готовое, которое положил игрок, сюда не входит.
+    private static boolean ownIngotsIn(BoryaEntity who, List<BlockPos> busy, Set<Item> uses) {
+        IronStock iron = who.stockIron();
+        return uses.contains(Items.IRON_INGOT) && iron.myInFurnace() > 0 && busy.contains(iron.smelter2());
     }
 
     // Всю плавку плана берёт плавильная печь.
@@ -1583,6 +1672,10 @@ public final class CraftOrderTask implements Task {
     private boolean near(BoryaEntity who, BlockPos stand, double close, long now2) {
         double toward = Math.hypot(who.getX() - (stand.getX() + 0.5), who.getZ() - (stand.getZ() + 0.5));
         if (toward <= close && Math.abs(who.getY() - stand.getY()) < 2.5) {
+            if (this.walkTarget != null) {
+                this.endWayOut(who);
+            }
+
             this.stopWalking(who);
             return true;
         }
@@ -1680,5 +1773,6 @@ public final class CraftOrderTask implements Task {
         this.atChest = false;
         this.stopWalking(who);
         who.hurry(false);
+        this.endWayOut(who);
     }
 }

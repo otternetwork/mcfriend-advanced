@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
 import java.util.UUID;
 import net.donila.friend.GameBootstrap;
 import net.minecraft.core.BlockPos;
@@ -98,6 +99,27 @@ class CraftOrderTest {
         assertEquals(0, order.putAway());
         assertEquals(0, order.made());
         assertEquals(0, order.delivered());
+    }
+
+    /** Ingots in the bag count for the order, but not the ones this order has already made and not handed out. */
+    @Test
+    void orderedThingInTheBagCountsWithoutWhatTheOrderMade() {
+        CraftOrder order = new CraftOrder();
+        assertTrue(order.start(ASKER, "Alex", Items.IRON_INGOT, 8));
+        assertEquals(0, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(), order));
+        assertEquals(3, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(Items.IRON_INGOT, 3), order));
+        order.made(5);
+        assertEquals(3, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(Items.IRON_INGOT, 8), order));
+        assertEquals(0, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(Items.IRON_INGOT, 4), order));
+        order.delivered(5);
+        assertEquals(3, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(Items.IRON_INGOT, 3), order));
+    }
+
+    @Test
+    void hisOwnToolIsNotHandedOutForAnOrder() {
+        CraftOrder order = new CraftOrder();
+        assertTrue(order.start(ASKER, "Alex", Items.IRON_PICKAXE, 1));
+        assertEquals(0, CraftOrderTask.spareInBag(Items.IRON_PICKAXE, Map.of(Items.IRON_PICKAXE, 1), order));
     }
 
     @Test
