@@ -1,4 +1,4 @@
 # delight_pot
-1. O que tem na panela?
-2. O que tá cozinhando? Que cheiro curioso.
-3. Posso espiar dentro da panela?
+1. Aqui se cozinha. Já decorei o lugar.
+2. Bem que você podia me fazer um peixe. Lugar pra isso tem.
+3. Vou ficar sentado aqui. Vai que cai alguma coisa.

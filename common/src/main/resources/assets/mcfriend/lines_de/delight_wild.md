@@ -1,4 +1,4 @@
 # delight_wild
-1. Ich hab eine Wildpflanze gefunden.
+1. Keiner hat's gepflanzt, und es ist gewachsen. Schlau.
 2. Schau, das ist ganz von allein gewachsen!
-3. Hier wächst was Wildes. Schauen wir’s uns an?
+3. Ist ganz für sich gewachsen. Genau wie ich.

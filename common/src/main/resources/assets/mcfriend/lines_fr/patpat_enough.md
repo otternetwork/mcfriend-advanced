@@ -1,4 +1,4 @@
 # patpat_enough
-1. Bon, ça suffit.
+1. Ça suffit, tu m'as tout ébouriffé le poil.
 2. C'est bon, j'ai eu assez de caresses.
-3. Ça suffit pour aujourd'hui, d'accord ?
+3. Encore une caresse et je mords. Avec amour.

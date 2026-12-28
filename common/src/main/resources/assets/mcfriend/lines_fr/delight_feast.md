@@ -1,4 +1,4 @@
 # delight_feast
-1. C'est pour tout le monde. Je le laisse ici.
-2. Tout le monde peut se servir. Je le pose là.
-3. Il y en a pour tout le monde. Je le laisse sur la table.
+1. Y a à manger pour tout le monde. Moi, je m'assois juste à côté.
+2. Tout un plat ! J'ai touché à rien. Pour l'instant.
+3. Ça sent si bon que mes moustaches tremblent. On mange quand ?

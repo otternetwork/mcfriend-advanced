@@ -1,4 +1,4 @@
 # ae2_deposit
-1. Guardei na rede.
-2. A rede aceitou as coisas.
-3. Deixei a sobra na rede ME.
+1. Enfiei a sobra no treco das luzinhas. Engoliu.
+2. Vupt - e sumiu. Tomara que devolva.
+3. Come tanto e não engorda. Queria ser assim.

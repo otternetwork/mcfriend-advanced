@@ -1,4 +1,4 @@
 # tan_ambient_cold
-1. Aqui tá muito frio. Que tal a gente achar um abrigo?
+1. Que frio. Nem sinto mais o nariz. Vamos achar um lugar quente?
 2. Frio aqui. Vamos achar um lugar mais quente.
-3. Vamos pra onde é mais quentinho?
+3. Minhas patas tão grudando no chão de frio. Vamos nos esquentar?

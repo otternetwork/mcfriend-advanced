@@ -1,4 +1,4 @@
 # carry_safe
-1. It’s nice here. Thanks for getting me out.
-2. I feel safe here. Thanks for helping me.
-3. Phew, I can breathe now. Thanks for carrying me here.
+1. Oh, ground! My paws missed it.
+2. Carried me and didn't drop me. Thanks.
+3. Are we there? Being carried is nice. Just don't tell anyone.

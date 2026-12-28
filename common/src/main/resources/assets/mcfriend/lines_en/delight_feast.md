@@ -1,4 +1,4 @@
 # delight_feast
-1. This is for everyone. I will leave it here.
-2. It's for everyone. I'll set it here.
-3. There's enough for everyone. I'll leave it on the table.
+1. There's food here for everyone. I'll just sit nearby.
+2. A whole platter! I didn't touch anything. Yet.
+3. Smells so good my whiskers shake. When do we eat?

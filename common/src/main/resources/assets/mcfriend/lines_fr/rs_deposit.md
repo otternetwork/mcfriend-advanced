@@ -1,4 +1,4 @@
 # rs_deposit
-1. J'ai mis ça dans le réseau.
-2. Le réseau a pris les affaires.
-3. J'ai laissé le surplus dans le réseau Refined Storage.
+1. J'ai donné le surplus à la boîte qui brille. Même pas un éternuement.
+2. Je l'ai mis dedans, et c'est vide. Ça va où, tout ça ?
+3. Le surplus est rangé. J'irais bien dans cette boîte, moi aussi.

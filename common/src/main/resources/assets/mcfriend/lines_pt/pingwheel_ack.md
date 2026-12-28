@@ -1,4 +1,4 @@
 # pingwheel_ack
-1. Tô indo!
+1. Tem uma luz ali! Tô indo.
 2. Tô vendo, já chego aí.
-3. Beleza, tô indo pra marcação!
+3. Tô vendo a luzinha! Já ponho a pata em cima.

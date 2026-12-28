@@ -1,4 +1,4 @@
 # delight_wild
-1. I found a wild crop.
+1. Nobody planted it, and it grew. Sneaky.
 2. Look, this grew all on its own!
-3. There's something growing wild here. Shall we take a look?
+3. It grew all on its own. Just like me.

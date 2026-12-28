@@ -1,4 +1,4 @@
 # season_dry
-1. The dry season has started.
-2. We won't be seeing as much rain now.
-3. Looks like the dry spell is beginning.
+1. Dry season. Dry paws, dry tail. Lovely.
+2. It'll rain less now. Finally.
+3. It's gone dry. Sky, keep it that way.

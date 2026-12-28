@@ -1,4 +1,4 @@
 # season_wet
-1. The rainy season is here.
-2. Looks like we'll be getting more rain now.
-3. The dry spell is over. Rain should be coming.
+1. Rainy season. Who even came up with that?
+2. It'll pour more often now. My poor fur.
+3. The dry time's over. I'm going under a roof. For good.
