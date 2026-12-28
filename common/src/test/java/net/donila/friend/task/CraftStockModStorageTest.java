@@ -201,6 +201,24 @@ class CraftStockModStorageTest {
         assertEquals(64, count(bag, Items.COBBLESTONE));
     }
 
+    /** 8 ingots ordered, 3 are his own in the bag, 5 lie in a drawer: taken ones are not his own a second time. */
+    @Test
+    void ingotsTakenFromAStorageAreNotCountedAsHisOwnToo() {
+        FakeStorage drawer = new FakeStorage(DRAWER, new ItemStack(Items.IRON_INGOT, 5));
+        BoryaSack bag = new BoryaSack();
+        bag.setItem(0, new ItemStack(Items.IRON_INGOT, 3));
+        CraftOrder order = new CraftOrder();
+        assertTrue(order.start(null, "", Items.IRON_INGOT, 8));
+        assertEquals(3, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(Items.IRON_INGOT, 3), order));
+
+        order.made(take(drawer, bag, Items.IRON_INGOT, 5));
+        int inBag = count(bag, Items.IRON_INGOT);
+        assertEquals(8, inBag);
+        assertEquals(3, order.left());
+        assertEquals(3, CraftOrderTask.spareInBag(Items.IRON_INGOT, Map.of(Items.IRON_INGOT, inBag), order));
+        assertTrue(stored(drawer, Set.of()).isEmpty());
+    }
+
     @Test
     void whatWasPutBackIsNotOwedAnyMore() {
         CraftOrder order = new CraftOrder();

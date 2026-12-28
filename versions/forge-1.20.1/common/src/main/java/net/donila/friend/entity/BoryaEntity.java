@@ -465,6 +465,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private boolean swimming;
     private boolean building3;
     private boolean buildingIfNo;
+    private Predicate<BlockPos> noBuildingIn;
     private boolean digBehindBlock;
     private final Building building2;
     private long swimmingTo;
@@ -4059,7 +4060,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 return body;
             }
 
-            Moves.Laying spreads = !this.building3 && !this.underGroundDig ? Moves.Laying.NO : body.laying().cautious();
+            Moves.Laying spreads = !this.building3 && !this.underGroundDig
+                ? Moves.Laying.NO
+                : body.laying().cautious().barred(this.noBuildingIn);
             boolean inMine = this.inMineDig();
             Moves.Digging dig2 = !this.underGroundDig && !inMine
                 ? body.digging().only(Moves.Only.NATURE).own(this.building2.block2())
@@ -4084,6 +4087,19 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public void buildingIfNo(boolean may) {
         this.buildingIfNo = may;
+    }
+
+    /**
+     * Где на ходу не ставить блоков; тогда и в других местах - только на дороге, что доводит до цели. null - как
+     * обычно. Условие зовёт поток поиска пути: в нём только неизменяемое.
+     */
+    public void noBuildingIn(Predicate<BlockPos> where) {
+        this.noBuildingIn = where;
+    }
+
+    @Override
+    protected boolean buildsOnlyToReach() {
+        return this.noBuildingIn != null && !this.underGroundDig;
     }
 
     public void digBehindBlock(boolean may) {
