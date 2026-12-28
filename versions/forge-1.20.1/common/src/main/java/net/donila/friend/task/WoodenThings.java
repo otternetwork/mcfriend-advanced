@@ -21,6 +21,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -31,8 +32,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -193,7 +196,7 @@ public final class WoodenThings {
     public static int stoneIntoChest(BoryaEntity who, ServerLevel world3) {
         int all2 = 0;
 
-        for (BlockPos p : chestHome(who, world3)) {
+        for (BlockPos p : chestHomeOnce(who, world3)) {
             Container boxN = Box.at(world3, p);
             if (boxN != null) {
                 all2 += Box.count(boxN, WoodenThings::stone2);
@@ -487,10 +490,34 @@ public final class WoodenThings {
         return chest2;
     }
 
+    /**
+     * {@link #chestHome} для подсчёта: двойной сундук - один раз. Box.at у обеих его половин - один и тот же сундук
+     * целиком, поэтому правая пропускается, но только если он правда общий и левая половина тоже в списке.
+     */
+    static List<BlockPos> chestHomeOnce(BoryaEntity who, ServerLevel world3) {
+        List<BlockPos> halves = chestHome(who, world3);
+        List<BlockPos> once = new ArrayList<>();
+        for (BlockPos where : halves) {
+            BlockState state = world3.getBlockState(where);
+            boolean rightHalf = state.getBlock() instanceof ChestBlock
+                && state.hasProperty(ChestBlock.TYPE)
+                && state.getValue(ChestBlock.TYPE) == ChestType.RIGHT;
+            if (rightHalf
+                && Box.at(world3, where) instanceof CompoundContainer
+                && halves.contains(where.relative(ChestBlock.getConnectedDirection(state)))) {
+                continue;
+            }
+
+            once.add(where);
+        }
+
+        return once;
+    }
+
     public static WoodenThings.Tree inChest(BoryaEntity who, ServerLevel world3) {
         WoodenThings.Tree all2 = new WoodenThings.Tree(0, 0, 0);
 
-        for (BlockPos p : chestHome(who, world3)) {
+        for (BlockPos p : chestHomeOnce(who, world3)) {
             Container boxN = Box.at(world3, p);
             if (boxN != null) {
                 all2 = all2.plus(inBoxN(boxN));
