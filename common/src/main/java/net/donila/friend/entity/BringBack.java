@@ -42,7 +42,8 @@ import net.minecraft.world.level.storage.LevelResource;
  * загруженных сущностей всех миров (в том числе лежащим без сознания, его поднимают, а не зовут заново), ни в
  * незагруженном куске (запись {@link OwnLoading}), ни на руках у игрока (Carry On хранит его в данных игрока, в
  * сети или нет). Навыки лежат в мире ({@code mcfriend_skills}) и остаются; рюкзак, дом и дневник были в нём самом
- * и ушли вместе с ним — новый Боря приходит, как в новом мире ({@link Appearance#appeared}).
+ * и ушли вместе с ним — новый Боря приходит, как в новом мире ({@link Appearance#appeared}), но без стартового
+ * набора: земля и кирка из первого появления остались там, где он умер.
  */
 public final class BringBack {
     private static final String BORYA_ID = "mcfriend:borya";
@@ -157,7 +158,7 @@ public final class BringBack {
         stale.forEach(Runnable::run);
         MinecraftServer server = player.getServer();
         Departure.cameBack(server);
-        BoryaEntity borya = Appearance.appeared(player);
+        BoryaEntity borya = Appearance.appeared(player, false);
         if (borya == null) {
             return tr(player, "Не вышло позвать Борю: попробуй ещё раз");
         }

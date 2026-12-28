@@ -1063,7 +1063,8 @@ public final class Check {
                 }
             }
 
-            this.borya = Appearance.appeared(this.you);
+            // Сцена проверки — как первое появление в новом мире, со стартовым набором.
+            this.borya = Appearance.appeared(this.you, true);
             // После появления убираем всех прочих Борь: заход в мир тоже мог поставить своего,
             // и тогда в сцене оказывались две штуки, которые обе тикали.
             for (ServerLevel levelN : this.world3.getServer().getAllLevels()) {
