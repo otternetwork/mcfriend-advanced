@@ -118,7 +118,7 @@ marked *(1.20.1 only)*.
   with `/borya tree add`. House walk: once a day he looks over the home and offers small fixes, and does them only
   after a player agrees. The skills window opens without a stall, and a click buys the skill that is under the cursor
   at that moment.
-- **Life:** on a new world he appears next to the first player who joins, whenever that happens (also on a server
+- **Life:** on a new world, or an old one you add the mod to, he appears next to the first player who joins, whenever that happens (also on a server
   that ran for a while before anyone came), following you through Nether portals and back, "Follow me" follows the
   player who picked it (anyone can
   call him, the last call wins; if that player logs out or is in another world, he follows the nearest player as
