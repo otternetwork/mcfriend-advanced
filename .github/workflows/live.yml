@@ -5,6 +5,10 @@ name: live
 # чтобы обязательные job-ы ci.yml оставались быстрыми.
 # Запуск: пуш в main, вручную, по расписанию и на PR только если менялись
 # сами live-проверки, модули интеграций или обёртки лоадеров.
+#
+# otter: no 1.16.5 rows or jobs (we ship no 1.16.5 jars, they cost about 9 job-min a run). The nightly cron run
+# on otter (the fork's default branch) first asks the gate job whether this commit already had a green live run;
+# if so, everything else is skipped (about 50 job-min saved on idle days). Manual runs always run.
 
 on:
   push:
@@ -35,8 +39,46 @@ env:
   PYTHONPATH: ${{ github.workspace }}/tools/ci
 
 jobs:
+  # otter: a cheap first job. Only a schedule run looks back: a successful live run (of any event) on the same
+  # commit means nothing changed since, so the heavy matrix is skipped. Push, PR and dispatch runs always run.
+  gate:
+    name: live-gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: Already green on this commit?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" != schedule ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "$EVENT run: always runs"
+            exit 0
+          fi
+          green="$(gh run list --workflow live.yml --commit "$SHA" --status success --limit 20 \
+            --json databaseId --jq 'length')"
+          if [[ "$green" -gt 0 ]]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nightly run skipped: $SHA already had $green successful live run(s)"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "No successful live run on $SHA yet: running"
+          fi
+
   live:
     name: live-${{ matrix.target }}
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -54,9 +96,6 @@ jobs:
             java: "21"
           - target: forge-1.20.1
             dir: versions/forge-1.20.1/forge
-            java: "21"
-          - target: fabric-1.16.5
-            dir: versions/1.16.5/fabric
             java: "21"
           - target: neoforge-1.20.1
             dir: versions/forge-1.20.1/forge
@@ -173,7 +212,7 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
 
       - name: Read the upgraded world in the client
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:
@@ -344,7 +383,7 @@ jobs:
             --jar "$jar" --directory "$RUNNER_TEMP/recovery"
 
       - name: Verify the packaged Emotecraft adapter
-        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
         run: |
           set -euo pipefail
           jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
@@ -634,68 +673,3 @@ jobs:
           printf '%s\n' 'fillbiome 0 104 0 15 120 15 minecraft:plains' 'mcfriend_carryon_test' 'stop' >&3
           wait "$server_pid"
           grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
-
-  forge-legacy:
-    name: live-forge-1.16.5
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: |
-            8
-            21
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Cache downloaded CI files
-        uses: actions/cache@v4
-        with:
-          path: .cache/mcfriend-ci
-          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
-          restore-keys: |
-            mcfriend-ci-downloads-${{ runner.os }}-
-      - name: Build Forge 1.16.5
-        run: |
-          set -euo pipefail
-          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
-          test -n "$base"
-          version="$base-dev+$(git rev-parse --short HEAD)"
-          for attempt in 1 2 3; do
-            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
-              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
-              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
-              break
-            fi
-            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
-              exit 1
-            fi
-            sleep "$((attempt * 15))"
-          done
-      - name: Save and reopen a Forge 1.16.5 world from the previous release
-        run: |
-          set -euo pipefail
-          python3 -u tools/world_upgrade_smoke.py forge-1.16.5 \
-            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade" \
-            2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
-      - name: Upload Forge 1.16.5 world update evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: world-upgrade-forge-1.16.5
-          if-no-files-found: ignore
-          path: |
-            ${{ runner.temp }}/world-upgrade.log
-            ${{ runner.temp }}/world-upgrade/before.log
-            ${{ runner.temp }}/world-upgrade/after.log
-      - name: Exercise packaged integrations on Forge 1.16.5
-        run: |
-          python3 -u tools/ci/serene_seasons.py forge-1.16.5 \
-            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/serene-seasons"
-
-      - name: Verify the packaged Emotecraft adapter on Forge 1.16.5
-        run: |
-          python3 -u tools/ci/emotecraft_server.py forge-1.16.5 \
-            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/emotecraft"

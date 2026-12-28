@@ -623,7 +623,7 @@ public final class Mines implements Task {
         Pickaxe.Vein oreVein = toward.oreVein;
         Player you = Pickaxe.you(world3, who, 64.0);
         if (Pickaxe.underByYou(you, b)) {
-            toward.cannotReach2(world3, b);
+            // The player stands on it: that's only for now (he'll step off), so leave the block without a ban.
             this.goals2 = null;
         } else {
             if (b.equals(who.blockPosition().below())) {
@@ -681,6 +681,13 @@ public final class Mines implements Task {
                     this.beat2 = null;
                     boolean owners = FormerOwnerPickaxe.she(pickaxe);
                     Map<Item, Integer> was = Pickaxe.oreByHim(who);
+                    if (!Pickaxe.harvest(world3, who, b)) {
+                        // A refused break pays nothing; the block is left alone so he doesn't hit it again and again.
+                        toward.cannotReach2(world3, b);
+                        this.goals2 = null;
+                        return;
+                    }
+
                     int luck = MineProgress.luck();
                     if (luck > 0 && who.getRandom().nextDouble() < LUCK[luck]) {
                         for (ItemStack thing2 : Block.getDrops(s, world3, b, null, who, ItemStack.EMPTY)) {
@@ -693,7 +700,6 @@ public final class Mines implements Task {
                     }
 
                     MiningFinds.Find find = MiningFinds.maybe(who, world3, b);
-                    world3.destroyBlock(b, true, who);
                     who.underBack(b);
                     MiningFinds.picked(who, find);
                     oreVein.mines++;

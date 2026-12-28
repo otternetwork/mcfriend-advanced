@@ -52,6 +52,7 @@ import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -537,6 +538,25 @@ public final class Pickaxe {
     static boolean mayUnderSelf(ServerLevel world3, BlockPos ore) {
         BlockPos under = ore.below();
         return net.minecraft.world.level.block.Block.isShapeFullBlock(world3.getBlockState(under).getCollisionShape(world3, under)) && world3.getFluidState(under).isEmpty() && !lavaUnder(world3, ore);
+    }
+
+    // Breaks the block with its drops only when the world really took it away. Vanilla destroyBlock(pos, true)
+    // drops the loot before it knows whether setBlock succeeded, so a refused break (a protection mod) still paid
+    // out. The ore payouts (luck double drop, finds, pickaxe wear) follow only when this returns true.
+    static boolean harvest(ServerLevel world3, BoryaEntity who, BlockPos b) {
+        BlockState was = world3.getBlockState(b);
+        if (was.isAir()) {
+            return false;
+        }
+
+        BlockEntity inside = world3.getBlockEntity(b);
+        if (!world3.destroyBlock(b, false, who)) {
+            McFriend.LOGGER.info("Боря: добыча — {} в {} не сломался (мир не дал): без добычи", was.getBlock().getName().getString(), b.toShortString());
+            return false;
+        }
+
+        net.minecraft.world.level.block.Block.dropResources(was, world3, b, inside, who, ItemStack.EMPTY);
+        return true;
     }
 
     static boolean underByYou(Player you, BlockPos b) {

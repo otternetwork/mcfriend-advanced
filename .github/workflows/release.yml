@@ -249,7 +249,7 @@ jobs:
           retention-days: 7
 
   # otter: no 1.16.5 jars in our releases (its own code copy has none of our features; see README).
-  # The 1.16.5 code is still built by live.yml, so merges from Sollarix stay checked.
+  # The 1.16.5 code isn't built by ci.yml or live.yml either any more (no 1.16.5 jobs since 2026-12-28).
 
   publish:
     name: publish

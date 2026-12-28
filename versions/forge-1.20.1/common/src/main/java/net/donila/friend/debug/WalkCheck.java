@@ -149,6 +149,8 @@ public final class WalkCheck {
                     borya.setYHeadRot(-90.0F);
                     borya.setPose(Pose.SLEEPING);
                     borya.burrowOpens(List.of(HALL.offset(-8, 0, 3), HALL.offset(-7, 0, 3)));
+                    borya.rememberBurrowBlock(with.world3, HALL.offset(-8, 0, 3));
+                    borya.rememberBurrowBlock(with.world3, HALL.offset(-7, 0, 3));
                     zombieUnderFloor(with, 1);
                 });
             }
@@ -564,6 +566,8 @@ public final class WalkCheck {
             borya.addTag("mcfriend.без_драки");
             borya.moveTo(HALL.getX() + 9.5, HALL.getY(), HALL.getZ() + 0.5, 90.0F, 0.0F);
             borya.burrowOpens(List.of(HALL.offset(8, 1, 0), HALL.offset(8, 0, 0)));
+            borya.rememberBurrowBlock(with.world3, HALL.offset(8, 1, 0));
+            borya.rememberBurrowBlock(with.world3, HALL.offset(8, 0, 0));
             borya.burrowEntrance(List.of(HALL.offset(8, 0, 0), HALL.offset(8, 0, 1), HALL.offset(8, 1, 0), HALL.offset(8, 1, 1)));
             angry2.run();
         });

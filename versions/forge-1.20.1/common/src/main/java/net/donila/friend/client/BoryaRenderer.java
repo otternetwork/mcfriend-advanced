@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 @ClientOnly
 public class BoryaRenderer extends WalkerRenderer {
     public BoryaRenderer(Context context) {
-        super(context, BoryaSkins.byId(BoryaSkins.DEFAULT_ID).texture(), new BoryaModel(BoryaModel.createBodyLayer().bakeRoot()));
+        super(context, BoryaSkins.byId(BoryaSkins.DEFAULT_ID).texture(), new BoryaModel(context.bakeLayer(BoryaModel.LAYER)));
         this.addLayer(new FaceLayer(this));
         this.addLayer(
             new HumanoidArmorLayer(

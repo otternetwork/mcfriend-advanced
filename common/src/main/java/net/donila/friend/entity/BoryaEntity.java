@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -130,6 +131,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -240,6 +242,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private boolean faintSaved;
     private List<BlockPos> burrowOpens = List.of();
     private List<BlockPos> burrowEntrance = List.of();
+    // AUDIT-0032: the blocks he put up himself to close a burrow or a box (spot -> dimension and placed state).
+    // Opening up breaks only these, never a block somebody put on the spot meanwhile (a chest would spill).
+    private final Map<BlockPos, BoryaEntity.BurrowBlock> burrowPlaced = new LinkedHashMap<>();
+    // A save from before "НораСвои" knows nothing about them: its burrowOpens spots count as his, as before.
+    private boolean burrowPlacedUnknown;
+    private static final int BURROW_PLACED_MOST = 64;
     private boolean burrowStands;
     private BlockPos waitNightsBy;
     private long wokeHimIn = -1L;
@@ -1209,7 +1217,48 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (what.isEmpty()) {
             this.burrowStands = false;
             this.burrowEntrance = List.of();
+            this.burrowPlacedUnknown = false;
         }
+    }
+
+    record BurrowBlock(String dimension, CompoundTag state) {
+    }
+
+    // Called right after he put a burrow or box block on this spot.
+    public void rememberBurrowBlock(ServerLevel world3, BlockPos where) {
+        BlockState s = world3.getBlockState(where);
+        if (s.isAir()) {
+            return;
+        }
+
+        this.burrowPlaced.remove(where);
+        this.burrowPlaced.put(where.immutable(), new BoryaEntity.BurrowBlock(world3.dimension().location().toString(), NbtUtils.writeBlockState(s)));
+        Iterator<BlockPos> oldest = this.burrowPlaced.keySet().iterator();
+        while (this.burrowPlaced.size() > BURROW_PLACED_MOST) {
+            oldest.next();
+            oldest.remove();
+        }
+    }
+
+    // Still the block he put there: same dimension, same block (its properties may have changed, e.g. snowy).
+    public boolean ownsBurrowBlock(ServerLevel world3, BlockPos where) {
+        BlockState s = world3.getBlockState(where);
+        if (s.isAir()) {
+            return false;
+        }
+
+        if (this.burrowPlacedUnknown && this.burrowOpens.contains(where)) {
+            return true;
+        }
+
+        BoryaEntity.BurrowBlock mine = this.burrowPlaced.get(where);
+        return mine != null
+            && mine.dimension().equals(world3.dimension().location().toString())
+            && mine.state().getString("Name").equals(BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString());
+    }
+
+    public void forgetBurrowBlock(BlockPos where) {
+        this.burrowPlaced.remove(where);
     }
 
     public List<BlockPos> burrowEntrance() {
@@ -4231,6 +4280,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (!this.level().isClientSide) {
             OwnLoading.release2(this, reason);
             ActionLog.forget(this);
+            this.cancelRouteSearch();
             if (reason.shouldDestroy()) {
                 this.otherWorld.release2(this);
                 this.life.removed(this);
@@ -4289,6 +4339,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         this.burrowOpens = List.copyOf(burrow);
         this.burrowStands = nbt.getBoolean("НораСтоя") && !burrow.isEmpty();
+        this.burrowPlaced.clear();
+        // Missing key: a save from before the ownership list, its burrow spots stay his (old behaviour).
+        this.burrowPlacedUnknown = !nbt.contains("НораСвои") && !burrow.isEmpty();
+        ListTag placedByHim = nbt.getList("НораСвои", 10);
+        for (int i = 0; i < placedByHim.size(); i++) {
+            CompoundTag one = placedByHim.getCompound(i);
+            this.burrowPlaced.put(BlockPos.of(one.getLong("Где")), new BoryaEntity.BurrowBlock(one.getString("Мир"), one.getCompound("Блок")));
+        }
+
         List<BlockPos> entrance = new ArrayList<>();
 
         for (long where : nbt.getLongArray("НораВход")) {
@@ -4401,6 +4460,20 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         nbt.putInt("УдаровВоСне", this.hitInSleep2);
         nbt.putLong("УдарыВоСнеС", this.hitInSleepWith);
         nbt.putLongArray("НораОткрыть", this.burrowOpens.stream().mapToLong(BlockPos::asLong).toArray());
+        // Still an old save's burrow: no key, so the next load trusts its spots again.
+        if (!this.burrowPlacedUnknown) {
+            ListTag placedByHim = new ListTag();
+            for (Entry<BlockPos, BoryaEntity.BurrowBlock> e : this.burrowPlaced.entrySet()) {
+                CompoundTag one = new CompoundTag();
+                one.putLong("Где", e.getKey().asLong());
+                one.putString("Мир", e.getValue().dimension());
+                one.put("Блок", e.getValue().state());
+                placedByHim.add(one);
+            }
+
+            nbt.put("НораСвои", placedByHim);
+        }
+
         nbt.putBoolean("НораСтоя", this.burrowStands);
         nbt.putLongArray("НораВход", this.burrowEntrance.stream().mapToLong(BlockPos::asLong).toArray());
         this.notes.save(nbt);

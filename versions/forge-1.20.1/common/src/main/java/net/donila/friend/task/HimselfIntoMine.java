@@ -2404,6 +2404,11 @@ public final class HimselfIntoMine implements Task {
             p.throwName = "мешок полон";
         } else if (this.hit(who, world3, b, s)) {
             Map<Item, Integer> was = Pickaxe.oreByHim(who);
+            if (!Pickaxe.harvest(world3, who, b)) {
+                // A refused break: no luck drop, no find, no wear, nothing counted.
+                return;
+            }
+
             Vec3 middle = Vec3.atCenterOf(b);
             int luck = MineProgress.luck();
             if (luck > 0 && who.getRandom().nextDouble() < Mines.LUCK[luck]) {
@@ -2415,7 +2420,6 @@ public final class HimselfIntoMine implements Task {
             }
 
             MiningFinds.Find find = MiningFinds.maybe(who, world3, b);
-            world3.destroyBlock(b, true, who);
             who.underBack(b);
             MiningFinds.picked(who, find);
             if (pickaxe.isDamageableItem()) {

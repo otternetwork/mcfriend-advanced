@@ -168,6 +168,7 @@ final class Bunker {
             return false;
         }
 
+        who.rememberBurrowBlock(world3, whereTo);
         this.must.remove(whereTo);
         this.setDown.add(whereTo);
         this.placesIn = now2 + (who.enemy().nearby(who, 3.0) ? 2 : 4);

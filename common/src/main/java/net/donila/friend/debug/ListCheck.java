@@ -216,6 +216,8 @@ public final class ListCheck {
         borya.teleportTo(4693.5, y, -3599.5);
         borya.setPose(Pose.SLEEPING);
         borya.burrowOpens(List.of(passage, passage.above()));
+        borya.rememberBurrowBlock(with.world3, passage);
+        borya.rememberBurrowBlock(with.world3, passage.above());
         borya.tasks().interrupted(borya, "проверка: в нору");
         return y;
     }
