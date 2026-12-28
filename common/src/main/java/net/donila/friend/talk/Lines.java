@@ -154,6 +154,8 @@ public final class Lines {
     public static final ResourceLocation BED_OCCUPIED = McFriend.id("bed_taken");
     public static final ResourceLocation YIELDS = McFriend.id("bed_yield");
     public static final ResourceLocation GO_BEHIND_BY_YOU = McFriend.id("follow_me");
+    /** Бросил работу: колония не даёт ему ломать и ставить (task/Colonies). */
+    public static final ResourceLocation COLONY_CLOSED = McFriend.id("colony_closed");
     // A player teleported to him; he was called over from afar (task/BoryaTeleport).
     public static final ResourceLocation TPA_ARRIVED = McFriend.id("tpa_arrived");
     public static final ResourceLocation CALLED_OVER = McFriend.id("come_called");
@@ -941,6 +943,20 @@ public final class Lines {
         McFriend.id("butchercraft_carcass"),
         McFriend.id("ae2_deposit"),
         McFriend.id("rs_deposit"),
+        COLONY_CLOSED,
+        // Вещи модов (task/ModThings): имена из lines/mod_things.json.
+        McFriend.id("thing_fridge"),
+        McFriend.id("thing_cow_jar"),
+        McFriend.id("thing_waystone"),
+        McFriend.id("thing_blood_altar"),
+        McFriend.id("thing_smeltery"),
+        McFriend.id("thing_water_wheel"),
+        McFriend.id("thing_globe"),
+        McFriend.id("thing_lootr"),
+        McFriend.id("thing_network"),
+        McFriend.id("thing_wine_barrel"),
+        McFriend.id("thing_forest_portal"),
+        McFriend.id("thing_backpack"),
         McFriend.id("pingwheel_ack"),
         McFriend.id("pingwheel_enough"),
         McFriend.id("pingwheel_refuse"),
@@ -1456,6 +1472,8 @@ public final class Lines {
         // Существа Friends & Foes (faf_meet, FriendsAndFoes.MEETS).
         all.addAll(List.of("остроликий", "пингвин", "краб", "прожора",
             "коровоцвет", "медный голем", "туфовый голем", "негодник", "балянус"));
+        // Первый взгляд на вещь мода (thing_*, ModThings).
+        all.add("новое");
         all.addAll(List.of("один злой", "много злых"));
         all.addAll(
             List.of(
