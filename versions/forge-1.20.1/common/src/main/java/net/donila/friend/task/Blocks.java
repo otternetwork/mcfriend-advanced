@@ -35,7 +35,11 @@ public final class Blocks implements Task {
     static final int WILL_REACH_LONG = 1200;
     static final int PLACE = 3;
     static final double HAND = 4.5;
-    static final double YOU_LEAVE = 8.0;
+    // Копает он не ближе PLAYER_GAP (8) к тебе, кольцом до NEARBY_YOU (12) и тянется на HAND: ушёл ты, если дальше.
+    static final double YOU_LEAVE = BlockStock.Pit.NEARBY_YOU + HAND + 1.0;
+    // Копать негде, кроме как у игроков: дело не берёт PLAYERS_PAUSE тиков (потом смотрит снова).
+    static final long PLAYERS_PAUSE = 600L;
+    private long playersPauseTo = -1L;
     static final double YOU_WILL_VANISH = 24.0;
     static final int BY_CHEST = 10;
     private Blocks.Step step2;
@@ -104,7 +108,7 @@ public final class Blocks implements Task {
     }
 
     static boolean youLeave(BoryaEntity who) {
-        return who.tasks().current() instanceof Blocks b && b.you != null && !who.stockBlock().release2() && who.distanceTo(b.you) > 8.0;
+        return who.tasks().current() instanceof Blocks b && b.you != null && !who.stockBlock().release2() && who.distanceTo(b.you) > YOU_LEAVE;
     }
 
     @Override
@@ -117,6 +121,8 @@ public final class Blocks implements Task {
             && who.level() instanceof ServerLevel world3) {
             Task now2 = who.tasks().current();
             if (now2 != null && !(now2 instanceof NothingToDo) && !(now2 instanceof HomeIdle) && !(now2 instanceof AtEntrance)) {
+                return false;
+            } else if (world3.getGameTime() < this.playersPauseTo) {
                 return false;
             } else {
                 BlockStock stock = who.stockBlock();
@@ -228,7 +234,7 @@ public final class Blocks implements Task {
                     break;
                 case NEARBY:
                     BlockPos where = this.you != null ? this.you.blockPosition() : (var6.thereWhere() != null ? var6.thereWhere() : who.blockPosition());
-                    this.pit = BlockStock.Pit.nearby(world3, where);
+                    this.pit = this.you != null ? BlockStock.Pit.nearbyYou(world3, where) : BlockStock.Pit.nearby(world3, where);
                     if (this.you != null && var6.nearbySay(world3.getGameTime())) {
                         who.answer2(Lines.BLOCK_NEARBY, this.you);
                     }
@@ -610,7 +616,7 @@ public final class Blocks implements Task {
         if (this.pit == null) {
             this.ended = true;
         } else {
-            if (this.goals2 != null && !BlockStock.Pit.mayDig(world3, this.goals2, home, this.you)) {
+            if (this.goals2 != null && !BlockStock.Pit.mayDigOwn(world3, this.goals2, home, this.you)) {
                 world3.destroyBlockProgress(who.getId(), this.goals2, -1);
                 this.newName();
             }
@@ -628,6 +634,15 @@ public final class Blocks implements Task {
                 }
 
                 this.goals2 = this.pit.next(world3, who, home, this.you);
+                if (this.goals2 == null && this.pit.playersInWay) {
+                    McFriend.LOGGER.info(
+                        "Боря: блоки — у {} копать можно только у игрока (ближе {} бл или на его тропе), не копаю — посмотрю через {} с",
+                        this.pit.center.toShortString(), (int)BlockStock.Pit.PLAYER_GAP, PLAYERS_PAUSE / 20L);
+                    this.playersPauseTo = now2 + PLAYERS_PAUSE;
+                    this.ended = true;
+                    return;
+                }
+
                 if (this.goals2 == null) {
                     McFriend.LOGGER.info("Боря: блоки — тут копать больше нечего, {}", this.pit.center.toShortString());
                     this.ended = true;

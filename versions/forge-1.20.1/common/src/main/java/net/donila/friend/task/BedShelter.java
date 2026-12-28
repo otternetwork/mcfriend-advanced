@@ -249,13 +249,7 @@ public final class BedShelter {
         } else {
             this.tryName2 = this.candidate.remove(0);
             this.path++;
-            // Он уже стоит там, где встанет с новой кровати: место достижимо. Искать путь из клетки в неё же нельзя:
-            // поиск сразу кончается, и Router.route() отдаёт пустой недошедший путь (0 клеток) - навес отвергался.
-            if (who.blockPosition().equals(this.tryName2.gettingUp())) {
-                this.found();
-                return;
-            }
-
+            // Стоит он уже там, где встанет с новой кровати, - Router отдаёт дошедший путь из 0 ходов.
             this.road = Thinker.start(who.level(), who.blockPosition(), this.tryName2.gettingUp(), who.body(), 0.0, false);
             this.step2 = BedShelter.Step.PATH;
         }

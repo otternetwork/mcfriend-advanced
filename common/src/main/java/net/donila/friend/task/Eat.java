@@ -25,6 +25,7 @@ import net.donila.friend.food.Food;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Meter;
+import net.donila.friend.meter.Meters;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.move.Roof;
@@ -122,6 +123,8 @@ public final class Eat implements Task {
     private Animal beast;
     private Vec3 whereKilled;
     private boolean hunt2;
+    // В этом походе за едой он уже вышел под дождь и проворчал (firstWetStep).
+    private boolean wetSaid;
     private boolean byTakeAxe;
     private long readyIn;
     private int notSteppedTo;
@@ -328,6 +331,7 @@ public final class Eat implements Task {
         this.take = false;
         this.whereKilled = null;
         this.hunt2 = false;
+        this.wetSaid = false;
         this.byTakeAxe = false;
         this.whereTo = null;
         this.notSteppedTo = 0;
@@ -845,7 +849,23 @@ public final class Eat implements Task {
     }
 
     private static boolean mayHunt(BoryaEntity who, ServerLevel world3, double sated) {
-        return sated < 2.0 || !who.weather().outsideRain() && !Sleep.nights(world3) && !Tiredness.tired(who);
+        return sated < 2.0 || (!who.weather().outsideRain() || hungerOverRain(who)) && !Sleep.nights(world3) && !Tiredness.tired(who);
+    }
+
+    // Голод сильнее дождя: при сытости меньше половины дождь его за едой не держит (BoryaEntity.staysDry).
+    public static boolean hungerOverRain(BoryaEntity who) {
+        Meter sated = who.meters().get(Meters.SATIETY);
+        return sated != null && sated.value() < sated.max() / 2.0;
+    }
+
+    // Первый шаг под дождь в этом походе за едой - true один раз (фраза hunger_rain_out).
+    public boolean firstWetStep() {
+        if (this.wetSaid) {
+            return false;
+        }
+
+        this.wetSaid = true;
+        return true;
     }
 
     private static boolean free(BoryaEntity who, double sated) {

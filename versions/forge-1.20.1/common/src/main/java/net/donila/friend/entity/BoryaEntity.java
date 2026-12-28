@@ -708,8 +708,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public void move(MoverType type, Vec3 motion) {
-        if (type == MoverType.SELF && (motion.x != 0.0 || motion.z != 0.0) && this.staysDry()
+        if (type == MoverType.SELF && (motion.x != 0.0 || motion.z != 0.0) && this.keepsDry()
                 && this.entersRain(motion)) {
+            if (this.wetForFood()) {
+                this.stepsOutForFood();
+                super.move(type, motion);
+                return;
+            }
+
             Vec3 velocity = this.getDeltaMovement();
             if (motion.x != 0.0 && !this.entersRain(new Vec3(motion.x, motion.y, 0.0))) {
                 motion = new Vec3(motion.x, motion.y, 0.0);
@@ -729,9 +735,28 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     // Сухим он бережётся, только пока на него ничего не падает: стоя под снегом, он шёл бы лишь по снегу, а все цели
     // под дождём отвергал, и на краю снежного биома так и стоял бы, голодный, пока дождь не кончится.
     private boolean staysDry() {
+        return this.keepsDry() && !this.wetForFood();
+    }
+
+    private boolean keepsDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
             && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
             && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
+    }
+
+    // Голод сильнее сухости: в деле «Поесть» при сытости меньше половины он идёт за едой (сундук, охота) и под дождь.
+    // Иначе, укрывшись, он отвергал бы все цели под дождём, и сытость падала бы, пока дождь не кончится.
+    private boolean wetForFood() {
+        return this.tasks.current() instanceof Eat && Eat.hungerOverRain(this);
+    }
+
+    // Первый шаг под дождь за едой: одна ворчливая фраза за поход (Eat.firstWetStep).
+    private void stepsOutForFood() {
+        if (this.tasks.current() instanceof Eat eat && eat.firstWetStep()) {
+            McFriend.LOGGER.info("Боря: голод сильнее дождя — иду за едой под дождь (сытость {})",
+                String.format(Locale.ROOT, "%.1f", this.meters().value(Meters.SATIETY)));
+            Remark.say2(this, Lines.FOOD_WET_OUT, null);
+        }
     }
 
     // Дождь или снег на ногах или на голове.

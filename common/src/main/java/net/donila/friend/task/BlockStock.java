@@ -1,11 +1,14 @@
 package net.donila.friend.task;
 
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -200,6 +203,7 @@ public final class BlockStock {
 
     public void tick(BoryaEntity who) {
         if (who.level() instanceof ServerLevel world3) {
+            BlockStock.Pit.notePlayers(world3);
             if (off()) {
                 if (who.tickCount % 10 == 0 && who.bag() instanceof BoryaSack sack) {
                     sack.collectMoreBlock();
@@ -346,7 +350,7 @@ public final class BlockStock {
             && (!world3.isRaining() || !world3.isRainingAt(this.youNearest.blockPosition().above()))) {
             Task task2 = who.tasks().current();
             return task2 == null || task2 instanceof NothingToDo || task2 instanceof Blocks || task2 instanceof Follow behind && behind.standsNearby(who)
-                ? BlockStock.Pit.nearby(world3, this.youNearest.blockPosition()).fit(world3, who.home().home(), this.youNearest, 4) >= 4
+                ? BlockStock.Pit.nearbyYou(world3, this.youNearest.blockPosition()).fit(world3, who.home().home(), this.youNearest, 4) >= 4
                 : false;
         } else {
             return false;
@@ -848,8 +852,72 @@ public final class BlockStock {
         final int[] top;
         int radius;
         boolean ended;
+        // Последний next() не нашёл блока, а какие-то клетки отверг из-за игроков: яма не кончилась, копать позже.
+        boolean playersInWay;
         final Set<Long> skipped = new HashSet<>();
         static final int NEARBY_ALONG_HEIGHT = 2;
+        // Ям у игроков он не копает (user, 2026-12-28: яма 5x5 в 71 блок у самых ног): ближе PLAYER_GAP блоков к игроку
+        // по горизонтали и там, где игрок ходил последние TRAIL_TICKS (клетка тропы и соседние), блок не его.
+        static final double PLAYER_GAP = 8.0;
+        static final long TRAIL_TICKS = 12000L;
+        static final long TRAIL_EVERY = 5L;
+        // Копать «рядом с тобой» - кольцом от PLAYER_GAP до NEARBY_YOU блоков вокруг игрока.
+        static final int NEARBY_YOU = 12;
+        private static final Map<ServerLevel, Long2LongOpenHashMap> TRAIL = new WeakHashMap<>();
+        private static final Map<ServerLevel, Long> TRAIL_AT = new WeakHashMap<>();
+
+        // Запоминает, где стоят игроки этого мира (раз в TRAIL_EVERY тиков на мир, сколько бы Борь ни было).
+        static void notePlayers(ServerLevel world3) {
+            long now2 = world3.getGameTime();
+            Long last = TRAIL_AT.get(world3);
+            if (last != null && now2 - last < TRAIL_EVERY && now2 >= last) {
+                return;
+            }
+
+            TRAIL_AT.put(world3, now2);
+            Long2LongOpenHashMap trail = TRAIL.computeIfAbsent(world3, any -> new Long2LongOpenHashMap());
+            for (ServerPlayer p : world3.players()) {
+                if (!p.isSpectator() && !p.getAbilities().flying) {
+                    trail.put(column(Mth.floor(p.getX()), Mth.floor(p.getZ())), now2);
+                }
+            }
+
+            trail.long2LongEntrySet().removeIf(entry -> now2 - entry.getLongValue() > TRAIL_TICKS || entry.getLongValue() > now2);
+        }
+
+        private static long column(int x, int z) {
+            return (long)x << 32 | z & 0xFFFFFFFFL;
+        }
+
+        // Ближе PLAYER_GAP к игроку или на его недавней тропе.
+        static boolean byPlayer(ServerLevel world3, BlockPos toward) {
+            double x = toward.getX() + 0.5;
+            double z = toward.getZ() + 0.5;
+            for (ServerPlayer p : world3.players()) {
+                if (!p.isSpectator()) {
+                    double dx = p.getX() - x;
+                    double dz = p.getZ() - z;
+                    if (dx * dx + dz * dz < PLAYER_GAP * PLAYER_GAP) {
+                        return true;
+                    }
+                }
+            }
+
+            Long2LongOpenHashMap trail = TRAIL.get(world3);
+            if (trail == null || trail.isEmpty()) {
+                return false;
+            }
+
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (trail.containsKey(column(toward.getX() + dx, toward.getZ() + dz))) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
 
         Pit(BlockPos center, int bound, int layer, int[] top, int radius) {
             this.center = center.immutable();
@@ -876,6 +944,11 @@ public final class BlockStock {
 
         static BlockStock.Pit nearby(ServerLevel world3, BlockPos where) {
             return byFeet(world3, where, 5, 1, 5);
+        }
+
+        // Вокруг игрока: ближе PLAYER_GAP mayDig не даст, так что яма - кольцо до NEARBY_YOU блоков от него.
+        static BlockStock.Pit nearbyYou(ServerLevel world3, BlockPos you) {
+            return byFeet(world3, you, NEARBY_YOU, 1, NEARBY_YOU);
         }
 
         static BlockStock.Pit byFeet(ServerLevel world3, BlockPos where, int bound, int layer, int radius) {
@@ -911,6 +984,12 @@ public final class BlockStock {
                 || s.is(Blocks.FERN)
                 || s.is(Blocks.LARGE_FERN)
                 || s.is(Blocks.DEAD_BUSH);
+        }
+
+        // Блок для ямы «копает себе землю»: mayDig и не у игрока (byPlayer). Только для своих блоков (next, fit,
+        // Blocks.dig2): mayDig без этой проверки выбирает место (foundPlace), которое берут и DigsStone, и Grove.
+        static boolean mayDigOwn(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Player you) {
+            return !byPlayer(world3, toward) && mayDig(world3, toward, home, you);
         }
 
         static boolean mayDig(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Player you) {
@@ -961,6 +1040,7 @@ public final class BlockStock {
         }
 
         BlockPos next(ServerLevel world3, BoryaEntity who, HomeMemory.Home home, Player you) {
+            this.playersInWay = false;
             while (true) {
                 BlockPos best = null;
                 double nearest = Double.MAX_VALUE;
@@ -973,12 +1053,14 @@ public final class BlockStock {
                             int in = this.top(dx, dz);
                             if (in != Integer.MIN_VALUE) {
                                 BlockPos toward = new BlockPos(this.center.getX() + dx, in - layer2, this.center.getZ() + dz);
-                                if (!this.skipped.contains(toward.asLong()) && mayDig(world3, toward, home, you)) {
+                                if (!this.skipped.contains(toward.asLong()) && mayDigOwn(world3, toward, home, you)) {
                                     double d3 = who.distanceToSqr(Vec3.atCenterOf(toward));
                                     if (d3 < nearest) {
                                         nearest = d3;
                                         best = toward;
                                     }
+                                } else if (!this.playersInWay && !this.skipped.contains(toward.asLong()) && byPlayer(world3, toward)) {
+                                    this.playersInWay = true;
                                 }
                             }
                         }
@@ -990,7 +1072,8 @@ public final class BlockStock {
                 }
 
                 if (this.radius >= this.bound) {
-                    this.ended = true;
+                    // Клетки у игроков ещё не выкопаны: яма не кончилась, он вернётся к ней, когда игрок отойдёт.
+                    this.ended = !this.playersInWay;
                     return null;
                 }
 
@@ -1007,7 +1090,7 @@ public final class BlockStock {
                 for (int dx = -r; dx <= r; dx++) {
                     for (int dz = -r; dz <= r; dz++) {
                         int in = this.top(dx, dz);
-                        if (in != Integer.MIN_VALUE && mayDig(world3, new BlockPos(this.center.getX() + dx, in - layer2, this.center.getZ() + dz), home, you)) {
+                        if (in != Integer.MIN_VALUE && mayDigOwn(world3, new BlockPos(this.center.getX() + dx, in - layer2, this.center.getZ() + dz), home, you)) {
                             if (++fit >= grip2) {
                                 return fit;
                             }
