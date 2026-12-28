@@ -270,6 +270,8 @@ public final class Farming implements Task {
             }
             this.trackTimeN = world3.getGameTime() + pause;
         }
+        // Иначе он дойдёт до брошенной цели, а грядку, ставшую землёй, по дороге сломает.
+        who.stop();
         who.resetRequestWordBed();
         this.goals2 = null;
         this.parcel.reset();
