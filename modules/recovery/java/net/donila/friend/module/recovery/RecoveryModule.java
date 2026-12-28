@@ -295,7 +295,7 @@ public final class RecoveryModule {
 
     public static void answers(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answers) {
         RecoveryTarget target = current(player);
-        if (target == null || !player.isAlive() || player.isSpectator() || !ownedBy(borya, player)
+        if (target == null || !player.isAlive() || player.isSpectator()
                 || !able(borya) || player.distanceToSqr(borya) > 36
                 || !target.dimension().equals(player.level().dimension().location())) return;
         Route route = routes.get(borya.getUUID());
@@ -322,7 +322,7 @@ public final class RecoveryModule {
 
     public static boolean choice(ServerPlayer player, BoryaEntity borya, String id) {
         RecoveryTarget target = current(player);
-        if (target == null || !able(borya) || !player.isAlive() || player.isSpectator() || !ownedBy(borya, player)
+        if (target == null || !able(borya) || !player.isAlive() || player.isSpectator()
                 || player.distanceToSqr(borya) > 36 || !target.dimension().equals(player.level().dimension().location())) return false;
         int now = player.serverLevel().getServer().getTickCount();
         if (id.equals(LEAD + target.death())) {
@@ -379,7 +379,7 @@ public final class RecoveryModule {
         Route route = routes.get(borya.getUUID());
         if (route == null) return null;
         ServerPlayer player = level.getServer().getPlayerList().getPlayer(route.owner);
-        if (player == null || !ownedBy(borya, player)) return null;
+        if (player == null) return null;
         RecoveryTarget target = current(player);
         if (target == null || !route.death.equals(target.death()) || !target.dimension().equals(level.dimension().location())
                 || danger(borya, borya.blockPosition())) return null;
@@ -422,11 +422,7 @@ public final class RecoveryModule {
             || !borya.level().getEntitiesOfClass(Mob.class, new AABB(point).inflate(8), Enemies::angry).isEmpty();
     }
 
-    private static boolean ownedBy(BoryaEntity borya, ServerPlayer player) {
-        var home = borya.home().home();
-        return home == null || home.whose() == null || home.whose().equals(player.getUUID());
-    }
-
+    /** He guards a new body unasked for the owner of his home and for the player he follows. */
     private static boolean accompanies(BoryaEntity borya, ServerPlayer player) {
         var home = borya.home().home();
         if (home != null && home.whose() != null) return home.whose().equals(player.getUUID());
