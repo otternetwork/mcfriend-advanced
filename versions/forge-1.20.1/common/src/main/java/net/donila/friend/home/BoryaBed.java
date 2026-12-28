@@ -490,6 +490,21 @@ public final class BoryaBed {
             }
 
             this.transfer++;
+            who.swing(InteractionHand.MAIN_HAND);
+            // Сначала снять, потом брать в руку: блок под защитой (never_break, закрытая колония) остаётся на месте, и
+            // кровать в руке была бы второй.
+            if (!world3.destroyBlock(head, false, who) || world3.getBlockState(head).getBlock() instanceof BedBlock) {
+                McFriend.LOGGER.info("Боря: кровать {} не снимается, оставляю", head.toShortString());
+                return;
+            }
+
+            if (n2.getBlock() instanceof BedBlock) {
+                world3.levelEvent(2001, feet, Block.getId(n2));
+                if (world3.getBlockState(feet).getBlock() instanceof BedBlock) {
+                    world3.removeBlock(feet, false);
+                }
+            }
+
             this.carry = s.getBlock();
             this.takeFromHere = head.immutable();
             this.carryIn(whereTo, look3);
@@ -506,15 +521,6 @@ public final class BoryaBed {
 
             who.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(this.carry));
             who.setDropChance(EquipmentSlot.OFFHAND, 2.0F);
-            who.swing(InteractionHand.MAIN_HAND);
-            world3.destroyBlock(head, false, who);
-            if (n2.getBlock() instanceof BedBlock) {
-                world3.levelEvent(2001, feet, Block.getId(n2));
-                if (world3.getBlockState(feet).getBlock() instanceof BedBlock) {
-                    world3.removeBlock(feet, false);
-                }
-            }
-
             McFriend.LOGGER.info("Боря: снял кровать {} — несу под навес в {}", head.toShortString(), whereTo.toShortString());
         }
     }

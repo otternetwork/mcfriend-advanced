@@ -5,9 +5,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class BringBack implements Task {
@@ -16,7 +14,6 @@ public final class BringBack implements Task {
     private BringBack.Step step2 = BringBack.Step.LOOK2;
     private Player you;
     private Vec3 hand;
-    private ItemStack wasLeft = ItemStack.EMPTY;
     private int takeIn;
     private int lookWith2;
     private boolean threw;
@@ -62,15 +59,12 @@ public final class BringBack implements Task {
         this.threw = false;
         this.you = null;
         this.hand = null;
-        this.wasLeft = ItemStack.EMPTY;
         if (o != null) {
             who.stop();
             this.you = o.offFrom();
             this.takeIn = who.tickCount;
             this.lookWith2 = -1;
-            this.wasLeft = who.getOffhandItem();
-            who.setItemSlot(EquipmentSlot.OFFHAND, o.what().copyWithCount(1));
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+            who.showsCopy(o.what());
             who.show2(true);
             this.hand = whereHand(who);
             who.eyes().look2(this.hand, false);
@@ -142,9 +136,7 @@ public final class BringBack implements Task {
 
     private void byTakeFromHand(BoryaEntity who) {
         who.show2(false);
-        who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-        who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
-        this.wasLeft = ItemStack.EMPTY;
+        who.hidesCopy();
     }
 
     @Override

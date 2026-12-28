@@ -134,6 +134,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
@@ -536,6 +537,65 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public void show2(boolean yes) {
         this.entityData.set(SHOWS, yes);
+    }
+
+    // Копия вещи, которую он держит в левой руке напоказ (сама вещь - в мешке), и что было в этой руке до неё.
+    private ItemStack shownCopy;
+    private ItemStack underCopy = ItemStack.EMPTY;
+
+    /**
+     * Взять в левую руку копию вещи напоказ. Прежнее из руки (обычно щит) помнится до {@link #hidesCopy}. В сохранение
+     * мира копия не попадает ({@link #savesUnderCopy}): иначе после загрузки она стала бы второй настоящей вещью.
+     */
+    public void showsCopy(ItemStack what) {
+        if (this.shownCopy == null) {
+            this.underCopy = this.getOffhandItem();
+        }
+
+        this.shownCopy = what.copyWithCount(1);
+        this.setItemSlot(EquipmentSlot.OFFHAND, this.shownCopy);
+        this.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+    }
+
+    /** Убрать копию и вернуть в руку прежнее. Ничего не показывает - ничего не делает. */
+    public void hidesCopy() {
+        if (this.shownCopy == null) {
+            return;
+        }
+
+        ItemStack copy = this.shownCopy;
+        ItemStack own = this.underCopy;
+        this.shownCopy = null;
+        this.underCopy = ItemStack.EMPTY;
+        ItemStack now = this.getOffhandItem();
+        if (now == copy || now.isEmpty()) {
+            this.setItemSlot(EquipmentSlot.OFFHAND, own);
+            this.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
+        } else if (!own.isEmpty()) {
+            // Пока показывал, в руку взяли другое: прежнее - в мешок, а не поверх.
+            ItemStack rest = this.stow(own);
+            if (!rest.isEmpty()) {
+                this.spawnAtLocation(rest);
+            }
+        }
+    }
+
+    // Ванильное сохранение уже записало руки: вместо копии пишем то, что в левой руке на самом деле.
+    private void savesUnderCopy(CompoundTag nbt) {
+        ItemStack now = this.getOffhandItem();
+        if (this.shownCopy == null || now != this.shownCopy && !now.isEmpty()) {
+            return;
+        }
+
+        ListTag hands = nbt.getList("HandItems", 10);
+        if (hands.size() > 1) {
+            hands.set(1, this.underCopy.isEmpty() ? new CompoundTag() : this.underCopy.save(new CompoundTag()));
+        }
+
+        ListTag chances = nbt.getList("HandDropChances", 5);
+        if (chances.size() > 1) {
+            chances.set(1, FloatTag.valueOf(0.085F));
+        }
     }
 
     public boolean cramped() {
@@ -2545,6 +2605,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 this.perished2();
             }
         } else {
+            this.hidesCopy();
             super.die(damageSource);
         }
     }
@@ -4504,6 +4565,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        this.savesUnderCopy(nbt);
         this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());

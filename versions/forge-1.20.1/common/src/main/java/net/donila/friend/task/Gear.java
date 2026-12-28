@@ -148,6 +148,8 @@ public final class Gear {
 
     boolean tookOutShield(BoryaEntity who) {
         this.brawlIn = who.level().getGameTime();
+        // Копия напоказ (подарок в руке) ушла бы в мешок на место щита второй настоящей вещью.
+        who.hidesCopy();
         if (who.getOffhandItem().is(Items.SHIELD)) {
             return true;
         }

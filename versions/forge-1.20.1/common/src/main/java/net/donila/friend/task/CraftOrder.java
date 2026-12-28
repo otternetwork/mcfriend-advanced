@@ -64,8 +64,9 @@ public final class CraftOrder {
     private BlockPos backFurnace;
     private Item backFurnaceItem = Items.AIR;
     /**
-     * Тоже в памяти: сколько заказанного этот заказ сам положил в сундук (отдать было некому). Это не запас: заказ
-     * берёт заказанное из сундуков ({@code CraftOrderTask.plan}) только сверх этого. Новый заказ - с нуля.
+     * Сколько заказанного этот заказ сам положил в сундук (отдать было некому). Это не запас: заказ берёт заказанное
+     * из сундуков ({@code CraftOrderTask.plan}) только сверх этого. Новый заказ - с нуля. Сохраняется вместе с
+     * «сделано» и «отдано»: иначе после перезапуска он брал бы из сундука своё же и считал второй раз.
      */
     private int putAway;
     private int revision;
@@ -344,6 +345,7 @@ public final class CraftOrder {
         order.putInt("Count", this.count);
         order.putInt("Made", this.made);
         order.putInt("Delivered", this.delivered);
+        order.putInt("PutAway", this.putAway);
         if (this.askedBy != null) {
             order.putUUID("AskedBy", this.askedBy);
             order.putString("AskedName", this.askedName);
@@ -384,6 +386,7 @@ public final class CraftOrder {
 
         this.made = Math.max(0, order.getInt("Made"));
         this.delivered = Math.max(0, Math.min(this.made, order.getInt("Delivered")));
+        this.putAway = Math.max(0, Math.min(this.delivered, order.getInt("PutAway")));
         if ("wait".equals(order.getString("State"))) {
             this.waitFor(item(order.getString("WaitFor")), order.getInt("WaitCount"));
         }

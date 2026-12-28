@@ -13,6 +13,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -48,6 +49,7 @@ public final class OwnLoading extends SavedData {
 
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
+        Platform.get().events().entityUnload(OwnLoading::leavesLevel);
     }
 
     private static void wokeHim(MinecraftServer server) {
@@ -63,6 +65,11 @@ public final class OwnLoading extends SavedData {
     }
 
     static void hold(BoryaEntity borya) {
+        if (borya.isRemoved()) {
+            // Копия уже в другом мире: эта больше ничего не держит.
+            return;
+        }
+
         ServerLevel level = (ServerLevel)borya.level();
         ChunkPos here = borya.chunkPosition();
         int radius = Settings.get().ownLoading();
@@ -78,6 +85,21 @@ public final class OwnLoading extends SavedData {
             OwnLoading data = of(level);
             data.where.put(borya.getUUID(), here.toLong());
             data.setDirty();
+            // Он один и сейчас здесь: запись о нём в другом мире (из старых сохранений) неверна и зря будила бы то место.
+            for (ServerLevel other : level.getServer().getAllLevels()) {
+                if (other != level) {
+                    of(other).forget(borya.getUUID());
+                }
+            }
+        }
+    }
+
+    // Переход в другой мир (портал, /tp) убирает прежнюю копию через setRemoved, мимо BoryaEntity.remove: билет, запись
+    // и поиск пути снимаем здесь, иначе то место осталось бы загруженным до перезапуска.
+    private static void leavesLevel(Entity entity, ServerLevel level) {
+        if (entity instanceof BoryaEntity borya && borya.getRemovalReason() == RemovalReason.CHANGED_DIMENSION) {
+            release2(borya, RemovalReason.CHANGED_DIMENSION);
+            borya.cancelRouteSearch();
         }
     }
 

@@ -5,7 +5,6 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -16,7 +15,6 @@ public final class Tool implements Task {
     private Tool.Step step2 = Tool.Step.LOOK2;
     private Player you;
     private Vec3 hand;
-    private ItemStack wasLeft = ItemStack.EMPTY;
     private boolean hold2;
     private int takeIn;
     private int lookWith2;
@@ -59,14 +57,12 @@ public final class Tool implements Task {
         this.you = null;
         this.hand = null;
         this.hold2 = false;
-        this.wasLeft = ItemStack.EMPTY;
         Tools.Choice FOR_NOW = m.choice(who, Tools.Mode.HAND);
         if (FOR_NOW != null && FOR_NOW.kind() != null && !FOR_NOW.inHand().isEmpty()) {
             who.stop();
             this.you = FOR_NOW.offFrom();
             this.takeIn = who.tickCount;
             this.lookWith2 = -1;
-            this.wasLeft = who.getOffhandItem();
             this.inHand(who, FOR_NOW.inHand());
             who.show2(true);
             this.hand = whereHand(who);
@@ -78,8 +74,7 @@ public final class Tool implements Task {
     }
 
     private void inHand(BoryaEntity who, ItemStack what) {
-        who.setItemSlot(EquipmentSlot.OFFHAND, what.copyWithCount(1));
-        who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        who.showsCopy(what);
         this.hold2 = true;
     }
 
@@ -169,9 +164,7 @@ public final class Tool implements Task {
         if (this.hold2) {
             this.hold2 = false;
             who.show2(false);
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
-            this.wasLeft = ItemStack.EMPTY;
+            who.hidesCopy();
         }
     }
 

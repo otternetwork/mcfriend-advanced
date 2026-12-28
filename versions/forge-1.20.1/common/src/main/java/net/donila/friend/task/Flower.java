@@ -30,7 +30,6 @@ public final class Flower implements Task {
     private int takeIn;
     private int lookWith2;
     private int notGoTo;
-    private ItemStack wasLeft = ItemStack.EMPTY;
     private boolean hold2;
     private boolean ended;
 
@@ -74,7 +73,6 @@ public final class Flower implements Task {
         this.you = null;
         this.hand = null;
         this.youWas = null;
-        this.wasLeft = ItemStack.EMPTY;
         this.hold2 = false;
         if (who.flowers().wait2(who.level().getGameTime())) {
             this.look2(who);
@@ -143,14 +141,9 @@ public final class Flower implements Task {
     }
 
     private void inHand(BoryaEntity who, ItemStack what) {
-        // Прежнюю левую руку (обычно щит) запоминаем один раз: цветок кладётся в руку и при взгляде, и при словах.
-        if (!this.hold2) {
-            this.wasLeft = who.getOffhandItem();
-            this.hold2 = true;
-        }
-
-        who.setItemSlot(EquipmentSlot.OFFHAND, what.copyWithCount(1));
-        who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+        // Цветок кладётся в руку и при взгляде, и при словах: прежнюю левую руку showsCopy запоминает один раз.
+        this.hold2 = true;
+        who.showsCopy(what);
     }
 
     private static Vec3 whereHand(BoryaEntity who) {
@@ -235,9 +228,7 @@ public final class Flower implements Task {
         byTakeFromHand(who);
         if (this.hold2) {
             this.hold2 = false;
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
-            this.wasLeft = ItemStack.EMPTY;
+            who.hidesCopy();
         }
 
         Gaze.release2(who, this.hand);

@@ -3,9 +3,7 @@ package net.donila.friend.task;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Remark;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public final class HoldsValuable implements Task {
@@ -15,7 +13,6 @@ public final class HoldsValuable implements Task {
     private Valuables.Gift gift2;
     private Player you;
     private Vec3 hand;
-    private ItemStack wasLeft = ItemStack.EMPTY;
     private boolean hold2;
     private int takeIn;
     private int lookWith2;
@@ -48,7 +45,6 @@ public final class HoldsValuable implements Task {
         this.step2 = HoldsValuable.Step.LOOK2;
         this.ended = false;
         this.hold2 = false;
-        this.wasLeft = ItemStack.EMPTY;
         this.gift2 = who.valuable().first(who);
         if (this.gift2 == null) {
             this.ended = true;
@@ -57,9 +53,7 @@ public final class HoldsValuable implements Task {
             this.you = this.gift2.offFrom();
             this.takeIn = who.tickCount;
             this.lookWith2 = -1;
-            this.wasLeft = who.getOffhandItem();
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.gift2.thing2().copyWithCount(1));
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
+            who.showsCopy(this.gift2.thing2());
             this.hold2 = true;
             who.show2(true);
             this.hand = whereHand(who);
@@ -122,9 +116,7 @@ public final class HoldsValuable implements Task {
         if (this.hold2) {
             this.hold2 = false;
             who.show2(false);
-            who.setItemSlot(EquipmentSlot.OFFHAND, this.wasLeft);
-            who.setDropChance(EquipmentSlot.OFFHAND, 0.085F);
-            this.wasLeft = ItemStack.EMPTY;
+            who.hidesCopy();
         }
 
         Gaze.release2(who, this.hand);
