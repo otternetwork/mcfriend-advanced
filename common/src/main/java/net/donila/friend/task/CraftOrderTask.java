@@ -499,6 +499,11 @@ public final class CraftOrderTask implements Task {
             Item last = this.supplying;
             this.supplying = Items.AIR;
             int have = supplyCount(last, bag, stored);
+            if (have > this.supplyHad) {
+                // Поход удался: SUPPLY_TRIES ограничивает только пустые, большой заказ добывается в несколько походов.
+                this.supplyTries.remove(last);
+            }
+
             if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
                 this.failed(last, now2);
                 if (CraftPlanner.source(last) == CraftPlanner.Source.WOOD) {
