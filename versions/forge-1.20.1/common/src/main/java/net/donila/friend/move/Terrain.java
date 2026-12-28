@@ -55,6 +55,7 @@ public final class Terrain {
         if (SecurityCraftProtection.trap(state.getBlock())) return false;
         if (CreateTerrain.dangerous(level, pos, state)) return false;
         if (ImmersiveWires.shocks(level, pos)) return false;
+        if (TrapZones.trap(level, pos, state)) return false;
         if (state.isAir()) {
             return true;
         } else if (state.is(BlockTags.CLIMBABLE)) {
@@ -99,7 +100,7 @@ public final class Terrain {
             BlockPos cell = new BlockPos(feet.getX(), y, feet.getZ());
             BlockState state = level.getBlockState(cell);
             if (hurts(state) || burning(level, cell) || CreateTerrain.dangerous(level, cell, state)
-                || ImmersiveWires.shocks(level, cell)) {
+                || ImmersiveWires.shocks(level, cell) || TrapZones.trap(level, cell, state)) {
                 return false;
             }
 
@@ -161,7 +162,7 @@ public final class Terrain {
 
         if (unknown(state) || CreateTerrain.dangerous(level, pos, state)) {
             return false;
-        } else if (state.isAir() || hurts(state) || burns(state)) {
+        } else if (state.isAir() || hurts(state) || burns(state) || TrapZones.mine(level, pos, state)) {
             return false;
         } else if (!wet(level, pos) && !state.getFluidState().isEmpty()) {
             return false;
@@ -185,6 +186,7 @@ public final class Terrain {
         if (SecurityCraftProtection.trap(state.getBlock())) return true;
         if (CreateTerrain.dangerous(level, cell, state)) return true;
         if (ImmersiveWires.shocks(level, cell)) return true;
+        if (TrapZones.trap(level, cell, state)) return true;
         if (state.isAir()) {
             return false;
         } else if (hurts(state) || burning(level, cell)) {
@@ -727,6 +729,7 @@ public final class Terrain {
         BlockState state = level.getBlockState(cell);
         if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return CreateTerrain.dangerous(level, cell, state) || ImmersiveWires.shocks(level, cell)
+            || TrapZones.trap(level, cell, state)
             || !state.isAir() && (hurts(state) || burning(level, cell));
     }
 

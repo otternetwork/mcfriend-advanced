@@ -190,8 +190,8 @@ on the loaders where the mod exists; exceptions are marked below.
   Minimap waypoint you can add.
 - **Building:** blocks placed with Building Wands are protected like hand-placed ones; dirt, sand and gravel you put
   down don't count as "a player built here".
-- **Immersive Engineering:** he walks around razor wire, Tesla coils, conveyors and bare (uninsulated) wires, and
-  never digs multiblock parts in his mine (Forge 1.20.1, NeoForge 1.21.1).
+- **Immersive Engineering:** he walks around razor wire, conveyors and bare (uninsulated) wires, keeps his paths out
+  of reach of a running Tesla coil when there is another way, and never digs multiblock parts in his mine (Forge 1.20.1, NeoForge 1.21.1).
 - **Bosses:** he never fights the bosses of L_Ender's Cataclysm and Mowzie's Mobs (Ignis, the Leviathan, the
   Netherite Monstrosity, Frostmaw, the Ferrous Wroughtnaut, Umvuthi and others, plus any mod's boss in the common
   bosses tag), backs away from them and warns you the first time (Forge 1.20.1, NeoForge 1.21.1). The same goes for
@@ -286,8 +286,8 @@ fork and taken by Sollarix.
 - **Works with other mods** (only when that mod is installed; some only on certain versions):
   - nature and farming: Dynamic Trees (he fells them at the base), Farmer's Delight, Serene Seasons, Naturalist,
     Alex's Mobs, Weather2;
-  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons,
-    reacts to From The Fog, Zombie Awareness and Tough As Nails;
+  - staying safe: he avoids Create machinery and SecurityCraft traps, keeps away from Ice and Fire dragons and
+    other dangerous beasts, reacts to From The Fog, Zombie Awareness and Tough As Nails;
   - fighting: Better Combat weapon reach, Combat Roll, TaCZ guns (first stage, off by default);
   - storage and carrying: at home, while he follows you, he puts his surplus into an Applied Energistics 2 or Refined
     Storage network; Butchercraft carcasses; Carry On (any player can carry Borya);

@@ -15,6 +15,9 @@
     { "id": "alexscaves:unrefined_waste", "required": false },
     { "id": "alexscaves:nuclear_furnace_component", "required": false },
     { "id": "alexscaves:tesla_bulb", "required": false },
-    { "id": "friendsandfoes:crab_egg", "required": false }
+    { "id": "friendsandfoes:crab_egg", "required": false },
+    { "id": "ars_nouveau:sourceberry_bush", "required": false },
+    { "id": "securitycraft:electrified_iron_fence", "required": false },
+    { "id": "bloodmagic:spikes", "required": false }
   ]
 }

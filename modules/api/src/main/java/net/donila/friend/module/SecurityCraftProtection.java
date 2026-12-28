@@ -15,6 +15,8 @@ public final class SecurityCraftProtection implements FriendModule {
     private static final String LASER_FIELD = "net.geforcemods.securitycraft.blocks.LaserFieldBlock";
     private static final int PROTECTED = 1;
     private static final int TRAP = 2;
+    private static final int MINE = 4;
+    private static final String MINES = "net.geforcemods.securitycraft.blocks.mines.";
     private static final ClassValue<Integer> CLASSIFICATION = new ClassValue<Integer>() {
         @Override
         protected Integer computeValue(Class<?> type) {
@@ -29,6 +31,11 @@ public final class SecurityCraftProtection implements FriendModule {
                 case LASER_FIELD:
                     flags = PROTECTED | TRAP;
                     break;
+                case MINES + "MineBlock":
+                case MINES + "BouncingBettyBlock":
+                case MINES + "ClaymoreBlock":
+                    flags = PROTECTED | MINE;
+                    break;
                 default:
                     break;
             }
@@ -38,6 +45,7 @@ public final class SecurityCraftProtection implements FriendModule {
     };
 
     private final Map<BoryaEntity, Long> nextWarning = new WeakHashMap<>();
+    private final Map<BoryaEntity, WarnedPlaces> warnedPlaces = new WeakHashMap<>();
 
     static void register() {
         if (!Platform.get().isModLoaded(ID)) return;
@@ -49,6 +57,15 @@ public final class SecurityCraftProtection implements FriendModule {
         return active() && (CLASSIFICATION.get(block.getClass()) & TRAP) != 0;
     }
 
+    /**
+     * A mine that can be defused or set to spare mobs, so the block alone does not tell whether it is a trap for him.
+     * The track mine and the I.M.S. are not here: the first goes off only under a minecart, the second aims only at
+     * players and monsters.
+     */
+    public static boolean mine(Object block) {
+        return active() && (CLASSIFICATION.get(block.getClass()) & MINE) != 0;
+    }
+
     public static boolean protectedObject(Object value) {
         return value != null && active() && (CLASSIFICATION.get(value.getClass()) & PROTECTED) != 0;
     }
@@ -56,7 +73,12 @@ public final class SecurityCraftProtection implements FriendModule {
     public static boolean active() { return FriendModules.enabled(ID); }
 
     @Override public String id() { return ID; }
-    @Override public void serverStarted() { this.nextWarning.clear(); }
+
+    @Override
+    public void serverStarted() {
+        this.nextWarning.clear();
+        this.warnedPlaces.clear();
+    }
 
     @Override
     public void tick(BoryaEntity borya) {
@@ -64,9 +86,13 @@ public final class SecurityCraftProtection implements FriendModule {
                 || !borya.isAlive() || borya.perished() || borya.isSleeping() || borya.inFaint()
                 || borya.bubble().say()) return;
         long now = IntegrationWorld.time(borya);
-        if (now >= this.nextWarning.getOrDefault(borya, 0L) && IntegrationWorld.nearSecurityTrap(borya)
+        WarnedPlaces warned = this.warnedPlaces.computeIfAbsent(borya, any -> new WarnedPlaces());
+        if (now >= this.nextWarning.getOrDefault(borya, 0L)
+                && !warned.known(borya.getX(), borya.getY(), borya.getZ(), now)
+                && IntegrationWorld.nearSecurityTrap(borya)
                 && Remark.say2(borya, McFriend.id("securitycraft_trap"), null)) {
             this.nextWarning.put(borya, now + 200);
+            warned.remember(borya.getX(), borya.getY(), borya.getZ(), now);
         }
     }
 }

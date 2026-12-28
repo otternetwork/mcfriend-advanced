@@ -20,7 +20,7 @@ import net.minecraft.world.entity.Mob;
 // отступает за FLEE блоков, от опасного - как от опасного зверя (7 блоков), через ту же задачу укрытия
 // (IntegrationWorld.retreatFrom).
 // Враг из мода без тега, но с огромным здоровьем - тоже босс (ModdedStrength).
-// Увидев босса впервые, говорит игроку держаться подальше (wildlife_danger, один раз на вид). Ванильные боссы из
+// Увидев босса или опасного моба впервые, говорит игроку держаться подальше (wildlife_danger, один раз на вид). Ванильные боссы из
 // c:bosses (иссушитель, дракон) - по своим правилам (Confidence.weight), не по этому. Приручённых не боится.
 // Выключатель bosses=false; теги дополняются датапаком.
 public final class Bosses implements FriendModule {
@@ -67,19 +67,22 @@ public final class Bosses implements FriendModule {
         }
 
         for (Mob mob : borya.enemy().angry2()) {
-            if (!mob.isAlive() || mob.isInvisible() || mob.distanceTo(borya) > REMARK || !boss(mob)
-                || OwnedMobs.byPlayer(mob) || !borya.hasLineOfSight(mob)) {
+            if (!mob.isAlive() || mob.isInvisible() || mob.distanceTo(borya) > REMARK
+                || !boss(mob) && !dangerous(mob) || OwnedMobs.byPlayer(mob) || !borya.hasLineOfSight(mob)) {
                 continue;
             }
 
             String key = "remark:" + ID + ":" + species(mob);
-            if (borya.diary().remembersWildlife(key)) {
+            // Про гидру и циклопа Ice and Fire мог уже предупредить WildlifeModule, у него свой ключ.
+            String wildlifeKey = "remark:" + species(mob);
+            if (borya.diary().remembersWildlife(key) || borya.diary().remembersWildlife(wildlifeKey)) {
                 continue;
             }
 
             if (Remark.say2(borya, McFriend.id("wildlife_danger"), null, Collections.emptySet(), Collections.emptySet(),
                 Collections.singletonMap("вещь", mob.getName().getString()))) {
                 borya.diary().rememberWildlife(key);
+                borya.diary().rememberWildlife(wildlifeKey);
             }
             return;
         }

@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
 final class SecurityCraftTest {
@@ -45,6 +46,15 @@ final class SecurityCraftTest {
             "route rejects a mine");
         require(!world.destroyBlock(trap, true, borya) && world.getBlockState(trap).is(mine.getBlock()),
             "Borya cannot destroy a mine");
+        for (String name : new String[]{"mine", "bouncing_betty"}) {
+            BlockState armed = block(name);
+            world.setBlockAndUpdate(trap, armed);
+            require(Terrain.wounded(world, trap) && !Terrain.standable(world, trap, 1.8), "route rejects " + name);
+            BooleanProperty deactivated =
+                (BooleanProperty) armed.getBlock().getStateDefinition().getProperty("deactivated");
+            world.setBlockAndUpdate(trap, armed.setValue(deactivated, true));
+            require(!Terrain.wounded(world, trap), "route accepts a defused " + name);
+        }
         require(!Terrain.openableDoor(block("keypad_door")), "route cannot open the keypad door");
 
         BlockPos plain = cell.west();

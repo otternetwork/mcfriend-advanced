@@ -120,6 +120,7 @@ public final class Router {
         private double stickyOff = 1.0;
         private Set<Router.Leap> avoid = Set.of();
         private final Heat heat;
+        private final List<TrapZones.Coil> coils;
         private static final double LONG_LEAP = 2.5;
         private boolean reached;
         private boolean over;
@@ -194,6 +195,7 @@ public final class Router {
             this.closestAny = start;
             this.alongGround = Math.hypot(goal.getX() - start.getX(), goal.getZ() - start.getZ()) > 32.0;
             this.heat = Heat.of(level);
+            this.coils = TrapZones.coils(level);
             if (start.equals(goal)) {
                 // Уже на месте: дошёл, путь из 0 ходов (а не «кончился лимит работы (0 клеток)»).
                 this.over = true;
@@ -406,6 +408,7 @@ public final class Router {
                                     + move.cost() * (this.sticky.contains(move.to()) ? this.stickyOff : 1.0)
                                     + this.heat.toll(move.to(), this.body.walkCost())
                                     + this.body.danger().toll(move.to(), this.body.walkCost())
+                                    + TrapZones.toll(this.coils, move.to(), this.body.walkCost())
                                     + this.overHeat(move)
                                     + this.bedToll(here, move.to());
                                 Double known = this.best.get(move.to());

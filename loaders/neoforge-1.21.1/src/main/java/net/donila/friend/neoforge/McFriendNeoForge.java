@@ -67,6 +67,9 @@ public final class McFriendNeoForge {
         net.donila.friend.task.BoryaTeleport.teleportCommand((player, x, y, z) ->
             !net.neoforged.neoforge.event.EventHooks.onEntityTeleportCommand(player, x, y, z).isCanceled());
         modBus.addListener(TaczBoryaAmmoSlots::register);
+        net.donila.friend.module.WildlifeModule.registerDragonFire((type, callback) ->
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
+                type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept));
         net.donila.friend.module.exposure.ExposureModule.register((type, callback) ->
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.NORMAL, false,
                 type.asSubclass(net.neoforged.bus.api.Event.class), callback::accept), "neoforge");

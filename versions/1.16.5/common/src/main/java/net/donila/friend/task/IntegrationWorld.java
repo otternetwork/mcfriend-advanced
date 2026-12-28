@@ -91,7 +91,8 @@ public final class IntegrationWorld {
         for (MobEntity mob : who.getEntityWorld().getEntitiesByClass(MobEntity.class, who.getBoundingBox().expand(18),
                 candidate -> candidate.isAlive() && !candidate.isInvisible() && !tamed(candidate))) {
             Identifier id = species(mob);
-            if (!WildlifeModule.ICE_AND_FIRE.equals(id.getNamespace()) || !WildlifeModule.dangerous(id.getNamespace(), id.getPath())) continue;
+            if (!WildlifeModule.ICE_AND_FIRE.equals(id.getNamespace()) || !id.getPath().endsWith("_dragon")
+                || !WildlifeModule.dangerous(id.getNamespace(), id.getPath())) continue;
             double nearby = mob.distanceTo(who);
             if (nearby < distance && who.canSee(mob)) {
                 nearest = mob;

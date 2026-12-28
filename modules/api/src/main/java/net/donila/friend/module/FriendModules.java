@@ -130,6 +130,14 @@ public final class FriendModules {
         defaults.putIfAbsent(key, fallback);
     }
 
+    /**
+     * The settings file stores every default, so a longer list would never reach servers that already have one.
+     * A stored value that is still exactly the former default was not chosen by anybody: it becomes the new default.
+     */
+    static void renewDefault(String key, String formerDefault, String newDefault) {
+        if (formerDefault.equals(settings.get(key, null))) settings.set(key, newDefault);
+    }
+
     public static boolean defined(String key) {
         return defaults.containsKey(key);
     }
