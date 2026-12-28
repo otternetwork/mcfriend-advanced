@@ -593,6 +593,11 @@ public final class CraftOrderTask implements Task {
             if (have > this.supplyHad) {
                 // Поход удался: SUPPLY_TRIES ограничивает только пустые, большой заказ добывается в несколько походов.
                 this.supplyTries.remove(last);
+                if (CraftPlanner.source(last) == CraftPlanner.Source.MINE) {
+                    // Кирка своё отработала: сломалась - можно сделать себе ещё одну (startSupply). Иначе с одними
+                    // досками заказ вставал бы на второй сломанной.
+                    this.supplyTries.remove(Items.WOODEN_PICKAXE);
+                }
             }
 
             if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
