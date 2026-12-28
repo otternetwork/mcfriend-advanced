@@ -1,0 +1,6 @@
+{
+  "replace": false,
+  "values": [
+    { "id": "friendsandfoes:mauler", "required": false }
+  ]
+}

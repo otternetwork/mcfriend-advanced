@@ -2602,6 +2602,9 @@ public class WalkerEntity extends PathfinderMob {
 
             if (this.level().getGameTime() - this.nowhereWhen >= 100L) {
                 this.nowhereWhen = this.level().getGameTime();
+                // Дорогу мог закрывать моб: раз в 5 с пробует выйти шагом ещё раз.
+                this.gently = 0;
+                this.exit = null;
                 McFriend.LOGGER.info(this.label() + "Ходок: ЗАСТРЯЛ в {} — и выбраться некуда: кругом неломаемое", this.blockPosition().toShortString());
             }
 
@@ -2745,6 +2748,28 @@ public class WalkerEntity extends PathfinderMob {
                         }
                     }
                 }
+            }
+        }
+
+        return best == null ? this.exitOverUnbreakable(feet, growth) : best;
+    }
+
+    /**
+     * Стоит на том, что нельзя ни топтать, ни ломать (кладка крабов Friends & Foes), и вокруг то же самое: выходит
+     * прямо по нему к ближайшему месту в 3 блоках, где стоять можно, а не застывает на нём.
+     */
+    private BlockPos exitOverUnbreakable(BlockPos feet, double growth) {
+        BlockState under = this.level().getBlockState(feet);
+        if (under.getCollisionShape(this.level(), feet).isEmpty()
+            || !net.donila.friend.task.Colonies.untouchable(this.level(), feet, under)) {
+            return null;
+        }
+
+        BlockPos best = null;
+        for (BlockPos cell : BlockPos.betweenClosed(feet.offset(-3, -1, -3), feet.offset(3, 0, 3))) {
+            if ((best == null || cell.distSqr(feet) < best.distSqr(feet)) && !Terrain.wet(this.level(), cell)
+                && Terrain.standable(this.level(), cell, growth) && !Terrain.byThorns(this.level(), cell)) {
+                best = cell.immutable();
             }
         }
 
