@@ -118,7 +118,10 @@ public final class CraftOrder {
         this.revision++;
     }
 
-    /** Заказ отменили: печку с его плавкой запомнить для возврата ({@link #backFurnace}), сам заказ - очистить. */
+    /**
+     * Заказ отменили или он кончился: печку с его плавкой запомнить для возврата ({@link #backFurnace}), сам заказ -
+     * очистить.
+     */
     public void cancelled() {
         if (this.furnace != null) {
             this.backFurnace = this.furnace;
