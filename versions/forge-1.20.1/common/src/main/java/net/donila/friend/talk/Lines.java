@@ -780,6 +780,7 @@ public final class Lines {
     public static final ResourceLocation MINES_FIREWOOD_ANGRY = McFriend.id("hunger_mine_wood_refuse");
     public static final ResourceLocation FOOD_GIVES_OWN = McFriend.id("hunger_give_own");
     public static final ResourceLocation FOOD_HUNT = McFriend.id("hunger_hunt");
+    public static final ResourceLocation FOOD_WET_OUT = McFriend.id("hunger_rain_out");
     public static final ResourceLocation FOOD_MINES = McFriend.id("hunger_got");
     public static final ResourceLocation FOOD_RAW = McFriend.id("hunger_raw");
     public static final ResourceLocation FOOD_LAZY = McFriend.id("hunger_lazy_ask");
@@ -1007,6 +1008,7 @@ public final class Lines {
         MINES_FIREWOOD_ANGRY,
         FOOD_GIVES_OWN,
         FOOD_HUNT,
+        FOOD_WET_OUT,
         FOOD_MINES,
         FOOD_RAW,
         FOOD_LAZY,
