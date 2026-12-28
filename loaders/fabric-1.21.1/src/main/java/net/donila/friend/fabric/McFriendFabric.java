@@ -28,6 +28,7 @@ public final class McFriendFabric implements ModInitializer {
             net.donila.friend.module.voice.McFriendPlasmoVoice.load();
         }
         net.donila.friend.module.exposure.ExposureModule.register(null, "fabric");
+        DelightInteraction.register();
         VineryInteraction.register();
         OwnedMobsTruce.register();
         SpectatorEvents.register();
