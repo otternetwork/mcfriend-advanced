@@ -1,7 +1,9 @@
 package net.donila.friend.entity;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -28,6 +30,7 @@ public final class OwnLoading extends SavedData {
     public static final TicketType<UUID> TICKET = TicketType.create("mcfriend_borya", UUID::compareTo);
     private static final int WAKE = 1200;
     public static final TicketType<ChunkPos> ALARM = TicketType.create("mcfriend_borya_wake", Comparator.comparingLong(ChunkPos::toLong), 1200);
+    private static final List<Expected> EXPECTED = new ArrayList<>();
     private final Map<UUID, Long> where = new HashMap<>();
 
     public static OwnLoading of(ServerLevel level) {
@@ -53,15 +56,19 @@ public final class OwnLoading extends SavedData {
     public static void register() {
         Platform.get().events().serverStarted(OwnLoading::wokeHim);
         Platform.get().events().entityUnload(OwnLoading::leavesLevel);
+        Platform.get().events().serverTickEnd(OwnLoading::holdExpected);
     }
 
     private static void wokeHim(MinecraftServer server) {
         int radius = Settings.get().ownLoading();
+        // Мир могли сменить без перезапуска игры: ждать тех, кто остался в прежнем, незачем.
+        EXPECTED.clear();
 
         for (ServerLevel level : server.getAllLevels()) {
             for (Entry<UUID, Long> e : of(level).where.entrySet()) {
                 ChunkPos piece3 = new ChunkPos(e.getValue());
                 level.getChunkSource().addRegionTicket(ALARM, piece3, radius, piece3);
+                EXPECTED.add(new Expected(level, e.getKey(), server.getTickCount() + WAKE));
                 McFriend.LOGGER.info("Своя прогрузка: бужу место Бори {} в {}, кусок {}", new Object[]{e.getKey(), level.dimension().location(), piece3});
             }
         }
@@ -114,6 +121,28 @@ public final class OwnLoading extends SavedData {
         data.where.put(borya, where.toLong());
         data.setDirty();
         level.getChunkSource().addRegionTicket(ALARM, where, Settings.get().ownLoading(), where);
+        EXPECTED.add(new Expected(level, borya, level.getServer().getTickCount() + WAKE));
+    }
+
+    /**
+     * Кого разбудили - держит своё место, как только появился, а не со своего первого тика: в мире без игроков
+     * сущности через 300 тиков не тикают (emptyTime в ServerLevel), и билет-будильник кончился бы раньше.
+     */
+    private static void holdExpected(MinecraftServer server) {
+        if (!EXPECTED.isEmpty()) {
+            EXPECTED.removeIf(expected -> {
+                if (expected.level().getEntity(expected.borya()) instanceof BoryaEntity borya && !borya.isRemoved()) {
+                    hold(borya);
+                    return true;
+                }
+
+                return server.getTickCount() > expected.until();
+            });
+        }
+    }
+
+    /** Боря, чьё место разбудили билетом {@link #ALARM}, и тик сервера, до которого его ждать. */
+    private record Expected(ServerLevel level, UUID borya, int until) {
     }
 
     // Переход в другой мир (портал, /tp) убирает прежнюю копию через setRemoved, мимо BoryaEntity.remove: билет, запись

@@ -8,6 +8,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class GoesOut implements Task {
     static final int RANK = 57;
@@ -18,6 +19,15 @@ public final class GoesOut implements Task {
     static final int SEARCH_EVERY = 5;
     static final int RUN = 160;
     static final int NOT_SEARCH = 60;
+    /** Ближе этого к середине воды - последний шаг сам, без поиска пути. */
+    private static final double STEP_IN = 1.5;
+    /** Сколько раз ещё идти к воде, если ноги встали, не дойдя, и не чаще чем раз в столько тиков. */
+    private static final int AGAIN = 3;
+    private static final int AGAIN_EVERY = 20;
+    private int again;
+    private int sentIn;
+    private int trip = -1;
+    private boolean stepping;
     private BlockPos whereTo;
     private boolean underRain;
     private int with;
@@ -156,8 +166,10 @@ public final class GoesOut implements Task {
             this.ended = true;
         } else {
             this.underRain = !Terrain.wet(who.level(), this.whereTo);
+            this.again = 0;
+            this.stepping = false;
             who.swimming(true);
-            if (!who.sendTo(this.whereTo)) {
+            if (!this.goes(who)) {
                 this.ended = true;
                 this.notSearchTo = who.tickCount + 60;
             } else {
@@ -176,8 +188,37 @@ public final class GoesOut implements Task {
                 McFriend.LOGGER.info("Боря: горю — к {} не добежал за {} с, бросаю", this.whereTo.toShortString(), 8);
                 this.ended = true;
                 this.notSearchTo = who.tickCount + 60;
+            } else if (!this.underRain && !who.isInWater() && who.goalsMove() == null) {
+                this.stepsIn(who);
             }
         }
+    }
+
+    /**
+     * Ноги встали, а он ещё горит и сухой: «дошёл» засчитывается и на краю клетки с водой (рядом с грядкой он стоит
+     * почти вровень с ней). Последний шаг - прямо к середине воды, как в портал ({@link IntoPortal}); далеко - идёт
+     * ещё раз.
+     */
+    private void stepsIn(BoryaEntity who) {
+        Vec3 middle = Vec3.atBottomCenterOf(this.whereTo);
+        double flat = Math.hypot(middle.x - who.getX(), middle.z - who.getZ());
+        if (flat <= STEP_IN && Math.abs(middle.y - who.getY()) <= 1.2) {
+            if (!this.stepping) {
+                this.stepping = true;
+                McFriend.LOGGER.info("Боря: горю — стою у края воды, шагаю в неё, {}", this.whereTo.toShortString());
+            }
+            who.getMoveControl().setWantedPosition(middle.x, middle.y, middle.z, 1.0);
+        } else if (this.again < AGAIN && who.tickCount - this.sentIn >= AGAIN_EVERY) {
+            this.again++;
+            this.goes(who);
+        }
+    }
+
+    private boolean goes(BoryaEntity who) {
+        this.sentIn = who.tickCount;
+        boolean goes = who.sendTo(this.whereTo);
+        this.trip = who.trip();
+        return goes;
     }
 
     @Override
@@ -188,7 +229,10 @@ public final class GoesOut implements Task {
     @Override
     public void end(BoryaEntity who) {
         who.swimming(false);
-        who.stop();
+        // Только свой поход: приказ игрока или бегство от жара, перебившие дело, уже ведут его в другое место.
+        if (who.trip() == this.trip) {
+            who.stop();
+        }
         this.whereTo = null;
         this.found2 = null;
     }
