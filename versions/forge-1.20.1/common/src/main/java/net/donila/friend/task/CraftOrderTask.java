@@ -338,6 +338,24 @@ public final class CraftOrderTask implements Task {
             return;
         }
 
+        // Заказанное уже есть у него в мешке (слитки из печки): делать только недостающее. Сделанным оно считается,
+        // лишь когда хватает на весь остаток заказа: до того его ещё могут потратить свои дела.
+        int inBag = this.prereq ? 0 : spareInBag(this.goal, bag, order);
+        if (inBag >= howMany) {
+            McFriend.LOGGER.info("Боря: заказ — {} × {} уже есть в мешке: отдаю", this.goal, howMany);
+            this.supplying = Items.AIR;
+            order.uses(Set.of(this.goal));
+            order.working();
+            order.made(howMany);
+            this.phase = Phase.DELIVER;
+            return;
+        }
+
+        if (inBag > 0) {
+            howMany -= inBag;
+            McFriend.LOGGER.info("Боря: заказ — {} × {} уже есть в мешке, не хватает ещё {}", new Object[]{this.goal, inBag, howMany});
+        }
+
         // Заказанное уже лежит в сундуках дома: сначала взять его оттуда, делать - только недостающее. Что этот же
         // заказ сам положил в сундук (отдать было некому, deliver), запасом не считается.
         this.fromStock = false;
@@ -380,8 +398,9 @@ public final class CraftOrderTask implements Task {
 
         if (!found.complete()) {
             order.uses(found.uses());
-            if (!busy.isEmpty() && !Collections.disjoint(Stations.coming(world3, busy), found.uses())) {
-                // Нужное плану сейчас плавится в занятой печке (слитки из его сырого железа): дождаться, а не добывать.
+            if (!busy.isEmpty() && (!Collections.disjoint(Stations.coming(world3, busy), found.uses()) || ownIngotsIn(who, busy, found.uses()))) {
+                // Нужное плану сейчас плавится в занятой печке (слитки из его сырого железа) или уже готово в ней и
+                // это его слитки: дождаться, а не добывать. Готовое заберёт в мешок его же дело с железом.
                 this.waitFurnace(who, world3, order, now2);
                 return;
             }
@@ -438,6 +457,23 @@ public final class CraftOrderTask implements Task {
                     found.furnace() ? ", своя печка" : ""
                 }
             );
+    }
+
+    // Сколько заказанного лежит в мешке сверх сделанного этим заказом и ещё не отданного. Инструменты и броня (стопка
+    // из одной вещи) не в счёт: это его снаряжение.
+    static int spareInBag(Item goal, Map<Item, Integer> bag, CraftOrder order) {
+        if (new ItemStack(goal).getMaxStackSize() <= 1) {
+            return 0;
+        }
+
+        return Math.max(0, bag.getOrDefault(goal, 0) - order.undelivered());
+    }
+
+    // Нужны ли плану слитки, что его дело с железом положило плавиться в одну из этих печей и ещё не забрало. Только
+    // своё, по счёту IronStock: готовое, которое положил игрок, сюда не входит.
+    private static boolean ownIngotsIn(BoryaEntity who, List<BlockPos> busy, Set<Item> uses) {
+        IronStock iron = who.stockIron();
+        return uses.contains(Items.IRON_INGOT) && iron.myInFurnace() > 0 && busy.contains(iron.smelter2());
     }
 
     // Всю плавку плана берёт плавильная печь.
