@@ -129,6 +129,15 @@ public final class Said {
                 return 20L;
             }
 
+            // Once per species is the job of the diary: here only a pause, so that a second boss is not passed over.
+            if (kind.getPath().equals("wildlife_danger")) {
+                return 200L;
+            }
+
+            if (kind.getPath().equals("wildlife_spotted")) {
+                return 2400L;
+            }
+
             if (Lines.FIREWOOD.contains(kind)) {
                 return Lines.FIREWOOD_NIGHTS.equals(kind) ? 6000L : 20L;
             }

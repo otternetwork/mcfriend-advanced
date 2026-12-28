@@ -198,6 +198,22 @@
     {"id": "pixelmon:warp_plate", "required": false},
     {"id": "pixelmon:movement_plate", "required": false},
     {"id": "pixelmon:poke_gift", "required": false},
-    {"id": "pixelmon:poke_gift_event", "required": false}
+    {"id": "pixelmon:poke_gift_event", "required": false},
+    {"id": "cobblemon:pc", "required": false},
+    {"id": "cobblemon:healing_machine", "required": false},
+    {"id": "cobblemon:pasture", "required": false},
+    {"id": "cobblemon:monitor", "required": false},
+    {"id": "cobblemon:restoration_tank", "required": false},
+    {"id": "cobblemon:fossil_analyzer", "required": false},
+    {"id": "cobblemon:tm_machine", "required": false},
+    {"id": "cobblemon:display_case", "required": false},
+    {"id": "cobblemon:gimmighoul_chest", "required": false},
+    {"id": "cobblemon:gilded_chest", "required": false},
+    {"id": "cobblemon:black_gilded_chest", "required": false},
+    {"id": "cobblemon:blue_gilded_chest", "required": false},
+    {"id": "cobblemon:green_gilded_chest", "required": false},
+    {"id": "cobblemon:pink_gilded_chest", "required": false},
+    {"id": "cobblemon:white_gilded_chest", "required": false},
+    {"id": "cobblemon:yellow_gilded_chest", "required": false}
   ]
 }

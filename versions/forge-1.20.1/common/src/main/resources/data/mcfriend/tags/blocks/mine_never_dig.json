@@ -22,6 +22,7 @@
     { "id": "immersiveengineering:radiator", "required": false },
     { "id": "immersiveengineering:generator", "required": false },
     { "id": "immersiveengineering:coil_lv", "required": false },
+    { "id": "immersiveengineering:coil_mv", "required": false },
     { "id": "immersiveengineering:coil_hv", "required": false },
     { "id": "immersiveengineering:sheetmetal_iron", "required": false },
     { "id": "immersiveengineering:sheetmetal_steel", "required": false },
