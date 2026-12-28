@@ -468,6 +468,7 @@ public final class Farming implements Task {
                 if (!world3.destroyBlock(p, false, who)) {
                     return;
                 }
+                GardenRepair.harvested(world3, p.below(), st.getBlock());
                 HouseholdChests.placedDrop(who, loot);
                 world3.playSound(null, p, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 0.9F, 1.0F);
                 world3.sendParticles(ParticleTypes.COMPOSTER, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.02);
@@ -526,8 +527,9 @@ public final class Farming implements Task {
     }
 
     private static ItemStack plantableSeed(BoryaEntity who, ServerLevel level, BlockPos pos) {
-        // На починенную грядку - то, что на ней росло (или растёт у соседей), если такие семена есть.
-        Block before = GardenRepair.crop(level, pos.below());
+        // Сначала то, что на грядке росло, потом то, что растёт у соседей. Не известно ни то, ни другое или таких семян
+        // нет - любые подходящие, иначе он никогда не засеет новое поле.
+        Block before = GardenRepair.expectedCrop(level, pos.below());
         if (before != null) {
             ItemStack same = HouseholdChests.firstInSack(who,
                 stack -> !stack.isEmpty() && SOWING.get(stack.getItem()) == before && SeasonalWork.canPlant(level, pos, before));
@@ -650,6 +652,10 @@ public final class Farming implements Task {
         if (DelightModule.tomato(st) || st.is(NEVER_HARVEST)) return false;
         if (st.getBlock() instanceof CropBlock crop) {
             return crop.isMaxAge(st);
+        }
+        // Факелоцвет дорастает до обычного цветка, а не до последнего возраста CropBlock.
+        if (st.is(Blocks.TORCHFLOWER)) {
+            return true;
         }
         return st.is(Blocks.PITCHER_CROP) && st.getValue(PitcherCropBlock.AGE) >= 4;
     }

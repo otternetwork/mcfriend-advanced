@@ -22,12 +22,16 @@ import net.minecraft.world.level.block.Blocks;
  * становилась пашней (или у края поля была третья грядка), соседняя получала третью сторону, и дорожка вскапывалась
  * целиком. У клетки дорожки никогда нет пашни со всех сторон. Память короткая и не сохраняется: после перезапуска
  * остаются только пропуски, видные по самим грядкам.
+ *
+ * <p>Ещё здесь помнится, что росло на грядке, с которой он собрал урожай: большое поле он сперва собирает целиком, и
+ * по соседям уже не видно, что где было. Такую клетку он только засевает; если игрок сделал из неё дорожку, заново не
+ * вскапывает.
  */
 public final class GardenRepair {
-    private static final int MAX_TILES = 64;
+    private static final int MAX_TILES = 512;
     private static final long FORGET_AFTER = 3 * 24000L;
 
-    private record Tile(Block crop, long when) {
+    private record Tile(Block crop, long when, boolean retill) {
     }
 
     private static final Map<ServerLevel, LinkedHashMap<BlockPos, Tile>> TILES = new WeakHashMap<>();
@@ -40,11 +44,21 @@ public final class GardenRepair {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        Block above = server.getBlockState(farmland.above()).getBlock();
-        Block crop = Farming.SOWING.containsValue(above) ? above : null;
-        remember(server, farmland, crop);
+        Block crop = sownCrop(server.getBlockState(farmland.above()).getBlock());
+        if (crop == null) {
+            crop = crop(server, farmland);
+        }
+        remember(server, farmland, crop, true);
         McFriend.LOGGER.info("Боря: запомнил затоптанную грядку {} ({})", farmland.toShortString(),
             crop == null ? "пустая" : crop.getName().getString());
+    }
+
+    /** Боря собрал урожай {@code grown} с пашни {@code farmland}: запомнить, что посадить на неё снова. */
+    static void harvested(ServerLevel level, BlockPos farmland, Block grown) {
+        Block crop = sownCrop(grown);
+        if (crop != null) {
+            remember(level, farmland, crop, false);
+        }
     }
 
     /** Клетка {@code soil} - земля, которую стоит вскопать: затоптанная грядка или пропуск в грядках. */
@@ -52,31 +66,43 @@ public final class GardenRepair {
         if (!emptySoil(level, soil)) {
             return false;
         }
-        return tiles(level).containsKey(soil) || gap(level, soil);
+        Tile known = tiles(level).get(soil);
+        return known != null && known.retill() || gap(level, soil);
     }
 
     /** Боря вскопал {@code soil} по {@link #restores}: запомнить, что сажать, если затоптанная культура неизвестна. */
     static void tilled(ServerLevel level, BlockPos soil) {
         Tile known = tiles(level).get(soil);
         if (known == null || known.crop() == null) {
-            remember(level, soil, neighbourCrop(level, soil));
+            remember(level, soil, neighbourCrop(level, soil), true);
         }
     }
 
-    /** Культура, которую надо вернуть на пашню {@code farmland}, или {@code null}, если любая. */
-    static Block crop(ServerLevel level, BlockPos farmland) {
+    /** Что сажать на пашню {@code farmland}: что на ней росло, иначе что растёт у соседей, иначе {@code null} - любое. */
+    static Block expectedCrop(ServerLevel level, BlockPos farmland) {
+        Block known = crop(level, farmland);
+        return known != null ? known : neighbourCrop(level, farmland);
+    }
+
+    private static Block crop(ServerLevel level, BlockPos farmland) {
         Tile tile = tiles(level).get(farmland);
         return tile == null ? null : tile.crop();
+    }
+
+    /** Блок посева для того, что стоит на грядке, или {@code null}, если сажать это он не умеет. */
+    private static Block sownCrop(Block grown) {
+        Block crop = grown == Blocks.TORCHFLOWER ? Blocks.TORCHFLOWER_CROP : grown;
+        return Farming.SOWING.containsValue(crop) ? crop : null;
     }
 
     static void planted(ServerLevel level, BlockPos farmland) {
         tiles(level).remove(farmland);
     }
 
-    private static void remember(ServerLevel level, BlockPos pos, Block crop) {
+    private static void remember(ServerLevel level, BlockPos pos, Block crop, boolean retill) {
         LinkedHashMap<BlockPos, Tile> tiles = tiles(level);
         tiles.remove(pos);
-        tiles.put(pos.immutable(), new Tile(crop, level.getGameTime()));
+        tiles.put(pos.immutable(), new Tile(crop, level.getGameTime(), retill));
         while (tiles.size() > MAX_TILES) {
             tiles.remove(tiles.keySet().iterator().next());
         }
@@ -120,16 +146,22 @@ public final class GardenRepair {
         return true;
     }
 
+    /**
+     * Чего больше на грядках вокруг. Смотрит на две клетки в каждую сторону, ближняя весит вдвое больше: в поле из
+     * чередующихся рядов ближние соседи дают ничью, а дальние решают её в пользу своего ряда.
+     */
     private static Block neighbourCrop(ServerLevel level, BlockPos soil) {
         Map<Block, Integer> votes = new LinkedHashMap<>();
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos next = soil.relative(side);
-            if (!farmland(level, next)) {
-                continue;
-            }
-            Block crop = level.getBlockState(next.above()).getBlock();
-            if (Farming.SOWING.containsValue(crop)) {
-                votes.merge(crop, 1, Integer::sum);
+            for (int distance = 1; distance <= 2; distance++) {
+                BlockPos next = soil.relative(side, distance);
+                if (!farmland(level, next)) {
+                    continue;
+                }
+                Block crop = sownCrop(level.getBlockState(next.above()).getBlock());
+                if (crop != null) {
+                    votes.merge(crop, 3 - distance, Integer::sum);
+                }
             }
         }
         Block best = null;
