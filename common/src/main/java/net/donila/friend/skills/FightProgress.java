@@ -4,7 +4,10 @@ import java.util.List;
 
 public final class FightProgress {
     public static final int[] NEED = new int[]{2, 5, 9, 12};
-    private static final int[] ZOMBIE_ON_PREP_LEVEL_N = new int[]{2, 3, 4, 5, 6, 8, 11, 15, 20, 27, 36, 47, 63, 84, 112};
+    /** По уровню на каждый из 17 навыков боя (SkillRules.FIGHT): уровень даёт очко. */
+    private static final int[] ZOMBIE_ON_PREP_LEVEL_N = new int[]{
+        2, 3, 4, 5, 6, 8, 11, 15, 20, 27, 36, 47, 63, 84, 112, 149, 199
+    };
     public static final int LAST = ZOMBIE_ON_PREP_LEVEL_N.length;
     /** Арбалет из мешка как оружие дальнего боя. Ступень 5, только после «лук» (SkillRules.FIGHT). */
     public static final String CROSSBOW = "арбалет";

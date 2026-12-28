@@ -56,6 +56,11 @@ public class ModItems {
     public static void register() {
         Platform.get().registry().creativeTab(TOOLS, entries -> {
             entries.accept(BORYA_BELL);
+            // The rest are the developer's tools. They stay registered for old worlds and /give.
+            if (!Platform.get().isDevelopment()) {
+                return;
+            }
+
             entries.accept(WAND);
             entries.accept(MARKER);
             entries.accept(GAUGE);

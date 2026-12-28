@@ -146,6 +146,8 @@ public final class BoryaProgress {
     public static boolean reachable(String id) {
         if (BoryaSkills.BAG_III.equals(id) && !BoryaSkills.learned(BoryaSkills.BAG_II)) return false;
         if (BoryaSkills.RICH_CATCH.equals(id) && !BoryaSkills.learned(BoryaSkills.FISHING)) return false;
+        // Без «Боя» охрана сна ничего не делает (SleepGuard.ask).
+        if (BoryaSkills.SLEEP_GUARD.equals(id) && !OpenSkills.fight()) return false;
         if (BuildingProgress.upgrade(id)) return false;
         if (BoryaSkills.bit(id) != 0 && !RecoveryModule.available(id)) return false;
         if (BoryaSkills.TACZ_SINGLE.equals(id)
