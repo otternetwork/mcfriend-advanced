@@ -20,7 +20,8 @@ public final class WildlifeModule implements FriendModule {
     private static final String NATURALIST_DANGERS = "alligator,bear,black_bear,boar,elephant,hippo,komodo_dragon,"
         + "lion,mammoth,rhino,snake,coral_snake,rattlesnake,tiger";
     private static final String ALEX_DANGERS = "grizzly_bear,crocodile,bone_serpent,komodo_dragon,tiger,orca,elephant,"
-        + "centipede_head,froststalker,void_worm,void_worm_part,warped_mosco,dropbear";
+        + "centipede_head,froststalker,void_worm,void_worm_part,warped_mosco,dropbear,"
+        + "anaconda,rattlesnake,bison";
     private static final String ICE_AND_FIRE_DANGERS = "fire_dragon,ice_dragon,lightning_dragon,sea_serpent,deathworm,"
         + "cockatrice,gorgon,siren,troll,hydra,cyclops";
     private static final Set<String> naturalistDangers = new HashSet<>();
