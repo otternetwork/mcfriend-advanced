@@ -20,66 +20,31 @@ import net.minecraft.world.phys.Vec3;
 public final class ThingMemory {
     /** Об одном виде - не чаще раза в игровые сутки. */
     static final long DAY = 24000L;
-    /** Вещь простояла столько рядом или дома, и ею уже пользуются: удивляться поздно, даже если он её не видел. */
-    static final long STOOD = 1200L;
     private static final String SAVED = "Вещи модов";
     private final Set<String> familiar = new LinkedHashSet<>();
     private final Map<String, Long> lastSaid = new HashMap<>();
-    /** Когда новый вид впервые оказался рядом или дома. Не сохраняется. */
-    private final Map<String, Long> since = new HashMap<>();
     /** Вид последней реплики между делом; пусто - она была о другом. */
     private String lastTopic = "";
-    /** Вещи дома хоть раз учтены: до этого удивляться нельзя. */
-    private boolean settled;
-
-    // Не сохраняются: после загрузки мира всё вокруг и дома учитывается заново.
-    boolean lookedAround;
-    Vec3 homeSeen;
     /** Пока звучит реплика этого хозяина, Боря смотрит на вещь. */
     Object speech;
     Vec3 lookAt;
 
-    /** Вид рядом с Борей: видит ли он хоть одну такую вещь. */
-    record Sighting(String kind, boolean visible) {
-    }
-
     /**
-     * Чему удивиться. Занят - всё новое молча становится знакомым. Свободен - удивляется ближайшему новому, что
-     * видит, остальное новое молча знакомо; если нового не видно (за стеной), оно пока остаётся новым.
+     * Чему удивиться из того, что он сейчас видит. Свободен - ближайшему новому, остальное новое молча знакомо. Занят -
+     * всё новое молча знакомо: вернуться к нему с удивлением потом было бы странно.
      *
-     * @param nearby виды от ближнего к дальнему
+     * @param seen виды, которые он видит, от ближнего к дальнему
      * @return вид для реплики первого взгляда или null
      */
-    String notice(List<Sighting> nearby, boolean free) {
+    String notice(Collection<String> seen, boolean free) {
         String surprise = null;
-        if (free) {
-            for (Sighting sighting : nearby) {
-                if (sighting.visible() && !this.familiar.contains(sighting.kind())) {
-                    surprise = sighting.kind();
-                    break;
-                }
+        for (String kind : seen) {
+            if (this.familiar.add(kind) && free && surprise == null) {
+                surprise = kind;
             }
-
-            if (surprise == null) {
-                return null;
-            }
-        }
-
-        for (Sighting sighting : nearby) {
-            this.familiar.add(sighting.kind());
         }
 
         return surprise;
-    }
-
-    /** Эти виды стоят рядом или дома: простоявшее {@link #STOOD} знакомо молча. */
-    void standing(Collection<String> kinds, long now) {
-        for (String kind : kinds) {
-            Long first = this.since.putIfAbsent(kind, now);
-            if (first != null && now - first >= STOOD) {
-                this.familiar.add(kind);
-            }
-        }
     }
 
     boolean knows(String kind) {
@@ -88,18 +53,6 @@ public final class ThingMemory {
 
     boolean knowsAnything() {
         return !this.familiar.isEmpty();
-    }
-
-    void learn(Collection<String> kinds) {
-        this.familiar.addAll(kinds);
-    }
-
-    boolean settled() {
-        return this.settled;
-    }
-
-    void settle() {
-        this.settled = true;
     }
 
     /** О чём из этого можно сказать между делом: знакомое, не то же, что в прошлый раз, и не чаще раза в сутки. */
@@ -140,7 +93,6 @@ public final class ThingMemory {
         all.put("знает", known);
         all.put("говорил", when);
         all.putString("прошлая", this.lastTopic);
-        all.putBoolean("освоился", this.settled);
         tag.put(SAVED, all);
     }
 
@@ -148,7 +100,6 @@ public final class ThingMemory {
         CompoundTag all = tag.getCompound(SAVED);
         this.familiar.clear();
         this.lastSaid.clear();
-        this.since.clear();
         ListTag known = all.getList("знает", Tag.TAG_STRING);
         for (int i = 0; i < known.size(); i++) {
             this.familiar.add(known.getString(i));
@@ -160,9 +111,6 @@ public final class ThingMemory {
         }
 
         this.lastTopic = all.getString("прошлая");
-        this.settled = all.getBoolean("освоился");
-        this.lookedAround = false;
-        this.homeSeen = null;
         this.speech = null;
         this.lookAt = null;
     }

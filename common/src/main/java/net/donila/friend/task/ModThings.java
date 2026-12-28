@@ -19,7 +19,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
-import net.donila.friend.home.HomeMemory;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.talk.AmbientTalk;
@@ -39,8 +38,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Боря замечает вещи других модов: холодильник, путевой камень, алтарь. Новому виду удивляется один раз (строка с
- * меткой [новое]), о знакомом иногда говорит между делом вместо мысли вслух ({@link AmbientTalk}). Что уже стояло
- * вокруг него и дома до загрузки, знакомо молча. Решения - в {@link ThingMemory}.
+ * меткой [новое]), о знакомом иногда говорит между делом вместо мысли вслух ({@link AmbientTalk}). Решения - в
+ * {@link ThingMemory}.
  *
  * <p>Какие блоки - {@code assets/mcfriend/lines/mod_things.json}, один на обе версии игры; незнакомые id
  * пропускаются, а если ни одного блока из списка в игре нет, Боря ничего не ищет. Поле "off" - свойства блока, при
@@ -53,9 +52,6 @@ public final class ModThings implements FriendModule {
     private static final int EVERY = 40;
     private static final int NOTICES = 8;
     private static final int TALKS = 10;
-    private static final int HOME = 16;
-    /** Как часто смотреть, что нового стоит дома, пока он в другом месте. */
-    private static final int HOME_EVERY = 1200;
     private static final double PLAYER_NEAR = 12.0;
     /** Видна ли вещь, проверяется у стольких ближайших блоков вида. */
     private static final int LOOKS_AT = 4;
@@ -144,28 +140,15 @@ public final class ModThings implements FriendModule {
             }
         }
 
-        if (borya.tickCount % EVERY != 0 || THINGS.isEmpty() || borya.perished()) {
+        if (borya.tickCount % EVERY != 0 || THINGS.isEmpty() || borya.perished() || borya.isSleeping() || borya.inFaint()) {
             return;
-        }
-
-        boolean homePending = this.settle(borya, memory);
-        if (borya.tickCount % HOME_EVERY == 0) {
-            this.lookHome(borya, memory);
         }
 
         Map<String, List<BlockPos>> found = scan(borya.level(), borya.blockPosition(), NOTICES,
             state -> working(state, memory, false));
-        if (found.isEmpty()) {
-            return;
-        }
-
-        boolean free = memory.settled() && !homePending && free(borya);
-        Map<String, BlockPos> seen = free ? seen(borya, found) : Map.of();
-        List<ThingMemory.Sighting> sightings = new ArrayList<>();
-        found.keySet().forEach(kind -> sightings.add(new ThingMemory.Sighting(kind, seen.containsKey(kind))));
-        String surprise = memory.notice(sightings, free);
+        Map<String, BlockPos> seen = seen(borya, found);
+        String surprise = memory.notice(seen.keySet(), free(borya));
         if (surprise == null) {
-            memory.standing(found.keySet(), borya.level().getGameTime());
             return;
         }
 
@@ -177,54 +160,8 @@ public final class ModThings implements FriendModule {
         }
     }
 
-    /**
-     * Что уже стоит вокруг него и дома, знакомо без слов: после загрузки и когда дом сменился.
-     *
-     * @return он у дома, а дом ещё не весь загружен: удивляться там рано
-     */
-    private boolean settle(BoryaEntity borya, ThingMemory memory) {
-        Level level = borya.level();
-        if (!memory.lookedAround) {
-            memory.lookedAround = true;
-            memory.learn(scan(level, borya.blockPosition(), HOME, state -> THINGS.containsKey(state.getBlock())).keySet());
-        }
-
-        HomeMemory.Home home = borya.home().primaryHome() != null ? borya.home().primaryHome() : borya.home().temporaryHome();
-        if (home == null) {
-            memory.homeSeen = null;
-            memory.settle();
-            return false;
-        }
-
-        Vec3 centre = new Vec3(home.x(), (home.lower() + home.top()) / 2.0, home.z());
-        // Дом уточняется по ходу жизни на пару блоков - это тот же дом.
-        if (memory.homeSeen != null && memory.homeSeen.distanceTo(centre) <= HOME) {
-            return false;
-        }
-
-        BlockPos middle = BlockPos.containing(centre);
-        if (!loaded(level, middle, HOME)) {
-            return borya.position().distanceTo(centre) <= HOME + NOTICES * 2;
-        }
-
-        memory.learn(scan(level, middle, HOME, state -> THINGS.containsKey(state.getBlock())).keySet());
-        memory.homeSeen = centre;
-        memory.settle();
-        return false;
-    }
-
-    /** Новое дома, чего он ещё не видел, скоро станет знакомым: хозяева этим уже пользуются. */
-    private void lookHome(BoryaEntity borya, ThingMemory memory) {
-        if (memory.homeSeen == null) {
-            return;
-        }
-
-        BlockPos middle = BlockPos.containing(memory.homeSeen);
-        memory.standing(scan(borya.level(), middle, HOME, state -> working(state, memory, false)).keySet(), borya.level().getGameTime());
-    }
-
     private static boolean free(BoryaEntity borya) {
-        return !borya.isSleeping() && !borya.inFaint() && !borya.bubble().say() && !borya.angry()
+        return !borya.bubble().say() && !borya.angry()
             && borya.getTarget() == null && !borya.enemy().alert() && !borya.runsAwayNow() && !borya.fleeing()
             && !borya.ordered() && borya.tasks().withoutDoes() && !(borya.tasks().current() instanceof Blocks)
             && borya.level().getNearestPlayer(borya, PLAYER_NEAR) != null;
@@ -280,18 +217,6 @@ public final class ModThings implements FriendModule {
             }
         });
         return seen;
-    }
-
-    private static boolean loaded(Level level, BlockPos centre, int radius) {
-        for (int chunkX = centre.getX() - radius >> 4; chunkX <= centre.getX() + radius >> 4; chunkX++) {
-            for (int chunkZ = centre.getZ() - radius >> 4; chunkZ <= centre.getZ() + radius >> 4; chunkZ++) {
-                if (level.getChunkSource().getChunkNow(chunkX, chunkZ) == null) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 
     /**
