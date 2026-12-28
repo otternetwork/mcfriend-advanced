@@ -750,6 +750,13 @@ public final class Sleep implements Task {
         }
     }
 
+    // Идёт к своей кровати, на которую льёт, чтобы перенести её под навес: тогда и сам шагает под дождь.
+    public boolean goesForWetOwnBed(BoryaEntity who) {
+        return !this.ended && this.bed != null && !this.foreign && !this.wet
+            && who.level() instanceof ServerLevel world3 && BoryaBed.underRain(world3, this.bed)
+            && who.bed().mayAgainCarry(world3) && who.meters().value("энергия") >= STRENGTH_CARRY;
+    }
+
     private void searchCanopy(BoryaEntity who, ServerLevel world3) {
         if (!free(world3, this.bed)) {
             this.search2 = false;

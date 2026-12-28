@@ -729,7 +729,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private boolean staysDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger()
             && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
-            && !this.inRain(this.blockPosition(), Weather.head(this));
+            && !this.inRain(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
+    }
+
+    // К своей кровати под дождём он идёт и мокрым: дойдя, переносит её под навес.
+    private boolean goesForWetOwnBed() {
+        return this.tasks.current() instanceof Sleep sleep && sleep.goesForWetOwnBed(this);
     }
 
     // Из своей шахты он выбирается в любую погоду: дождь кончится нескоро, а поход уже окончен.
