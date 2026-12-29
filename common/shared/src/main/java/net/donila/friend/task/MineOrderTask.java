@@ -120,7 +120,8 @@ public final class MineOrderTask implements Task {
             return false;
         }
 
-        if (this.waitsColony.equals(orderKey(order)) && Colonies.closed(who.level(), order.center())) {
+        if (!this.waitsColony.isEmpty() && this.waitsColony.equals(orderKey(order))
+            && Colonies.closed(who.level(), order.center())) {
             return false;
         }
 

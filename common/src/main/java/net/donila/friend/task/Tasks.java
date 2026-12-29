@@ -223,11 +223,12 @@ public final class Tasks {
 
     public void tick(BoryaEntity who) {
         this.watches(who);
-        Colonies.judgeFor(who, this.current);
         if (this.broken > 0) {
             this.broken--;
         } else {
             try {
+                Colonies.arrive(who);
+                Colonies.judgeFor(who, this.current);
                 if (FriendModules.ridingWithPlayer(who)) {
                     this.stepInBoat(who);
                 } else {

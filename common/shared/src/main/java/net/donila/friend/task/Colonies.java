@@ -58,6 +58,8 @@ public final class Colonies implements FriendModule {
     private static final TagKey<Block> NEVER_BREAK = TagKey.create(Registries.BLOCK, McFriend.id("never_break"));
     private static final int REFRESH = 40;
     private static final int RADIUS = 6;
+    /** Дальше стольких кусков от места последнего опроса - телепорт: опрос сразу. */
+    private static final int MOVED = 2;
     private static final double PLAYER_RANGE = 32.0;
     /** Действующий набор мира: закрытое хоть одному Боре в его нынешнем деле. */
     private static final Map<ResourceKey<Level>, LongSet> CLOSED = new ConcurrentHashMap<>();
@@ -65,6 +67,8 @@ public final class Colonies implements FriendModule {
     private static final Map<BoryaEntity, ClosedChunks> OWN = new WeakHashMap<>();
     private static ColonyRights api;
     private static boolean lookedUp;
+    /** Модуль включён и сервер запущен. */
+    private static boolean running;
     /** Об ошибке API говорим в лог не чаще: рядом с одним Борей оно может падать, а рядом с другим отвечать. */
     private static final long WARN_EVERY = 12000L;
     /** Игровое время, раньше которого об ошибке API снова не говорим. */
@@ -84,23 +88,46 @@ public final class Colonies implements FriendModule {
         CLOSED.clear();
         OWN.clear();
         nextWarning = 0L;
+        running = true;
     }
 
     @Override
     public void tick(BoryaEntity borya) {
-        if (!(borya.level() instanceof ServerLevel world) || api() == null) {
+        ClosedChunks own = OWN.get(borya);
+        if (own != null && borya.level() instanceof ServerLevel world && IntegrationWorld.interval(borya, REFRESH)) {
+            OWN.keySet().removeIf(BoryaEntity::isRemoved);
+            ask(world, borya, own);
+        }
+    }
+
+    /**
+     * До дел, каждый тик: в первый тик после загрузки, смены мира и телепорта опрос идёт сразу, а не через REFRESH -
+     * иначе до него вся земля колоний была бы открыта. Как и сам модуль, только в обычном мире.
+     */
+    static void arrive(BoryaEntity who) {
+        if (!running || !(who.level() instanceof ServerLevel world)) {
             return;
         }
 
-        // До первого удачного опроса ему закрыто то, что вокруг уже закрыто: иначе его открыл бы опрос другого.
-        ClosedChunks own = OWN.computeIfAbsent(borya, fresh -> new ClosedChunks(ClosedChunks.around(closedChunks(world),
-            fresh.blockPosition().getX() >> 4, fresh.blockPosition().getZ() >> 4, RADIUS)));
-        if (IntegrationWorld.interval(borya, REFRESH)) {
-            OWN.keySet().removeIf(BoryaEntity::isRemoved);
-            refresh(world, borya, own, persons(borya));
-            own.turnTo(person(borya, borya.tasks().current()));
-            publish(world, borya, own);
+        int chunkX = who.blockPosition().getX() >> 4;
+        int chunkZ = who.blockPosition().getZ() >> 4;
+        ClosedChunks own = OWN.get(who);
+        if (own != null) {
+            if (own.movedFrom(chunkX, chunkZ, MOVED)) {
+                ask(world, who, own);
+            }
+        } else if (OtherWorld.top(world) && api() != null) {
+            // До первого удачного опроса ему закрыто то, что вокруг уже закрыто: иначе его открыл бы опрос другого.
+            own = new ClosedChunks(ClosedChunks.around(closedChunks(world), chunkX, chunkZ, RADIUS));
+            OWN.put(who, own);
+            ask(world, who, own);
         }
+    }
+
+    private static void ask(ServerLevel world, BoryaEntity who, ClosedChunks own) {
+        refresh(world, who, own, persons(who));
+        own.turnTo(person(who, who.tasks().current()));
+        publish(world, who, own);
     }
 
     /** Закрытые куски мира: для Snapshot. Пустой набор, когда колоний нет или модуль выключен. */
@@ -308,6 +335,7 @@ public final class Colonies implements FriendModule {
         Map<Object, List<LongSet>> closedTo = new IdentityHashMap<>();
         int centreX = borya.blockPosition().getX() >> 4;
         int centreZ = borya.blockPosition().getZ() >> 4;
+        own.askedAround(centreX, centreZ);
         try {
             for (int chunkX = centreX - RADIUS; chunkX <= centreX + RADIUS; chunkX++) {
                 for (int chunkZ = centreZ - RADIUS; chunkZ <= centreZ + RADIUS; chunkZ++) {

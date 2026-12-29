@@ -21,6 +21,8 @@ final class ClosedChunks {
     /** Что было закрыто вокруг до первого удачного опроса: пока ответа нет, оно закрыто каждому. */
     private final LongSet atStart;
     private boolean asked;
+    private int askedX;
+    private int askedZ;
     private boolean colonyNear;
     private boolean anyClosed;
     private UUID person;
@@ -48,6 +50,17 @@ final class ClosedChunks {
     /** Рядом колония или закрытое: иначе все наборы пусты, и чьи права считать, всё равно. */
     boolean matters() {
         return this.colonyNear || this.anyClosed;
+    }
+
+    /** Опрос вокруг этого куска, удачный или нет. */
+    void askedAround(int chunkX, int chunkZ) {
+        this.askedX = chunkX;
+        this.askedZ = chunkZ;
+    }
+
+    /** Он дальше moved кусков от места последнего опроса: пешком так не уйти, это телепорт. */
+    boolean movedFrom(int chunkX, int chunkZ, int moved) {
+        return Math.abs(chunkX - this.askedX) > moved || Math.abs(chunkZ - this.askedZ) > moved;
     }
 
     boolean knows(UUID one) {

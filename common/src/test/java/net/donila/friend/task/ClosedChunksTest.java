@@ -93,6 +93,15 @@ class ClosedChunksTest {
     }
 
     @Test
+    void aTeleportIsFartherThanAWalkBetweenTwoScans() {
+        ClosedChunks own = new ClosedChunks(chunks());
+        own.askedAround(10, -3);
+        assertFalse(own.movedFrom(12, -5, 2));
+        assertTrue(own.movedFrom(10, -6, 2));
+        assertTrue(own.movedFrom(7, -3, 2));
+    }
+
+    @Test
     void theNearestPlayerIsAPersonToo() {
         ClosedChunks own = new ClosedChunks(chunks());
         Map<UUID, LongSet> shut = new HashMap<>();
