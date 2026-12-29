@@ -4,8 +4,11 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -32,6 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
 // ломать (BREAK_BLOCKS) и ставить (PLACE_BLOCKS) сразу. Нет игрока рядом - земля колонии закрыта.
 // Колонию по куску спрашиваем через IColonyManager на потоке сервера раз в REFRESH тиков для кусков вокруг Бори и
 // пишем закрытые куски в неизменяемый набор на мир: путь ищется в другом потоке (Snapshot), он читает только набор.
+// Борь может быть несколько, и рядом с каждым свой игрок со своими правами: у каждого свой набор (OWN), а набор на
+// мир закрывает кусок, пока он закрыт хоть одному Боре поблизости - кто спрашивает, по миру или снимку не узнать.
 // Закрытый кусок для Бори - неломаемый (Breaking.ticks), туда он не кладёт мост (Moves), рабочие дела там не берёт
 // (allows), деревья в нём не выбирает (Wood), а Level.destroyBlock от его имени там отменяется (mixin/ColonyBreakGuard).
 // Данных колонии не меняем: только чтение. Всё через отражение; если API не нашлось - одна строка в лог, и колонии
@@ -49,6 +54,8 @@ public final class Colonies implements FriendModule {
     private static final int RADIUS = 6;
     private static final double PLAYER_RANGE = 32.0;
     private static final Map<ResourceKey<Level>, LongSet> CLOSED = new ConcurrentHashMap<>();
+    /** Что закрыто каждому Боре вокруг него самого, по его последнему опросу. Только поток сервера. */
+    private static final Map<BoryaEntity, LongSet> OWN = new WeakHashMap<>();
     private static Api api;
     private static boolean lookedUp;
     /** Об ошибке API говорим в лог не чаще: рядом с одним Борей оно может падать, а рядом с другим отвечать. */
@@ -68,6 +75,7 @@ public final class Colonies implements FriendModule {
     @Override
     public void serverStarted() {
         CLOSED.clear();
+        OWN.clear();
         nextWarning = 0L;
     }
 
@@ -150,6 +158,9 @@ public final class Colonies implements FriendModule {
 
         LongSet was = closedChunks(world);
         LongOpenHashSet closed = new LongOpenHashSet(was);
+        LongSet ownBefore = OWN.getOrDefault(borya, LongSets.EMPTY_SET);
+        LongOpenHashSet own = new LongOpenHashSet();
+        List<LongSet> others = othersClosed(world, borya);
         Player player = player(borya);
         Map<Object, Boolean> verdicts = new IdentityHashMap<>();
         int centreX = borya.blockPosition().getX() >> 4;
@@ -160,12 +171,18 @@ public final class Colonies implements FriendModule {
                     long key = ChunkPos.asLong(chunkX, chunkZ);
                     // Незагруженный кусок не трогаем и не грузим: там Боря и не работает.
                     if (!world.hasChunk(chunkX, chunkZ)) {
+                        if (ownBefore.contains(key)) {
+                            own.add(key);
+                        }
                         continue;
                     }
 
                     Object colony = found.colonyAt.invoke(found.manager(), world, new BlockPos(chunkX << 4, 64, chunkZ << 4));
                     boolean shut = colony != null && !verdicts.computeIfAbsent(colony, any -> found.permits(any, player));
                     if (shut) {
+                        own.add(key);
+                    }
+                    if (shut || others.stream().anyMatch(other -> other.contains(key))) {
                         closed.add(key);
                     } else {
                         closed.remove(key);
@@ -181,9 +198,22 @@ public final class Colonies implements FriendModule {
             return;
         }
 
+        OWN.put(borya, own);
         if (!closed.equals(was)) {
             CLOSED.put(world.dimension(), closed.isEmpty() ? LongSets.EMPTY_SET : LongSets.unmodifiable(closed));
         }
+    }
+
+    /** Наборы других Борь этого мира; убранных и выгруженных забывает. */
+    private static List<LongSet> othersClosed(ServerLevel world, BoryaEntity borya) {
+        OWN.keySet().removeIf(BoryaEntity::isRemoved);
+        List<LongSet> others = new ArrayList<>();
+        OWN.forEach((other, closed) -> {
+            if (other != borya && other.level() == world) {
+                others.add(closed);
+            }
+        });
+        return others;
     }
 
     /** Игрок, с которым Боря сейчас: ближайший живой настоящий игрок не дальше PLAYER_RANGE. */
