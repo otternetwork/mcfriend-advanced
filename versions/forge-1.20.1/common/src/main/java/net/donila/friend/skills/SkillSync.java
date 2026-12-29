@@ -11,6 +11,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
+import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -33,8 +34,6 @@ public final class SkillSync {
     private static final int MAX_NAME = 32;
     private static final int MAX_WALLS = 8;
     private static final int MAX_NODES = 32;
-    /** Если ответа на запрос нет так долго, клиент снова принимает любые снимки. */
-    private static final long ANSWER_WAIT_MS = 3000L;
 
     public static final int FIGHT_LOCK_BROKE = 0;
     public static final int FIGHT_LOCK_CLOSED = 1;
@@ -46,9 +45,8 @@ public final class SkillSync {
     private static CompoundTag sent;
     /** Сервер: сколько запросов каждого игрока уже обработано. */
     private static final Map<UUID, Integer> handled = new HashMap<>();
-    /** Клиент: сколько запросов отправлено с входа на сервер и когда последний. */
-    private static volatile int requested;
-    private static volatile long requestedAtMs;
+    /** Клиент: на какие запросы сервер ещё не ответил. */
+    private static final SkillReplies replies = new SkillReplies();
 
     private SkillSync() {
     }
@@ -155,7 +153,7 @@ public final class SkillSync {
             return;
         }
 
-        if (snapshot.answered < requested && System.currentTimeMillis() - requestedAtMs < ANSWER_WAIT_MS) {
+        if (!replies.accept(snapshot.answered, Util.getMillis())) {
             return;
         }
 
@@ -174,8 +172,7 @@ public final class SkillSync {
             WorldSkills.resetClient();
         }
 
-        requested = 0;
-        requestedAtMs = 0L;
+        replies.reset();
     }
 
     /** Клиент: окно купило узел в своей копии, теперь покупку проверяет и делает сервер. */
@@ -204,9 +201,9 @@ public final class SkillSync {
     @ClientOnly
     private static void request(Network.Payload payload) {
         if (WorldSkills.remoteClient() && Platform.get().canSendToServer(payload.id())) {
-            requested++;
-            requestedAtMs = System.currentTimeMillis();
+            // Сначала отправка: на сорвавшийся запрос ответа не будет, ждать его нельзя.
             Platform.get().sendToServer(payload);
+            replies.requestSent(Util.getMillis());
         }
     }
 
