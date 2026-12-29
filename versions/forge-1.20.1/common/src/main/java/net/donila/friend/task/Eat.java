@@ -1049,11 +1049,15 @@ public final class Eat implements Task {
         this.pause = Settings.get().eatPause();
         this.wait = 0;
         this.chew = 0;
-        // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
-        // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+        this.chew2 = chewTime(who, what);
+    }
+
+    // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
+    // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+    public static int chewTime(BoryaEntity who, ItemStack what) {
         int useTicks = what.getUseDuration();
         int chewTicks = useTicks > 0 ? Math.min(Food.chewTicks(what), useTicks) : Food.chewTicks(what);
-        this.chew2 = Math.max(1, chewTicks - 1);
+        return Math.max(1, chewTicks - 1);
     }
 
     private void exists(BoryaEntity who) {

@@ -571,7 +571,7 @@ public final class Words {
                 this.pause = Settings.get().eatPause();
                 this.waited = 0;
                 this.chewed = 0;
-                this.chewing = Math.max(1, Food.chewTicks(this.food) - 1);
+                this.chewing = Eat.chewTime(run.who, this.food);
                 return Step.RUNNING;
             }
 

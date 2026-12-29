@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import net.donila.friend.entity.BoryaEntity;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -16,6 +17,11 @@ public final class HeldWear {
         wear(stack, 1, who, EquipmentSlot.MAINHAND);
     }
 
+    /** Одно дело вещью, что лежит в мешке: сломалась - только звук, ведь частицы клиент взял бы у вещи в руке. */
+    public static void wearInBag(ItemStack stack, LivingEntity who) {
+        stack.hurtAndBreak(1, who, HeldWear::breakSound);
+    }
+
     public static void wear(ItemStack stack, int amount, LivingEntity who, EquipmentSlot slot) {
         Item item = stack.getItem();
         boolean[] broke = new boolean[1];
@@ -27,5 +33,10 @@ public final class HeldWear {
                 borya.brokeNow(item, slot);
             }
         }
+    }
+
+    private static void breakSound(LivingEntity who) {
+        float pitch = 0.8F + who.getRandom().nextFloat() * 0.4F;
+        who.level().playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.ITEM_BREAK, who.getSoundSource(), 0.8F, pitch);
     }
 }

@@ -45,6 +45,24 @@ class ToolIngredientTest {
     }
 
     @Test
+    void aPlaceForToolsOnlyTakesAnyOfThem() {
+        // As a tag like c:tools/shear with the shears of two mods.
+        Ingredient tools = Ingredient.of(Items.SHEARS, Items.FLINT_AND_STEEL);
+        assertEquals(List.of(Items.FLINT_AND_STEEL, Items.SHEARS), CraftPlanner.options(tools, false));
+        assertTrue(CraftPlanner.options(tools, true).isEmpty());
+    }
+
+    @Test
+    void aRecipeOfNothingButToolsIsNoWayToMakeAThing() {
+        // Iron sword -> ingots, from mods and data packs.
+        assertTrue(CraftPlanner.onlyTools(List.of(List.of(Items.IRON_SWORD))));
+        assertTrue(CraftPlanner.onlyTools(List.of(List.of(Items.IRON_SWORD, Items.IRON_AXE))));
+        // Carrot on a stick.
+        assertFalse(CraftPlanner.onlyTools(List.of(List.of(Items.FISHING_ROD), List.of(Items.CARROT))));
+        assertFalse(CraftPlanner.onlyTools(List.of(List.of(Items.IRON_INGOT))));
+    }
+
+    @Test
     void onlyANewToolIsMaterial() {
         assertTrue(CraftStock.plain(new ItemStack(Items.BOW)));
         ItemStack worn = new ItemStack(Items.BOW);
