@@ -188,6 +188,11 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         this.menu = menu;
         WorldCopy.HE.clearAway();
         BeingsInWindow.clearAway();
+        // One new try per opening. Without the live picture the figure is drawn unguarded, so then nothing is reset.
+        if (BoryaCamera.may()) {
+            imageDropped = false;
+            BoryaCamera.boryaFailed = false;
+        }
     }
 
     public BoryaWindow getMenu() {
@@ -875,7 +880,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                     return;
                 } catch (RuntimeException fault) {
                     BoryaWindowScreen.imageDropped = true;
-                    McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", fault);
+                    if (!BoryaWindowScreen.imageFaultLogged) {
+                        BoryaWindowScreen.imageFaultLogged = true;
+                        McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", fault);
+                    }
                 }
             }
 
@@ -932,8 +940,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         this.lastBodyO = alive.yBodyRotO;
     }
 
-    /** Один раз упавшая картинка мира больше не пытается рисоваться — окно живёт дальше. */
+    /** Упавшая картинка мира не рисуется до следующего открытия окна — окно живёт дальше. */
     private static boolean imageDropped;
+    /** Сбой картинки пишется в лог один раз за запуск игры. */
+    private static boolean imageFaultLogged;
 
     /**
      * Живая картинка мира внутри окна.

@@ -29,7 +29,9 @@ import net.donila.friend.client.LowGraphics;
 import net.donila.friend.okno.BoryaWindowState;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -185,9 +187,10 @@ public final class BoryaCamera {
     }
 
     /** The drawing state before the live picture; put back only when the picture fails halfway. */
-    record StateBefore(float fogStart, float fogEnd, float[] fogColor, FogShape fogShape) {
+    record StateBefore(GraphicsStatus graphics, float fogStart, float fogEnd, float[] fogColor, FogShape fogShape) {
         static StateBefore now() {
             return new StateBefore(
+                Minecraft.getInstance().options.graphicsMode().get(),
                 RenderSystem.getShaderFogStart(),
                 RenderSystem.getShaderFogEnd(),
                 (float[])RenderSystem.getShaderFogColor().clone(),
@@ -196,6 +199,12 @@ public final class BoryaCamera {
         }
 
         void restore() {
+            // RenderSystem.runAsFancy switches "Fabulous!" to Fancy and doesn't switch it back after a failure.
+            OptionInstance<GraphicsStatus> graphicsMode = Minecraft.getInstance().options.graphicsMode();
+            if (graphicsMode.get() != this.graphics) {
+                graphicsMode.set(this.graphics);
+            }
+
             VertexBuffer.unbind();
             RenderSystem.setShaderFogStart(this.fogStart);
             RenderSystem.setShaderFogEnd(this.fogEnd);
@@ -208,6 +217,11 @@ public final class BoryaCamera {
             RenderSystem.depthMask(true);
             RenderSystem.enableCull();
             GL11.glCullFace(1029);
+            // Vertices of an abandoned mesh stay in the shared buffer and would land in front of the next one.
+            // Tesselator.clear() keeps them, so they go out with a throwaway mesh of one vertex.
+            BufferBuilder rest = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
+            rest.addVertex(0.0F, 0.0F, 0.0F);
+            rest.buildOrThrow().close();
         }
     }
 

@@ -28,7 +28,9 @@ import net.donila.friend.client.LowGraphics;
 import net.donila.friend.okno.BoryaWindowState;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -180,9 +182,12 @@ public final class BoryaCamera {
     }
 
     /** The drawing state before the live picture; put back only when the picture fails halfway. */
-    record StateBefore(PoseStack.Pose modelView, float fogStart, float fogEnd, float[] fogColor, FogShape fogShape) {
+    record StateBefore(
+        GraphicsStatus graphics, PoseStack.Pose modelView, float fogStart, float fogEnd, float[] fogColor, FogShape fogShape
+    ) {
         static StateBefore now() {
             return new StateBefore(
+                Minecraft.getInstance().options.graphicsMode().get(),
                 RenderSystem.getModelViewStack().last(),
                 RenderSystem.getShaderFogStart(),
                 RenderSystem.getShaderFogEnd(),
@@ -199,16 +204,10 @@ public final class BoryaCamera {
             }
 
             RenderSystem.applyModelViewMatrix();
-            // The shared builder stays begun after a failed particle or rain: the next begin() would throw
-            // "Already building!".
-            BufferBuilder builder = Tesselator.getInstance().getBuilder();
-            if (builder.building()) {
-                BufferBuilder.RenderedBuffer rest = builder.endOrDiscardIfEmpty();
-                if (rest != null) {
-                    rest.release();
-                }
-
-                builder.discard();
+            // RenderSystem.runAsFancy switches "Fabulous!" to Fancy and doesn't switch it back after a failure.
+            OptionInstance<GraphicsStatus> graphicsMode = Minecraft.getInstance().options.graphicsMode();
+            if (graphicsMode.get() != this.graphics) {
+                graphicsMode.set(this.graphics);
             }
 
             VertexBuffer.unbind();
@@ -223,6 +222,21 @@ public final class BoryaCamera {
             RenderSystem.depthMask(true);
             RenderSystem.enableCull();
             GL11.glCullFace(1029);
+            // The shared builder stays begun after a failed particle or rain: the next begin() would throw
+            // "Already building!".
+            BufferBuilder builder = Tesselator.getInstance().getBuilder();
+            if (builder.building()) {
+                try {
+                    BufferBuilder.RenderedBuffer rest = builder.endOrDiscardIfEmpty();
+                    if (rest != null) {
+                        rest.release();
+                    }
+                } catch (RuntimeException e) {
+                    // The shared builder can't be replaced; the failure that led here is the one to report.
+                }
+
+                builder.discard();
+            }
         }
     }
 
