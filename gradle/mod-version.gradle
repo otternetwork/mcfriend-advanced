@@ -80,4 +80,7 @@ tasks.matching { it.name == 'processResources' }.configureEach { task ->
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+    // Fixed permissions too: on Linux they would come from the files on disk.
+    fileMode = 0644
+    dirMode = 0755
 }
