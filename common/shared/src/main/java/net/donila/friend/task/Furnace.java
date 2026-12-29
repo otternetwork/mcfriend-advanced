@@ -146,7 +146,7 @@ public final class Furnace {
         if (own2 != null && world3.isLoaded(own2)) {
             if (look(world3, own2) == null) {
                 emph.furnace(null, false);
-            } else if (free(world3, own2)) {
+            } else if (!IronStock.leftBehind(who, own2) && free(world3, own2)) {
                 return own2;
             }
         }
