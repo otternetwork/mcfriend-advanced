@@ -1072,7 +1072,7 @@ public final class CraftOrderTask implements Task {
     /**
      * Заказ отменили, пока в печке плавилось его: подойти, забрать готовое (то, что заказ ждал) и невыплавленный вход
      * (то, что в это готовое плавится), и записать их к сделанному - дальше они идут в сундук обычным путём. Топливо
-     * остаётся в печке. Чужое в печке не трогается.
+     * остаётся в печке. Чужое в печке не трогается, и такое же, доложенное игроком, - тоже: берёт не больше своего.
      */
     private void furnaceGiveBack(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         BlockPos where = order.backFurnace();
@@ -1091,8 +1091,12 @@ public final class CraftOrderTask implements Task {
 
         Gaze.eye3(who, Vec3.atCenterOf(where));
         Item input = furnace.getItem(Furnace.ENTRANCE).getItem();
-        int took = Smelting.take(who, furnace, output, Smelting.ready(furnace, output));
-        int tookBack = Stations.cooked(world3, furnace.getItem(Furnace.ENTRANCE)) == output ? Smelting.takeBack(who, furnace, input) : 0;
+        int expected = order.backFurnaceCount();
+        int ready = Smelting.ready(furnace, output);
+        int ownInput = Smelting.ownInput(expected, ready, Smelting.waiting(furnace), order.backFurnaceMade());
+        boolean sameKind = Stations.cooked(world3, furnace.getItem(Furnace.ENTRANCE)) == output;
+        int took = Smelting.take(who, furnace, output, expected);
+        int tookBack = sameKind ? Smelting.takeBack(who, furnace, input, ownInput) : 0;
         order.produced(output, took);
         order.produced(input, tookBack);
         who.swing(InteractionHand.MAIN_HAND);
@@ -1506,7 +1510,7 @@ public final class CraftOrderTask implements Task {
                 order.usedUp(input, loaded);
             }
 
-            order.furnace(this.furnacePos, step.way().output(), loaded * step.way().made());
+            order.furnace(this.furnacePos, step.way().output(), loaded * step.way().made(), step.way().made());
             McFriend.LOGGER.info("Боря: заказ — положил в печку {} {} × {}", this.furnacePos.toShortString(), input, loaded);
             return;
         }
@@ -1552,7 +1556,7 @@ public final class CraftOrderTask implements Task {
         Container furnace = Stations.oven(world3, where);
         if (furnace == null) {
             McFriend.LOGGER.info("Боря: заказ — печки {} больше нет", where.toShortString());
-            order.furnace(null, Items.AIR, 0);
+            order.furnaceDone();
             this.phase = Phase.PLAN;
             return -1;
         }
@@ -1570,13 +1574,18 @@ public final class CraftOrderTask implements Task {
         int ready = Smelting.ready(furnace, output);
         boolean lit = AnyFurnace.lit(world3, where, furnace);
         int waiting = Smelting.waiting(furnace);
+        int ownInput = Smelting.ownInput(order.furnaceCount(), ready, waiting, order.furnaceMade());
+        int toTakeBack = 0;
+        int tookBack = 0;
         if (ready < order.furnaceCount() && waiting > 0) {
-            if (!lit && Furnace.fire(world3, furnace) <= 0 && !Smelting.fuel(who, world3, furnace, waiting * 200)) {
-                // Топливо кончилось, а в мешке нет: забрать готовое и вход, прикинуть заново. Вход, который плавится не
-                // в то, что ждёт заказ, положил игрок: он остаётся в печке.
+            // Топливо - только на свой вход: доложенное игроком он за свой счёт не плавит.
+            if (!lit && Furnace.fire(world3, furnace) <= 0 && !Smelting.fuel(who, world3, furnace, ownInput * 200)) {
+                // Топливо кончилось, а в мешке нет: забрать готовое и свой вход, прикинуть заново. Вход, который
+                // плавится не в то, что ждёт заказ, и лишний сверх своего положил игрок: он остаётся в печке.
                 ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
                 if (Stations.cooked(world3, entrance) == output) {
-                    Smelting.takeBack(who, furnace, entrance.getItem());
+                    toTakeBack = ownInput;
+                    tookBack = Smelting.takeBack(who, furnace, entrance.getItem(), toTakeBack);
                 } else {
                     McFriend.LOGGER.info("Боря: заказ — в печке {} чужое {}, не трогаю", where.toShortString(), entrance.getItem());
                 }
@@ -1608,17 +1617,18 @@ public final class CraftOrderTask implements Task {
             this.operations = 0;
         }
 
-        if (took < ready && took < order.furnaceCount()) {
+        if (took < ready && took < order.furnaceCount() || tookBack < toTakeBack) {
             // Мешок полон: остальное ждёт в печке, заказ её помнит (иначе печка «занята» неизвестно чем), и сначала
             // разгрузиться или отдать сделанное.
             McFriend.LOGGER.info("Боря: заказ — из печки взял {} из {}: мешок полон, остальное заберу потом", took, ready);
-            order.furnace(where, output, order.furnaceCount() - took);
+            int stillExpected = Smelting.stillExpected(order.furnaceCount(), took, tookBack, order.furnaceMade());
+            order.furnace(where, output, stillExpected, order.furnaceMade());
             this.bagFull(who, world3, order, now2);
             return -1;
         }
 
         McFriend.LOGGER.info("Боря: заказ — забрал из печки {} × {}", output, took);
-        order.furnace(null, Items.AIR, 0);
+        order.furnaceDone();
         if (took == 0) {
             this.phase = Phase.PLAN;
         }
