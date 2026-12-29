@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.donila.friend.McFriend;
-import net.donila.friend.client.Blur;
 import net.donila.friend.module.recovery.RecoveryModule;
 import net.donila.friend.module.recovery.RecoveryNetwork;
 import net.donila.friend.skills.BoryaProgress;
@@ -243,9 +242,6 @@ public class BranchScreen extends Screen {
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         this.backdrop(context, delta);
-        context.flush();
-        RenderSystem.depthMask(true);
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         long now = Util.getMillis();
         float k = this.frameScale;
         float x0 = this.frameX;
@@ -309,10 +305,8 @@ public class BranchScreen extends Screen {
             this.parent.render(g, -10000, -10000, partialTick);
         }
         g.flush();
-        if (this.minecraft.level != null) {
-            Blur.applied(partialTick);
-            this.minecraft.getMainRenderTarget().bindWrite(false);
-        }
+        RenderSystem.depthMask(true);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         SkillPanel.backdrop(g, this.width, this.height);
     }
 

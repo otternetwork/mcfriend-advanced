@@ -1,14 +1,10 @@
 package net.donila.friend.client.skills;
 
 
-import net.donila.friend.client.Blur;
-import net.donila.friend.client.LowGraphics;
 import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
 import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -104,7 +100,6 @@ public class SkillsScreen extends Screen {
     private double f = 1.0;
     private static final List<List<SkillsScreen.Point>> RING_SHAPE = List.of(ringShape2(0), ringShape2(1), ringShape2(2));
     private static final long GROWS_DIM_MS = 300L;
-    private TextureTarget sharp;
     private final Map<String, long[]> shake = new HashMap<>();
     private final Map<String, Boolean> aboveLocked = new HashMap<>();
     private final Map<String, SkillArt.Picture> muzzle2 = new HashMap<>();
@@ -398,53 +393,13 @@ public class SkillsScreen extends Screen {
         return list2;
     }
 
-    public void renderBackground(GuiGraphics context) {
-        double q = this.opens == Long.MIN_VALUE ? 1.0 : SkillHover.smooth(Math.max(0.0, Math.min(1.0, (Util.getMillis() - this.opens) / 300.0)));
-        if (!(q >= 1.0) && this.minecraft.level != null && !LowGraphics.on()) {
-            RenderTarget world3 = this.minecraft.getMainRenderTarget();
-            if (this.sharp == null || this.sharp.width != world3.width || this.sharp.height != world3.height) {
-                if (this.sharp != null) {
-                    this.sharp.destroyBuffers();
-                }
-
-                this.sharp = new TextureTarget(world3.width, world3.height, false, Minecraft.ON_OSX);
-            }
-
-            context.flush();
-            GlStateManager._glBindFramebuffer(36008, world3.frameBufferId);
-            GlStateManager._glBindFramebuffer(36009, this.sharp.frameBufferId);
-            GlStateManager._glBlitFrameBuffer(0, 0, world3.width, world3.height, 0, 0, world3.width, world3.height, 16384, 9728);
-            this.sharp.bindWrite(false);
-            RenderSystem.colorMask(false, false, false, true);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.clear(16384, Minecraft.ON_OSX);
-            RenderSystem.colorMask(true, true, true, true);
-            Blur.applied(this.minecraft.getFrameTime());
-            world3.bindWrite(false);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-            RenderSystem.setShaderTexture(0, this.sharp.getColorTextureId());
-            Matrix4f m = context.pose().last().pose();
-            float a = (float)(1.0 - q);
-            BufferBuilder bb = Tesselator.getInstance().getBuilder();
-            bb.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-            bb.vertex(m, 0.0F, 0.0F, 0.0F).uv(0.0F, 1.0F).color(1.0F, 1.0F, 1.0F, a).endVertex();
-            bb.vertex(m, 0.0F, this.height, 0.0F).uv(0.0F, 0.0F).color(1.0F, 1.0F, 1.0F, a).endVertex();
-            bb.vertex(m, this.width, this.height, 0.0F).uv(1.0F, 0.0F).color(1.0F, 1.0F, 1.0F, a).endVertex();
-            bb.vertex(m, this.width, 0.0F, 0.0F).uv(1.0F, 1.0F).color(1.0F, 1.0F, 1.0F, a).endVertex();
-            BufferUploader.drawWithShader(bb.end());
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, (float)q);
-            SkillPanel.backdrop(context, this.width, this.height);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        } else {
-            if (this.sharp != null) {
-                this.sharp.destroyBuffers();
-                this.sharp = null;
-            }
-
-            SkillPanel.backdrop(context, this.width, this.height);
-        }
+    private void backdrop(GuiGraphics context, long now) {
+        float opacity = (float)SkillHover.smooth(Math.max(0.0, Math.min(1.0, (now - this.opens) / 300.0)));
+        context.flush();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacity);
+        SkillPanel.backdrop(context, this.width, this.height);
+        context.flush();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
@@ -453,7 +408,7 @@ public class SkillsScreen extends Screen {
             this.opens = now;
         }
 
-        this.renderBackground(context);
+        this.backdrop(context, now);
         this.stocks();
         this.scale();
         SkillsScreen.Arrangement L = this.arrangement();
@@ -1605,11 +1560,6 @@ public class SkillsScreen extends Screen {
             if (this.layer2 != null) {
                 this.layer2.destroyBuffers();
                 this.layer2 = null;
-            }
-
-            if (this.sharp != null) {
-                this.sharp.destroyBuffers();
-                this.sharp = null;
             }
 
             if (this.art != null) {
