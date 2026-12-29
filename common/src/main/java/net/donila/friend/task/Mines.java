@@ -86,7 +86,7 @@ public final class Mines implements Task {
     private int swing;
     private int beatWith;
     private Vec3 hand;
-    // Жила кончилась - подбирает выпавшее из неё вокруг (WorkDrops): руду (находок MiningFinds в 1.21.1 нет)
+    // Жила кончилась - подбирает выпавшее из неё вокруг (WorkDrops): руду и находки
     static final double VEIN_DROPS = 5.0;
     private final WorkDrops veinDrops = new WorkDrops();
 
@@ -709,7 +709,7 @@ public final class Mines implements Task {
                     }
 
                     if (pickaxe.isDamageableItem()) {
-                        pickaxe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+                        HeldWear.wear(pickaxe, who);
                     }
 
                     Map<Item, Integer> became = Pickaxe.oreByHim(who);

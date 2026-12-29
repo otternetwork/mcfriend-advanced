@@ -50,7 +50,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
@@ -1617,7 +1616,7 @@ public final class Eat implements Task {
             who.setLastHurtMob(z2);
             who.playSound(weapon ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
             if (weapon) {
-                hand.hurtAndBreak(1, who, e -> {});
+                HeldWear.wear(hand, who);
             }
         }
     }

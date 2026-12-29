@@ -226,7 +226,7 @@ public final class MineOrderTask implements Task {
             ItemStack hand = who.getMainHandItem();
             if (Burrow.diggingOut(who, world3, b, this)) {
                 if (hand == who.getMainHandItem() && hand.isDamageableItem() && hand.getDestroySpeed(s) > 1.0F) {
-                    hand.hurtAndBreak(1, who, e -> {});
+                    HeldWear.wear(hand, who);
                 }
 
                 this.beating = null;

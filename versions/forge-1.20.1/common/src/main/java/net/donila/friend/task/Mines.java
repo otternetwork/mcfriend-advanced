@@ -709,7 +709,7 @@ public final class Mines implements Task {
                     }
 
                     if (pickaxe.isDamageableItem()) {
-                        pickaxe.hurtAndBreak(1, who, e -> {});
+                        HeldWear.wear(pickaxe, who);
                     }
 
                     Map<Item, Integer> became = Pickaxe.oreByHim(who);

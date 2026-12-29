@@ -19,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -614,7 +613,7 @@ public final class DigsStone implements Task {
                         }
 
                         if (was.is(BlockTags.MINEABLE_WITH_PICKAXE) && hand == who.getMainHandItem() && ToolKind.pickaxe(hand)) {
-                            hand.hurtAndBreak(1, who, e -> {});
+                            HeldWear.wear(hand, who);
                         }
                     }
                 } else {

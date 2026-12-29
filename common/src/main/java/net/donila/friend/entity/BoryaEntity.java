@@ -70,6 +70,7 @@ import net.donila.friend.task.Fear;
 import net.donila.friend.task.Fight;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Gaze;
+import net.donila.friend.task.HeldWear;
 import net.donila.friend.task.HomeIdle;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.RainTalk;
@@ -1146,7 +1147,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void hurtCurrentlyUsedShield(float amount) {
         if (this.useItem.is(Items.SHIELD) && !(amount < 3.0F)) {
             InteractionHand hand = this.getUsedItemHand();
-            this.useItem.hurtAndBreak(1 + Mth.floor(amount), this, getSlotForHand(hand));
+            HeldWear.wear(this.useItem, 1 + Mth.floor(amount), this, getSlotForHand(hand));
             if (this.useItem.isEmpty()) {
                 this.shieldWhere = "щит сломался";
                 this.setItemSlot(hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, ItemStack.EMPTY);

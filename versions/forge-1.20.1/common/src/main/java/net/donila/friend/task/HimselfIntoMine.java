@@ -41,7 +41,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
@@ -2446,7 +2445,7 @@ public final class HimselfIntoMine implements Task {
             who.underBack(b);
             MiningFinds.picked(who, find);
             if (pickaxe.isDamageableItem()) {
-                pickaxe.hurtAndBreak(1, who, e -> {});
+                HeldWear.wear(pickaxe, who);
             }
 
             for (Entry<Item, Integer> e : Pickaxe.oreByHim(who).entrySet()) {
@@ -2516,7 +2515,7 @@ public final class HimselfIntoMine implements Task {
 
             ItemStack than = who.getMainHandItem();
             if (hardness > 0.0F && than.isDamageableItem() && ++this.stone % 4 == 0) {
-                than.hurtAndBreak(1, who, e -> {});
+                HeldWear.wear(than, who);
             }
         }
     }
