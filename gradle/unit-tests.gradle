@@ -18,17 +18,17 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
 }
 
-tasks.named('test', Test).configure {
-    useJUnitPlatform()
+tasks.withType(Test).configureEach {
     maxHeapSize = '768m'
     maxParallelForks = 1
     defaultCharacterEncoding = 'UTF-8'
     // The game writes logs/ into the working directory.
     workingDir = temporaryDir
     // Packets and saves are compared with the text files in src/test/stored of this project (StoredFiles).
-    // -PwriteStoredFiles writes them anew instead: only for a change of the format that is meant.
+    // -PwriteStoredFiles writes them anew instead (off with =false): only for a change of the format that is meant.
     def storedFiles = project.file('src/test/stored')
-    def writeStoredFiles = project.providers.gradleProperty('writeStoredFiles').isPresent()
+    def writeStoredFiles = project.providers.gradleProperty('writeStoredFiles')
+        .map { !it.equalsIgnoreCase('false') }.getOrElse(false)
     inputs.files(project.fileTree(storedFiles)).withPropertyName('storedFiles')
     outputs.upToDateWhen { !writeStoredFiles }
     outputs.doNotCacheIf('writes the stored files') { writeStoredFiles }
@@ -38,4 +38,23 @@ tasks.named('test', Test).configure {
         events 'skipped', 'failed'
         exceptionFormat = 'full'
     }
+}
+
+// PacketOrderTest runs the whole McFriend.init. What that leaves in static fields must not reach other tests, so it
+// gets a JVM of its own. Runs after every `test`.
+tasks.named('test', Test).configure {
+    useJUnitPlatform { excludeTags 'modInit' }
+    finalizedBy 'modInitTest'
+}
+
+tasks.register('modInitTest', Test) {
+    description = 'Tests that run the init of the whole mod.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'modInit' }
+}
+
+tasks.named('check').configure {
+    dependsOn 'modInitTest'
 }

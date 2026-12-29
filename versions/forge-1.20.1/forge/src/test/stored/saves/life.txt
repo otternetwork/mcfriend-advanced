@@ -1,0 +1,35 @@
+{
+    Gifts: {
+        ForWhom: [I; 0, 12, 0, 34],
+        HomeX: 100.5d,
+        HomeZ: -200.5d,
+        Hundreds: 3L,
+        Last: 2000L,
+        Reason: "дом",
+        Since: 1000L,
+        Together: 4000L
+    },
+    Rescue: {
+        Kept: [
+            {
+                Dropped: 3,
+                Gathered: 3,
+                Name: "Sam",
+                Things: [
+                    {
+                        Count: 3b,
+                        id: "minecraft:diamond"
+                    }
+                ],
+                Whose: [I; 0, 56, 0, 78]
+            }
+        ],
+        Lying: []
+    },
+    Sign: {
+        At: -329853474172968L,
+        Goal: "mcfriend.sign.mine",
+        Since: 5000L,
+        World: "minecraft:the_nether"
+    }
+}

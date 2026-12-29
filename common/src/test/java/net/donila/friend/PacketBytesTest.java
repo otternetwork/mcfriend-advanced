@@ -193,6 +193,7 @@ class PacketBytesTest {
         return constructors[0].newInstance(values);
     }
 
+    /** Only the packet around the tag is checked here; its real keys are in WorldSkillsTest and SpeechHistoryTest. */
     private static CompoundTag data() {
         CompoundTag data = new CompoundTag();
         data.putString("text", "Привет");
@@ -248,7 +249,7 @@ class PacketBytesTest {
     }
 
     /** Every packet class of the compiled mod, private ones too. */
-    private static Set<String> packetsOfTheMod() throws IOException, URISyntaxException, ClassNotFoundException {
+    static Set<String> packetsOfTheMod() throws IOException, URISyntaxException, ClassNotFoundException {
         Path classes = Path.of(McFriend.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         assertTrue(Files.isDirectory(classes), "not a folder with classes: " + classes);
         List<Path> files;
