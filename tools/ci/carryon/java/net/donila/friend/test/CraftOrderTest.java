@@ -345,7 +345,7 @@ final class CraftOrderTest {
         require(saved.start(asker, "Probe", Items.IRON_INGOT, 3), "round-trip order accepted");
         saved.made(1);
         saved.delivered(1);
-        saved.furnace(furnace, Items.IRON_INGOT, 2);
+        saved.furnace(furnace, Items.IRON_INGOT, 2, 1);
         saved.sub(CraftOrder.SUB_MINE);
         saved.waitFor(Items.RAW_IRON, 2);
         CompoundTag tag = new CompoundTag();
