@@ -1291,7 +1291,7 @@ public final class Wheel {
         }
 
         borya.home().assignManually(borya, newHome, now2);
-        String[] remarks = walls ? HOME_RECOGNIZED : WALLLESS_HOME;
+        String[] remarks = walls || HomeGuess.room(world3, player.getEyePosition()) ? HOME_RECOGNIZED : WALLLESS_HOME;
         borya.bubble().say2(remarks[borya.getRandom().nextInt(remarks.length)]);
         return true;
     }

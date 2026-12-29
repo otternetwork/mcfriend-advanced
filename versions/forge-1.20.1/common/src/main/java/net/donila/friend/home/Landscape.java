@@ -18,11 +18,22 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class Landscape {
     public static final TagKey<Block> TAG = TagKey.create(Registries.BLOCK, McFriend.id("landscape"));
 
+    /**
+     * Blocks that people and structures build with and the ground hardly ever holds: planks, bricks, cobblestone.
+     * {@link Placed} knows only what players placed while the mod was there. In a world that got the mod later, an old
+     * house has no such marks, so Borya never takes these for a mining order or a stair, whoever put them there.
+     */
+    private static final TagKey<Block> BUILT = TagKey.create(Registries.BLOCK, McFriend.id("built"));
+
     private Landscape() {
     }
 
     public static boolean is(BlockState state) {
         return state.is(TAG);
+    }
+
+    public static boolean built(BlockState state) {
+        return state.is(BUILT);
     }
 
     /** A block in a chunk that is not loaded is not looked at and is no landscape, as before this rule. */

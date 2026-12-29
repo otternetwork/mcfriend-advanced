@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.decoration.HangingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -35,11 +36,16 @@ import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class HomeGuess {
     public static final double BASIS = -2.74;
     public static final double STOCK = 0.05;
+    /** Дальше стен в комнате не ищет ({@link #room}). */
+    private static final double ROOM = 16.0;
     private static final int NEED_CELL = 2;
     private static final int CRAMPED_TO = 3;
     private static final int AROUND_SHORT = 5;
@@ -112,6 +118,31 @@ public final class HomeGuess {
         }
 
         return s.toString();
+    }
+
+    /**
+     * Walls on three sides (the fourth may be an open door) and a roof around this place, whoever built them. For what
+     * he says only: the home itself is guessed from blocks that players placed.
+     */
+    public static boolean room(ServerLevel level, Vec3 from) {
+        if (reaches(level, from, new Vec3(0.0, 1.0, 0.0))) {
+            return false;
+        }
+
+        int open = 0;
+        for (Direction aside : Plane.HORIZONTAL) {
+            if (reaches(level, from, new Vec3(aside.getStepX(), 0.0, aside.getStepZ()))) {
+                open++;
+            }
+        }
+
+        return open <= 1;
+    }
+
+    private static boolean reaches(ServerLevel level, Vec3 from, Vec3 way) {
+        ClipContext look = new ClipContext(from, from.add(way.scale(ROOM)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+            CollisionContext.empty());
+        return level.clip(look).getType() == HitResult.Type.MISS;
     }
 
     public static double chance(HomeGuess.Features p) {

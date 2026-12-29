@@ -9,6 +9,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.home.Landscape;
 import net.donila.friend.home.Placed;
 import net.donila.friend.home.Structures;
 import net.donila.friend.item.FormerOwnerPickaxe;
@@ -176,7 +177,7 @@ public final class MineOrderTask implements Task {
 
         BlockPos b = this.target;
         BlockState s = world3.getBlockState(b);
-        if (!MineOrder.source(wanted, s.getBlock()) || Placed.of(world3).exists(b)) {
+        if (!MineOrder.source(wanted, s.getBlock()) || Placed.of(world3).exists(b) || Landscape.built(s)) {
             // Блок уже кто-то сломал или поставил своими руками: просто следующий.
             this.dropTarget(who, world3);
             return;
@@ -293,6 +294,7 @@ public final class MineOrderTask implements Task {
             || !world3.isLoaded(p)
             || !MineOrder.source(wanted, world3.getBlockState(p).getBlock())
             || placed.exists(p)
+            || Landscape.built(world3.getBlockState(p))
             || inHome(who, p)) {
             return false;
         }

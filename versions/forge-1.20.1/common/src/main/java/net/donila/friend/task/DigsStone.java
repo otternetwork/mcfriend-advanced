@@ -10,6 +10,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.home.Landscape;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.talk.Lines;
@@ -481,6 +482,7 @@ public final class DigsStone implements Task {
             && !(s.getBlock() instanceof InfestedBlock)
             && !s.hasBlockEntity()
             && !setDown.exists(toward)
+            && !Landscape.built(s)
             && (home == null || !BoryaBed.inHome(home, toward))) {
             float hardness = s.getDestroySpeed(world3, toward);
             if (!(hardness < 0.0F) && !(hardness > 3.5F) && (s.is(BlockTags.MINEABLE_WITH_PICKAXE) || s.is(BlockTags.MINEABLE_WITH_SHOVEL))) {
