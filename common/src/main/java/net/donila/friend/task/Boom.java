@@ -41,6 +41,8 @@ public final class Boom implements Task {
     static final double JUMP_UP = 0.32;
     static final double JUMP_FAR = 1.6;
     static final double FUSE_FAR = 10.0;
+    /** Дольше стольких тиков взрыва не ждёт: бомба могла замереть (NuclearBombs горит до 300). */
+    private static final int FUSE_WAIT_MAX = 600;
     static final double PLACEMENT_RANGE = 8.0;
     static final double PLACEMENT_RETREAT = 4.5;
     static final double ALONG_FAR = 15.0;
@@ -68,6 +70,7 @@ public final class Boom implements Task {
     static final int HOLD_OUT = 30;
     private static final int ATTEMPTS = 24;
     private Boom.Move move2 = Boom.Move.READY;
+    private int fuseWaited;
     private ResourceLocation kind;
     private Vec3 where;
     private Lines.Phrase phrase;
@@ -294,7 +297,7 @@ public final class Boom implements Task {
                 break;
             case FUSE_WAIT:
                 who.eyes().look2(this.where, false);
-                if (this.tnt == null || this.tnt.isRemoved()) {
+                if (this.tnt == null || this.tnt.isRemoved() || !active(this.tnt) || ++this.fuseWaited > FUSE_WAIT_MAX) {
                     this.move2 = Boom.Move.HOLD_OUT;
                     this.wait2 = 30;
                 }
@@ -855,6 +858,8 @@ public final class Boom implements Task {
 
         return switch (boom.move2) {
             case FUSE_LISTEN, FUSE_BEHIND_WALL, FUSE_NOTICED, FUSE_RUN, FUSE_WAIT -> true;
+            // Один рванул, а рядом горит второй.
+            case AFTER_BLAST, HOLD_OUT -> findFuse(who) != null;
             default -> false;
         };
     }
@@ -983,6 +988,7 @@ public final class Boom implements Task {
     }
 
     private void fuse(BoryaEntity who, Entity tnt, Player setFire) {
+        this.fuseWaited = 0;
         this.tnt = tnt;
         this.setFire = setFire;
         this.where = tnt.position();

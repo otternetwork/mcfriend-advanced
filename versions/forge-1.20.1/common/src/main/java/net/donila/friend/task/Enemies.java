@@ -515,6 +515,20 @@ public final class Enemies {
         return nearest2;
     }
 
+    /** Ещё не замеченный враг не дальше radius, который целится в Борю или в игрока рядом с ним. */
+    public Mob newAttacker(BoryaEntity who, double radius) {
+        for (Mob m : this.angry2) {
+            if (m.isAlive() && this.saw2(m) && !this.noticed.containsKey(m.getUUID()) && m.distanceTo(who) <= radius) {
+                LivingEntity whom = Threat.onPrepWhomGen(m);
+                if (whom == who || whom instanceof Player && whom.distanceTo(who) <= 8.0F) {
+                    return m;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public boolean noticed2(Mob m) {
         return this.noticed.containsKey(m.getUUID());
     }

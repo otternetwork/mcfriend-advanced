@@ -312,7 +312,12 @@ public final class Foe implements Task {
             if (who.inPathHome()) {
                 return enemy.hisses(who, 8.0) != null || summoner(who) != null || who.wounded() && enemy.nearest2(who, 16.0) != null;
             } else if (enemy.hisses(who, 8.0) == null && summoner(who) == null && runOffFrom(who) == null && (!who.wounded() || enemy.nearest2(who, 16.0) == null)) {
-                return Follow.onPrepMove(who) || SavesThings.walking(who) || Boom.awayFromFuse(who)
+                if (Boom.awayFromFuse(who)) {
+                    // Бежит от фитиля: дальний враг подождёт, а того, кто уже нападает рядом, надо заметить - иначе драться не начнёт.
+                    return enemy.newAttacker(who, 10.0) != null;
+                }
+
+                return Follow.onPrepMove(who) || SavesThings.walking(who)
                     ? false
                     : enemy.newName(who) != null
                         || enemy.heard(who) != null && !Underground.listenSelf(who) && !HimselfIntoMine.listenSelf(who)

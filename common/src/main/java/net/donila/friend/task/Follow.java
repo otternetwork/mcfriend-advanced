@@ -657,10 +657,10 @@ final class Follow implements Task {
     }
 
     private void cannotReach(BoryaEntity who) {
-        if (!this.toldNoRoad) {
+        // Сказал - только если фраза прошла: пауза между ними могла её не пустить, тогда скажет в следующий раз.
+        if (!this.toldNoRoad && Remark.say2(who, Lines.FOLLOW_NO_ROAD, this)) {
             this.toldNoRoad = true;
             McFriend.LOGGER.info("Боря: снова не дошёл до тебя — дороги нет, говорю об этом");
-            Remark.say2(who, Lines.FOLLOW_NO_ROAD, this);
         }
     }
 
