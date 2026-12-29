@@ -1772,7 +1772,7 @@ public class MineScreen extends Screen {
                     pose.pushPose();
                     pose.translate(x, y, 0.0);
                     mix();
-                    g.blit(Sprites.texture2(LOCK), o.u(), o.v(), 2, 2, (float)(0), (float)(0), 2, 2, 10, 14);
+                    g.blit(Sprites.texture2(LOCK), 0, 0, 2, 2, (float)o.u(), (float)o.v(), 2, 2, 10, 14);
                     pose.popPose();
                 }
             }

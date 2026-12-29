@@ -1411,7 +1411,7 @@ public class SkillsScreen extends Screen {
                 for (double[] o : SHARD_LOCK) {
                     pose.pushPose();
                     pose.translate(this.alongPoint(cx + o[2] + o[4] * τ), this.alongPoint(cy + o[3] + o[5] * τ + 450.0 * τ * τ), 0.0F);
-                    g.blit(Sprites.texture2(LOCK), (int)o[0], (int)o[1], 2, 2, (float)(0), (float)(0), 2, 2, 10, 14);
+                    g.blit(Sprites.texture2(LOCK), 0, 0, 2, 2, (float)o[0], (float)o[1], 2, 2, 10, 14);
                     pose.popPose();
                 }
 
