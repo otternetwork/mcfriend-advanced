@@ -26,15 +26,26 @@ public final class CarryOnModule implements FriendModule {
         return borya.home().home() == null || borya.home().home().whose() == null || player.equals(borya.home().home().whose());
     }
 
-    /** Carry On is deciding about Borya right now, on this thread (CarryOnPickup, CarryOnPermits). */
-    private static final ThreadLocal<Boolean> LIFTING_BORYA = ThreadLocal.withInitial(() -> false);
+    private record Lift(ServerLevel level, long tick) {
+    }
 
-    public static void lifting(boolean borya) {
-        LIFTING_BORYA.set(borya);
+    /**
+     * Carry On is deciding about Borya right now, on this thread (CarryOnPickup, CarryOnPermits). Counts only in the
+     * same tick: if its method never comes to the end, its list of forbidden things must not stay off.
+     */
+    private static final ThreadLocal<Lift> LIFTING_BORYA = new ThreadLocal<>();
+
+    public static void beginLift(ServerLevel level) {
+        LIFTING_BORYA.set(new Lift(level, level.getGameTime()));
+    }
+
+    public static void endLift() {
+        LIFTING_BORYA.remove();
     }
 
     public static boolean liftingBorya() {
-        return LIFTING_BORYA.get();
+        Lift lift = LIFTING_BORYA.get();
+        return lift != null && lift.level().getGameTime() == lift.tick();
     }
 
     // Only the copy owned by Carry On receives the marker.
