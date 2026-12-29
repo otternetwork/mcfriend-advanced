@@ -63,6 +63,9 @@ public final class HimselfIntoMine implements Task {
     static final int RANK = 2;
     public static final String NAME = "в своей шахте";
     private static final int DRIVE = 6;
+    /** Этажи над дном лестницы: не выше стольких блоков (от -58 до -33) и не ближе стольких к прежнему (ходы в два блока). */
+    private static final int FLOORS_ABOVE = 25;
+    private static final int FLOOR_GAP = 3;
     private static final int SWING = 6;
     private static final int SEARCH_BEHIND_TICK = 1000;
     private static final int WILL_REACH = 300;
@@ -1432,13 +1435,14 @@ public final class HimselfIntoMine implements Task {
                 int belt = OwnMine.belt(tier.getY());
                 p.againCarryDown(belt);
                 boolean end = ya == sh.step().size() - 1 && (tier.getY() <= -58 || this.springy);
+                int upper = this.floorAbove(sh, p);
                 if (p.must(belt) && (OwnMine.heightFloorN(belt, tier.getY()) || end)) {
                     OwnMine.Storey eh = sh.storey(belt);
                     boolean newName = !eh.began()
                         ? tier.getY() == OwnMine.FLOOR_N[belt] || end
                         : !eh.platform().equals(tier)
                             && eh.next() == null
-                            && (belt == 2 ? tier.getY() > eh.platform().getY() : tier.getY() < eh.platform().getY());
+                            && (belt == 2 ? ya == upper : tier.getY() < eh.platform().getY());
                     if (newName) {
                         int along = ya > 0 ? Route.sides(sh.step().get(ya - 1), tier) : 0;
                         sh.beganStorey(belt, tier, Math.max(0, along));
@@ -1461,7 +1465,6 @@ public final class HimselfIntoMine implements Task {
                     }
                 }
 
-                int upper = this.floorAbove(sh, p);
                 if (upper >= 0 && ya > upper) {
                     this.what = "поднимается на этаж выше";
                     this.alongLadder = false;
@@ -1497,7 +1500,8 @@ public final class HimselfIntoMine implements Task {
     /**
      * Ступень, с которой начинается следующий этаж над выработанным нижним; -1 - копать ниже или нового этажа нет. Глубже
      * неё идти незачем, поэтому снизу он поднимается к ней с любой ступени: раньше только с последней, и первый же шаг
-     * вверх возвращал его вниз. Этажи вверх есть лишь в нижнем поясе ({@link OwnMine#heightFloorN}).
+     * вверх возвращал его вниз. Этажи вверх есть лишь в нижнем поясе ({@link OwnMine#heightFloorN}), и по дороге вниз
+     * начинать можно только этот, ближний к нижнему: иначе он брал самый верхний, а этажи под ним пропадали.
      */
     private int floorAbove(OwnMine sh, OwnMine.Expedition p) {
         int bottom = sh.lower().getY();
@@ -1507,9 +1511,9 @@ public final class HimselfIntoMine implements Task {
             return -1;
         }
 
-        for (int i = sh.step().size() - 1; i >= 0 && sh.step().get(i).getY() <= bottom + 20; i--) {
+        for (int i = sh.step().size() - 1; i >= 0 && sh.step().get(i).getY() <= bottom + FLOORS_ABOVE; i--) {
             int y = sh.step().get(i).getY();
-            if (y > done.platform().getY() && OwnMine.heightFloorN(last, y)) {
+            if (y >= done.platform().getY() + FLOOR_GAP && OwnMine.heightFloorN(last, y)) {
                 return i;
             }
         }
