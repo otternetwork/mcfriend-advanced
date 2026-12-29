@@ -209,6 +209,21 @@ class SmallStackStorageTest {
     }
 
     @Test
+    void aFurnaceWithAnEmptyBucketForFuelIsNotChosen() {
+        Container furnace = storage(3);
+        assertTrue(Furnace.takesFuel(furnace));
+        furnace.setItem(Furnace.FUEL, new ItemStack(Items.BUCKET));
+        assertFalse(Furnace.takesFuel(furnace));
+    }
+
+    @Test
+    void theFireLeftByLavaIsEnoughForAFullBatchOf64() {
+        assertTrue(Furnace.lastsFullBatch(20000));
+        assertTrue(Furnace.lastsFullBatch(12800));
+        assertFalse(Furnace.lastsFullBatch(12799));
+    }
+
+    @Test
     void aFullStorageTakesNothing() {
         for (PutsIn way : WAYS) {
             Container storage = storage(1);

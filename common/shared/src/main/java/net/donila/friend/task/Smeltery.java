@@ -16,7 +16,11 @@ final class Smeltery {
     static final double CLOSE = 2.0;
     static final int WILL_REACH = 1200;
     static final int LOOK2 = 10;
+    /** Уже дошёл до печки, а теперь дальше этого от неё: его перенесли. */
+    static final double MOVED_OFF = 16.0;
     private final BlockPos furnace;
+    /** Плавка в этой печке записана (IronStock.smelter2); пропала запись - ждать тут больше нечего. */
+    private boolean recorded;
     private Smeltery.Step step2 = Smeltery.Step.GO;
     private int tick2;
     private int trip = -1;
@@ -36,6 +40,18 @@ final class Smeltery {
     boolean tick(BoryaEntity who, ServerLevel world3, Object whose) {
         if (this.step2 != Smeltery.Step.READY && this.step2 != Smeltery.Step.NOT_LEFT_PLACE) {
             IronStock emph = who.stockIron();
+            // До взгляда в печку: он грузит её чанк, и далёкая печка так и оставалась бы загруженной.
+            if (emph.smelter2() != null) {
+                this.recorded = true;
+            } else if (this.recorded) {
+                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "моей плавки тут больше нет");
+            }
+
+            Vec3 center = Vec3.atCenterOf(this.furnace);
+            if (this.step2 != Smeltery.Step.GO && who.position().distanceTo(center) > MOVED_OFF) {
+                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "оказался далеко от печки");
+            }
+
             Container furnace2 = Furnace.there(world3, this.furnace);
             if (furnace2 == null) {
                 String why = AnyFurnace.locked(world3, this.furnace) ? "печка заперта" : "печки нет";
@@ -50,7 +66,6 @@ final class Smeltery {
                 return false;
             }
 
-            Vec3 center = Vec3.atCenterOf(this.furnace);
             switch (this.step2) {
                 case GO:
                     if (this.willReachTo < 0L) {

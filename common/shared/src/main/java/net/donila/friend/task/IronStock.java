@@ -496,7 +496,7 @@ public final class IronStock {
 
             this.track(who, world3);
             if (who.tickCount % COUNTS == 0) {
-                this.waitSmelter(who, world3);
+                this.waitSmelter(who, world3, COUNTS);
             }
         }
     }
@@ -505,9 +505,34 @@ public final class IronStock {
         this.track(who, world3);
     }
 
+    // Главный дом, а не времянка: пока он ночует во времянке, плавка в печке дома не забывается.
+    private static HomeMemory.Home mainHome(BoryaEntity who) {
+        HomeMemory memory = who.home();
+        return memory.primaryHome() != null ? memory.primaryHome() : memory.temporaryHome();
+    }
+
+    /**
+     * Он дома, а печка далеко от дома (SmelterWait.leftBehind). Без дома - никогда, и пока его дом сейчас - времянка
+     * (HomeMemory.home: она рядом и ближе главного дома) - тоже.
+     */
+    static boolean leftBehind(BoryaEntity who, BlockPos furnace) {
+        HomeMemory.Home home = mainHome(who);
+        if (home == null || who.home().home() != home) {
+            return false;
+        }
+
+        double furnaceX = furnace.getX() + 0.5;
+        double furnaceZ = furnace.getZ() + 0.5;
+        return SmelterWait.leftBehind(
+            Math.hypot(who.getX() - home.x(), who.getZ() - home.z()),
+            Math.hypot(who.getX() - furnaceX, who.getZ() - furnaceZ),
+            Math.hypot(furnaceX - home.x(), furnaceZ - home.z())
+        );
+    }
+
     // Печка плавки заперта или далеко: ждать её или забыть (SmelterWait). Долг игрока при этом остаётся: его он и так
-    // просит у самого игрока, печка для этого не нужна.
-    private void waitSmelter(BoryaEntity who, ServerLevel world3) {
+    // просит у самого игрока, печка для этого не нужна. passed - тиков с прошлого раза; 0 - спросить вне очереди.
+    void waitSmelter(BoryaEntity who, ServerLevel world3, int passed) {
         if (this.smelter2 == null || !OtherWorld.top(world3)) {
             return;
         }
@@ -515,21 +540,14 @@ public final class IronStock {
         boolean loaded = world3.isLoaded(this.smelter2);
         boolean locked = loaded && AnyFurnace.locked(world3, this.smelter2);
         if (locked) {
-            this.lockedTicks += COUNTS;
+            this.lockedTicks += passed;
         } else if (loaded) {
             this.lockedTicks = 0;
         }
 
-        // Главный дом, а не времянка: пока он ночует во времянке, плавка в печке дома не забывается.
-        HomeMemory memory = who.home();
-        HomeMemory.Home home = memory.primaryHome() != null ? memory.primaryHome() : memory.temporaryHome();
-        boolean atHome = home != null
-            && Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) <= SmelterWait.FAR_FROM_HOME;
-        double furnaceFromHome = home == null
-            ? 0.0
-            : Math.hypot(this.smelter2.getX() + 0.5 - home.x(), this.smelter2.getZ() + 0.5 - home.z());
         boolean own = this.myInFurnace() > 0 || this.debt > 0;
-        if (SmelterWait.decide(loaded, locked, own, atHome, furnaceFromHome, this.lockedTicks) != SmelterWait.FORGET) {
+        boolean leftBehind = leftBehind(who, this.smelter2);
+        if (SmelterWait.decide(loaded, locked, own, leftBehind, this.lockedTicks) != SmelterWait.FORGET) {
             return;
         }
 
@@ -541,6 +559,7 @@ public final class IronStock {
             );
         // The place goes to a player beside him, else to the one whose home it is, else to the only player online.
         // With several players online and none of these, nobody is told: never a stranger far away.
+        HomeMemory.Home home = mainHome(who);
         Player nearest = world3.getNearestPlayer(who, 32.0);
         if (nearest == null && home != null && home.whose() != null) {
             nearest = world3.getServer().getPlayerList().getPlayer(home.whose());

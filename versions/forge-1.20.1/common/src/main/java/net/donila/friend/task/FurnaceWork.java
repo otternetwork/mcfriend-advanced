@@ -78,7 +78,8 @@ final class FurnaceWork {
     /** Свободна: сырья и готового нет, воронок рядом нет, никто ею сейчас не пользуется. Топливо в ней может быть. */
     static boolean free(ServerLevel world3, BlockPos p) {
         Container furnace2 = at(world3, p);
-        if (furnace2 == null || !furnace2.getItem(ENTRANCE).isEmpty() || !furnace2.getItem(EXIT).isEmpty()) {
+        if (furnace2 == null || !furnace2.getItem(ENTRANCE).isEmpty() || !furnace2.getItem(EXIT).isEmpty()
+            || !Furnace.takesFuel(furnace2)) {
             return false;
         }
 

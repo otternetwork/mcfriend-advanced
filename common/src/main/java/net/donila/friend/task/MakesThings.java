@@ -201,6 +201,7 @@ public final class MakesThings implements Task, Crafts {
         this.ironMust = 0;
         IronThings.Spread jr = null;
         if (IronThings.makes()) {
+            who.stockIron().waitSmelter(who, world3, 0);
             who.stockIron().recount();
             jr = who.stockIron().spread(who, world3);
             MakesThings.Step urgent = this.ironUrgent(who, world3);
@@ -235,12 +236,15 @@ public final class MakesThings implements Task, Crafts {
                 return this.tree(who, world3, z2, home, inSack);
             } else if (!WoodenThings.setFull(who) && setFits(who) && this.setMayTry(who, world3)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
-            } else if (home != null && who.stockBlock().byOwnHome(who) && excessTree(who) > 0) {
-                this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree, this.chestNoRoad(world3));
-                return this.chest != null ? MakesThings.Step.EXCESS : null;
-            } else {
-                return jr == null ? null : this.ironThen(who, world3, jr, home);
+            } else if (home != null && who.stockBlock().byOwnHome(who) && SpareTree.of(who.bag()).worthTrip()) {
+                SpareTree spare = SpareTree.of(who.bag());
+                this.chest = WoodenThings.chestWhereTo(who, world3, spare::gives, this.chestNoRoad(world3));
+                if (this.chest != null) {
+                    return MakesThings.Step.EXCESS;
+                }
             }
+
+            return jr == null ? null : this.ironThen(who, world3, jr, home);
         } else {
             if (home != null) {
                 for (WoodenThings.Order z1 : need2) {
@@ -400,12 +404,6 @@ public final class MakesThings implements Task, Crafts {
         }
 
         return fits;
-    }
-
-    private static int excessTree(BoryaEntity who) {
-        WoodenThings.Tree d3 = WoodenThings.inSack(who);
-        int hold2 = WoodenThings.setWithPlanks() ? Math.min(d3.plank2(), 3) : 0;
-        return Math.max(0, d3.inPlank() - hold2);
     }
 
     private static boolean craftingTableHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, BlockPos except) {
@@ -754,11 +752,7 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private void placedTree(BoryaEntity who, Container boxN) {
-        int stickLeftBehind = WoodenThings.setNeed() ? 2 : 0;
-        int plankLeftBehind = WoodenThings.setWithPlanks() ? 3 : 0;
-        int howMany = Box.move(who.bag(), boxN, WoodenThings::log, Integer.MAX_VALUE);
-        howMany += Box.move(who.bag(), boxN, WoodenThings::plank, Math.max(0, Box.count(who.bag(), WoodenThings::plank) - plankLeftBehind));
-        howMany += Box.move(who.bag(), boxN, WoodenThings::stick, Math.max(0, Box.count(who.bag(), WoodenThings::stick) - stickLeftBehind));
+        int howMany = SpareTree.of(who.bag()).moveInto(who.bag(), boxN);
         McFriend.LOGGER.info("Боря: добыча — положил в сундук дерева {} шт.", howMany);
     }
 

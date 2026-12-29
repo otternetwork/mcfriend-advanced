@@ -10,6 +10,7 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.task.OtherWorld;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -117,7 +118,8 @@ public final class SeatOnLogout {
     private static boolean dry(Level level, BlockPos feet, double height, Heat heat) {
         if (feet.getY() <= level.getMinBuildHeight() || feet.getY() + height >= level.getMaxBuildHeight()) return false;
         if (!level.getFluidState(feet.below()).isEmpty()) return false;
-        for (int up = 0; up < Math.ceil(height); up++) {
+        int cells = Mth.ceil(height);
+        for (int up = 0; up < cells; up++) {
             if (!level.getFluidState(feet.above(up)).isEmpty()) return false;
         }
         return Terrain.standable(level, feet, height)
