@@ -81,13 +81,12 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     var window = game.getWindow();
                     double scale = window.getGuiScale();
                     int pixels = FightScreen.pixelsOnPrepPoint(window, SkillPanel.WIDTH, SkillPanel.HEIGHT);
-                    int left = (int)Math.floor((window.getWidth() - SkillPanel.WIDTH * pixels) / 2.0 / scale);
-                    int right = (int)Math.ceil(left + SkillPanel.WIDTH * pixels / scale);
-                    int top = (int)Math.floor(((window.getHeight() - SkillPanel.HEIGHT * pixels) / 2.0 + 3 * pixels) / scale);
-                    int headerEnd = (int)Math.ceil(top + 50 * pixels / scale);
-                    require(building.getX() >= left && building.getX() + building.getWidth() <= right
-                        && building.getY() >= top && building.getY() + building.getHeight() <= headerEnd,
-                        "Building button is inside the panel header");
+                    // The page buttons sit under the frame: inside it they covered the points and the nodes.
+                    int frameBottom = (int)Math.floor((window.getHeight() + SkillPanel.HEIGHT * pixels) / 2.0 / scale);
+                    require(building.getY() >= frameBottom, "Building button is under the frame");
+                    require(building.getX() >= 0 && building.getX() + building.getWidth() <= this.branch.width
+                        && building.getY() + building.getHeight() <= this.branch.height,
+                        "Building button is on the screen");
                     screenshot(game, "borya-branch");
                     require(click(this.branch, building), "Building button receives input");
                     next(Stage.BUILDING);

@@ -86,14 +86,21 @@ final class ToolGiftTest {
             for (int i = 0; i < second.getInventory().items.size(); i++) {
                 second.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
             }
+            // The donor is back with a full inventory: the tool lands at their feet, once.
             world.players().add(second);
-            reloaded.tick(who);
-            expect(second, secondStack, 0);
-            second.getInventory().setItem(0, ItemStack.EMPTY);
             reloaded.tick(who);
             reloaded.tick(who);
             expect(first, firstStack, 1);
-            expect(second, secondStack, 1);
+            expect(first, secondStack, 0);
+            expect(second, secondStack, 0);
+            int atFeet = 0;
+            for (ItemEntity lying : world.getEntitiesOfClass(ItemEntity.class, second.getBoundingBox().inflate(1.0))) {
+                if (ItemStack.isSameItemSameTags(lying.getItem(), secondStack)) {
+                    atFeet += lying.getItem().getCount();
+                    lying.discard();
+                }
+            }
+            require(atFeet == 1, "expected 1 tool at the feet of the donor with a full inventory, got " + atFeet);
             CompoundTag delivered = new CompoundTag();
             reloaded.saved(delivered);
             require(pending(delivered) == 0, "delivered stack removed from persistence");
