@@ -49,6 +49,8 @@ public final class CraftPlanner {
     static final int DEPTH = 8;
     static final int NODES = 2000;
     static final int ALTERNATIVES = 4;
+    /** Столько вариантов за план order проверяет на два шага вперёд: в больших сборках их сотни. */
+    static final int GLANCES = 2000;
     static final int WAYS = 6;
     /**
      * Самые обычные вещи: из равных вариантов места они первыми - их и добывать, и просить у игрока (в мире без камня
@@ -67,6 +69,7 @@ public final class CraftPlanner {
     private Item target = Items.AIR;
     private boolean lenient;
     private int budget;
+    private int glances;
     private Map<Item, Integer> initial = new HashMap<>();
     private Map<Item, Integer> produced = new HashMap<>();
     private Map<Item, Integer> taken = new HashMap<>();
@@ -401,6 +404,7 @@ public final class CraftPlanner {
         this.target = target;
         this.lenient = lenient;
         this.budget = NODES;
+        this.glances = GLANCES;
         this.initial = new HashMap<>(this.stored);
         this.bag.forEach((item, howMany) -> this.initial.merge(item, howMany, Integer::sum));
         // Заказанная вещь из запаса не берётся: заказ - сделать новые.
@@ -560,7 +564,7 @@ public final class CraftPlanner {
         List<Item> chosen = new ArrayList<>();
         for (List<Item> slot : way.slots()) {
             Item picked = null;
-            for (Item option : this.order(slot)) {
+            for (Item option : this.order(slot, times)) {
                 if (option == this.target || this.path.contains(option)) {
                     continue;
                 }
@@ -590,7 +594,7 @@ public final class CraftPlanner {
     // Сначала то, что уже есть (больше - раньше), потом что можно сделать из запаса, потом что добыть, потом прочее;
     // из равных - обычное ({@link #commonness}), потом по id. Кроме имеющихся - не больше ALTERNATIVES вариантов: теги
     // модов бывают на десятки предметов.
-    private List<Item> order(List<Item> slot) {
+    private List<Item> order(List<Item> slot, int howMany) {
         List<Item> inStock = new ArrayList<>();
         List<Item> others = new ArrayList<>();
         for (Item option : slot) {
@@ -598,11 +602,18 @@ public final class CraftPlanner {
         }
 
         inStock.sort(Comparator.comparingInt(this::available).reversed());
+        if (!inStock.isEmpty() && this.available(inStock.get(0)) >= howMany) {
+            return inStock;
+        }
+
+        // Вариантов больше, чем пробуем: вперёд те, что точно выходят из запаса, хоть и через шаг (доски ушли на соседнее
+        // место, но брёвна есть - выйдет и плита). В плане с «не хватает» важнее, что проще добыть: там порядок прежний.
+        boolean lookAhead = !this.lenient && others.size() > ALTERNATIVES;
         Map<Item, Integer> promises = new HashMap<>();
-        others.forEach(option -> promises.put(option, this.promise(option)));
-        if (!promises.containsValue(2)) {
-            // Доски из запаса только что ушли на соседнее место, а брёвна есть: плита из них тоже выйдет, через шаг.
-            promises.replaceAll((option, promise) -> this.inTwoSteps(option) ? 2 : promise);
+        for (Item option : others) {
+            boolean look = lookAhead && --this.glances >= 0;
+            promises.put(option, look && this.fromStock(option, howMany, 1) ? 4
+                : look && this.fromStock(option, howMany, 2) ? 3 : this.promise(option));
         }
 
         others.sort(Comparator.<Item>comparingInt(promises::get).reversed().thenComparingInt(CraftPlanner::commonness));
@@ -635,10 +646,38 @@ public final class CraftPlanner {
         return source(item) != Source.ASK ? 1 : 0;
     }
 
-    // Есть способ, где на каждое место что-то есть в запасе или делается из запаса.
-    private boolean inTwoSteps(Item item) {
-        return this.ways.getOrDefault(item, List.of()).stream().anyMatch(way -> way.slots().stream()
-            .allMatch(slot -> slot.stream().anyMatch(option -> this.available(option) > 0 || this.promise(option) == 2)));
+    // Выйдет ли howMany штук из запаса не больше чем за steps шагов. Одинаковые места берут одну и ту же вещь: её должно
+    // хватить на все. Прикидка для порядка вариантов, сам план всё считает заново.
+    private boolean fromStock(Item item, int howMany, int steps) {
+        for (Way way : this.ways.getOrDefault(item, List.of())) {
+            int times = (howMany + way.made() - 1) / way.made();
+            Map<List<Item>, Integer> places = new HashMap<>();
+            way.slots().forEach(slot -> places.merge(slot, times, Integer::sum));
+            if (places.entrySet().stream().allMatch(place -> this.anyFromStock(place.getKey(), place.getValue(), steps))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean anyFromStock(List<Item> slot, int need, int steps) {
+        for (Item option : slot) {
+            if (option == this.target || this.path.contains(option)) {
+                continue;
+            }
+
+            int lacks = need - this.available(option);
+            if (lacks <= 0) {
+                return true;
+            }
+
+            if (steps > 1 && --this.glances >= 0 && this.fromStock(option, lacks, steps - 1)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Чем меньше, тем обычнее: место в COMMON, потом прочие ванильные вещи, потом вещи модов.

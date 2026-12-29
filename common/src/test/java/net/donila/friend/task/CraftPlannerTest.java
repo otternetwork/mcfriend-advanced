@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.donila.friend.GameBootstrap;
 import net.donila.friend.task.CraftPlanner.Plan;
 import net.donila.friend.task.CraftPlanner.Station;
@@ -125,24 +126,57 @@ class CraftPlannerTest {
 
     @Test
     void slabsAreMadeFromLogsWhenThePlanksInStockAreUsedUp() {
-        // Played: barrel x2 with 82 logs and 2 planks asked for acacia.
-        Map<Item, List<Way>> recipes = new HashMap<>(RECIPES);
-        List<Item> planks = List.of(Items.ACACIA_PLANKS, Items.BAMBOO_PLANKS, Items.BIRCH_PLANKS, Items.CHERRY_PLANKS, Items.OAK_PLANKS);
-        List<Item> slabs = List.of(Items.ACACIA_SLAB, Items.BAMBOO_SLAB, Items.BIRCH_SLAB, Items.CHERRY_SLAB, Items.OAK_SLAB);
-        for (int kind = 0; kind < slabs.size(); kind++) {
-            List<Item> plank = List.of(planks.get(kind));
-            put(recipes, slabs.get(kind), 6, List.of(plank, plank, plank));
-        }
-        put(recipes, Items.BARREL, 1, List.of(planks, slabs, planks, planks, planks, planks, slabs, planks));
-
-        for (int count = 1; count <= 8; count++) {
-            for (int spare = 0; spare <= 4; spare++) {
-                Map<Item, Integer> stored = Map.of(Items.OAK_LOG, 82, Items.OAK_PLANKS, spare);
-                Plan plan = new CraftPlanner(recipes, Map.of(), stored, true, true).plan(Items.BARREL, count);
-                assertTrue(plan.complete(), count + " barrels, " + spare + " planks: missing " + plan.missing());
-                assertEquals(count, times(plan, Items.BARREL));
+        // Played: barrel x2 with 82 logs and 2 planks asked for acacia. Leftovers of another wood did the same.
+        Map<Item, List<Way>> recipes = woods();
+        for (Item spareKind : List.of(Items.OAK_PLANKS, Items.BIRCH_PLANKS, Items.ACACIA_PLANKS)) {
+            for (int count = 1; count <= 8; count++) {
+                for (int spare = 0; spare <= 7; spare++) {
+                    Map<Item, Integer> stored = Map.of(Items.OAK_LOG, 82, spareKind, spare);
+                    Plan plan = new CraftPlanner(recipes, Map.of(), stored, true, true).plan(Items.BARREL, count);
+                    assertTrue(plan.complete(), count + " barrels, " + spare + " " + spareKind + ": missing " + plan.missing());
+                    assertEquals(count, times(plan, Items.BARREL));
+                }
             }
         }
+    }
+
+    @Test
+    void shortageStillAsksForTheCommonWood() {
+        Plan plan = new CraftPlanner(woods(), Map.of(), Map.of(Items.BAMBOO, 8), true, true).plan(Items.CHEST, 1);
+        assertFalse(plan.complete());
+        assertTrue(Set.of(Items.OAK_LOG, Items.OAK_PLANKS).containsAll(plan.missing().keySet()), "missing " + plan.missing());
+    }
+
+    @Test
+    void hugeTagsDoNotSlowThePlanDown() {
+        // Every one of 300 things is made from any of the 300 others: nothing in stock helps.
+        List<Item> many = BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR && item != Items.BARREL).limit(300).toList();
+        Map<Item, List<Way>> recipes = new HashMap<>();
+        many.forEach(item -> put(recipes, item, 1, List.of(many, many, many)));
+        put(recipes, Items.BARREL, 1, List.of(many, many, many, many, many, many, many, many));
+        long start = System.nanoTime();
+        new CraftPlanner(recipes, Map.of(), Map.of(), true, true).plan(Items.BARREL, 1);
+        long tookMs = (System.nanoTime() - start) / 1_000_000L;
+        System.out.println("CraftPlanner, tags of 300 things: " + tookMs + " ms");
+        assertTrue(tookMs < 5000L, "took " + tookMs + " ms");
+    }
+
+    /** Six woods, one more than the planner tries: planks from logs (bamboo from 9 bamboo), slabs from planks. */
+    private static Map<Item, List<Way>> woods() {
+        Map<Item, List<Way>> recipes = new HashMap<>();
+        List<Item> logs = List.of(Items.ACACIA_LOG, Items.BAMBOO_BLOCK, Items.BIRCH_LOG, Items.CHERRY_LOG, Items.DARK_OAK_LOG, Items.OAK_LOG);
+        List<Item> planks = List.of(Items.ACACIA_PLANKS, Items.BAMBOO_PLANKS, Items.BIRCH_PLANKS, Items.CHERRY_PLANKS,
+            Items.DARK_OAK_PLANKS, Items.OAK_PLANKS);
+        List<Item> slabs = List.of(Items.ACACIA_SLAB, Items.BAMBOO_SLAB, Items.BIRCH_SLAB, Items.CHERRY_SLAB, Items.DARK_OAK_SLAB, Items.OAK_SLAB);
+        for (int kind = 0; kind < logs.size(); kind++) {
+            List<Item> plank = List.of(planks.get(kind));
+            put(recipes, planks.get(kind), 4, List.of(List.of(logs.get(kind))));
+            put(recipes, slabs.get(kind), 6, List.of(plank, plank, plank));
+        }
+        put(recipes, Items.BAMBOO_BLOCK, 1, java.util.Collections.nCopies(9, List.of(Items.BAMBOO)));
+        put(recipes, Items.CHEST, 1, java.util.Collections.nCopies(8, planks));
+        put(recipes, Items.BARREL, 1, List.of(planks, slabs, planks, planks, planks, planks, slabs, planks));
+        return recipes;
     }
 
     private static void put(Map<Item, List<Way>> recipes, Item output, int made, List<List<Item>> slots) {
