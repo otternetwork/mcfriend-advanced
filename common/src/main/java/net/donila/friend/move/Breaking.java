@@ -3,6 +3,7 @@ package net.donila.friend.move;
 import net.donila.friend.item.Enchantments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -35,8 +36,14 @@ public final class Breaking {
         return value(holder, Attributes.MINING_EFFICIENCY, 0.0);
     }
 
+    /** The attribute does not include the effects; of Haste and Conduit Power the stronger one counts, as in vanilla. */
     public static double haste(LivingEntity holder) {
-        return value(holder, Attributes.BLOCK_BREAK_SPEED, 1.0);
+        double speed = value(holder, Attributes.BLOCK_BREAK_SPEED, 1.0);
+        if (MobEffectUtil.hasDigSpeed(holder)) {
+            speed *= 1.0 + (MobEffectUtil.getDigSpeedAmplification(holder) + 1) * 0.2;
+        }
+
+        return speed;
     }
 
     private static double value(LivingEntity holder, Holder<Attribute> what, double fallback) {
