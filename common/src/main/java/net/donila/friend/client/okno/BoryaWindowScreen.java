@@ -879,6 +879,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 }
             }
 
+            if (BoryaCamera.boryaFailed) {
+                return;
+            }
+
             int x1 = Math.round(this.x0 + 55.0F * this.k);
             int y1 = Math.round(this.y0 + 32.0F * this.k);
             int x2 = Math.round(this.x0 + 195.0F * this.k);

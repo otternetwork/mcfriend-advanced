@@ -70,6 +70,8 @@ import org.lwjgl.opengl.GL11;
 @ClientOnly
 public final class BoryaCamera {
     static ShaderInstance shader;
+    /** Stays true when drawing Borya himself threw: his figure would throw the same way, so the window shows none. */
+    static boolean boryaFailed;
     static final float HALF_TURN = 40.0F;
     static final float TILT = 15.0F;
     static final float TILT_MIN = -10.0F;
@@ -935,12 +937,14 @@ public final class BoryaCamera {
         }
 
         int lightN = lightN(world3, BlockPos.containing(he.x, he.y + whomGen.getEyeHeight(), he.z), 11);
+        boryaFailed = true;
         RenderSystem.runAsFancy(
             () -> drawsEntity.render(
                 whomGen, he.x - camera.x, he.y - camera.y, he.z - camera.z, Mth.rotLerp(share2, whomGen.yRotO, whomGen.getYRot()), share2, pose, buffer, lightN
             )
         );
         buffer.endBatch();
+        boryaFailed = false;
         drawsEntity.setRenderShadow(true);
         precipitation(game, world3, camera, share2);
     }
