@@ -249,6 +249,10 @@ public final class CraftPlanner {
                 slots.add(options);
                 cells.add(i);
             }
+
+            if (onlyTools(slots)) {
+                return null;
+            }
         }
 
         if (slots.isEmpty() || slots.size() > 9 || (smelt || station == Station.STONECUTTER) && slots.size() != 1) {
@@ -311,6 +315,11 @@ public final class CraftPlanner {
         }
 
         return List.copyOf(byId.values());
+    }
+
+    // Рецепт из одних инструментов, оружия или брони (железный меч -> слитки у модов) - разборка, а не способ сделать.
+    static boolean onlyTools(List<List<Item>> slots) {
+        return slots.stream().allMatch(options -> options.stream().allMatch(CraftPlanner::wearsOut));
     }
 
     private static boolean wearsOut(Item item) {
