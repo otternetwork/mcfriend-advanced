@@ -64,7 +64,7 @@ class CraftOrderTest {
     void waitingAndTheFurnaceComeBackAfterARestart() {
         CraftOrder order = halfDone();
         order.waitFor(Items.DIAMOND, 3);
-        order.furnace(FURNACE, Items.IRON_INGOT, 8);
+        order.furnace(FURNACE, Items.IRON_INGOT, 8, 2);
         CraftOrder loaded = load(save(order));
         assertTrue(loaded.waiting());
         assertEquals(Items.DIAMOND, loaded.waitFor());
@@ -72,6 +72,18 @@ class CraftOrderTest {
         assertEquals(FURNACE, loaded.furnace());
         assertEquals(Items.IRON_INGOT, loaded.furnaceItem());
         assertEquals(8, loaded.furnaceCount());
+        assertEquals(2, loaded.furnaceMade());
+    }
+
+    @Test
+    void oldSaveWithoutFurnaceMadeCountsOneFromOne() {
+        CraftOrder order = halfDone();
+        order.furnace(FURNACE, Items.IRON_INGOT, 8, 2);
+        CompoundTag saved = save(order);
+        saved.getCompound(CraftOrder.SAVED).remove("FurnaceMade");
+        CraftOrder loaded = load(saved);
+        assertEquals(8, loaded.furnaceCount());
+        assertEquals(1, loaded.furnaceMade());
     }
 
     @Test
@@ -143,12 +155,14 @@ class CraftOrderTest {
     @Test
     void cancelledOrderRemembersItsFurnaceOnce() {
         CraftOrder order = halfDone();
-        order.furnace(FURNACE, Items.IRON_INGOT, 8);
+        order.furnace(FURNACE, Items.IRON_INGOT, 8, 2);
         order.cancelled();
         assertFalse(order.active());
         assertNull(order.furnace());
         assertEquals(FURNACE, order.backFurnace());
         assertEquals(Items.IRON_INGOT, order.backFurnaceItem());
+        assertEquals(8, order.backFurnaceCount());
+        assertEquals(2, order.backFurnaceMade());
         order.backFurnaceDone();
         assertNull(order.backFurnace());
         assertEquals(Items.AIR, order.backFurnaceItem());

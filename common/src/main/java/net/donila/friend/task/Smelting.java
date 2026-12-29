@@ -143,20 +143,35 @@ public final class Smelting {
         return want - remainder.getCount();
     }
 
-    /** Забрать обратно невыплавленный вход (заказ отменили или печка не та). Сколько взял. */
-    public static int takeBack(BoryaEntity who, Container furnace, Item input) {
+    /** Забрать обратно до howMany штук невыплавленного входа (заказ отменили или нет топлива). Сколько взял. */
+    public static int takeBack(BoryaEntity who, Container furnace, Item input, int howMany) {
         ItemStack entrance = furnace.getItem(Furnace.ENTRANCE);
-        if (!entrance.is(input)) {
+        if (!entrance.is(input) || howMany <= 0) {
             return 0;
         }
 
-        int had = entrance.getCount();
-        ItemStack remainder = who.stow(entrance.split(had));
+        int want = Math.min(howMany, entrance.getCount());
+        ItemStack remainder = who.stow(entrance.split(want));
         if (!remainder.isEmpty()) {
             entrance.grow(remainder.getCount());
         }
 
         furnace.setChanged();
-        return had - remainder.getCount();
+        return want - remainder.getCount();
+    }
+
+    /**
+     * Сколько штук во входе печки ещё его: ждал expected готового, ready уже в выходе, из одной штуки входа выходит
+     * made. Остальное во входе (waiting) доложил игрок.
+     */
+    static int ownInput(int expected, int ready, int waiting, int made) {
+        int notReady = Math.max(0, expected - ready);
+        int inputs = (notReady + made - 1) / made;
+        return Math.min(inputs, waiting);
+    }
+
+    /** Сколько готового ещё ждать из печки: забрал took готового и tookBack входа (мешок полон, взял не всё). */
+    static int stillExpected(int expected, int took, int tookBack, int made) {
+        return Math.max(0, expected - took - tookBack * made);
     }
 }

@@ -41,6 +41,8 @@ public final class CraftOrder {
     private BlockPos furnace;
     private Item furnaceItem = Items.AIR;
     private int furnaceCount;
+    // Сколько готового выходит из одной штуки входа: по нему видно, сколько во входе ещё его.
+    private int furnaceMade = 1;
     private String sub = "";
     // Не сохраняется: чем заказ сейчас занят (для окна и строки дела) и какие вещи нужны плану - их не сортируют
     // в сундук, не выкидывают и не съедают.
@@ -58,11 +60,14 @@ public final class CraftOrder {
      */
     private final Map<Item, Integer> produced = new LinkedHashMap<>();
     /**
-     * Тоже в памяти: печка, где при отмене заказа плавилось его ({@link #cancelled}), и что из неё выходит. Боря
-     * забирает оттуда готовое и невыплавленный вход и относит в сундук вместе с остальным взятым.
+     * Тоже в памяти: печка, где при отмене заказа плавилось его ({@link #cancelled}), что из неё выходит и
+     * сколько. Боря забирает оттуда готовое и невыплавленный вход - не больше своего - и относит в сундук вместе с
+     * остальным взятым.
      */
     private BlockPos backFurnace;
     private Item backFurnaceItem = Items.AIR;
+    private int backFurnaceCount;
+    private int backFurnaceMade = 1;
     /**
      * Сколько заказанного этот заказ сам положил в сундук (отдать было некому). Это не запас: заказ берёт заказанное
      * из сундуков ({@code CraftOrderTask.plan}) только сверх этого. Новый заказ - с нуля. Сохраняется вместе с
@@ -111,6 +116,7 @@ public final class CraftOrder {
         this.furnace = null;
         this.furnaceItem = Items.AIR;
         this.furnaceCount = 0;
+        this.furnaceMade = 1;
         this.sub = "";
         this.phase = "";
         this.uses.clear();
@@ -126,6 +132,8 @@ public final class CraftOrder {
         if (this.furnace != null) {
             this.backFurnace = this.furnace;
             this.backFurnaceItem = this.furnaceItem;
+            this.backFurnaceCount = this.furnaceCount;
+            this.backFurnaceMade = this.furnaceMade;
         }
 
         this.clear();
@@ -140,10 +148,21 @@ public final class CraftOrder {
         return this.backFurnaceItem;
     }
 
+    /** Сколько готового отменённый заказ ждал из этой печки. */
+    public int backFurnaceCount() {
+        return this.backFurnaceCount;
+    }
+
+    public int backFurnaceMade() {
+        return this.backFurnaceMade;
+    }
+
     /** Из печки отменённого заказа забрал (или забирать нечего). */
     public void backFurnaceDone() {
         this.backFurnace = null;
         this.backFurnaceItem = Items.AIR;
+        this.backFurnaceCount = 0;
+        this.backFurnaceMade = 1;
     }
 
     public Item item() {
@@ -252,11 +271,26 @@ public final class CraftOrder {
         return this.furnaceCount;
     }
 
-    /** Что заказ оставил плавиться в печке: место, что выйдет и сколько. null - в печке ничего нет. */
-    public void furnace(BlockPos where, Item output, int howMany) {
-        this.furnace = where == null ? null : where.immutable();
-        this.furnaceItem = where == null ? Items.AIR : output;
-        this.furnaceCount = where == null ? 0 : howMany;
+    /** Сколько готового выходит из одной штуки входа. */
+    public int furnaceMade() {
+        return this.furnaceMade;
+    }
+
+    /** Что заказ оставил плавиться в печке: место, что выйдет, сколько всего и сколько из одной штуки входа. */
+    public void furnace(BlockPos where, Item output, int howMany, int madeFromOne) {
+        this.furnace = where.immutable();
+        this.furnaceItem = output;
+        this.furnaceCount = howMany;
+        this.furnaceMade = Math.max(1, madeFromOne);
+        this.revision++;
+    }
+
+    /** В печке его больше ничего нет. */
+    public void furnaceDone() {
+        this.furnace = null;
+        this.furnaceItem = Items.AIR;
+        this.furnaceCount = 0;
+        this.furnaceMade = 1;
         this.revision++;
     }
 
@@ -374,6 +408,7 @@ public final class CraftOrder {
             order.putLong("Furnace", this.furnace.asLong());
             order.putString("FurnaceItem", BuiltInRegistries.ITEM.getKey(this.furnaceItem).toString());
             order.putInt("FurnaceCount", this.furnaceCount);
+            order.putInt("FurnaceMade", this.furnaceMade);
         }
 
         if (!this.sub.isEmpty()) {
@@ -405,7 +440,10 @@ public final class CraftOrder {
         }
 
         if (order.contains("Furnace", 4)) {
-            this.furnace(BlockPos.of(order.getLong("Furnace")), item(order.getString("FurnaceItem")), order.getInt("FurnaceCount"));
+            // В старых сохранениях FurnaceMade нет: тогда из одной штуки - одна.
+            int madeFromOne = order.contains("FurnaceMade", 3) ? order.getInt("FurnaceMade") : 1;
+            this.furnace(BlockPos.of(order.getLong("Furnace")), item(order.getString("FurnaceItem")),
+                order.getInt("FurnaceCount"), madeFromOne);
         }
 
         this.sub = order.getString("Sub");
