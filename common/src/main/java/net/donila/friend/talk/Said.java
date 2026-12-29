@@ -70,6 +70,25 @@ public final class Said {
                 return 20L;
             }
 
+            // Дороги к игроку нет: раз за каждое «Иди за мной» считает Follow, здесь - только чтобы не твердил одно и то же.
+            if (Lines.FOLLOW_NO_ROAD.equals(kind)) {
+                return 2400L;
+            }
+
+            // Заказ стоит: пробует снова раз в минуту, а говорит об этом реже.
+            if (Lines.CRAFT_ORDER_STUCK.equals(kind)
+                || Lines.CRAFT_ORDER_MISSING.equals(kind)
+                || Lines.MINE_ORDER_NONE.equals(kind)
+                || Lines.MINE_ORDER_NO_TOOL.equals(kind)
+                || Lines.MINE_ORDER_FULL.equals(kind)) {
+                return 6000L;
+            }
+
+            // Остальное о заказах - ответ игроку на каждый заказ.
+            if (kind.getPath().startsWith("craft_order_") || kind.getPath().startsWith("mine_order_")) {
+                return 20L;
+            }
+
             // Раз за заход считает ColonyVisit.
             if (Lines.COLONY_CLOSED.equals(kind)) {
                 return 1200L;

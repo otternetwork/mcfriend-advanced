@@ -397,6 +397,8 @@ final class Follow implements Task {
 
     @Override
     public void begin(BoryaEntity who) {
+        this.inVain = 0;
+        this.cameTo = null;
         this.aim = null;
         this.coilEdge = null;
         this.standsByCoil = false;
