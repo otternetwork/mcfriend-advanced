@@ -640,10 +640,16 @@ final class Follow implements Task {
         }
     }
 
-    // Дошёл, куда целился, а тебя рядом нет, и уже в третий раз на том же месте: прицел отсюда никуда не ведёт.
+    // Дошёл, куда целился, а тебя рядом нет, и уже в третий раз на том же месте: прицел отсюда никуда не ведёт. Место -
+    // то, с которого начал считать: за бегущим игроком он идёт по блоку за раз, и каждый шаг был «тем же местом».
     private boolean cameInVain(BoryaEntity who) {
-        this.inVain = this.cameTo != null && this.cameTo.distanceTo(who.position()) < 1.5 ? this.inVain + 1 : 1;
-        this.cameTo = who.position();
+        if (this.cameTo != null && this.cameTo.distanceTo(who.position()) < 1.5) {
+            this.inVain++;
+        } else {
+            this.inVain = 1;
+            this.cameTo = who.position();
+        }
+
         return this.inVain >= IN_VAIN;
     }
 
