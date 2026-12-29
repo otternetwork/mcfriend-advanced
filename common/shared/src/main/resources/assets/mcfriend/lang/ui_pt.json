@@ -1073,5 +1073,11 @@
   "Строительство I": "Construção I",
   "Строительство II": "Construção II",
   "Предлагает заполнить разрывы в заборах дома, до 4 блоков.": "Propõe fechar buracos de até 4 blocos nas cercas de casa.",
-  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Conserta buracos de até 8 blocos e propõe estender a parede em 3 blocos."
+  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Conserta buracos de até 8 blocos e propõe estender a parede em 3 blocos.",
+  "Отчёт об ошибке готов:": "Relato de erro pronto:",
+  "[Открыть на GitHub]": "[Abrir no GitHub]",
+  "[Скопировать адрес]": "[Copiar endereço]",
+  "Ничего не отправится, пока ты не нажмёшь там Submit. Страница публичная.": "Nada é enviado até você clicar em Submit lá. A página é pública.",
+  "Подожди немного перед следующим отчётом": "Espere um pouco antes do próximo relato",
+  "Сообщить об ошибке так может только игрок в игре": "Só um jogador dentro do jogo pode relatar um erro assim"
 }

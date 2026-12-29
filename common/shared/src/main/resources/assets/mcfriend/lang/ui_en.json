@@ -1073,5 +1073,11 @@
   "Тут не закрытая яма": "This pit isn't enclosed",
   "Яма слишком большая": "The pit is too big",
   "Яма слишком глубокая": "The pit is too deep",
-  "Выключено правило mobGriefing": "The mobGriefing rule is off"
+  "Выключено правило mobGriefing": "The mobGriefing rule is off",
+  "Отчёт об ошибке готов:": "Bug report is ready:",
+  "[Открыть на GitHub]": "[Open on GitHub]",
+  "[Скопировать адрес]": "[Copy address]",
+  "Ничего не отправится, пока ты не нажмёшь там Submit. Страница публичная.": "Nothing is sent until you press Submit there. The page is public.",
+  "Подожди немного перед следующим отчётом": "Wait a little before the next report",
+  "Сообщить об ошибке так может только игрок в игре": "Only a player in the game can report a bug this way"
 }
