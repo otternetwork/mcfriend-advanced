@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 61. Zuhause! Zuhause ist trocken!
-62. Warm am Ofen. [пауза 1] So leben wir eben. [есть печка]
+62. Warm am Ofen. [пауза 1] So lässt sich's leben. [есть печка]
 63. Gut, dass wir ein Haus haben. [тебе]
 64. Wenn dieser Regen doch endlich aufhören würde
 65. Soll's draußen ruhig schütten. Wir sind drinnen.

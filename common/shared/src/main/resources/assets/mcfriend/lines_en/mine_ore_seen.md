@@ -39,7 +39,7 @@
 36. {where} iron! Can make armor. [тебе] [железо]
 37. There, {where} iron. Don't miss it. [тебе] [железо]
 38. Iron {where}! Lucky us. [тебе] [железо]
-39. {where} iron. Can make a cauldron, like my old human's. [тебе] [железо]
+39. {where} iron. We could make a cauldron, like my old human's. [тебе] [железо]
 40. Hey, {where} iron! [тебе] [железо]
 41. {where} iron. Now that's luck. [тебе] [железо]
 42. Look-look, {where} iron! [тебе] [железо]

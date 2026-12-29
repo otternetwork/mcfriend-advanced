@@ -13,6 +13,6 @@
 10. I can handle things just fine with two hoes. Here. [взгляд обычный] [тебе]
 11. Oh, look at you being generous! But a third hoe's useless to me. Here. [взгляд радость] [тебе]
 12. Nope, nope, two's enough. Take it back. [взгляд обычный] [тебе]
-13. Even my old human didn't have this many hoes. Here. [взгляд удивление] [тебе]
+13. Even my old human didn't have this many for her garden. Here. [взгляд удивление] [тебе]
 14. You gave me another hoe? I already have two. Here. [взгляд вопрос] [тебе]
 15. That's enough hoes for me! You take this one. [взгляд радость] [тебе]

@@ -48,7 +48,7 @@
 46. There, peace and quiet. [взгляд обычный] [скелет]
 47. Sorry, witch. My old human would've understood. [взгляд грусть] [ведьма] [один злой]
 48. Well... could've just brewed potions in her hut. [взгляд грусть] [ведьма] [один злой]
-49. If you can hear me, my old human, it wasn't out of spite. [взгляд грусть] [ведьма]
+49. Old human of mine, if you can hear me, it wasn't out of spite. [взгляд грусть] [ведьма]
 50. Phew. I'd recognize her potions among a thousand. [взгляд обычный] [ведьма] [один злой]
 51. Done. Almost feel bad for her. [взгляд грусть] [ведьма] [один злой]
 52. She was mean. Not all witches are. [взгляд обычный] [ведьма] [один злой]

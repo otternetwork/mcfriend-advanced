@@ -9,7 +9,7 @@
 6. Kohle! Echte! Meine!
 7. Gesehen? Das hab ich abgebaut! [тебе]
 8. Juhu! Jetzt bin ich ein echter Bergmann!
-9. Die Spitzhacke von meinem alten Frauchen funktioniert!
+9. Die Spitzhacke von meinem alten Frauchen taugt noch was!
 10. Dachte, es wär schwerer... Aber es hat geklappt! [взгляд удивление]
 11. Ja! Meine erste Kohle!
 12. Oha, es hat wirklich geklappt! [взгляд удивление]

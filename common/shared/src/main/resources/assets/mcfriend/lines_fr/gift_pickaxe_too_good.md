@@ -7,7 +7,7 @@
 4. Belle pioche. Dommage que je sois un mineur pitoyable. Tiens. [взгляд грусть] [тебе]
 5. C'est trop tôt pour moi de manier ça. Tiens. [взгляд обычный] [тебе]
 6. Je sais même pas encore me servir d'une en bois, tu imagines ? Tiens. [взгляд грусть] [деревянная] [тебе]
-7. Je creuse même pas encore avec celle de mon ancienne humaine. Tiens. [взгляд обычный] [деревянная] [тебе]
+7. J'ai déjà la pioche de mon ancienne humaine, et je m'en sers même pas encore. Tiens. [взгляд обычный] [деревянная] [тебе]
 8. J'évite la pierre pour l'instant. Tiens. [взгляд обычный] [деревянная] [тебе]
 9. En pierre ? J'ai pas encore le niveau. Tiens. [взгляд удивление] [каменная] [тебе]
 10. En pierre ? Faut d'abord que je maîtrise l'ancienne. Tiens. [взгляд обычный] [каменная] [тебе]

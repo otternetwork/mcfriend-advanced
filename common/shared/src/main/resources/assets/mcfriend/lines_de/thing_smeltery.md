@@ -5,4 +5,4 @@
 4. Wenn du mich im Winter verlierst, such hier.
 5. Suppe aus Eisen. Brot tunkt man da keins rein. [взгляд прищур]
 6. Aufwärmen, ja. Reingucken, nein, die Schnurrhaare brauch ich noch. [взгляд настороженный]
-7. Jedes Schwert war mal 'ne Pfütze. Und unsereins ahnt nichts.
+7. Jedes Schwert war mal 'ne Pfütze. Und unsereins hatte keine Ahnung.

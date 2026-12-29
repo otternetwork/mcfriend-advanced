@@ -5,7 +5,7 @@
 2. Pronto. Acabou a picareta da minha antiga humana.
 3. Quebrou... Era lembrança da minha antiga humana.
 4. Adeus, velha picareta.
-5. Desculpa, minha antiga humana. Quebrei sua picareta.
+5. Desculpa, minha humana, onde quer que você esteja. Quebrei sua picareta.
 6. Serviu minha antiga humana por anos, e aí eu vou e quebro...
 7. A picareta da minha antiga humana... Já era.
 8. Bom, lá se foi a picareta da minha antiga humana.

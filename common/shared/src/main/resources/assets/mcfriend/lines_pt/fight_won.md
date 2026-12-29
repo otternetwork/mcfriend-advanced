@@ -48,7 +48,7 @@
 46. Pronto, agora tá quieto. [взгляд обычный] [скелет]
 47. Desculpa, bruxa. Minha antiga humana ia entender. [взгляд грусть] [ведьма] [один злой]
 48. Pois é... Podia estar fazendo poção na cabana dela. [взгляд грусть] [ведьма] [один злой]
-49. Minha antiga humana, se você me ouve, não foi por maldade. [взгляд грусть] [ведьма]
+49. Minha humana, se você tá me ouvindo aí onde estiver, não foi por maldade. [взгляд грусть] [ведьма]
 50. Ufa. As poções dela eu reconheço entre mil. [взгляд обычный] [ведьма] [один злой]
 51. Pronto. Até dá um pouco de pena dela. [взгляд грусть] [ведьма] [один злой]
 52. Ela era má. Nem toda bruxa é. [взгляд обычный] [ведьма] [один злой]

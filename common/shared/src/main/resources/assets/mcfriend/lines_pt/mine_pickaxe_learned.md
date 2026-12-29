@@ -10,7 +10,7 @@
 7. Fiquei um tempão te vendo cavar. Agora é minha vez! [тебе]
 8. Você bate, a pedra racha... Entendi! [тебе] [взгляд удивление]
 9. Achei que a picareta da minha antiga humana nunca ia me servir. [тебе] [взгляд удивление]
-10. Picareta velha, mas deu conta! Obrigado, minha antiga humana. [тебе]
+10. Picareta velha, mas deu conta! Obrigado, minha humana, onde quer que você esteja. [тебе]
 11. Tá, tá... Isso eu também sei fazer! [тебе]
 12. Descobri onde bater! Olha só! [тебе]
 13. Pronto, aprendi! Agora a gente cava junto! [тебе]

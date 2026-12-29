@@ -6,4 +6,4 @@
 5. Un villageois. On échange ? Contre du poisson !
 6. [взгляд прищур] Tu crois que je vais t'acheter ce bâton pour 3 émeraudes ? Je suis pas fou ! Descends à deux !
 7. [взгляд прищур] T'es un peu louche. [взгляд удивление] mais ça me plaît !
-8. [взгляд прищур] Ça se pavane. Ça fait l'important. C'est plein de vent.
+8. [взгляд прищур] Ça se pavane. Ça fait l'important. Et c'est que du vent.

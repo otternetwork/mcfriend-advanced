@@ -10,7 +10,7 @@
 7. Ça fait une éternité que je te regarde creuser. À mon tour ! [тебе]
 8. Tu frappes, la pierre se fend... J'ai compris ! [тебе] [взгляд удивление]
 9. Je pensais que la pioche de mon ancienne humaine me servirait jamais. [тебе] [взгляд удивление]
-10. Vieille pioche, mais elle a fait l'affaire ! Merci, mon ancienne humaine. [тебе]
+10. Vieille pioche, mais elle a fait l'affaire ! Merci, mon humaine, où que tu sois. [тебе]
 11. Bon, bon... Je sais faire ça aussi ! [тебе]
 12. J'ai compris où frapper ! Regarde ça ! [тебе]
 13. Voilà, j'ai appris ! À partir de maintenant, on creuse ensemble ! [тебе]

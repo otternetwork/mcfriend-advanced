@@ -59,7 +59,7 @@
 57. Desculpa, vovó, nada pessoal. [взгляд обычный] [ведьма]
 58. Você sabe com quem eu cresci? [взгляд прищур] [ведьма]
 59. Você não me surpreende com poções. [взгляд прищур] [ведьма]
-60. Ah, minha antiga humana ia te mostrar. [взгляд прищур] [ведьма]
+60. Ah, minha antiga humana ia te dar uma boa lição. [взгляд прищур] [ведьма]
 61. Você parece com ela. Mas não é ela. [взгляд грусть] [ведьма]
 62. Eu cresci entre caldeirões, você não me assusta. [взгляд прищур] [ведьма]
 63. Não tenha medo, vou ser rápido. [взгляд прищур] [ведьма]

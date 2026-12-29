@@ -7,7 +7,7 @@
 4. Bela picareta. Pena que eu sou um minerador péssimo. Toma. [взгляд грусть] [тебе]
 5. Cedo demais pra eu usar isso. Toma. [взгляд обычный] [тебе]
 6. Não sei usar nem uma de madeira ainda, imagina? Toma. [взгляд грусть] [деревянная] [тебе]
-7. Eu ainda nem cavo com a da minha antiga humana. Toma. [взгляд обычный] [деревянная] [тебе]
+7. Eu ainda nem usei a picareta da minha antiga humana. Toma. [взгляд обычный] [деревянная] [тебе]
 8. Por enquanto eu fico longe de pedra. Toma. [взгляд обычный] [деревянная] [тебе]
 9. De pedra? Ainda não cresci pra isso. Toma. [взгляд удивление] [каменная] [тебе]
 10. De pedra? Melhor eu entender a velha primeiro. Toma. [взгляд обычный] [каменная] [тебе]

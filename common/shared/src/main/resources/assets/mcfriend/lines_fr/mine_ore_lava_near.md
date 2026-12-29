@@ -13,6 +13,6 @@
 10. J'ai envie, mais je peux pas. Il y a de la lave. [тебе] [взгляд грусть]
 11. Du minerai : {ore}, {where}. Je creuse pas au-dessus de la lave. [тебе] [под]
 12. Dommage... {ore}, {where}, mais la lave est juste là. [тебе] [взгляд грусть]
-13. De la lave juste à côté du minerai. Mon ancienne humaine l'aurait pas permis. [тебе]
+13. De la lave juste à côté du minerai. Mon ancienne humaine m'aurait jamais laissé creuser là. [тебе]
 14. {ore}, {where}, mais la lave est juste là. T'as peut-être une idée ? [тебе] [взгляд вопрос] [голос вопрос]
 15. Non. Il y a de la lave, et je tiens à la vie. [тебе] [взгляд испуг]

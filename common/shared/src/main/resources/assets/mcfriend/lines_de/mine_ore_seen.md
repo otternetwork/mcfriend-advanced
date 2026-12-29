@@ -39,7 +39,7 @@
 36. {where} ist Eisen! Daraus kann man Rüstung machen. [тебе] [железо]
 37. Da, {where} ist Eisen. Nicht verpassen. [тебе] [железо]
 38. Eisen {where}! Glück gehabt. [тебе] [железо]
-39. {where} ist Eisen. Daraus kann man einen Kessel machen, wie ihn mein altes Frauchen hatte. [тебе] [железо]
+39. {where} ist Eisen. Daraus macht man Kessel, so einen hatte mein altes Frauchen. [тебе] [железо]
 40. Hey, {where} ist Eisen! [тебе] [железо]
 41. {where} ist Eisen. Das ist mal Glück. [тебе] [железо]
 42. Guck mal, guck mal, {where} ist Eisen! [тебе] [железо]

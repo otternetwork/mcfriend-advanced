@@ -10,7 +10,7 @@
 7. Watched you dig for ages. My turn now! [тебе]
 8. You swing, stone cracks... I get it! [тебе] [взгляд удивление]
 9. Never thought I'd have a use for my old human's pickaxe. [тебе] [взгляд удивление]
-10. Old pickaxe, but it did the trick! Thank you, my old human. [тебе]
+10. Old pickaxe, but it did the trick! Thanks, old human of mine, wherever you are. [тебе]
 11. Alright, alright... I can do that too! [тебе]
 12. Figured out where to hit! Watch this! [тебе]
 13. That's it, I learned! Let's dig together from now on! [тебе]

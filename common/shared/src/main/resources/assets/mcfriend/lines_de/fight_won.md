@@ -48,7 +48,7 @@
 46. So, jetzt ist Ruhe. [взгляд обычный] [скелет]
 47. Tut mir leid, Hexe. Mein altes Frauchen hätte mich verstanden. [взгляд грусть] [ведьма] [один злой]
 48. Na ja... Hätte in ihrer Hütte Tränke brauen können. [взгляд грусть] [ведьма] [один злой]
-49. Mein altes Frauchen, falls du mich hörst: das war nicht böse gemeint. [взгляд грусть] [ведьма]
+49. Frauchen, falls du mich hörst, wo du auch bist: Das war nicht böse gemeint. [взгляд грусть] [ведьма]
 50. Puh. Ihre Tränke erkenn ich unter tausend. [взгляд обычный] [ведьма] [один злой]
 51. Das war's. Sie tut mir fast ein bisschen leid. [взгляд грусть] [ведьма] [один злой]
 52. Die war böse. Nicht alle Hexen sind so. [взгляд обычный] [ведьма] [один злой]

@@ -59,7 +59,7 @@
 57. Sorry, granny, nothing personal. [взгляд обычный] [ведьма]
 58. Do you even know who I grew up with? [взгляд прищур] [ведьма]
 59. You can't surprise me with potions. [взгляд прищур] [ведьма]
-60. Man, my old human would've shown you. [взгляд прищур] [ведьма]
+60. Oh, my old human would've shown you a thing or two. [взгляд прищур] [ведьма]
 61. You look like her. But you're not her. [взгляд грусть] [ведьма]
 62. I grew up among cauldrons, you can't scare me. [взгляд прищур] [ведьма]
 63. Don't be scared, I'll be quick. [взгляд прищур] [ведьма]

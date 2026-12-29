@@ -6,4 +6,4 @@
 5. Villager. Wanna trade? For fish!
 6. [взгляд прищур] You think I'm buyin' that stick for 3 emeralds? I ain't crazy! Drop it to two!
 7. [взгляд прищур] You're kinda sus. [взгляд удивление] but I like it!
-8. [взгляд прищур] Strutting about. All huff and puff. Just paper fluff.
+8. [взгляд прищур] Strutting about. All huff and puff. Stuffed with fluff.

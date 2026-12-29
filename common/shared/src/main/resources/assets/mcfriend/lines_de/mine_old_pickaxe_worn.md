@@ -11,8 +11,8 @@
 8. Die Spitzhacke von meinem alten Frauchen ist müde. Genau wie ich.
 9. Bald hab ich nichts mehr zum Graben... [тебе]
 10. Die Spitzhacke geht gleich kaputt. Schade...
-11. Die Spitzhacke von meinem alten Frauchen macht ihre letzten Schläge.
+11. Die Spitzhacke von meinem alten Frauchen macht's nicht mehr lange.
 12. Der Stiel hat einen Riss... Die Spitzhacke geht bald kaputt. [тебе] [взгляд испуг]
 13. Halt durch, kleine Spitzhacke...
 14. Nur noch ein bisschen, Spitzhacke, halt durch!
-15. Fühlt sich an, als würde mich die Spitzhacke von meinem alten Frauchen gleich verlassen.
+15. Ich glaub, die Spitzhacke von meinem alten Frauchen verlässt mich bald.

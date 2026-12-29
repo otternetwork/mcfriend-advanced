@@ -9,7 +9,7 @@
 6. Un diamant ! Je l'ai reniflé. Ça sent rien. [взгляд удивление]
 7. Pas possible. Un diamant. Dans ma patte. [взгляд удивление]
 8. Un diamant ! Je l'ai essayé sur ma dent. C'est dur. [взгляд удивление]
-9. Mon ancienne humaine le croirait pas.
+9. Mon ancienne humaine en reviendrait pas.
 10. On fait des pioches en diamant avec ça !
 11. Le plus beau caillou de toute ma vie.
 12. Surtout, crie pas... Un diamant !
