@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-// Ящики Functional Storage (1.2.14) как хранилище Бори, как и ящики Storage Drawers:
+// Ящики Functional Storage (1.2.14 для 1.20.1, 1.5 для 1.21.1 - только NeoForge) как хранилище Бори, как и ящики Storage Drawers:
 // свои правила поверх слотов лоадера (Storage.slots), API мода - отражением и только чтение; переносит только
 // SlotStore через обработчик мода (BigInventoryHandler). Ящиков в блоке 1, 2 или 4 - меньше 27 слотов, поэтому
 // блоки ящиков (деревянные и в рамке) внесены в тег mcfriend:item_storage.
