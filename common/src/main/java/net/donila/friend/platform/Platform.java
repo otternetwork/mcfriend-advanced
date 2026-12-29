@@ -72,6 +72,10 @@ public interface Platform {
      */
     net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who);
 
+    /** Waits until world data saved just now is on disk: NeoForge writes it on another thread. Server thread only. */
+    default void awaitDataSaves() {
+    }
+
     /**
      * Curios slots of this entity in Curios' own order, with what lies in them. Empty without the
      * Curios mod (NeoForge) or Accessories (Fabric), or when the entity has no slots. Forge 1.21.1 has

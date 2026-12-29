@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.IOUtilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -125,6 +126,15 @@ public final class NeoPlatform implements Platform {
     @Override
     public net.minecraft.nbt.CompoundTag persistentData(net.minecraft.world.entity.Entity who) {
         return who.getPersistentData();
+    }
+
+    @Override
+    public void awaitDataSaves() {
+        try {
+            IOUtilities.waitUntilIOWorkerComplete();
+        } catch (LinkageError older) {
+            // An older NeoForge 21.1 without this helper writes on the server thread: nothing to wait for.
+        }
     }
 
     @Override

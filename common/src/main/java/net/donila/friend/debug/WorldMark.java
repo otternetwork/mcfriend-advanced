@@ -118,13 +118,16 @@ public final class WorldMark {
             }
 
             top.getDataStorage().save();
+            Platform.get().awaitDataSaves();
             Path data = server.getWorldPath(LevelResource.ROOT).resolve("data");
             Path destinationData = whereTo.resolve("данные");
             Files.createDirectories(destinationData);
             if (Files.isDirectory(data)) {
                 try (Stream<Path> file = Files.list(data)) {
                     for (Path f : (Iterable<Path>)file::iterator) {
-                        if (f.getFileName().toString().startsWith("mcfriend_")) {
+                        String name = f.getFileName().toString();
+                        // Не временные файлы, через которые загрузчик пишет данные мира.
+                        if (name.startsWith("mcfriend_") && name.endsWith(".dat")) {
                             Files.copy(f, destinationData.resolve(f.getFileName()));
                         }
                     }

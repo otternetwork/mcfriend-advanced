@@ -484,14 +484,19 @@ public final class ModSettingsScreen extends Screen {
             timeoutBox != null ? timeoutBox.getValue() : AiSettings.timeoutText());
     }
 
+    // В 1.21.1 Screen.render сам зовёт это перед кнопками, и размытие фона портит всё, что нарисовано раньше него.
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+        super.renderBackground(graphics, mouseX, mouseY, delta);
         drawPanel(graphics);
         if (ruleY >= 0) {
             graphics.fill(innerX(), ruleY, innerX() + innerW(), ruleY + 1, 0xFF5A4520);
         }
         drawHeader(graphics);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         super.render(graphics, mouseX, mouseY, delta);
         for (Caption caption : captions) {
             graphics.drawString(this.font, caption.text, caption.x, caption.y, 0xFFC8B48A);
