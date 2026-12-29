@@ -213,8 +213,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private int inspectsTo;
     private static final EntityDataAccessor<Float> HUNT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<ItemStack> HAND_LIGHT = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.ITEM_STACK);
-    // Последним: номера остальных полей остаются прежними.
-    private static final EntityDataAccessor<Boolean> FALLEN_STATE = SynchedEntityData.defineId(BoryaEntity.class, EntityDataSerializers.BOOLEAN);
     private BoryaGesture gesture;
     private int gestureStartedAt;
     private int gestureUntil;
@@ -337,6 +335,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private static final double LYING_EARS = 0.1;
     private boolean inBed;
     private long angryRefusalTo = -1L;
+    private boolean perished;
     private UUID reviving;
     private int revivalTick = -1;
     private static final int REVIVAL_TICKS = 30;
@@ -828,7 +827,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         builder.define(LOOKS, false);
         builder.define(TIGHT, false);
         builder.define(HAND_LIGHT, ItemStack.EMPTY);
-        builder.define(FALLEN_STATE, false);
     }
 
     /** Synchronizes the appearance of an item held from the bag. */
@@ -2303,7 +2301,12 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean perished() {
-        return this.entityData.get(FALLEN_STATE);
+        return this.level().isClientSide ? Bubble.fallen(this.entityData.get(SAYS)) : this.perished;
+    }
+
+    private void perished(boolean perished) {
+        this.perished = perished;
+        this.bubble.fallen(perished);
     }
 
     public BoryaEntity.SeeOff conduct() {
@@ -2698,7 +2701,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void perished2() {
-        this.entityData.set(FALLEN_STATE, true);
+        this.perished(true);
         Component reason = this.getCombatTracker().getDeathMessage();
         BlockPos where = this.blockPosition();
         this.bubble.fallSilent();
@@ -2718,7 +2721,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public void wakeUp() {
         if (this.perished()) {
-            this.entityData.set(FALLEN_STATE, false);
+            this.perished(false);
             this.reviving = null;
             this.revivalTick = -1;
             this.setHealth(this.getMaxHealth());
@@ -2802,7 +2805,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 who2.setHealth(newHealth);
             }
 
-            this.entityData.set(FALLEN_STATE, false);
+            this.perished(false);
             this.setHealth(4.0F);
             this.meters.set("сытость", 2.0);
             this.sufferedIn = world3.getGameTime();
@@ -4558,7 +4561,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.growth.load(nbt);
         this.growth.applyHealth(this);
         this.faintSaved = nbt.getBoolean("Обморок");
-        this.entityData.set(FALLEN_STATE, nbt.getBoolean("Погиб"));
+        this.perished(nbt.getBoolean("Погиб"));
         int conduct = nbt.getInt("Проводы");
         this.conduct = conduct >= 0 && conduct < BoryaEntity.SeeOff.values().length ? BoryaEntity.SeeOff.values()[conduct] : BoryaEntity.SeeOff.NO;
         this.refusalConduct = nbt.getBoolean("ПроводыОтказ");
