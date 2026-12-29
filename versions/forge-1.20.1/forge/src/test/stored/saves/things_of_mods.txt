@@ -1,0 +1,13 @@
+{
+    "Вещи модов": {
+        "говорил": {
+            thing_fridge: 1000L,
+            thing_globe: 2000L
+        },
+        "знает": [
+            "thing_fridge",
+            "thing_globe"
+        ],
+        "прошлая": "thing_globe"
+    }
+}
