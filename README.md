@@ -109,17 +109,18 @@ marked *(1.20.1 only)*.
   His own mining trips have a goal ("For diamonds", "Coal and iron"): only the goal's ores count toward the trip
   target, while he still mines every ore he sees and brings it home as extra; a trip ends after 20 minutes, 1500
   blocks dug or a long stretch without the goal ore, and he says why; the wheel and the H window show the trip's
-  stage; any player can end a trip with "End the trip", also while he is still preparing. "Coal and iron" needs a
+  stage; any player can end a trip with "End the trip", also while he is still preparing. When the lowest floor of
+  his mine is used up, he goes on with the next one above it. "Coal and iron" needs a
   stone pickaxe or better (greyed in the wheel, and he won't set off without one).
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping, needs the Combat skill), crossbow and
   accuracy, modest growth from activity. The combat branch has 17 levels, enough points for all its 17 skills. The
   first gardening skill and the first herding skill come free with their branches. Admins can give Borya-branch points
-  with `/borya tree add`. House walk: once a day he looks over the home and offers small fixes, and does them only
+  with `/borya tree add`. House check: once a day he looks over the home and offers small fixes, and does them only
   after a player agrees. The skills window opens without a stall, and a click buys the skill that is under the cursor
   at that moment.
-- **Life:** on a new world, or an old one you add the mod to, he appears next to the first player who joins, whenever that happens (also on a server
-  that ran for a while before anyone came), following you through Nether portals and back, "Follow me" follows the
+- **Life:** on a new world, or an old one you add the mod to, he appears next to the first player who joins,
+  whenever that happens (also on a server that ran for a while before anyone came), following you through Nether portals and back, "Follow me" follows the
   player who picked it (anyone can
   call him, the last call wins; if that player logs out or is in another world, he follows the nearest player as
   before), a diary he writes in a book and quill, Borya's Bell (and
@@ -165,7 +166,8 @@ on the loaders where the mod exists; exceptions are marked below.
   the Sophisticated Backpacks mob catcher and the Supplementaries cage and jars no longer take Borya.
 - **Magic:** players' damage spells pass him by while heals and buffs still land (Ars Nouveau, Iron's Spells); Iron's
   priests heal him; player-owned summons, familiars and tamed wolves are friends, not enemies, and don't attack him
-  (on Fabric 1.21.1 tamed animals are friends but may still target him); Blood Magic can't sacrifice him *(1.20.1
+  (on Fabric 1.21.1 tamed animals are friends but may still target him); he reacts to a player's healing or helpful
+  spell as he does to a potion; Blood Magic can't sacrifice him *(1.20.1
   only)*.
 - **Mining and tools:** he digs through modded ore and rock in his mine and brings modded ore home (dangerous blocks
   such as stella arcanum stay untouched); he recognises and uses modded tools and armor (Tinkers' Construct, Forbidden
@@ -210,7 +212,7 @@ on the loaders where the mod exists; exceptions are marked below.
   them, never digs monster boxes, and blossom and ancient trees count as trees (Forge 1.20.1, NeoForge 1.21.1).
 - **Scorched Guns:** its gun mobs that only hunt players no longer crash the server next to Borya; they leave him
   alone, and fight back if he hits them (Scorched Guns 2 on Forge 1.20.1, Scorched Guns Neoforged on NeoForge 1.21.1;
-  the same rule covers any mod whose player-only targeting would fail on him).
+  the same rule covers any mod whose player-only targeting would fail on him). He runs from burning kegs.
 - **Vanilla Backport:** Borya backs away from the Creaking instead of fighting it, leaves the copper golem alone, and
   uses copper chests like any chest (locks respected).
 - **Mekanism:** personal chests and barrels are their owner's, not his storage; he uses bins like drawers (only bins
@@ -219,8 +221,9 @@ on the loaders where the mod exists; exceptions are marked below.
   (only while he follows a player at home) and gives you food and tools with `/mcfriend_rs take`, with your Security
   Manager rights; RS blocks themselves are not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and
   Fabric 1.21.1 with RS 2).
-- **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the player with him
-  break and place blocks; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
+- **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the nearest player
+  within 32 blocks of him break and place blocks. With nobody that near the land is closed to him, your own colony
+  too. He says why he won't work there, still crosses such land on his way, and takes blocks for orders from outside it; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
 - **Friends & Foes:** he goes for the real Illusioner and doesn't mistake the copies for an army; when your tame Glare
   grumbles at a dark corner of his home, he offers to put a torch there ("House check" skill). He has a line for each new
@@ -250,6 +253,12 @@ on the loaders where the mod exists; exceptions are marked below.
   and guards it; the items stay in the grave for you (NeoForge 1.21.1 and Forge 1.20.1). With Corpse he can
   take everything out of your body and hand it to you right there; what does not fit stays with him, apart from his bag,
   until you have room. He helps every player this way, one at a time, each only to their own grave or body.
+- **He notices other mods' things:** the first time he sees a fridge, a waystone, a blood altar, a smeltery, a water
+  wheel, a globe, a storage network, a wine barrel, a cow in a jar, a Lootr chest, a Twilight Forest portal or a
+  backpack on the floor, he has something to say about it, and later it can come up in his small talk. He has lines for
+  some of the mods' harmless creatures too. `mod_things=false` in `mcfriend-server.properties` turns off the remarks
+  about things.
+- **Traps:** he walks around armed SecurityCraft mines and the front of claymores.
 - **Comforts:** a sleeping bag or hammock is never his own bed; he sleeps in a sleeping bag you put down next to him
   in the mine and brings it back to you in the morning.
 - **Other:** he avoids tomCraft punji traps, never throws away backpacks or shulker boxes, item magnets leave alone
