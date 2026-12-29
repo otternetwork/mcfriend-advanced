@@ -140,8 +140,7 @@ public final class ModThings implements FriendModule {
             }
         }
 
-        // Сначала здоровается: до этого ничего не замечает, и первое удивление остаётся на потом.
-        if (borya.greet() || borya.tickCount % EVERY != 0 || THINGS.isEmpty() || borya.perished() || borya.isSleeping() || borya.inFaint()) {
+        if (borya.tickCount % EVERY != 0 || distracted(borya) || THINGS.isEmpty() || borya.perished() || borya.isSleeping() || borya.inFaint()) {
             return;
         }
 
@@ -161,8 +160,16 @@ public final class ModThings implements FriendModule {
         }
     }
 
+    /**
+     * Это на минуту: ещё не поздоровался, договаривает или отступает от блока, который ставят прямо перед ним. Пока ничего
+     * не замечает, и новое остаётся новым.
+     */
+    private static boolean distracted(BoryaEntity borya) {
+        return borya.greet() || borya.bubble().say() || borya.tasks().current() instanceof GivesWay;
+    }
+
     private static boolean free(BoryaEntity borya) {
-        return !borya.bubble().say() && !borya.angry()
+        return !borya.angry()
             && borya.getTarget() == null && !borya.enemy().alert() && !borya.runsAwayNow() && !borya.fleeing()
             && !borya.ordered() && borya.tasks().withoutDoes() && !(borya.tasks().current() instanceof Blocks)
             && borya.level().getNearestPlayer(borya, PLAYER_NEAR) != null;
