@@ -122,10 +122,9 @@ public final class Departure extends SavedData {
             by.leave2 = true;
             by.setDirty();
             McFriend.LOGGER.info("Боря: ушёл из этого мира навсегда, у {} {} {}", new Object[]{Math.round(where.x), Math.round(where.y), Math.round(where.z)});
-            // Вещи погибших игроков, которые он берёг (task/Rescue), остаются здесь.
+            // Здесь остаются только вещи игроков: погибших (task/Rescue) и отложенные инструменты. Своё, и дневник, уносит с собой.
             who.life().leaves(who);
             who.gear().tool().dropAll(who, "ушёл навсегда");
-            who.diaryBook().dropAll(who, "ушёл навсегда");
             who.discard();
         }
     }

@@ -361,7 +361,7 @@ public final class DiaryBook {
         this.dropAll(who, "погиб");
     }
 
-    /** Погиб по-настоящему или ушёл навсегда ({@link net.donila.friend.task.Departure}): дневники остаются на земле. */
+    /** Погиб по-настоящему: дневники остаются на земле. Уходя навсегда, он уносит их с собой. */
     public void dropAll(BoryaEntity who, String why) {
         for (ItemStack diary : this.takeBooks()) {
             who.spawnAtLocation(diary);
