@@ -102,6 +102,7 @@ sourceSets {
         }
     }
 }
+apply from: '../../../gradle/shared-sources.gradle'
 
 if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
     sourceSets.main.java.srcDir '../../../tools/ci/forge-client/java'

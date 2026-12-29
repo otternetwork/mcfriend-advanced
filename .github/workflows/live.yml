@@ -25,6 +25,7 @@ on:
       - 'tools/world_upgrade_smoke.py'
       - 'modules/**'
       - 'loaders/**'
+      - 'common/shared/**'
       - 'versions/**'
 
 concurrency:

@@ -385,15 +385,16 @@ a violation fails the build.
 
 | Target | MC | Loader | Folder | Java |
 |---|---|---|---|---|
-| `common` | 1.21.1 | — (neutral code) | `common/` | 21 |
+| `common/shared` | 1.20.1 and 1.21.1 | — (neutral code) | `common/shared/` | 17 |
+| `common` | 1.21.1 | — (neutral code) | `common/src/` | 21 |
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 
-1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
-differ too much for one folder. The differences are described
+Code that is the same for 1.20.1 and 1.21.1 lives in `common/shared/`. What depends on the game version is in `common/src/`
+(1.21.1) and `versions/forge-1.20.1/common/` (1.20.1). The differences in behaviour are described
 in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
 The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
@@ -403,7 +404,8 @@ variant of a file, it is placed at the same path in `versions/*/common/src/main/
 ### Structure
 
 ```
-common/                        shared mod code for 1.21.1
+common/                        mod code without loaders
+  shared/src/main/java/        the same for 1.20.1 and 1.21.1; below: 1.21.1 only
   src/main/java/net/donila/friend/
     platform/                  SPI: Platform, Registry, Network, Events, Client, ClientOnly
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...

@@ -68,7 +68,8 @@ $files = & git -C $repo diff --name-only ("{0}...{1}" -f $Base, $Branch) 2>$null
 $files = @($files | Where-Object { $_ })
 
 function Group-Of([string] $path) {
-    if ($path -like 'common/*') { return 'common (общий код 1.21.1)' }
+    if ($path -like 'common/shared/*') { return 'common/shared (код для всех версий)' }
+    if ($path -like 'common/*') { return 'common (код 1.21.1)' }
     if ($path -like 'loaders/fabric*') { return 'loaders/fabric-1.21.1' }
     if ($path -like 'loaders/forge*') { return 'loaders/forge-1.21.1' }
     if ($path -like 'loaders/neoforge*') { return 'loaders/neoforge-1.21.1' }
@@ -117,7 +118,7 @@ $affected = New-Object System.Collections.Generic.List[string]
 if (@($files | Where-Object { $_ -like 'common/*' }).Count -gt 0) {
     $affected.AddRange([string[]]@('fabric-1.21.1', 'forge-1.21.1', 'neoforge-1.21.1'))
 }
-if (@($files | Where-Object { $_ -like 'versions/forge-1.20.1/*' }).Count -gt 0) { $affected.Add('forge-1.20.1') }
+if (@($files | Where-Object { $_ -like 'versions/forge-1.20.1/*' -or $_ -like 'common/shared/*' }).Count -gt 0) { $affected.Add('forge-1.20.1') }
 if (@($files | Where-Object { $_ -like 'loaders/fabric*' }).Count -gt 0) { $affected.Add('fabric-1.21.1') }
 if (@($files | Where-Object { $_ -like 'loaders/forge*' }).Count -gt 0) { $affected.Add('forge-1.21.1') }
 if (@($files | Where-Object { $_ -like 'loaders/neoforge*' }).Count -gt 0) { $affected.Add('neoforge-1.21.1') }

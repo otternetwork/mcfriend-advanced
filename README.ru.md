@@ -381,15 +381,16 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 
 | Цель | MC | Лоадер | Папка | Java |
 |---|---|---|---|---|
-| `common` | 1.21.1 | — (нейтральный код) | `common/` | 21 |
+| `common/shared` | 1.20.1 и 1.21.1 | — (нейтральный код) | `common/shared/` | 17 |
+| `common` | 1.21.1 | — (нейтральный код) | `common/src/` | 21 |
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 
-У 1.20.1 **своя копия** общего кода (`versions/forge-1.20.1/common/`): API 1.20.1 и 1.21.1
-расходятся слишком сильно для одной папки. Расхождение описано
+Одинаковый для 1.20.1 и 1.21.1 код лежит в `common/shared/`. То, что зависит от версии игры, - в `common/src/`
+(1.21.1) и `versions/forge-1.20.1/common/` (1.20.1). Различия в поведении описаны
 в [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
 Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
@@ -399,7 +400,8 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 ### Структура
 
 ```
-common/                        общий код мода для 1.21.1
+common/                        код мода без лоадеров
+  shared/src/main/java/        одинаковый для 1.20.1 и 1.21.1; ниже - только 1.21.1
   src/main/java/net/donila/friend/
     platform/                  SPI: Platform, Registry, Network, Events, Client, ClientOnly
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...
