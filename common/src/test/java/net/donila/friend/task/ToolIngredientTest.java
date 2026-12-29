@@ -9,6 +9,7 @@ import java.util.Map;
 import net.donila.friend.GameBootstrap;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -53,13 +54,21 @@ class ToolIngredientTest {
     }
 
     @Test
-    void aRecipeOfNothingButToolsIsNoWayToMakeAThing() {
+    void takingToolsApartIsNoWayToMakeAThing() {
         // Iron sword -> ingots, from mods and data packs.
-        assertTrue(CraftPlanner.onlyTools(List.of(List.of(Items.IRON_SWORD))));
-        assertTrue(CraftPlanner.onlyTools(List.of(List.of(Items.IRON_SWORD, Items.IRON_AXE))));
-        // Carrot on a stick.
-        assertFalse(CraftPlanner.onlyTools(List.of(List.of(Items.FISHING_ROD), List.of(Items.CARROT))));
-        assertFalse(CraftPlanner.onlyTools(List.of(List.of(Items.IRON_INGOT))));
+        assertTrue(CraftPlanner.takesToolsApart(List.of(List.of(Items.IRON_SWORD)), Items.IRON_INGOT));
+        assertTrue(CraftPlanner.takesToolsApart(List.of(List.of(Items.IRON_SWORD, Items.IRON_AXE)), Items.IRON_INGOT));
+        // Dispenser: other ingredients too.
+        assertFalse(CraftPlanner.takesToolsApart(List.of(List.of(Items.BOW), List.of(Items.COBBLESTONE)), Items.DISPENSER));
+        assertFalse(CraftPlanner.takesToolsApart(List.of(List.of(Items.IRON_INGOT)), Items.IRON_NUGGET));
+    }
+
+    @Test
+    void aToolMadeOfToolsStaysPossible() {
+        // As a paxel of a mod; the output here only stands for something that wears out.
+        List<List<Item>> tools = List.of(List.of(Items.IRON_PICKAXE), List.of(Items.IRON_AXE), List.of(Items.IRON_SHOVEL));
+        assertFalse(CraftPlanner.takesToolsApart(tools, Items.DIAMOND_PICKAXE));
+        assertTrue(CraftPlanner.takesToolsApart(tools, Items.IRON_BLOCK));
     }
 
     @Test

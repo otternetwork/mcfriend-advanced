@@ -250,7 +250,7 @@ public final class CraftPlanner {
                 cells.add(i);
             }
 
-            if (onlyTools(slots)) {
+            if (takesToolsApart(slots, result.getItem())) {
                 return null;
             }
         }
@@ -318,8 +318,9 @@ public final class CraftPlanner {
     }
 
     // Рецепт из одних инструментов, оружия или брони (железный меч -> слитки у модов) - разборка, а не способ сделать.
-    static boolean onlyTools(List<List<Item>> slots) {
-        return slots.stream().allMatch(options -> options.stream().allMatch(CraftPlanner::wearsOut));
+    // Новый инструмент из инструментов (кирка, топор и лопата -> паксель) - способ.
+    static boolean takesToolsApart(List<List<Item>> slots, Item output) {
+        return !wearsOut(output) && slots.stream().allMatch(options -> options.stream().allMatch(CraftPlanner::wearsOut));
     }
 
     private static boolean wearsOut(Item item) {
