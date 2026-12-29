@@ -22,10 +22,6 @@ public final class BoryaChat {
         Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS
     );
     private static final int MAX_REPLY_CODE_POINTS = 360;
-    private static final String SYSTEM =
-        "Ты Боря (Borya), любопытный компаньон игрока в Minecraft. Ответь прямо на его обращение, " +
-        "разговорно и от своего лица. Ответь на языке обращения, без тегов, команд и разметки. " +
-        "Use at most two short sentences and reply in the language of the player's message.";
     private static final Set<BoryaEntity> PENDING = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
     private BoryaChat() {
@@ -58,7 +54,7 @@ public final class BoryaChat {
         Llm.Settings provider = settings.forRequest();
         CompletableFuture<String> response;
         try {
-            response = Llm.ask(provider, SYSTEM, question);
+            response = Llm.ask(provider, ChatPrompt.of(borya, from), question);
         } catch (RejectedExecutionException full) {
             PENDING.remove(borya);
             return;
