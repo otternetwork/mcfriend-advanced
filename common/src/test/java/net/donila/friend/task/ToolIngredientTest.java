@@ -45,6 +45,14 @@ class ToolIngredientTest {
     }
 
     @Test
+    void aPlaceForToolsOnlyTakesAnyOfThem() {
+        // As a tag like c:tools/shear with the shears of two mods.
+        Ingredient tools = Ingredient.of(Items.SHEARS, Items.FLINT_AND_STEEL);
+        assertEquals(List.of(Items.FLINT_AND_STEEL, Items.SHEARS), CraftPlanner.options(tools, false));
+        assertTrue(CraftPlanner.options(tools, true).isEmpty());
+    }
+
+    @Test
     void onlyANewToolIsMaterial() {
         assertTrue(CraftStock.plain(new ItemStack(Items.BOW)));
         ItemStack worn = new ItemStack(Items.BOW);

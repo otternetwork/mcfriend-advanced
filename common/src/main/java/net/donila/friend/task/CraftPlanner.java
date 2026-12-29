@@ -295,8 +295,8 @@ public final class CraftPlanner {
 
     /**
      * Варианты места по id; предметы с NBT (зелья, особые ингредиенты модов) не годятся. Инструмент, оружие и броня -
-     * только там, где названы одни (лук в раздатчике), а не в списке вещей: новый меч не сырьё. В печь - никогда:
-     * железный меч ради самородков не плавит.
+     * только там, где названы одни они (лук в раздатчике, ножницы любого мода), а не вместе с простыми вещами: новый меч
+     * не сырьё. В печь - никогда: железный меч ради самородков не плавит.
      */
     static List<Item> options(Ingredient ingredient, boolean smelt) {
         TreeMap<String, Item> byId = new TreeMap<>();
@@ -306,11 +306,15 @@ public final class CraftPlanner {
             }
         }
 
-        if (smelt || byId.size() > 1) {
-            byId.values().removeIf(item -> new ItemStack(item).isDamageableItem());
+        if (smelt || !byId.values().stream().allMatch(CraftPlanner::wearsOut)) {
+            byId.values().removeIf(CraftPlanner::wearsOut);
         }
 
         return List.copyOf(byId.values());
+    }
+
+    private static boolean wearsOut(Item item) {
+        return new ItemStack(item).isDamageableItem();
     }
 
     /** Умеет ли Боря вообще делать такую вещь (есть рецепт верстака, печи, камнереза или кузнечного стола). */
