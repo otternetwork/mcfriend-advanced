@@ -239,10 +239,12 @@ public final class MakesThings implements Task, Crafts {
             } else if (home != null && who.stockBlock().byOwnHome(who) && SpareTree.of(who.bag()).worthTrip()) {
                 SpareTree spare = SpareTree.of(who.bag());
                 this.chest = WoodenThings.chestWhereTo(who, world3, spare::gives, this.chestNoRoad(world3));
-                return this.chest != null ? MakesThings.Step.EXCESS : null;
-            } else {
-                return jr == null ? null : this.ironThen(who, world3, jr, home);
+                if (this.chest != null) {
+                    return MakesThings.Step.EXCESS;
+                }
             }
+
+            return jr == null ? null : this.ironThen(who, world3, jr, home);
         } else {
             if (home != null) {
                 for (WoodenThings.Order z1 : need2) {
