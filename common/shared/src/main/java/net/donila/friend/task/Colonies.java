@@ -81,8 +81,13 @@ public final class Colonies implements FriendModule {
 
     @Override
     public void tick(BoryaEntity borya) {
-        if (borya.level() instanceof ServerLevel world && IntegrationWorld.interval(borya, REFRESH)) {
-            refresh(world, borya);
+        if (borya.level() instanceof ServerLevel world) {
+            // До первого удачного опроса ему закрыто то, что вокруг уже закрыто: иначе его открыл бы опрос другого.
+            OWN.computeIfAbsent(borya, fresh -> ClosedChunks.around(closedChunks(world),
+                fresh.blockPosition().getX() >> 4, fresh.blockPosition().getZ() >> 4, RADIUS));
+            if (IntegrationWorld.interval(borya, REFRESH)) {
+                refresh(world, borya);
+            }
         }
     }
 
@@ -179,14 +184,7 @@ public final class Colonies implements FriendModule {
 
                     Object colony = found.colonyAt.invoke(found.manager(), world, new BlockPos(chunkX << 4, 64, chunkZ << 4));
                     boolean shut = colony != null && !verdicts.computeIfAbsent(colony, any -> found.permits(any, player));
-                    if (shut) {
-                        own.add(key);
-                    }
-                    if (shut || others.stream().anyMatch(other -> other.contains(key))) {
-                        closed.add(key);
-                    } else {
-                        closed.remove(key);
-                    }
+                    ClosedChunks.judge(key, shut, own, closed, others);
                 }
             }
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
