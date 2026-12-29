@@ -826,7 +826,9 @@ public final class CraftOrderTask implements Task {
 
     private void fetch(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         order.phase("Берёт из сундука");
-        if (this.fetchLeft.isEmpty()) {
+        // Взял всё - сначала закончить этот поход (atChest): иначе следующий, за остальным или с готовым, счёлся бы уже
+        // сделанным, и хранилище мода зря обходилось бы стороной.
+        if (this.fetchLeft.isEmpty() && !this.atChest) {
             this.phase = Phase.STEP;
             return;
         }
