@@ -26,9 +26,10 @@ tasks.named('test', Test).configure {
     // The game writes logs/ into the working directory.
     workingDir = temporaryDir
     // Packets and saves are compared with the text files in src/test/stored of this project (StoredFiles).
-    // -PwriteStoredFiles writes them anew instead: only for a change of the format that is meant.
+    // -PwriteStoredFiles writes them anew instead (off with =false): only for a change of the format that is meant.
     def storedFiles = project.file('src/test/stored')
-    def writeStoredFiles = project.providers.gradleProperty('writeStoredFiles').isPresent()
+    def writeStoredFiles = project.providers.gradleProperty('writeStoredFiles')
+        .map { !it.equalsIgnoreCase('false') }.getOrElse(false)
     inputs.files(project.fileTree(storedFiles)).withPropertyName('storedFiles')
     outputs.upToDateWhen { !writeStoredFiles }
     outputs.doNotCacheIf('writes the stored files') { writeStoredFiles }

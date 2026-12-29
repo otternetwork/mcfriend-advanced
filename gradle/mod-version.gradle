@@ -87,7 +87,8 @@ tasks.withType(AbstractArchiveTask).configureEach {
 
 // -PcompareBuild: classes without line numbers and variable names, so a moved line or a removed import does not change
 // them. Only for tools/compare_jars.mjs, never for a release: crash reports of such a jar name no lines.
-if (providers.gradleProperty('compareBuild').isPresent()) {
+// -PcompareBuild=false is the same as not giving it.
+if (providers.gradleProperty('compareBuild').map { !it.equalsIgnoreCase('false') }.getOrElse(false)) {
     tasks.withType(JavaCompile).configureEach {
         options.debug = true
         options.debugOptions.debugLevel = 'none'
