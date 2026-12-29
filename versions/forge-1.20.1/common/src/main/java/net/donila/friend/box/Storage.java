@@ -5,6 +5,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.mixin.ContainerLockAccess;
+import net.donila.friend.mixin.ContainerLootAccess;
 import net.donila.friend.module.FriendModules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -32,8 +34,9 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 // прямо перед переносом, как всегда. Комод Another Furniture - Container на 27 слотов, как бочка: тоже хранилище.
 // Не хранилище: ловушки (у ironchest это не TrappedChestBlock, но они, как и ванильная, дают сигнал), запертые
 // (LockCode), шалкеровые ящики (игрок уносит их с собой, уложенными в дорогу), шкатулка с вещами погибшего из
-// Twilight Forest (её открывает только владелец). Меньше 27 слотов - воронки, раздатчики, печи, сундук из земли на
-// 1 слот: не склад.
+// Twilight Forest (её открывает только владелец), сундук, бочка и подобные с неразыгранной добычей (LootTable) в
+// любой половине: чтение слотов разыграло бы её, а такой сундук ещё ничей. Меньше 27 слотов - воронки, раздатчики,
+// печи, сундук из земли на 1 слот: не склад.
 // Эти виды берутся через Container (container()). Хранилище модов, которое не Container, а только Forge
 // IItemHandler (ящики Storage Drawers, хранилище Occultism, поставленный рюкзак), - вид HANDLER: container() для
 // него вернёт null, класть и брать - через handler() (SlotStore). Такое хранилище: блок из тега
@@ -98,6 +101,13 @@ public final class Storage {
     }
 
     public static Kind kind(Level level, BlockPos where) {
+        Kind kind = opens(level, where);
+        return kind != Kind.NONE && unopenedLoot(level, where) ? Kind.NONE : kind;
+    }
+
+    // То же, но и сундук с неразыгранной добычей: для тех, кто за ней и пришёл (VillagerHome). Чтение его слотов
+    // добычу разыгрывает.
+    public static Kind opens(Level level, BlockPos where) {
         BlockState state = level.getBlockState(where);
         if (!state.hasBlockEntity() || state.is(NOT_STORAGE) || network(state)) {
             return Kind.NONE;
@@ -228,19 +238,33 @@ public final class Storage {
             && !BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(CASKET);
     }
 
+    // Вторая половина двойного сундука или null, если он не двойной.
+    public static BlockPos otherHalf(BlockPos where, BlockState state) {
+        return state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE
+            ? where.relative(ChestBlock.getConnectedDirection(state))
+            : null;
+    }
+
+    // Добыча может лежать в любой половине двойного сундука, а слоты читаются у обеих сразу.
+    private static boolean unopenedLoot(Level level, BlockPos where) {
+        BlockPos other = otherHalf(where, level.getBlockState(where));
+        return unopenedLoot(level.getBlockEntity(where)) || other != null && unopenedLoot(level.getBlockEntity(other));
+    }
+
+    // Добыча ещё не разыграна (NBT LootTable): этот сундук никто не открывал. Поле читается, добыча не трогается.
+    public static boolean unopenedLoot(BlockEntity entity) {
+        return entity instanceof RandomizableContainerBlockEntity box
+            && ((ContainerLootAccess)box).mcfriend$lootTable() != null;
+    }
+
     // У двойного сундука замок может стоять на любой половине: ванильный сундук тогда не откроется целиком.
     private static boolean locked(Level level, BlockPos where, BlockState state) {
-        if (locked(level.getBlockEntity(where))) {
-            return true;
-        } else if (state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-            return locked(level.getBlockEntity(where.relative(ChestBlock.getConnectedDirection(state))));
-        } else {
-            return false;
-        }
+        BlockPos other = otherHalf(where, state);
+        return locked(level.getBlockEntity(where)) || other != null && locked(level.getBlockEntity(other));
     }
 
     // Замок ванильный (NBT Lock): открывает только предмет с этим именем, а у Бори в руках его нет.
-    private static boolean locked(BlockEntity entity) {
+    public static boolean locked(BlockEntity entity) {
         return entity instanceof BaseContainerBlockEntity box && !((ContainerLockAccess)box).mcfriend$lockKey().unlocksWith(ItemStack.EMPTY);
     }
 }

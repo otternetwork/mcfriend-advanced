@@ -2472,8 +2472,24 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.grove;
     }
 
+    /** LivingEntity.hurtArmor is empty in 1.20.1: only the player's armour wears, so the same is done here. */
+    @Override
     public void hurtArmor(DamageSource source, float amount) {
-        super.hurtArmor(source, amount);
+        int wear = ArmorWear.perPiece(amount);
+        if (wear <= 0) {
+            return;
+        }
+
+        boolean fire = source.is(DamageTypeTags.IS_FIRE);
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() == EquipmentSlot.Type.ARMOR) {
+                ItemStack piece = this.getItemBySlot(slot);
+                if (ArmorWear.wears(piece, fire)) {
+                    // His reaction to the break comes from noticeBreakage, here only the sound and the particles.
+                    piece.hurtAndBreak(wear, this, wearer -> wearer.broadcastBreakEvent(slot));
+                }
+            }
+        }
     }
 
     /**

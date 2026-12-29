@@ -23,8 +23,6 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
@@ -32,8 +30,8 @@ import net.minecraft.world.level.block.state.properties.ChestType;
  * Запас для заказа: что лежит в мешке и в хранилищах дома. Только чтение - взять он подойдёт сам и перед переносом
  * проверит сундук ещё раз. Какие хранилища годятся, решается здесь и только здесь (сюда же встанут приоритеты
  * хранилищ, когда они будут): только дом ({@link WoodenThings#chestHome}: сундуки, бочки, большие контейнеры
- * внутри дома, без ловушек, замков и шалкеров), без дома - только мешок; сундук с неразыгранной добычей
- * (LootTable) - не наш. За ними - хранилища модов без Container ({@link #modStorages}: ящики, поставленные рюкзаки,
+ * внутри дома, без ловушек, замков, шалкеров и неразыгранной добычи - {@link Storage#kind}), без дома - только
+ * мешок. За ними - хранилища модов без Container ({@link #modStorages}: ящики, поставленные рюкзаки,
  * Occultism): есть вещь и в сундуке, и там - он, как и раньше, идёт к сундуку.
  */
 final class CraftStock {
@@ -116,11 +114,6 @@ final class CraftStock {
             BlockState state = world3.getBlockState(where);
             if (state.getBlock() instanceof ChestBlock && state.hasProperty(ChestBlock.TYPE) && state.getValue(ChestBlock.TYPE) == ChestType.RIGHT) {
                 // Вторая половина двойного сундука: Box.at у обеих половин - один и тот же сундук.
-                continue;
-            }
-
-            BlockEntity entity = world3.getBlockEntity(where);
-            if (entity instanceof RandomizableContainerBlockEntity loot && loot.getLootTable() != null) {
                 continue;
             }
 

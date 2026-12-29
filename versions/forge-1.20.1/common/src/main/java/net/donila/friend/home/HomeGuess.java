@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
@@ -264,7 +265,9 @@ public final class HomeGuess {
                         clue |= HomeGuess.Clue.BED.bit();
                     } else if (Storage.looks(piece3, pos, state)) {
                         clue |= HomeGuess.Clue.CHEST.bit();
-                        if (piece3.getBlockEntity(pos) instanceof Container boxN && !boxN.isEmpty()) {
+                        // isEmpty разыграл бы добычу: нетронутый сундук - не чьи-то вещи.
+                        BlockEntity entity = piece3.getBlockEntity(pos);
+                        if (entity instanceof Container boxN && !Storage.unopenedLoot(entity) && !boxN.isEmpty()) {
                             clue |= HomeGuess.Clue.THING.bit();
                         }
                     } else if (furnace2(state)) {

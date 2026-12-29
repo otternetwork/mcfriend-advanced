@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import java.util.Map;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
@@ -63,15 +64,20 @@ final class VillagerHome {
                                     && !(d > nearest)
                                     && !cannotReach2.containsKey(p.asLong())
                                     && !net.donila.friend.box.Box.trapped(world3, p)
-                                    // Сундуки Lootr и прочие из тега not_storage - не трогает.
-                                    && net.donila.friend.box.Storage.is(world3, p)
+                                    // Сундуки Lootr и прочие из тега not_storage - не трогает. Нетронутый сундук
+                                    // деревни годится, поэтому opens, а не is.
+                                    && Storage.opens(world3, p) != Storage.Kind.NONE
                                     && (home == null || !BoryaBed.inHome(home, p))
                                     && who.mine().mayThereTo(who, p)
                                     && Structures.existsParts(world3, p)) {
                                     Structures.Building whose = Structures.which(world3, p);
                                     if (whose != null && "деревня".equals(whose.group()) && !angryNearby(world3, Vec3.atCenterOf(p))) {
-                                        if (boxNInWorld instanceof RandomizableContainerBlockEntity mines2) {
-                                            mines2.unpackLootTable(null);
+                                        // Обе половины: дальше (Eat) это обычное хранилище, а с добычей хоть в одной
+                                        // Storage его не даст.
+                                        BlockPos other = Storage.otherHalf(p, world3.getBlockState(p));
+                                        unpack(boxNInWorld);
+                                        if (other != null) {
+                                            unpack(world3.getBlockEntity(other));
                                         }
 
                                         Container boxN = net.donila.friend.box.Box.at(world3, p);
@@ -90,6 +96,12 @@ final class VillagerHome {
             return best2;
         } else {
             return null;
+        }
+    }
+
+    private static void unpack(BlockEntity half) {
+        if (half instanceof RandomizableContainerBlockEntity mines2) {
+            mines2.unpackLootTable(null);
         }
     }
 
