@@ -93,7 +93,7 @@ class WorldSkillsTest {
         }
     }
 
-    /** The same tag goes to clients in the packet skills_snapshot_v2 (SkillSync.snapshot). */
+    /** The same tag goes to clients in the packet SkillSync.Snapshot. */
     @Test
     void keysStayTheSame() throws Exception {
         checkRoundTrip("skills", fullSave(), saved -> SkillSaves.save(SkillSaves.load(saved)));
