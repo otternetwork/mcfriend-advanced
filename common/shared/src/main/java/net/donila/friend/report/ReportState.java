@@ -21,7 +21,7 @@ public final class ReportState {
     private ReportState() {
     }
 
-    /** Server thread. {@code player} chooses among several Boryas; null for the console. */
+    /** Server thread. {@code player} chooses among several Boryas. */
     public static BugReportFacts onServer(MinecraftServer server, ServerPlayer player) {
         BugReportFacts.Side side = server.isDedicatedServer() ? BugReportFacts.Side.DEDICATED
             : server.isPublished() || server.getPlayerCount() > 1 ? BugReportFacts.Side.LAN
@@ -44,7 +44,7 @@ public final class ReportState {
         try {
             BoryaEntity borya = chosen(seen, player);
             return borya == null ? facts(side, BugReportFacts.Condition.NOT_FOUND, "", null, null, null, null, true, 0)
-                : facts(side, condition(borya), "", health(borya), null, null, null, true, seen.size());
+                : facts(side, conditionFromOutside(borya), "", health(borya), null, null, null, true, seen.size());
         } catch (RuntimeException | LinkageError failure) {
             return unreadable(side, failure);
         }
@@ -55,7 +55,7 @@ public final class ReportState {
     }
 
     private static BugReportFacts unreadable(BugReportFacts.Side side, Throwable failure) {
-        McFriend.LOGGER.warn("Bug report: Borya's state could not be read", failure);
+        McFriend.LOGGER.warn("Bug report: Borya's state could not be read: {}", failure.getClass().getName());
         return withoutBorya(side, BugReportFacts.Condition.UNREADABLE);
     }
 
@@ -100,6 +100,12 @@ public final class ReportState {
         if (borya.inFaint()) return BugReportFacts.Condition.FAINTED;
         if (borya.isSleeping()) return BugReportFacts.Condition.ASLEEP;
         return BugReportFacts.Condition.AWAKE;
+    }
+
+    /** A client isn't told that he fainted, so there "awake" would be a guess. */
+    private static BugReportFacts.Condition conditionFromOutside(BoryaEntity borya) {
+        BugReportFacts.Condition seen = condition(borya);
+        return seen == BugReportFacts.Condition.AWAKE ? BugReportFacts.Condition.NOT_KNOWN : seen;
     }
 
     /** As {@code JadeBorya.mood}. */

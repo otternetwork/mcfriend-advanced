@@ -61,7 +61,7 @@ final class BugReportPage {
     }
 
     private static void show(Minecraft client, Screen settings, BugReportFacts facts) {
-        String address = BugReportLink.address(facts, "");
+        String address = BugReportLink.toOpen(facts, "");
         client.setScreen(new ConfirmLinkScreen(
             open -> {
                 if (open && BugReportLink.ours(address)) {

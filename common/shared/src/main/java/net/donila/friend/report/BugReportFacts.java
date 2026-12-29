@@ -89,6 +89,7 @@ public record BugReportFacts(
         FAINTED("Borya: fainted"),
         UNCONSCIOUS("Borya: unconscious"),
         DEAD("Borya: dead"),
+        NOT_KNOWN("Borya: not known from here"),
         NOT_FOUND("Borya: not found"),
         UNREADABLE("Borya: could not be read"),
         NO_WORLD("No world open");

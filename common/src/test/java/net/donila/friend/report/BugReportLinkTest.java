@@ -27,7 +27,7 @@ class BugReportLinkTest {
     private static final String TASK_IN_ENGLISH = "In the mine · For coal and iron";
     /** The most a chat box takes after "/borya report ". */
     private static final int LONGEST_TYPED = 242;
-    private static final List<String> MODS_49 = ReportMods.IDS.subList(0, 49);
+    private static final List<String> MODS_57 = ReportMods.IDS.subList(0, 57);
     private static final String FAMILY = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67";
     private static final String FLAG = "\uD83C\uDDEF\uD83C\uDDF5";
 
@@ -45,7 +45,8 @@ class BugReportLinkTest {
 
     /** Reads the address as a browser does; fails on a field given twice. */
     private static Map<String, String> fields(String address) {
-        assertTrue(BugReportLink.ours(address), address);
+        assertTrue(address.startsWith(BugReportLink.FORM + "&"), address);
+        assertTrue(address.length() <= BugReportLink.COPY_LIMIT, address);
         assertTrue(address.matches("[\\x21-\\x7E]+"), address);
         assertNull(URI.create(address).getFragment());
         Map<String, String> fields = new LinkedHashMap<>();
@@ -62,7 +63,7 @@ class BugReportLinkTest {
 
     @Test
     void everyFieldComesBack() {
-        Map<String, String> fields = fields(BugReportLink.address(facts(List.of("jade", "create")), "Борис стоит"));
+        Map<String, String> fields = fields(BugReportLink.toCopy(facts(List.of("jade", "create")), "Борис стоит"));
         assertEquals("[Bug] Борис стоит", fields.get("title"));
         assertEquals("1.21.1 NeoForge", fields.get("target"));
         assertEquals("1.3.7-packmate", fields.get("mod_version"));
@@ -83,7 +84,7 @@ class BugReportLinkTest {
     void textComesBackAsTyped() {
         for (String text : List.of("Боря не берёт железо, ёлки", "ボリャが鉱石を拾わない", "\uD83D\uDE3A" + FAMILY,
             "100% & more #5 + a=b ?template=other.yml&what=x \"quotes\" \\")) {
-            Map<String, String> fields = fields(BugReportLink.address(facts(MODS_49), text));
+            Map<String, String> fields = fields(BugReportLink.toCopy(facts(MODS_57), text));
             assertEquals(text, fields.get("what"));
             assertEquals("[Bug] " + text, fields.get("title"));
         }
@@ -91,7 +92,7 @@ class BugReportLinkTest {
 
     @Test
     void withoutTextTheFormAsks() {
-        Map<String, String> fields = fields(BugReportLink.address(facts(MODS_49), " \n "));
+        Map<String, String> fields = fields(BugReportLink.toCopy(facts(MODS_57), " \n "));
         assertEquals("[Bug] ", fields.get("title"));
         assertFalse(fields.containsKey("what"));
     }
@@ -108,51 +109,74 @@ class BugReportLinkTest {
     }
 
     @Test
-    void whatFitsIntoTheChatIsNeverCut() {
+    void theCopiedAddressHoldsWhatFitsIntoTheChat() {
         for (String character : List.of("a", "ё", "鉱")) {
             String text = character.repeat(LONGEST_TYPED);
-            Map<String, String> fields = fields(BugReportLink.address(facts(MODS_49), text));
+            Map<String, String> fields = fields(BugReportLink.toCopy(facts(MODS_57), text));
             assertEquals(text, fields.get("what"));
             assertTrue(fields.get("borya").contains("Health: "));
         }
     }
 
     @Test
-    void tooLongLosesModsThenStateThenTitleThenText() {
+    void theOpenedAddressIsShort() {
+        assertEquals(String.join(", ", MODS_57), fields(toOpen(facts(MODS_57), "")).get("mods"));
+
+        Map<String, String> latin = fields(toOpen(facts(MODS_57), "a".repeat(LONGEST_TYPED)));
+        assertEquals("a".repeat(LONGEST_TYPED), latin.get("what"));
+
+        Map<String, String> cyrillic = fields(toOpen(facts(MODS_57), "ё".repeat(LONGEST_TYPED)));
+        assertEquals("ё".repeat(LONGEST_TYPED), cyrillic.get("what"));
+        assertEquals("[Bug] ", cyrillic.get("title"));
+        assertEquals("+57 mods", cyrillic.get("mods"));
+
+        Map<String, String> japanese = fields(toOpen(facts(MODS_57), "鉱".repeat(LONGEST_TYPED)));
+        assertTrue(japanese.get("what").matches("鉱{150,}\\.\\.\\."), japanese.get("what"));
+        assertEquals("[Bug] ", japanese.get("title"));
+        assertEquals("+57 mods", japanese.get("mods"));
+    }
+
+    private static String toOpen(BugReportFacts facts, String text) {
+        String address = BugReportLink.toOpen(facts, text);
+        assertTrue(BugReportLink.ours(address), address);
+        return address;
+    }
+
+    @Test
+    void tooLongLosesModsThenTitleThenStateThenText() {
         Set<String> steps = new LinkedHashSet<>();
         for (int length = 1; length < 1000; length++) {
             String text = "鉱".repeat(length);
-            String address = BugReportLink.address(facts(ReportMods.IDS), text);
-            Map<String, String> fields = fields(address);
+            Map<String, String> fields = fields(BugReportLink.toCopy(facts(ReportMods.IDS), text));
             String mods = fields.get("mods");
             boolean allMods = mods.equals(String.join(", ", ReportMods.IDS));
-            boolean noMods = mods.equals(ReportMods.IDS.size() + " mods");
+            boolean noMods = mods.equals("+" + ReportMods.IDS.size() + " mods");
             boolean fullState = fields.get("borya").contains("Health: ");
             boolean title = !fields.get("title").equals("[Bug] ");
             boolean wholeText = fields.get("what").equals(text);
             assertTrue(fields.get("borya").contains("Doing: " + TASK_IN_ENGLISH + "\nGame: ") || fullState);
-            assertTrue(wholeText || fields.get("what").matches("鉱+…"));
-            steps.add((allMods ? "all mods" : noMods ? "no mods" : "some mods") + (fullState ? ", state" : "")
-                + (title ? ", title" : "") + (wholeText ? ", text" : ""));
+            assertTrue(wholeText || fields.get("what").matches("鉱+\\.\\.\\."));
+            steps.add((allMods ? "all mods" : noMods ? "no mods" : "some mods") + (title ? ", title" : "")
+                + (fullState ? ", state" : "") + (wholeText ? ", text" : ""));
         }
-        assertEquals(List.of("all mods, state, title, text", "some mods, state, title, text",
-            "no mods, state, title, text", "no mods, title, text", "no mods, text", "no mods"), List.copyOf(steps));
+        assertEquals(List.of("all mods, title, state, text", "some mods, title, state, text",
+            "no mods, title, state, text", "no mods, state, text", "no mods, text", "no mods"), List.copyOf(steps));
     }
 
     @Test
     void droppedModsAreCounted() {
-        String mods = fields(BugReportLink.address(facts(ReportMods.IDS), "鉱".repeat(260))).get("mods");
-        int kept = mods.substring(0, mods.indexOf(" and ")).split(", ").length;
-        assertTrue(mods.endsWith(" and " + (ReportMods.IDS.size() - kept) + " more"), mods);
+        String mods = fields(BugReportLink.toCopy(facts(ReportMods.IDS), "鉱".repeat(260))).get("mods");
+        String[] kept = mods.substring(0, mods.indexOf(", +")).split(", ");
+        assertTrue(mods.endsWith(", +" + (ReportMods.IDS.size() - kept.length) + " more"), mods);
     }
 
     @Test
     void neverCutsACharacter() {
         for (String character : List.of(FAMILY, FLAG, "e\u0301", "\uD83D\uDE3A")) {
             for (String shift : List.of("", "a", "ab", "abc")) {
-                String what = fields(BugReportLink.address(facts(MODS_49), shift + character.repeat(2000))).get("what");
-                String whole = what.substring(shift.length(), what.length() - 1);
-                assertTrue(what.endsWith("…"), what);
+                String what = fields(BugReportLink.toCopy(facts(MODS_57), shift + character.repeat(2000))).get("what");
+                String whole = what.substring(shift.length(), what.length() - BugReportLink.CUT.length());
+                assertTrue(what.endsWith("..."), what);
                 assertEquals(character.repeat(whole.length() / character.length()), whole);
             }
         }
@@ -160,7 +184,7 @@ class BugReportLinkTest {
 
     @Test
     void titleTakesSixtyCharacters() {
-        String title = fields(BugReportLink.address(facts(List.of()), FLAG.repeat(61))).get("title");
+        String title = fields(BugReportLink.toCopy(facts(List.of()), FLAG.repeat(61))).get("title");
         assertEquals("[Bug] " + FLAG.repeat(60), title);
     }
 
@@ -173,13 +197,13 @@ class BugReportLinkTest {
         for (String secret : secrets) {
             for (String text : List.of("", "стоит у печки", "鉱".repeat(1000))) {
                 Map<String, String> fields =
-                    fields(BugReportLink.address(facts(secret, secret, secret, List.of(secret, "jade")), text));
+                    fields(BugReportLink.toCopy(facts(secret, secret, secret, List.of(secret, "jade")), text));
                 fields.forEach((field, value) -> assertFalse(value.contains(secret), field + ": " + value));
                 assertTrue(fields.get("borya").contains("Doing: another task"));
                 assertEquals("unknown", fields.get("mod_version"));
                 assertFalse(fields.containsKey("target"));
             }
-            String typed = fields(BugReportLink.address(facts(List.of()), "у меня " + secret)).get("what");
+            String typed = fields(BugReportLink.toCopy(facts(List.of()), "у меня " + secret)).get("what");
             assertEquals("у меня " + secret, typed, "the player's own words stay");
         }
     }
@@ -207,13 +231,13 @@ class BugReportLinkTest {
 
     @Test
     void clientOpensOnlyOurForm() {
-        assertTrue(BugReportLink.ours(BugReportLink.address(facts(MODS_49), "")));
+        assertTrue(BugReportLink.ours(BugReportLink.toOpen(facts(MODS_57), "")));
         for (String other : Arrays.asList(null, "", "https://example.org/", "file:///C:/Windows/notepad.exe",
             "http://github.com/otternetwork/mcfriend-advanced/issues/new?template=bug.yml&title=a",
             "https://github.com@example.org/otternetwork/mcfriend-advanced/issues/new?template=bug.yml&title=a",
             "https://github.com/someone/mcfriend-advanced/issues/new?template=bug.yml&title=a",
             BugReportLink.FORM, BugReportLink.FORM + ".evil&title=a",
-            BugReportLink.FORM + "&what=" + "a".repeat(BugReportLink.LIMIT))) {
+            BugReportLink.FORM + "&what=" + "a".repeat(BugReportLink.OPEN_LIMIT))) {
             assertFalse(BugReportLink.ours(other), other);
         }
     }
@@ -222,22 +246,22 @@ class BugReportLinkTest {
     void fromOutsideSaysWhatItCannotSee() {
         BugReportFacts seen = new BugReportFacts(
             "1.20.1", BugReportFacts.Loader.FORGE, BugReportFacts.Side.LAN, "1.3.7-packmate",
-            BugReportFacts.Condition.ASLEEP, "", new BugReportFacts.Share(20, 20), null, null, null, true, 2, List.of()
+            BugReportFacts.Condition.NOT_KNOWN, "", new BugReportFacts.Share(20, 20), null, null, null, true, 2, List.of()
         );
         assertEquals("""
-            Borya: asleep
+            Borya: not known from here
             Boryas loaded: 2
             Health: 20/20
             Hunger, energy, mood, task: not visible from the settings
             Game: Minecraft 1.20.1, Forge, opened to friends, Borya 1.3.7-packmate""",
-            fields(BugReportLink.address(seen, "")).get("borya"));
+            fields(BugReportLink.toCopy(seen, "")).get("borya"));
     }
 
     @Test
     void withoutAWorldThereIsNoSide() {
         BugReportFacts titleScreen = new BugReportFacts("1.21.1", BugReportFacts.Loader.FABRIC, null, "1.3.7-packmate",
             BugReportFacts.Condition.NO_WORLD, "", null, null, null, null, false, 0, List.of());
-        Map<String, String> fields = fields(BugReportLink.address(titleScreen, ""));
+        Map<String, String> fields = fields(BugReportLink.toCopy(titleScreen, ""));
         assertFalse(fields.containsKey("side"));
         assertEquals("No world open\nGame: Minecraft 1.21.1, Fabric, Borya 1.3.7-packmate", fields.get("borya"));
     }
@@ -246,7 +270,7 @@ class BugReportLinkTest {
     @Test
     void theFormHasEveryFieldAndOption() throws IOException {
         List<String> form = Files.readAllLines(form()).stream().map(String::trim).toList();
-        for (String field : fields(BugReportLink.address(facts(MODS_49), "text")).keySet()) {
+        for (String field : fields(BugReportLink.toCopy(facts(MODS_57), "text")).keySet()) {
             if (!field.equals("template") && !field.equals("title")) {
                 assertTrue(form.contains("id: " + field), field);
             }

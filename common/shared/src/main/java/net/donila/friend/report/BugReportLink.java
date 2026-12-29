@@ -9,17 +9,18 @@ import java.util.regex.Pattern;
 
 /**
  * The address of our GitHub bug form with the facts and the player's text filled in. Only builds the address: nothing
- * is sent until the player opens it and presses Submit there. The keys are the ids of the fields in
+ * is published until the player opens it and presses Submit there. The keys are the ids of the fields in
  * {@code .github/ISSUE_TEMPLATE/bug.yml}.
  */
 public final class BugReportLink {
     static final String FORM =
         "https://github.com/otternetwork/mcfriend-advanced/issues/new?template=bug.yml";
-    /** Of the finished, percent-encoded address. */
-    static final int LIMIT = 4000;
+    /** Of the finished, percent-encoded address. Windows may refuse to open more than about 2083 characters. */
+    static final int OPEN_LIMIT = 2000;
+    static final int COPY_LIMIT = 4000;
     static final String TITLE = "[Bug] ";
     static final int TITLE_CHARACTERS = 60;
-    static final String CUT = "…";
+    static final String CUT = "...";
     private static final String ZERO_WIDTH_SPACE = "\u200B";
     /** What a reader sees as one character: an emoji family or a flag is several code points. */
     private static final Pattern CHARACTER = Pattern.compile("\\X");
@@ -31,25 +32,35 @@ public final class BugReportLink {
 
     /** True for an address made here: the client opens no other. */
     public static boolean ours(String address) {
-        return address != null && address.startsWith(FORM + "&") && address.length() <= LIMIT;
+        return address != null && address.startsWith(FORM + "&") && address.length() <= OPEN_LIMIT;
     }
 
-    /** Too long: first the mods go, one by one, then most of Borya's state, then the title, last the end of the text. */
-    public static String address(BugReportFacts facts, String typed) {
+    /** For a click: short enough for every system. */
+    public static String toOpen(BugReportFacts facts, String typed) {
+        return address(facts, typed, OPEN_LIMIT);
+    }
+
+    /** For the clipboard: what a player pastes into a browser can be longer. */
+    public static String toCopy(BugReportFacts facts, String typed) {
+        return address(facts, typed, COPY_LIMIT);
+    }
+
+    /** Too long: first the mods go one by one, then the title, then most of Borya's state, last the end of the text. */
+    private static String address(BugReportFacts facts, String typed, int limit) {
         String text = clean(typed);
         int allMods = facts.mods().size();
         String address = build(facts, title(text), text, state(facts), mods(facts, allMods));
-        for (int kept = allMods - 1; kept >= 0 && address.length() > LIMIT; kept--) {
+        for (int kept = allMods - 1; kept >= 0 && address.length() > limit; kept--) {
             address = build(facts, title(text), text, state(facts), mods(facts, kept));
         }
-        if (address.length() > LIMIT) {
-            address = build(facts, title(text), text, shortState(facts), mods(facts, 0));
+        if (address.length() > limit) {
+            address = build(facts, TITLE, text, state(facts), mods(facts, 0));
         }
-        if (address.length() > LIMIT) {
+        if (address.length() > limit) {
             address = build(facts, TITLE, text, shortState(facts), mods(facts, 0));
         }
-        if (address.length() > LIMIT) {
-            int over = address.length() - LIMIT;
+        if (address.length() > limit) {
+            int over = address.length() - limit;
             String cut = cut(text, encoded(text).length() - over);
             address = build(facts, TITLE, cut, shortState(facts), mods(facts, 0));
         }
@@ -134,8 +145,8 @@ public final class BugReportLink {
         if (kept == all.size()) {
             return String.join(", ", all);
         }
-        return kept == 0 ? all.size() + " mods"
-            : String.join(", ", all.subList(0, kept)) + " and " + (all.size() - kept) + " more";
+        return kept == 0 ? "+" + all.size() + " mods"
+            : String.join(", ", all.subList(0, kept)) + ", +" + (all.size() - kept) + " more";
     }
 
     /** The beginning of the text, at most {@code room} long once encoded, the ellipsis included. */
