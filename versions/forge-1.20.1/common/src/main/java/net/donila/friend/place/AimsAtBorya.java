@@ -30,7 +30,10 @@ public final class AimsAtBorya {
         Platform.get().events().blockBroken((world3, player, where, what, block) -> {
             if (world3 instanceof ServerLevel server) {
                 for (BoryaEntity borya : server.getEntitiesOfClass(BoryaEntity.class, new AABB(where).inflate(2.0))) {
-                    borya.brokeNearby(where);
+                    // Дикие растения он срывает подставным игроком со своим UUID (DelightInteraction): это не вы строите.
+                    if (!borya.getUUID().equals(player.getUUID())) {
+                        borya.brokeNearby(where);
+                    }
                 }
             }
         });
