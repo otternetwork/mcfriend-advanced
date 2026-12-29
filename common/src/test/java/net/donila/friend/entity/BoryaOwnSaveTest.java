@@ -4,6 +4,7 @@ import static net.donila.friend.SavedTags.assertSame;
 import static net.donila.friend.SavedTags.checkFlags;
 import static net.donila.friend.SavedTags.checkRoundTrip;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -23,6 +24,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -80,6 +82,14 @@ class BoryaOwnSaveTest {
         WithoutConstructor.set(BoryaEntity.class, name, borya, value);
     }
 
+    /** The key of the synced speech bubble. */
+    @SuppressWarnings("unchecked")
+    static EntityDataAccessor<CompoundTag> says() throws ReflectiveOperationException {
+        Field says = BoryaEntity.class.getDeclaredField("SAYS");
+        says.setAccessible(true);
+        return (EntityDataAccessor<CompoundTag>)says.get(null);
+    }
+
     private static BoryaEntity borya() throws ReflectiveOperationException {
         BoryaEntity borya = WithoutConstructor.make(HealthyBorya.class);
         WithoutConstructor.set(Entity.class, "level", borya, WithoutConstructor.level(NOW));
@@ -99,7 +109,7 @@ class BoryaOwnSaveTest {
         Constructor<Tasks> tasks = Tasks.class.getDeclaredConstructor(List.class);
         tasks.setAccessible(true);
         fill(borya, "tasks", tasks.newInstance(List.of()));
-        fill(borya, "bubble", new Bubble(borya, null));
+        fill(borya, "bubble", new Bubble(borya, says()));
         fill(borya, "meters", Meters.forBorya(0.5, 0.2, 0.1));
         fill(borya, "burrowPlaced", new LinkedHashMap<>());
         // The names are the ones the constructor gives: only known switches are loaded.
@@ -304,6 +314,18 @@ class BoryaOwnSaveTest {
         CompoundTag sample = sample();
         checkRoundTrip("borya_own", sample, BoryaOwnSaveTest::again);
         checkFlags(sample, BoryaOwnSaveTest::again, OWN_FLAGS);
+    }
+
+    @Test
+    void clientsSeeWhetherHePerishedAfterLoading() throws ReflectiveOperationException {
+        BoryaEntity borya = borya();
+        CompoundTag saved = new CompoundTag();
+        saved.putBoolean("Погиб", true);
+        borya.loadOwn(saved);
+        assertTrue(OwnEntityData.clientsSeeHimPerished(borya));
+        saved.putBoolean("Погиб", false);
+        borya.loadOwn(saved);
+        assertFalse(OwnEntityData.clientsSeeHimPerished(borya));
     }
 
     /** Saves from before the list of his own burrow blocks have no such key, and it stays away. */
