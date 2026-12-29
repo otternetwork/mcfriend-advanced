@@ -2009,7 +2009,7 @@ public final class HimselfIntoMine implements Task {
 
                     return HimselfIntoMine.Tier.WORK;
                 } else {
-                    if (!Burrow.setDown2(who, world3, floor2)) {
+                    if (Colonies.closed(world3, floor2) || !Burrow.setDown2(who, world3, floor2)) {
                         McFriend.LOGGER.info("Боря: своя шахта — под ступень {} нечего подложить", TRACK.toShortString());
                         this.home2(who, world3, sh, p, "нет блоков");
                     }
@@ -2256,7 +2256,7 @@ public final class HimselfIntoMine implements Task {
 
                     BlockState there2 = world3.getBlockState(p);
                     if (there2.getFluidState().isEmpty() && Route.empty(world3, p, there2)) {
-                        if (!Burrow.setDown2(who, world3, p)) {
+                        if (Colonies.closed(world3, p) || !Burrow.setDown2(who, world3, p)) {
                             McFriend.LOGGER.info("Боря: своя шахта — выбитый пол в {} нечем заделать, оставляю {} бл", p.toShortString(), toward.floorKnockedOut.size());
                             toward.floorKnockedOut.clear();
                             this.floorWith = -1;

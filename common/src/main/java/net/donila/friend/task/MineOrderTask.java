@@ -66,7 +66,8 @@ public final class MineOrderTask implements Task {
     private final LongOpenHashSet cannot = new LongOpenHashSet();
     private String cannotFor = "";
     private BlockPos target;
-    private BlockPos center;
+    // Последний выбранный блок, а до первого - середина заказа: между двумя блоками цели нет, а дело всё ещё там.
+    private BlockPos lastTarget;
     private BlockPos stand;
     private BlockPos beating;
     private long targetSince;
@@ -85,7 +86,7 @@ public final class MineOrderTask implements Task {
 
     @Override
     public BlockPos workAt() {
-        return this.target != null ? this.target : this.center;
+        return this.lastTarget;
     }
 
     @Override
@@ -128,7 +129,7 @@ public final class MineOrderTask implements Task {
         }
 
         this.ended = false;
-        this.center = order.center();
+        this.lastTarget = order.center();
         this.scan = scanFrom(order.center());
         this.minedThisScan = false;
         this.scanNext = 0L;
@@ -181,6 +182,8 @@ public final class MineOrderTask implements Task {
             if (this.target == null) {
                 return;
             }
+
+            this.lastTarget = this.target;
         }
 
         BlockPos b = this.target;

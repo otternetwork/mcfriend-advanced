@@ -340,7 +340,8 @@ final class Route {
     }
 
     static boolean breaks(ServerLevel world3, BoryaEntity who, OwnMine mine, Placed your, BlockPos p, BlockState s, boolean ownFloor) {
-        if (s.getDestroySpeed(world3, p) < 0.0F || !ownFloor && mine.floor2(p) || your.exists(p) || mine.notDig().contains(p) || Terrain.leaky(world3, p, s)) {
+        if (s.getDestroySpeed(world3, p) < 0.0F || !ownFloor && mine.floor2(p) || your.exists(p) || mine.notDig().contains(p) || Terrain.leaky(world3, p, s)
+            || Colonies.closed(world3, p)) {
             return false;
         } else {
             return Underground.ore(s) != null

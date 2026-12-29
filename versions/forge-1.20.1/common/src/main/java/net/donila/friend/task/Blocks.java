@@ -49,6 +49,8 @@ public final class Blocks implements Task {
     private Player you;
     private BlockStock.Pit pit;
     private BlockPos goals2;
+    // Последний выбранный блок: между двумя блоками цели нет, а дело всё ещё там.
+    private BlockPos lastGoal;
     private BlockPos became;
     private int place;
     private final Set<BlockPos> notBecame = new HashSet<>();
@@ -90,7 +92,7 @@ public final class Blocks implements Task {
 
     @Override
     public BlockPos workAt() {
-        return this.goals2;
+        return this.lastGoal;
     }
 
     @Override
@@ -185,6 +187,7 @@ public final class Blocks implements Task {
         this.decision = null;
         this.lookIn = -20L;
         this.ended = false;
+        this.lastGoal = null;
         this.newName();
         this.trip = -1;
         this.sentOff = null;
@@ -639,6 +642,7 @@ public final class Blocks implements Task {
                 }
 
                 this.goals2 = this.pit.next(world3, who, home, this.you);
+                this.lastGoal = this.goals2;
                 if (this.goals2 == null && this.pit.playersInWay) {
                     McFriend.LOGGER.info(
                         "Боря: блоки — у {} копать можно только у игрока (ближе {} бл или на его тропе), не копаю — посмотрю через {} с",

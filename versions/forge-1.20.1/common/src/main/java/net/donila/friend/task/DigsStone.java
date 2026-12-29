@@ -56,6 +56,8 @@ public final class DigsStone implements Task {
     private final List<BlockPos> stands2 = new ArrayList<>();
     private int number;
     private BlockPos goals2;
+    // Последний выбранный блок: между двумя блоками цели нет, а дело всё ещё там.
+    private BlockPos lastGoal;
     private BlockPos became;
     private int trip = -1;
     private BlockPos sentOff;
@@ -77,7 +79,7 @@ public final class DigsStone implements Task {
 
     @Override
     public BlockPos workAt() {
-        return this.goals2;
+        return this.lastGoal;
     }
 
     @Override
@@ -151,6 +153,7 @@ public final class DigsStone implements Task {
         this.ended = false;
         this.number = 0;
         this.goals2 = null;
+        this.lastGoal = null;
         this.became = null;
         this.trip = -1;
         this.sentOff = null;
@@ -571,6 +574,7 @@ public final class DigsStone implements Task {
                     }
 
                     this.goals2 = this.cell2.get(this.number);
+                    this.lastGoal = this.goals2;
                     this.became = this.stands2.get(this.number);
                 }
 
