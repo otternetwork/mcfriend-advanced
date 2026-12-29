@@ -385,7 +385,8 @@ a violation fails the build.
 
 | Target | MC | Loader | Folder | Java |
 |---|---|---|---|---|
-| `common` | 1.21.1 | — (neutral code) | `common/` | 21 |
+| `common/shared` | 1.20.1 and 1.21.1 | — (neutral code) | `common/shared/` | 17 |
+| `common` | 1.21.1 | — (neutral code) | `common/src/` | 21 |
 | Fabric 1.21.1 | 1.21.1 | Fabric Loader 0.16.14, API 0.116.15 | `loaders/fabric-1.21.1/` | 21 |
 | Forge 1.21.1 | 1.21.1 | Forge 52.1.20 | `loaders/forge-1.21.1/` | 21 |
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
@@ -403,7 +404,8 @@ variant of a file, it is placed at the same path in `versions/*/common/src/main/
 ### Structure
 
 ```
-common/                        shared mod code for 1.21.1
+common/                        mod code without loaders
+  shared/src/main/java/        the same for 1.20.1 and 1.21.1; below: 1.21.1 only
   src/main/java/net/donila/friend/
     platform/                  SPI: Platform, Registry, Network, Events, Client, ClientOnly
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...

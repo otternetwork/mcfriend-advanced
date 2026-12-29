@@ -24,7 +24,7 @@ dependencies {
 sourceSets {
     main {
         java {
-            srcDirs = ['../common/src/main/java', '../../../common/shared/src/main/java','../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java']
+            srcDirs = ['../common/src/main/java', '../../../common/shared/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java']
         }
     }
 }

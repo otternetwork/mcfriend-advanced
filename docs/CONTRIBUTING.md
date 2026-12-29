@@ -85,7 +85,8 @@ Sollarix Software (см. [`docs/REVIEW.md`](REVIEW.md)).
 1. Скопируйте ближайшую обёртку: `loaders/neoforge-1.21.1` → `loaders/<новый>`,
    или `versions/forge-1.20.1/forge`, если меняется версия MC.
 2. В `build.gradle` поправьте путь к общему коду: `../../common/src/main/java` (для
-   `loaders/*`) или `../common/src/main/java` (для `versions/*`).
+   `loaders/*`) или `../common/src/main/java` (для `versions/*`). Код для всех версий подключает
+   `apply from: '../../gradle/shared-sources.gradle'` после блока `sourceSets`.
 3. Реализуйте интерфейсы SPI: `Platform`, `Registry`, `Network`, `Events`, `Client`
    (+ маркер `ClientOnly` для клиентских классов). Ни одного `if (лоадер)` в `common/`.
 4. Объявите миксины **так, как требует лоадер**: Fabric — `fabric.mod.json`, Forge — манифест
@@ -221,8 +222,8 @@ PR сливается, когда:
    значения переведите. Minecraft ищет файл по полной локали, без запасного языка внутри одного кода:
    для `pt_br` и `pt_pt` нужны два файла (`pt_br.json`, `pt_pt.json`), иначе вторая локаль покажет английский.
    Пустые файлы-заглушки не добавляйте.
-4. **Новый код языка** (не из `en`, `fr`, `pt`, `de`, `zh`, `ja`) — допишите его в `Язык.LANGUAGES`
-   (`talk/Язык.java`) в обоих деревьях (`common/`, `versions/forge-1.20.1/common/`):
+4. **Новый код языка** (не из `en`, `fr`, `pt`, `de`, `zh`, `ja`) — допишите его в `Language.LANGUAGES`
+   (`common/shared/src/main/java/net/donila/friend/talk/Language.java`):
    из этого списка сервер берёт папки `lines_<код>/`. Строкам интерфейса
    и `lang/<локаль>.json` список не нужен.
 5. **Проверка** перед PR, из корня репозитория:
