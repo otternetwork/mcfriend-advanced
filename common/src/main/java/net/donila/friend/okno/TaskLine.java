@@ -36,6 +36,7 @@ public final class TaskLine {
         Map.entry("поднимает, что ты бросил", new TaskLine.Manner("Подбирает, что ты бросил", TaskLine::throwName3, 0)),
         Map.entry("замурован", thing2("Выбирается из ловушки", Items.IRON_PICKAXE)),
         Map.entry("уступает", thing2("Уступает тебе место", Items.OAK_PLANKS)),
+        Map.entry("уходит от катушки", withoutIcon("Отходит от катушки Теслы")),
         Map.entry("ворчит на тебя", thing2("Ворчит на тебя", Items.GOAT_HORN)),
         Map.entry("сказать тебе", thing2("Хочет тебе что-то сказать", Items.WRITABLE_BOOK)),
         Map.entry("издали", thing2("Смотрит издали", Items.SPYGLASS)),

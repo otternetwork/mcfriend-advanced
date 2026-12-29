@@ -1,6 +1,7 @@
 package net.donila.friend.move;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -29,5 +30,13 @@ class TrapZonesTest {
         assertEquals(0.0, TrapZones.toll(coils, new BlockPos(7, 64, 0), 1.0));
         assertEquals(0.0, TrapZones.toll(coils, new BlockPos(0, 71, 0), 1.0));
         assertEquals(0.0, TrapZones.toll(List.of(), new BlockPos(0, 64, 0), 1.0));
+    }
+
+    @Test
+    void waitsOneCellOutsideTheCoilsReach() {
+        TrapZones.Coil coil = new TrapZones.Coil(new BlockPos(0, 64, 0), 6);
+        assertTrue(coil.reaches(new BlockPos(7, 64, 0), 1));
+        assertFalse(coil.reaches(new BlockPos(7, 64, 0)));
+        assertFalse(coil.reaches(new BlockPos(8, 64, 0), 1));
     }
 }

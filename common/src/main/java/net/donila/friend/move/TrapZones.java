@@ -92,6 +92,16 @@ public final class TrapZones {
         return zones(level).coils();
     }
 
+    /** Включённая катушка достаёт сюда или в соседнюю клетку: без дела Боря тут не стоит. */
+    public static boolean byCoil(BlockGetter level, BlockPos feet) {
+        for (Coil coil : coils(level)) {
+            if (coil.reaches(feet, 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Наценка за шаг в эту клетку. */
     static double toll(List<Coil> coils, BlockPos feet, double walkCost) {
         for (Coil coil : coils) {
@@ -247,10 +257,16 @@ public final class TrapZones {
     record Coil(BlockPos at, int radius) {
         /** Достанет ли до стоящего в этой клетке: мод берёт куб вокруг катушки, задевает и голову. */
         boolean reaches(BlockPos feet) {
+            return this.reaches(feet, 0);
+        }
+
+        /** spare - на столько клеток дальше самой зоны. */
+        boolean reaches(BlockPos feet, int spare) {
+            int reach = this.radius + spare;
             int above = feet.getY() - this.at.getY();
-            return Math.abs(feet.getX() - this.at.getX()) <= this.radius
-                && Math.abs(feet.getZ() - this.at.getZ()) <= this.radius
-                && above <= this.radius && above >= -this.radius - 1;
+            return Math.abs(feet.getX() - this.at.getX()) <= reach
+                && Math.abs(feet.getZ() - this.at.getZ()) <= reach
+                && above <= reach && above >= -reach - 1;
         }
     }
 }

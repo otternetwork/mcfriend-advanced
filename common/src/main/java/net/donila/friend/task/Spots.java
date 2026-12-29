@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import java.util.function.Predicate;
 import net.donila.friend.move.Terrain;
+import net.donila.friend.move.TrapZones;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -33,7 +34,7 @@ public final class Spots {
             double flat = Math.hypot(x + 0.5 - who.getX(), z + 0.5 - who.getZ());
             if (!(flat < least) && !(flat > most) && !(Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z) > room) && columns.loaded(x, z)) {
                 BlockPos spot = ground(level, x, z, who.getBlockY(), span, span, who.getBbHeight());
-                if (spot != null && !(Vec3.atBottomCenterOf(spot).distanceTo(player) > room)) {
+                if (spot != null && !(Vec3.atBottomCenterOf(spot).distanceTo(player) > room) && !TrapZones.byCoil(level, spot)) {
                     return spot;
                 }
             }

@@ -122,6 +122,7 @@ public final class Tasks {
                 new DigsStone(),
                 new Blocks(),
                 new MakesThings(),
+                new LeavesCoil(),
                 new Fishing(),
                 new HomeIdle(),
                 new AtEntrance(),

@@ -10,6 +10,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.Appearance;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.move.Terrain;
+import net.donila.friend.move.TrapZones;
 import net.donila.friend.skills.OpenSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -121,6 +122,11 @@ final class Follow implements Task {
     private long notNearbyWith = -1L;
     private BlockPos pillarWas;
     private int nextLook;
+    /** Игрок стоит там, куда бьёт катушка Теслы: место снаружи, где Боря его ждёт, и где тогда был игрок. */
+    private BlockPos coilEdge;
+    private Vec3 coilEdgeFrom;
+    /** Рядом с игроком нет места вне зоны катушки: стоит, как обычно. */
+    private boolean standsByCoil;
 
     static boolean onPrepMove(BoryaEntity who) {
         return who.tasks().current() instanceof Follow task2 && !task2.caughtUp && (task2.walking && task2.mine(who) || who.tickCount - task2.youWentTick <= 20);
@@ -388,6 +394,8 @@ final class Follow implements Task {
     @Override
     public void begin(BoryaEntity who) {
         this.aim = null;
+        this.coilEdge = null;
+        this.standsByCoil = false;
         this.aimedFrom = null;
         this.trip = -1;
         this.walked = 0;
@@ -778,9 +786,17 @@ final class Follow implements Task {
         Predicate<BlockPos> levelWith = Cramped.underGround(who.level(), who.blockPosition())
             ? this.levelWith(who).and(place3 -> !Cramped.underStalactite(who.level(), place3)).and(place3 -> !Buildings.bySpawner(who, place3))
             : this.levelWith(who);
+        Predicate<BlockPos> withoutCoil = levelWith.and(place3 -> !TrapZones.byCoil(who.level(), place3));
         boolean pillar = false;
+        this.coilEdge = spot == null && TrapZones.byCoil(who.level(), youStands) ? LeavesCoil.outside(who, youStands, 2) : null;
+        this.coilEdgeFrom = you;
+        this.standsByCoil = false;
+        if (this.coilEdge != null) {
+            spot = this.coilEdge;
+        }
+
         if (spot == null && this.inTunnel(who)) {
-            spot = Spots.near(who.level(), Spots.of(who.level()), youStands, 2, 3, 4, 3, who.blockPosition(), who.getBbHeight(), levelWith);
+            spot = Spots.near(who.level(), Spots.of(who.level()), youStands, 2, 3, 4, 3, who.blockPosition(), who.getBbHeight(), withoutCoil);
         }
 
         if (spot == null && this.underGround && !this.inTunnel(who)) {
@@ -794,7 +810,7 @@ final class Follow implements Task {
                 3,
                 who.blockPosition(),
                 who.getBbHeight(),
-                place3 -> Vec3.atBottomCenterOf(place3).distanceTo(you) <= 7.0 && levelWith.test(place3)
+                place3 -> Vec3.atBottomCenterOf(place3).distanceTo(you) <= 7.0 && withoutCoil.test(place3)
             );
         }
 
@@ -809,16 +825,21 @@ final class Follow implements Task {
                 3,
                 who.blockPosition(),
                 who.getBbHeight(),
-                place3 -> Vec3.atBottomCenterOf(place3).distanceTo(you) <= 4.5 && levelWith.test(place3)
+                place3 -> Vec3.atBottomCenterOf(place3).distanceTo(you) <= 4.5 && withoutCoil.test(place3)
             );
         }
 
         if (spot == null) {
-            spot = Spots.near(who.level(), Spots.of(who.level()), youStands, 2, 4, 4, 3, who.blockPosition(), who.getBbHeight(), levelWith);
+            spot = Spots.near(who.level(), Spots.of(who.level()), youStands, 2, 4, 4, 3, who.blockPosition(), who.getBbHeight(), withoutCoil);
+        }
+
+        if (spot == null) {
+            spot = Spots.near(who.level(), Spots.of(who.level()), youStands, 1, 4, 4, 3, who.blockPosition(), who.getBbHeight(), withoutCoil);
         }
 
         if (spot == null) {
             spot = Spots.near(who.level(), Spots.of(who.level()), youStands, 1, 4, 4, 3, who.blockPosition(), who.getBbHeight(), levelWith);
+            this.standsByCoil = spot != null;
         }
 
         if (spot == null && Buildings.bySpawner(who, youStands)) {
@@ -938,7 +959,23 @@ final class Follow implements Task {
         }
     }
 
+    // Игрок у включённой катушки, а Боря дошёл до места снаружи и ждёт его там.
+    private boolean waitsByCoil(BoryaEntity who) {
+        return this.coilEdge != null
+            && who.position().distanceTo(Vec3.atBottomCenterOf(this.coilEdge)) <= 1.5
+            && this.player.position().distanceToSqr(this.coilEdgeFrom) <= 9.0
+            && TrapZones.byCoil(who.level(), this.player.blockPosition());
+    }
+
     private boolean nearby(BoryaEntity who, double away) {
+        if (this.waitsByCoil(who)) {
+            return true;
+        }
+
+        if (!this.standsByCoil && TrapZones.byCoil(who.level(), who.blockPosition())) {
+            return false;
+        }
+
         if (away > (this.inTunnel(who) ? 3.5 : (this.underGround ? 7.0 : 4.5))) {
             return false;
         } else {
