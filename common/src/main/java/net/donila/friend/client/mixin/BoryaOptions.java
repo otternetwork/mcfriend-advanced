@@ -28,10 +28,11 @@ public abstract class BoryaOptions extends Screen {
             return footer;
         }
 
-        done.setWidth(150);
+        int buttonWidth = Math.min(150, (width - 16) / 2);
+        done.setWidth(buttonWidth);
         LinearLayout row = LinearLayout.horizontal().spacing(8);
         row.addChild(Button.builder(Component.translatable("mcfriend.settings.title"),
-            button -> minecraft.setScreen(new ModSettingsScreen(this))).width(150).build());
+            button -> minecraft.setScreen(new ModSettingsScreen(this))).width(buttonWidth).build());
         row.addChild(done);
         return row;
     }
