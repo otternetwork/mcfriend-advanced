@@ -708,7 +708,8 @@ public final class BoryaBed {
     private static boolean fits(ServerLevel world3, BlockPos toward) {
         BlockState s = world3.getBlockState(toward);
         BlockPos under = toward.below();
-        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced()) && world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP);
+        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced())
+            && world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP) && !Colonies.closed(world3, toward);
     }
 
     private static boolean underRainCell(ServerLevel world3, BlockPos toward) {
