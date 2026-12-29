@@ -110,7 +110,7 @@ final class HouseholdChests {
             return;
         }
         ItemStack stack = bag.getItem(slot);
-        stack.hurtAndBreak(1, who, e -> {});
+        HeldWear.wear(stack, who);
         if (stack.isEmpty()) {
             bag.setItem(slot, ItemStack.EMPTY);
         }

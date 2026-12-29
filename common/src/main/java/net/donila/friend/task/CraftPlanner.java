@@ -241,7 +241,7 @@ public final class CraftPlanner {
                     continue;
                 }
 
-                List<Item> options = options(ingredient);
+                List<Item> options = options(ingredient, smelt);
                 if (options.isEmpty()) {
                     return null;
                 }
@@ -293,13 +293,21 @@ public final class CraftPlanner {
         return List.copyOf(byId.values());
     }
 
-    // Варианты места по id; предметы с NBT (зелья, особые ингредиенты модов) не годятся.
-    private static List<Item> options(Ingredient ingredient) {
+    /**
+     * Варианты места по id; предметы с NBT (зелья, особые ингредиенты модов) не годятся. Инструмент, оружие и броня -
+     * только там, где названы одни (лук в раздатчике), а не в списке вещей: новый меч не сырьё. В печь - никогда:
+     * железный меч ради самородков не плавит.
+     */
+    static List<Item> options(Ingredient ingredient, boolean smelt) {
         TreeMap<String, Item> byId = new TreeMap<>();
         for (ItemStack stack : ingredient.getItems()) {
-            if (!stack.isEmpty() && stack.getComponentsPatch().isEmpty() && stack.getItem() != Items.BARRIER) {
+            if (CraftStock.plain(stack) && stack.getItem() != Items.BARRIER) {
                 byId.put(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getItem());
             }
+        }
+
+        if (smelt || byId.size() > 1) {
+            byId.values().removeIf(item -> new ItemStack(item).isDamageableItem());
         }
 
         return List.copyOf(byId.values());

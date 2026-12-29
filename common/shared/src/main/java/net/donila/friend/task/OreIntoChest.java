@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.UnaryOperator;
+import java.util.stream.IntStream;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.box.SlotStore;
@@ -16,9 +17,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
 public final class OreIntoChest implements Task {
@@ -324,9 +325,21 @@ public final class OreIntoChest implements Task {
     }
 
     static int placed2(BoryaEntity who, Container boxN) {
-        int placed = placed2(who, put -> HopperBlockEntity.addItem(who.bag(), boxN, put, Direction.UP));
+        int placed = placed2(who, put -> fromAbove(boxN, put));
         boxN.setChanged();
         return placed;
+    }
+
+    // Как воронка сверху (canPlaceItem и сторона UP), но стопка - не больше предела хранилища: воронка носит по одной
+    // вещи и предел не смотрит, а целую стопку setItem обрезал бы, и остаток пропал бы. Возвращает, что не влезло.
+    static ItemStack fromAbove(Container boxN, ItemStack put) {
+        return Excess.inBoxN(boxN, put, slot -> boxN.canPlaceItem(slot, put) && openFromAbove(boxN, slot, put));
+    }
+
+    private static boolean openFromAbove(Container boxN, int slot, ItemStack put) {
+        return !(boxN instanceof WorldlyContainer sided)
+            || IntStream.of(sided.getSlotsForFace(Direction.UP)).anyMatch(open -> open == slot)
+                && sided.canPlaceItemThroughFace(slot, put, Direction.UP);
     }
 
     // В хранилище мода: через SlotStore.put, что не легло, остаётся в мешке.

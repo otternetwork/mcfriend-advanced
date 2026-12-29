@@ -370,7 +370,7 @@ public final class Fishing implements Task {
         }
 
         this.caught++;
-        rod.hurtAndBreak(1, who, e -> e.broadcastBreakEvent(EquipmentSlot.MAINHAND));
+        HeldWear.wear(rod, who);
         boolean broke = !rod(who.getMainHandItem());
         // Удочку из мешка - сначала на место, потом улов: иначе рыба займёт её клетку, и в конце удочке в мешке места
         // не будет (останется в руке). Всё в одном тике, в руке это не видно.

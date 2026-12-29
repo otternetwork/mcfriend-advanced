@@ -35,7 +35,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -1227,7 +1226,7 @@ public final class Fight implements Task {
         who.level().addFreshEntity(arrow);
         Gear.minusArrow(who, BOW);
         boolean crossbow = BOW.is(Items.CROSSBOW);
-        BOW.hurtAndBreak(1, who, e -> {});
+        HeldWear.wear(BOW, who);
         if (who.getMainHandItem().isEmpty() && crossbow) {
             // Реплик про арбалет нет, а «лук сломался» тут неверно: только в лог.
             McFriend.LOGGER.info("Боря: арбалет сломался");
@@ -1410,7 +1409,7 @@ public final class Fight implements Task {
             }
 
             if (sword2) {
-                sword.hurtAndBreak(1, who, e -> {});
+                HeldWear.wear(sword, who);
                 if (who.getMainHandItem().isEmpty()) {
                     McFriend.LOGGER.info("Боря: меч сломался");
                     Remark.say2(who, Lines.FIGHT_BROKE, this, Set.of("меч"));

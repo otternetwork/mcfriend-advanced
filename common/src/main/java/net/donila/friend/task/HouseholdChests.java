@@ -15,7 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -111,7 +110,7 @@ final class HouseholdChests {
             return;
         }
         ItemStack stack = bag.getItem(slot);
-        stack.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+        HeldWear.wear(stack, who);
         if (stack.isEmpty()) {
             bag.setItem(slot, ItemStack.EMPTY);
         }

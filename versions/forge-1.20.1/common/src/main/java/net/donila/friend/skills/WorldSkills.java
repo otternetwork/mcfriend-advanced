@@ -114,7 +114,7 @@ public final class WorldSkills extends SavedData {
     }
 
     private static void opens(ServerLevel world3) {
-        now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(WorldSkills::load, WorldSkills::new, "mcfriend_skills");
+        now2 = (WorldSkills)world3.getDataStorage().computeIfAbsent(WorldSkills::load, WorldSkills::newName, "mcfriend_skills");
         host = world3.getServer();
     }
 

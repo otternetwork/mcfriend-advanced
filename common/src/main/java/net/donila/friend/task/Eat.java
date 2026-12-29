@@ -50,7 +50,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
@@ -1091,9 +1090,9 @@ public final class Eat implements Task {
                 String name = this.food.getHoverName().getString();
                 ItemStack portion = this.food.copyWithCount(1);
                 double give = Food.eat(who.bag(), this.food);
-                if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-                    var properties = portion.get(net.minecraft.core.component.DataComponents.FOOD);
-                    if (properties != null) properties.usingConvertsTo().ifPresent(stack -> HouseholdChests.placedThing(who, stack));
+                if (give > 0) {
+                    net.donila.friend.module.delight.DelightModule.ate(who, portion);
+                    keepsDish(who, portion);
                 }
                 Meter satiety = who.meters().get("сытость");
                 if (satiety != null) {
@@ -1111,6 +1110,11 @@ public final class Eat implements Task {
                 this.ate(who);
             }
         }
+    }
+
+    /** Миска или бутылка от съеденной порции - в мешок. Сама еда её не вернёт: он дожёвывает копию и бросает раньше. */
+    public static void keepsDish(BoryaEntity who, ItemStack portion) {
+        HouseholdChests.placedThing(who, Food.leftover(portion));
     }
 
     private void ate(BoryaEntity who) {
@@ -1616,7 +1620,7 @@ public final class Eat implements Task {
             who.setLastHurtMob(z2);
             who.playSound(weapon ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
             if (weapon) {
-                hand.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+                HeldWear.wear(hand, who);
             }
         }
     }

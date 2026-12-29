@@ -47,7 +47,7 @@ import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.level.ClipContext.Fluid;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.AbstractGlassBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -1695,7 +1695,7 @@ public final class Foe implements Task {
                             BlockState block = world3.getBlockState(where);
                             if (block.getBlock() instanceof DoorBlock) {
                                 found.add(block.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER ? where.immutable() : where.above());
-                            } else if (block.getBlock() instanceof HalfTransparentBlock || block.getBlock() instanceof IronBarsBlock) {
+                            } else if (block.getBlock() instanceof AbstractGlassBlock || block.getBlock() instanceof IronBarsBlock) {
                                 found.add(where.immutable());
                             }
                         }

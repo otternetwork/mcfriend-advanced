@@ -40,6 +40,7 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
 import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.HeldWear;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.ToolKind;
 
@@ -2707,7 +2708,7 @@ public class WalkerEntity extends PathfinderMob {
         this.level().destroyBlockProgress(this.getId(), cell, Math.min(9, (int)(this.digProgress * 10.0)));
         if (this.digProgress >= 1.0) {
             if (state.getDestroySpeed(this.level(), cell) > 0.0F) {
-                this.getMainHandItem().hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+                HeldWear.wear(this.getMainHandItem(), this);
             }
 
             this.level().destroyBlock(cell, true, this);
@@ -3143,7 +3144,7 @@ public class WalkerEntity extends PathfinderMob {
         if (this.digProgress >= 1.0) {
             boolean armed = !this.getMainHandItem().isEmpty();
             if (state.getDestroySpeed(this.level(), cell) > 0.0F) {
-                this.getMainHandItem().hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+                HeldWear.wear(this.getMainHandItem(), this);
             }
 
             this.level().destroyBlock(cell, true, this);

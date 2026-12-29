@@ -178,13 +178,8 @@ public final class Wheel {
     public static List<WheelShow.Answer> answer(ServerPlayer player, BoryaEntity borya, BlockPos bed) {
         List<WheelShow.Answer> answer = new ArrayList<>();
         if (borya.perished()) {
-            String cannot = RecoveryModule.revivalBlock(player);
-            if (cannot.isEmpty()) {
-                cannot = player.distanceTo(borya) > 4.5
-                    ? "Подойди к нему"
-                    : (!player.getAbilities().instabuild && player.getHealth() <= 2.0F ? "Нужно больше 1 сердца" : "");
-            }
-            answer.add(new WheelShow.Answer("оживить", "Воскресить", cannot.isEmpty(), cannot));
+            String unavailable = borya.revivalUnavailable(player);
+            answer.add(new WheelShow.Answer("оживить", "Воскресить", unavailable.isEmpty(), unavailable));
             return answer;
         }
         String wait = wait(borya);

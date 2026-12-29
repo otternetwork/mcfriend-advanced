@@ -568,7 +568,7 @@ public final class Blocks implements Task {
         return placed;
     }
 
-    private static ItemStack inBoxN(Container boxN, ItemStack s) {
+    static ItemStack inBoxN(Container boxN, ItemStack s) {
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
             ItemStack there2 = boxN.getItem(i);
             // Предел стопки - и предмета, и самого хранилища: setItem сверх него обрезает стопку, и остаток пропал бы.
