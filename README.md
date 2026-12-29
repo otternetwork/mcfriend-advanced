@@ -228,9 +228,10 @@ on the loaders where the mod exists; exceptions are marked below.
   (only while he follows a player at home) and gives you food and tools with `/mcfriend_rs take`, with your Security
   Manager rights; RS blocks themselves are not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and
   Fabric 1.21.1 with RS 2).
-- **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the nearest player
-  within 32 blocks of him break and place blocks. With nobody that near the land is closed to him, your own colony
-  too. He says why he won't work there, still crosses such land on his way, and takes blocks for orders from outside it; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
+- **MineColonies:** he chops, digs, builds and farms on colony land only if the colony lets the player he does it for
+  break and place blocks: whoever gave the order, and for his own work the owner of his home. That player may be far
+  away or offline. He says why he won't work there, still crosses such land on his way, and takes blocks for orders
+  from outside it; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
   and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
 - **Friends & Foes:** he goes for the real Illusioner and doesn't mistake the copies for an army; when your tame Glare
   grumbles at a dark corner of his home, he offers to put a torch there ("House check" skill). He has a line for each new

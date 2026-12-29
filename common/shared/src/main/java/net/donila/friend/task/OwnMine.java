@@ -940,6 +940,10 @@ public final class OwnMine {
         return this.torchChest != null && this.torchChestOwner != null;
     }
 
+    UUID torchChestOwner() {
+        return this.torchChestOwner;
+    }
+
     public BlockPos torchChest() {
         return this.torchChest;
     }

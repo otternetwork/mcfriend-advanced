@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
@@ -295,6 +296,24 @@ public final class Wood implements Task {
                 ? you != null && you.distanceTo(who) <= 16.0 && world3.getGameTime() >= r2.waitTo && fitsWhatCarry(who, you)
                 : you != null && you.distanceTo(who) <= 60.0 && world3.getGameTime() >= r2.notEarly;
         }
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        Request r2 = who.firewood();
+        if (r2 == null) {
+            // Просьбы нет: возьмётся, только если помогает рубящему рядом игроку (help).
+            ServerPlayer chopping = who.level() instanceof ServerLevel world3 ? choppingNearby(who, world3) : null;
+            return chopping == null ? null : chopping.getUUID();
+        }
+
+        if (!r2.oneself) {
+            return r2.whose;
+        }
+
+        return r2.forOrder || r2.orderedBy != null
+            ? ColonyPerson.ofSupply(r2.orderedBy, who.getUUID(), who.craftOrder().askedBy())
+            : null;
     }
 
     static boolean givingNow(BoryaEntity who) {
@@ -1080,6 +1099,7 @@ public final class Wood implements Task {
         boolean mines2 = WoodenThings.mines2();
         r2.oneself = false;
         r2.forOrder = false;
+        r2.orderedBy = null;
         r2.shiftN = true;
         r2.whose = you.getUUID();
         r2.fromWhere = you.blockPosition();
@@ -2125,31 +2145,42 @@ public final class Wood implements Task {
             && !Tiredness.tired(who)
             && !rain(world3, who)
             && !who.ordered()) {
-            for (ServerPlayer you : world3.players()) {
-                Chops.Chop r2 = Chops.last2(you.getUUID());
-                if (r2 != null
-                    && world3.getGameTime() - r2.whenName() <= 100L
-                    && r2.axe() <= 2
-                    && !(who.distanceToSqr(Vec3.atCenterOf(r2.where())) > 576.0)
-                    && Chops.series2(you.getUUID()) != who.helpNotMust()) {
-                    Request help = new Request(you.getUUID(), r2.where());
-                    help.help = true;
-                    help.howMany = 100000;
-                    help.behindMe = who.switched("ходить за мной");
-                    if (help.behindMe) {
-                        who.flip("ходить за мной", false);
-                    }
-
-                    who.firewood(help);
-                    McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", r2.species(), r2.axe() == 0 ? "руками" : "топором " + r2.axe());
-                    return true;
-                }
+            ServerPlayer you = choppingNearby(who, world3);
+            if (you == null) {
+                return false;
             }
 
-            return false;
+            Chops.Chop r2 = Chops.last2(you.getUUID());
+            Request help = new Request(you.getUUID(), r2.where());
+            help.help = true;
+            help.howMany = 100000;
+            help.behindMe = who.switched("ходить за мной");
+            if (help.behindMe) {
+                who.flip("ходить за мной", false);
+            }
+
+            who.firewood(help);
+            McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", r2.species(), r2.axe() == 0 ? "руками" : "топором " + r2.axe());
+            return true;
         } else {
             return false;
         }
+    }
+
+    // Игрок, который только что рубил дерево недалеко от Бори и помощь которому не отменяли, или null.
+    private static ServerPlayer choppingNearby(BoryaEntity who, ServerLevel world3) {
+        for (ServerPlayer you : world3.players()) {
+            Chops.Chop r2 = Chops.last2(you.getUUID());
+            if (r2 != null
+                && world3.getGameTime() - r2.whenName() <= 100L
+                && r2.axe() <= 2
+                && !(who.distanceToSqr(Vec3.atCenterOf(r2.where())) > 576.0)
+                && Chops.series2(you.getUUID()) != who.helpNotMust()) {
+                return you;
+            }
+        }
+
+        return null;
     }
 
     public static boolean helpAlongButton(BoryaEntity who) {

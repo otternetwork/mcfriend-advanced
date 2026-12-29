@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -96,6 +97,18 @@ public final class MineOrderTask implements Task {
     @Override
     public int rank() {
         return RANK;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        MineOrder order = who.mineOrder();
+        if (!order.active()) {
+            return null;
+        }
+
+        return order.forCraft()
+            ? ColonyPerson.ofSupply(order.asker(), who.getUUID(), who.craftOrder().askedBy())
+            : order.asker();
     }
 
     @Override

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.delight.DelightModule;
@@ -94,6 +95,8 @@ public final class Farming implements Task {
     private String whyNot = "нечего";
     /** Взялся за грядки по просьбе из колеса: не найдёт, чем заняться, - скажет почему. */
     private boolean askedRun;
+    // Кто просил об этой работе; просьба в BoryaEntity проходит раньше, чем он кончает.
+    private UUID askedBy;
     private boolean willSay;
     private final Parcel parcel = new Parcel();
     private final ToTheChest toChest = new ToTheChest();
@@ -111,6 +114,14 @@ public final class Farming implements Task {
     @Override
     public int rank() {
         return RANK;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        if (who.askedBed2()) {
+            return who.askedBedBy();
+        }
+        return who.tasks().current() == this ? this.askedBy : null;
     }
 
     @Override
@@ -143,6 +154,7 @@ public final class Farming implements Task {
         }
         this.goals2 = foundItem;
         this.askedRun = ask;
+        this.askedBy = who.askedBedBy();
         return true;
     }
 
@@ -174,6 +186,7 @@ public final class Farming implements Task {
         // Попросили, когда он уже взялся за грядки сам: ответ нужен и тут, а end() просьбу снимет.
         if (who.askedBed2()) {
             this.askedRun = true;
+            this.askedBy = who.askedBedBy();
         }
 
         if (this.goals2.task2() == Task.SEEDS_FROM_CHEST || this.goals2.task2() == Task.HOE_FROM_CHEST) {
@@ -191,7 +204,7 @@ public final class Farming implements Task {
         }
 
         BlockPos p = this.goals2.where();
-        if (!this.goalsCurrent(world3, who, this.goals2)) {
+        if (Colonies.closed(world3, p) || !this.goalsCurrent(world3, who, this.goals2)) {
             this.nextGoals(world3, who);
             return;
         }

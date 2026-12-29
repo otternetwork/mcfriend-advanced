@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
@@ -84,6 +85,7 @@ final class CraftSupply {
         Request request = new Request(who.getUUID(), fromWhere);
         request.oneself = true;
         request.forOrder = true;
+        request.orderedBy = who.craftOrder().askedBy();
         request.howMany = Math.max(4, Math.min(MOST, howMany));
         request.changesWas = who.stockTree().changes();
         who.firewood(request);
@@ -108,7 +110,8 @@ final class CraftSupply {
 
     static boolean mine(BoryaEntity who, Block block, int howMany) {
         int want = Math.max(1, Math.min(MineOrder.MOST, howMany));
-        if (!mineCannot(who, block).isEmpty() || !who.mineOrder().startForCraft(who.getUUID(), who.blockPosition(), block, want)) {
+        UUID giver = who.craftOrder().askedBy() != null ? who.craftOrder().askedBy() : who.getUUID();
+        if (!mineCannot(who, block).isEmpty() || !who.mineOrder().startForCraft(giver, who.blockPosition(), block, want)) {
             return false;
         }
 
@@ -122,9 +125,16 @@ final class CraftSupply {
             return "Боря ещё не ходит в шахту сам";
         } else if (who.home().home() == null) {
             return "Дома нет";
+        } else if (Colonies.closedTo(who, who.craftOrder().askedBy(), mineAt(who))) {
+            // Иначе он ждал бы у закрытой земли поход, за который не возьмётся: лучше сразу попросить руду.
+            return "Земля колонии закрыта давшему заказ";
         } else {
             return Wheel.inMineCannot(who);
         }
+    }
+
+    private static BlockPos mineAt(BoryaEntity who) {
+        return who.ownMine().exists() ? who.ownMine().entrance() : who.blockPosition();
     }
 
     static boolean trip(BoryaEntity who, ServerLevel world3, OwnMine.Goal goal) {

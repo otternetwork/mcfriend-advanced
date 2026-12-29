@@ -184,6 +184,11 @@ public final class Tasks {
         return this.current;
     }
 
+    /** Все его дела, для чтения. */
+    List<Task> all() {
+        return this.all;
+    }
+
     /** Дело этого вида из списка Бори (у каждого вида одно), например чтобы колесо отдало ему просьбу. */
     public <T extends Task> T find(Class<T> kind) {
         for (Task task : this.all) {
@@ -218,6 +223,7 @@ public final class Tasks {
 
     public void tick(BoryaEntity who) {
         this.watches(who);
+        Colonies.judgeFor(who, this.current);
         if (this.broken > 0) {
             this.broken--;
         } else {
@@ -290,8 +296,9 @@ public final class Tasks {
     }
 
     private void step(BoryaEntity who) {
-        if (Colonies.closed(who.level(), who.blockPosition())) {
-            this.insideClosedColony(who);
+        boolean orderClosed = Colonies.orderClosed(who);
+        if (orderClosed || Colonies.closed(who, who.blockPosition())) {
+            this.insideClosedColony(who, orderClosed);
         }
 
         if (who.ordered()) {
@@ -324,7 +331,7 @@ public final class Tasks {
                     }
                 }
 
-                if (task != ended && NetherTrip.allows(who, task) && Colonies.allows(who, task) && task.claims(who)) {
+                if (task != ended && NetherTrip.allows(who, task) && Colonies.claims(who, task)) {
                     if (this.current != null && this.current.hold2(who) && task.rank() < 60) {
                         break;
                     }
@@ -339,6 +346,7 @@ public final class Tasks {
                     }
 
                     this.current = task;
+                    Colonies.judgeFor(who, task);
                     // Просьба, с которой он взялся за дело, уже не свежая: второй раз она дело не сменит.
                     this.askTaken.put(task, askMark(who, task));
                     McFriend.LOGGER.info("Боря: взялся за «{}»", task.name());
@@ -386,13 +394,15 @@ public final class Tasks {
         }
     }
 
-    /** Почему бросил работу или не берётся за заказ: колония не даёт. Раз за заход и только при игроке рядом. */
-    private void insideClosedColony(BoryaEntity who) {
+    /**
+     * Почему бросил работу или не берётся за заказ (orderClosed): колония не даёт. Раз за заход и только при игроке
+     * рядом.
+     */
+    private void insideClosedColony(BoryaEntity who, boolean orderClosed) {
         long now = who.level().getGameTime();
-        boolean hasOrder = Colonies.hasOrder(who);
-        this.colonyVisit.inside(now, hasOrder);
+        this.colonyVisit.inside(now, Colonies.orderGiver(who));
         // За игроком, в бою и по другим важным делам заказ и так ждёт: колония тут ни при чём.
-        boolean orderWaits = hasOrder
+        boolean orderWaits = orderClosed
             && (this.current == null || this.current.rank() < Follow.RANK && Colonies.allows(who, this.current));
         if (who.tickCount % 10 == 0 && this.colonyVisit.shouldTell(now, orderWaits)
             && !who.bubble().say() && !who.isSleeping() && !who.inFaint()
@@ -411,6 +421,7 @@ public final class Tasks {
             }
 
             was.end(who);
+            Colonies.judgeFor(who, null);
         }
     }
 

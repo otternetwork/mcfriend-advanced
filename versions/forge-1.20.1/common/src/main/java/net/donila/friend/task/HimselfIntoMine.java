@@ -255,6 +255,18 @@ public final class HimselfIntoMine implements Task {
     }
 
     @Override
+    public UUID doneFor(BoryaEntity who) {
+        OwnMine.Expedition p = who.ownMine().trip();
+        if (p == null) {
+            return null;
+        }
+
+        // За рудой для заказа на вещь он идёт без адресата (CraftSupply.trip).
+        boolean forOrder = p.whose == null && CraftOrder.SUB_TRIP.equals(who.craftOrder().sub());
+        return forOrder ? who.craftOrder().askedBy() : p.whose;
+    }
+
+    @Override
     public boolean claims(BoryaEntity who) {
         if (who.level() instanceof ServerLevel world3 && !who.isSleeping() && !who.inFaint()) {
             OwnMine.Expedition p = who.ownMine().trip();

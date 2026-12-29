@@ -1128,12 +1128,12 @@ public final class Wheel {
                 case HELP_BED:
                     // Как заказы: просьба поработать снимает «Иди за мной», иначе он идёт за тобой, а просьба пропадает.
                     stopFollowingForAsk(borya);
-                    borya.askedBed(1200);
+                    borya.askedBed(1200, player.getUUID());
                     McFriend.LOGGER.info("Боря: колесо — «Поработай на грядках»");
                     return true;
                 case HELP_BEAST:
                     stopFollowingForAsk(borya);
-                    borya.askedBeast(1200);
+                    borya.askedBeast(1200, player.getUUID());
                     McFriend.LOGGER.info("Боря: колесо — «Покорми зверей»");
                     return true;
                 case "в_шахту":

@@ -30,6 +30,12 @@ public final class MinePrep implements Task {
     }
 
     @Override
+    public UUID doneFor(BoryaEntity who) {
+        OwnMine sh = who.ownMine();
+        return sh.requestingTorches() ? sh.torchRequester() : sh.fetchingTorches() ? sh.torchChestOwner() : null;
+    }
+
+    @Override
     public boolean claims(BoryaEntity who) {
         OwnMine sh = who.ownMine();
         return (sh.fetchingTorches() || sh.requestingTorches())

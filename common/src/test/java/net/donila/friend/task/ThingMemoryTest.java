@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
@@ -71,17 +72,17 @@ class ThingMemoryTest {
     @Test
     void tellsAboutTheColonyOncePerVisit() {
         ColonyVisit visit = new ColonyVisit();
-        visit.inside(5000L, false);
+        visit.inside(5000L, null);
         assertFalse(visit.shouldTell(5000L, false));
         visit.dropped(5000L);
         // Другая фраза ещё висит: ждёт её конца, но не вечно.
         assertTrue(visit.shouldTell(5000L + ColonyVisit.WAITS - 1L, false));
         assertFalse(visit.shouldTell(5000L + ColonyVisit.WAITS, false));
         visit.tell();
-        visit.inside(5001L, false);
+        visit.inside(5001L, null);
         visit.dropped(5001L);
         assertFalse(visit.shouldTell(5001L, false));
-        visit.inside(5001L + ColonyVisit.LEFT, false);
+        visit.inside(5001L + ColonyVisit.LEFT, null);
         visit.dropped(5001L + ColonyVisit.LEFT);
         assertTrue(visit.shouldTell(5001L + ColonyVisit.LEFT, false));
     }
@@ -89,13 +90,14 @@ class ThingMemoryTest {
     @Test
     void tellsAboutTheColonyAgainForANewOrder() {
         ColonyVisit visit = new ColonyVisit();
-        visit.inside(5000L, true);
+        UUID giver = new UUID(1L, 2L);
+        visit.inside(5000L, giver);
         assertTrue(visit.shouldTell(5000L, true));
         visit.tell();
-        visit.inside(5010L, true);
+        visit.inside(5010L, giver);
         assertFalse(visit.shouldTell(5010L, true));
-        visit.inside(5020L, false);
-        visit.inside(5030L, true);
+        visit.inside(5020L, null);
+        visit.inside(5030L, giver);
         assertTrue(visit.shouldTell(5030L, true));
     }
 }

@@ -179,7 +179,7 @@ public final class HouseWalk implements Task {
         if (asked.kind() == Kind.CROPS) {
             // Грядки - дело Farming: та же просьба, что «Поработай на грядках» на колесе.
             // Farming ищет грядки у игрока или середины дома, а найденная может быть дальше: искать у неё.
-            borya.askedBed(1200);
+            borya.askedBed(1200, player.getUUID());
             borya.askedGardenAt(asked.where(), 2400);
             borya.bubble().say2("Сейчас соберу.");
             return true;
