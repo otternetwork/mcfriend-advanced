@@ -389,7 +389,7 @@ public class WheelScreen extends Screen {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             g.setColor(1.0F, 1.0F, 1.0F, o);
-            Sprites.blitImage(            g, !may ? BUTTON_CANNOT : (aimed ? BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w, h);
+            Sprites.blitButton(g, !may ? BUTTON_CANNOT : (aimed ? BUTTON_ABOVE : BUTTON), -w / 2, -h / 2, w);
             g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (o > 0.1F) {
                 String text = Language.tr(shownText(toward.answer));
