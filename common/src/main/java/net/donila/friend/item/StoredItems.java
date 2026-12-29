@@ -2,6 +2,8 @@ package net.donila.friend.item;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import java.util.ArrayList;
+import java.util.List;
 import net.donila.friend.McFriend;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.HolderLookup;
@@ -66,6 +68,36 @@ public final class StoredItems {
         }
 
         return stack;
+    }
+
+    /**
+     * Whether an entry names an item at all, known or not. One that does but reads as an empty stack is an item of a
+     * removed mod: it is kept as it is and written back. One that does not has nothing to keep.
+     */
+    public static boolean holdsItem(CompoundTag stored) {
+        String id = stored.getString("id");
+        if (id.isEmpty() || id.equals("minecraft:air")) {
+            return false;
+        }
+
+        String countKey = stored.contains("count", Tag.TAG_ANY_NUMERIC) ? "count" : "Count";
+        return !stored.contains(countKey, Tag.TAG_ANY_NUMERIC) || stored.getInt(countKey) > 0;
+    }
+
+    /** Items in hands and armor that cannot be read: vanilla code forgets them, so the caller keeps them. */
+    public static List<CompoundTag> unreadEquipment(HolderLookup.Provider registries, CompoundTag entity) {
+        List<CompoundTag> unread = new ArrayList<>();
+        for (String key : EQUIPMENT) {
+            ListTag slots = entity.getList(key, Tag.TAG_COMPOUND);
+            for (int slot = 0; slot < slots.size(); slot++) {
+                CompoundTag stored = slots.getCompound(slot);
+                if (holdsItem(stored) && read(registries, stored).isEmpty()) {
+                    unread.add(stored.copy());
+                }
+            }
+        }
+
+        return unread;
     }
 
     /** An old entry in the new form. If the game's upgrade fails, id, count and the whole tag are carried over. */

@@ -55,6 +55,7 @@ public final class DiaryBook {
     /** Лава жжёт каждые полсекунды: одно попадание в лаву - один раз в счёт, пока не выберется на 10 с. */
     static final long LAVA_AGAIN = 200L;
     private static final String KEY = "mcfriendDiaryBook";
+    private static final String KEY_UNREAD = "mcfriendDiaryBookUnread";
     private static final String[] TAKES = new String[]{
         "Это мне книга? Буду вести дневник!",
         "Дневник! Буду писать каждый день. Не подглядывай."
@@ -85,6 +86,11 @@ public final class DiaryBook {
     /** До какого номера записи журнала уже посчитано; -1 - не знаю (только что дали книгу или загрузили мир). */
     private long seen = -1L;
     private long lavaIn = Long.MIN_VALUE;
+    /**
+     * Whole saved diaries whose book cannot be read (its mod was removed): written back as they were. He may be given
+     * a new book meanwhile; the old diary then waits here even when it is readable again, until that one is given back.
+     */
+    private final List<CompoundTag> unread = new ArrayList<>();
 
     public static void register() {
         FriendModules.define(ID, "true");
@@ -361,13 +367,36 @@ public final class DiaryBook {
             who.spawnAtLocation(this.signed(who, null));
             this.clear();
         }
+
+        // An unknown item cannot lie on the ground: the entries stay with him, and the log keeps them for an admin.
+        if (!this.unread.isEmpty()) {
+            McFriend.LOGGER.warn("Боря: дневник неизвестного мода на землю не положить: {}", this.unread);
+        }
     }
 
     public void save(CompoundTag nbt, HolderLookup.Provider registries) {
-        if (!this.has()) {
+        List<CompoundTag> diaries = new ArrayList<>();
+        if (this.has()) {
+            diaries.add(this.saveCurrent(registries));
+        }
+
+        for (CompoundTag diary : this.unread) {
+            diaries.add(diary.copy());
+        }
+
+        if (diaries.isEmpty()) {
             return;
         }
 
+        nbt.put(KEY, diaries.get(0));
+        if (diaries.size() > 1) {
+            ListTag others = new ListTag();
+            others.addAll(diaries.subList(1, diaries.size()));
+            nbt.put(KEY_UNREAD, others);
+        }
+    }
+
+    private CompoundTag saveCurrent(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.put("book", this.book.save(registries));
         tag.put("pages", this.pages.copy());
@@ -376,17 +405,36 @@ public final class DiaryBook {
         this.today.forEach(counts::putInt);
         tag.put("today", counts);
         tag.putString("lastMob", this.lastMob);
-        nbt.put(KEY, tag);
+        return tag;
     }
 
     public void load(CompoundTag nbt, HolderLookup.Provider registries) {
         this.clear();
-        if (!nbt.contains(KEY, Tag.TAG_COMPOUND)) {
-            return;
+        this.unread.clear();
+        List<CompoundTag> diaries = new ArrayList<>();
+        if (nbt.contains(KEY, Tag.TAG_COMPOUND)) {
+            diaries.add(nbt.getCompound(KEY));
         }
 
-        CompoundTag tag = nbt.getCompound(KEY);
-        this.book = StoredItems.read(registries, tag.getCompound("book"));
+        ListTag others = nbt.getList(KEY_UNREAD, Tag.TAG_COMPOUND);
+        for (int i = 0; i < others.size(); i++) {
+            diaries.add(others.getCompound(i));
+        }
+
+        // He keeps one diary at a time: the first readable one, the rest stay as they were saved.
+        for (CompoundTag diary : diaries) {
+            CompoundTag stored = diary.getCompound("book");
+            ItemStack saved = this.has() ? ItemStack.EMPTY : StoredItems.read(registries, stored);
+            if (!saved.isEmpty()) {
+                this.loadCurrent(saved, diary);
+            } else if (StoredItems.holdsItem(stored)) {
+                this.unread.add(diary.copy());
+            }
+        }
+    }
+
+    private void loadCurrent(ItemStack saved, CompoundTag tag) {
+        this.book = saved;
         this.pages.addAll(tag.getList("pages", Tag.TAG_STRING));
         this.day = tag.contains("day", Tag.TAG_LONG) ? tag.getLong("day") : Long.MIN_VALUE;
         CompoundTag counts = tag.getCompound("today");

@@ -384,6 +384,7 @@ public class WalkerEntity extends PathfinderMob {
         super.readAdditionalSaveData(nbt);
         this.applyDefaultSpeed();
         this.readBag(nbt);
+        this.keepUnreadEquipment(nbt);
         if (nbt.contains("Режим")) {
             this.mode = nbt.getBoolean("Режим") ? WalkerEntity.Mode.DIRECTION : WalkerEntity.Mode.FULL;
         }
@@ -502,6 +503,17 @@ public class WalkerEntity extends PathfinderMob {
         }
         if (moved > 0 || notFit > 0 || unread > 0) {
             McFriend.LOGGER.warn("Мешок {}: {}", this.getName().getString(), String.join("; ", happened));
+        }
+    }
+
+    // A weapon or armor of a removed mod: vanilla code reads its slot as empty and would save it empty. It waits among
+    // the bag's unread entries, without a place of its own, and goes to a free slot of the bag when the mod is back.
+    private void keepUnreadEquipment(CompoundTag tag) {
+        List<CompoundTag> unread = StoredItems.unreadEquipment(this.registryAccess(), tag);
+        this.bagUnread.addAll(unread);
+        if (!unread.isEmpty()) {
+            McFriend.LOGGER.warn("{}: {} вещей в руках и броне не прочитано (предмет неизвестен) - "
+                + "сохраню в мешке как есть", this.getName().getString(), unread.size());
         }
     }
 

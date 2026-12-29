@@ -12,6 +12,7 @@ import net.donila.friend.GameBootstrap;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.skills.CurrentSkills;
+import net.donila.friend.task.ItemSaves;
 import net.donila.friend.task.ToolKind;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -202,6 +203,30 @@ class BagSaveTest {
         WalkerEntity after = load(saved.copy());
         assertTrue(after.bag().isEmpty());
         assertEquals(saved, save(after));
+    }
+
+    @Test
+    void weaponAndArmorOfARemovedModWaitInTheBag() throws ReflectiveOperationException {
+        CompoundTag sword = ItemSaves.save(new ItemStack(Items.IRON_SWORD));
+        CompoundTag boots = ItemSaves.save(new ItemStack(Items.IRON_BOOTS));
+        sword.putString("id", "removedmod:sword");
+        ListTag hands = new ListTag();
+        hands.add(sword);
+        hands.add(new CompoundTag());
+        ListTag armor = new ListTag();
+        armor.add(boots);
+        CompoundTag saved = save(walker());
+        saved.put("HandItems", hands);
+        saved.put("ArmorItems", armor);
+
+        WalkerEntity after = load(saved);
+        call("keepUnreadEquipment", after, saved);
+        CompoundTag savedAgain = save(after);
+        assertEquals(1, entries(savedAgain).size());
+        assertEquals(sword, entries(savedAgain).getCompound(0));
+
+        entries(savedAgain).getCompound(0).putString("id", "minecraft:iron_sword");
+        assertEquals(1, count(load(savedAgain), Items.IRON_SWORD));
     }
 
     @Test

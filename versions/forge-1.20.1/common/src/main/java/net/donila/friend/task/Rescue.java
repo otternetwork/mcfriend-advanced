@@ -11,6 +11,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.drop.ItemsInside;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.core.BlockPos;
@@ -88,6 +89,11 @@ public final class Rescue {
     static final class Kept {
         String name = "";
         final List<ItemStack> things = new ArrayList<>();
+        /**
+         * Saved entries that cannot be read (their mod was removed): written back as they were. Not counted among the
+         * things to give, so Borya neither walks to the owner nor speaks because of them.
+         */
+        final List<CompoundTag> unread = new ArrayList<>();
         /** Хозяину уже сказали, что вещи у Бори (до перезапуска). */
         boolean told;
         /** Сказал, что сейчас соберёт (до перезапуска). */
@@ -295,7 +301,7 @@ public final class Rescue {
             Entity item = level.getEntity(entry.getKey());
             return now > entry.getValue().until() || !(item instanceof ItemEntity) || !item.isAlive();
         });
-        this.kept.entrySet().removeIf(entry -> entry.getValue().things.isEmpty() && !this.waitsFor(entry.getKey()));
+        this.forgetGiven();
         if (who.perished() || who.inFaint()) {
             return;
         }
@@ -318,6 +324,21 @@ public final class Rescue {
                 }
             }
         }
+    }
+
+    /** Everything given and nothing more to pick up: the record goes, or stays only for its unread entries. */
+    void forgetGiven() {
+        this.kept.entrySet().removeIf(entry -> {
+            Kept his = entry.getValue();
+            if (!his.things.isEmpty() || this.waitsFor(entry.getKey())) {
+                return false;
+            }
+
+            // A later death starts counting from zero, as with a new record.
+            his.dropped = 0;
+            his.gathered = 0;
+            return his.unread.isEmpty();
+        });
     }
 
     /** Отдать хозяину рядом: в его инвентарь, сколько влезет; остальное ждёт следующей встречи. */
@@ -374,10 +395,17 @@ public final class Rescue {
                 all += thing.getCount();
                 who.spawnAtLocation(thing);
             }
+
+            his.things.clear();
+            // An unknown item cannot lie on the ground: the entries stay with him, and the log keeps them for an admin.
+            if (!his.unread.isEmpty()) {
+                McFriend.LOGGER.warn("Боря: {} - вещи неизвестных модов игрока {} на землю не положить: {}",
+                    new Object[]{why, his.name, his.unread});
+            }
         }
 
-        this.kept.clear();
         this.lying.clear();
+        this.forgetGiven();
         if (all > 0) {
             McFriend.LOGGER.info("Боря: {} - сбережённые вещи погибших ({} шт.) лежат у {}", new Object[]{why, all, who.blockPosition().toShortString()});
         }
@@ -399,6 +427,10 @@ public final class Rescue {
             ListTag things = new ListTag();
             for (ItemStack thing : his.things) {
                 things.add(thing.save(new CompoundTag()));
+            }
+
+            for (CompoundTag unread : his.unread) {
+                things.add(unread.copy());
             }
 
             one.put("Things", things);
@@ -434,10 +466,18 @@ public final class Rescue {
             his.gathered = one.getInt("Gathered");
             ListTag things = one.getList("Things", Tag.TAG_COMPOUND);
             for (int j = 0; j < things.size(); j++) {
-                ItemStack thing = ItemStack.of(things.getCompound(j));
+                CompoundTag stored = things.getCompound(j);
+                ItemStack thing = StoredItems.read(stored);
                 if (!thing.isEmpty()) {
                     his.things.add(thing);
+                } else if (StoredItems.holdsItem(stored)) {
+                    his.unread.add(stored.copy());
                 }
+            }
+
+            if (!his.unread.isEmpty()) {
+                McFriend.LOGGER.warn("Боря: {} сбережённых вещей игрока {} не прочитано (предмет неизвестен) - "
+                    + "сохраню как есть", his.unread.size(), his.name);
             }
 
             this.kept.put(one.getUUID("Whose"), his);

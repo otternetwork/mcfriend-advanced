@@ -51,6 +51,8 @@ public final class Tools {
     private final List<Tools.Gift> wait = new ArrayList<>();
     private final Map<ItemStack, UUID> temporaryGifts = new IdentityHashMap<>();
     private ListTag raw;
+    /** Saved entries, with their givers, whose item cannot be read (its mod was removed): written back as they were. */
+    private final ListTag unreadGifts = new ListTag();
     private final Map<Tools.Genus, Long> phraseIn = new EnumMap<>(Tools.Genus.class);
     private Provider registries;
     static final int OCCUPIED_RECENTLY = 200;
@@ -138,7 +140,7 @@ public final class Tools {
     }
 
     public void tick(BoryaEntity who) {
-        this.unpackSaved(who);
+        this.unpackSaved(who.registryAccess());
         if (!this.temporaryGifts.isEmpty() && who.tickCount % 20 == 0 && !(who.tasks().current() instanceof Tool)) {
             this.temporaryGifts.entrySet().removeIf(entry ->
                 this.wait.stream().noneMatch(gift -> gift.nowhere() && gift.what() == entry.getKey())
@@ -168,8 +170,8 @@ public final class Tools {
         }
     }
 
-    private void unpackSaved(BoryaEntity who) {
-        this.registries = who.registryAccess();
+    void unpackSaved(Provider worldRegistries) {
+        this.registries = worldRegistries;
         if (this.raw != null) {
             for (int i = 0; i < this.raw.size(); i++) {
                 CompoundTag entry = this.raw.getCompound(i);
@@ -178,9 +180,15 @@ public final class Tools {
                 if (!stack.isEmpty()) {
                     UUID giver = entry.hasUUID("Даритель") ? entry.getUUID("Даритель") : null;
                     this.temporaryGifts.put(stack, giver);
+                } else if (StoredItems.holdsItem(stored)) {
+                    this.unreadGifts.add(entry.copy());
                 }
             }
             this.raw = null;
+            if (!this.unreadGifts.isEmpty()) {
+                McFriend.LOGGER.warn("Боря: {} инструментов, что держал вернуть, не прочитано (предмет неизвестен) - "
+                    + "сохраню как есть", this.unreadGifts.size());
+            }
         }
     }
 
@@ -189,7 +197,13 @@ public final class Tools {
      * чтобы вернуть, ложатся на землю. В мешке их нет (туда они не влезли), с его вещами они не выпадают.
      */
     public void dropAll(BoryaEntity who, String why) {
-        this.unpackSaved(who);
+        this.unpackSaved(who.registryAccess());
+        // An unknown item cannot lie on the ground: the entries stay with him, and the log keeps them for an admin.
+        if (!this.unreadGifts.isEmpty()) {
+            McFriend.LOGGER.warn("Боря: {} - инструменты неизвестных модов на землю не положить: {}",
+                why, this.unreadGifts);
+        }
+
         if (this.temporaryGifts.isEmpty()) {
             return;
         }
@@ -631,6 +645,7 @@ public final class Tools {
 
         i2.put("Фраза", whenName);
         ListTag thing = this.raw != null ? this.raw.copy() : new ListTag();
+        thing.addAll(this.unreadGifts.copy());
         if (this.registries != null) {
             for (Map.Entry<ItemStack, UUID> entry : this.temporaryGifts.entrySet()) {
                 CompoundTag stored = new CompoundTag();
@@ -661,6 +676,7 @@ public final class Tools {
 
         this.wait.clear();
         this.temporaryGifts.clear();
+        this.unreadGifts.clear();
         this.raw = i2.contains("Некуда") ? i2.getList("Некуда", 10).copy() : null;
     }
 
