@@ -1250,13 +1250,17 @@ public final class Wheel {
         double cz = craftingTable.getZ() + 0.5;
         List<HomeGuess.Score> nearby = HomeGuess.rate(world3, craftingTable, 16, player);
         HomeGuess.Score withWalls = null;
+        // Стены видны, хоть примет дома и мало (нет кровати, печки): «верстак в поле» тут неправда.
+        boolean walls = false;
 
         for (HomeGuess.Score o : nearby) {
             if (o.exists(HomeGuess.Clue.BOX)
-                && o.tier().ordinal() >= HomeGuess.Tier.ALMOST_HOME.ordinal()
                 && (HomeGuess.inside(o.zones(), cx, cz) || HomeGuess.inside(o.zones(), player.getX(), player.getZ()))) {
-                withWalls = o;
-                break;
+                walls = true;
+                if (o.tier().ordinal() >= HomeGuess.Tier.ALMOST_HOME.ordinal()) {
+                    withWalls = o;
+                    break;
+                }
             }
         }
 
@@ -1287,7 +1291,7 @@ public final class Wheel {
         }
 
         borya.home().assignManually(borya, newHome, now2);
-        String[] remarks = withWalls != null ? HOME_RECOGNIZED : WALLLESS_HOME;
+        String[] remarks = walls ? HOME_RECOGNIZED : WALLLESS_HOME;
         borya.bubble().say2(remarks[borya.getRandom().nextInt(remarks.length)]);
         return true;
     }

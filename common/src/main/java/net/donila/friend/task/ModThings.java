@@ -140,7 +140,8 @@ public final class ModThings implements FriendModule {
             }
         }
 
-        if (borya.tickCount % EVERY != 0 || THINGS.isEmpty() || borya.perished() || borya.isSleeping() || borya.inFaint()) {
+        // Сначала здоровается: до этого ничего не замечает, и первое удивление остаётся на потом.
+        if (borya.greet() || borya.tickCount % EVERY != 0 || THINGS.isEmpty() || borya.perished() || borya.isSleeping() || borya.inFaint()) {
             return;
         }
 
