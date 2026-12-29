@@ -183,10 +183,10 @@ public final class MineOrderTask implements Task {
             return;
         }
 
-        for (Player player : world3.players()) {
-            if (player.getBoundingBox().intersects(new AABB(b).inflate(0.0, 1.0, 0.0))) {
-                return;
-            }
+        if (underPlayer(world3, b)) {
+            // Игрок встал на этот блок: не ждать, пока он сойдёт, а взять другой.
+            this.dropTarget(who, world3);
+            return;
         }
 
         // Блок под собой не ломает: подойдёт и встанет рядом.
@@ -295,7 +295,8 @@ public final class MineOrderTask implements Task {
             || !MineOrder.source(wanted, world3.getBlockState(p).getBlock())
             || placed.exists(p)
             || Landscape.built(world3.getBlockState(p))
-            || inHome(who, p)) {
+            || inHome(who, p)
+            || underPlayer(world3, p)) {
             return false;
         }
 
@@ -314,6 +315,16 @@ public final class MineOrderTask implements Task {
         }
 
         return open;
+    }
+
+    private static boolean underPlayer(ServerLevel world3, BlockPos p) {
+        for (Player player : world3.players()) {
+            if (player.getBoundingBox().intersects(new AABB(p).inflate(0.0, 1.0, 0.0))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static boolean inHome(BoryaEntity who, BlockPos p) {
