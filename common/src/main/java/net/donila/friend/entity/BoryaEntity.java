@@ -2726,21 +2726,27 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    public String revivalUnavailable(Player player) {
+        String recoveryBlock = RecoveryModule.revivalBlock(player);
+        if (!recoveryBlock.isEmpty()) {
+            return recoveryBlock;
+        }
+        if (player.distanceTo(this) > 4.5) {
+            return PlayerLanguage.tr(player, "Подойди к нему");
+        }
+        if (!player.getAbilities().instabuild && player.getHealth() <= 2.0F) {
+            return PlayerLanguage.tr(player, "Нужно больше 1 сердца");
+        }
+        return "";
+    }
+
     public boolean startRevival(Player player) {
         if (!this.perished() || this.revivalTick >= 0) {
             return false;
         }
-        String recoveryBlock = RecoveryModule.revivalBlock(player);
-        if (!recoveryBlock.isEmpty()) {
-            player.displayClientMessage(Component.literal(recoveryBlock), true);
-            return false;
-        }
-        if (player.distanceTo(this) > 4.5) {
-            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Подойди ближе к Боре")), true);
-            return false;
-        }
-        if (!player.getAbilities().instabuild && player.getHealth() <= 2.0F) {
-            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Слишком мало здоровья, чтобы поднять Борю")), true);
+        String unavailable = revivalUnavailable(player);
+        if (!unavailable.isEmpty()) {
+            player.displayClientMessage(Component.literal(unavailable), true);
             return false;
         }
         this.reviving = player.getUUID();
