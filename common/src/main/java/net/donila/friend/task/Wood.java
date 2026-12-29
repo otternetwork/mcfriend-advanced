@@ -1494,6 +1494,16 @@ public final class Wood implements Task {
             }
         }
 
+        // Колония закрыла землю, когда дерево уже было выбрано: иначе он шёл бы к нему снова и снова.
+        if (Colonies.closed(world3, this.tree.lower())) {
+            McFriend.LOGGER.info("Боря: дрова — дерево {} на закрытой земле колонии, ищу другое", this.tree.lower().toShortString());
+            who.stop();
+            this.trip = -1;
+            this.stands2 = null;
+            this.cannotThis(r2);
+            return;
+        }
+
         if (this.stands2 != null) {
             double toPlace2 = Math.hypot(who.getX() - (this.stands2.getX() + 0.5), who.getZ() - (this.stands2.getZ() + 0.5));
             boolean go2 = this.trip >= 0 && who.trip() == this.trip;
