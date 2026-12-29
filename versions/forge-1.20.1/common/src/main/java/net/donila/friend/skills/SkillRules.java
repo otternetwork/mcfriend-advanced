@@ -38,10 +38,14 @@ final class SkillRules {
     private SkillRules() {
     }
 
-    /** Покупка узла за очки ветки. Узлы дома и помощи сюда не приходят: у них свои сообщения. */
+    /**
+     * Покупка узла за очки ветки. Узлы дома и ветки «Строительство» (HomeSkillNetwork) и помощи
+     * (RecoveryNetwork) сюда не приходят: у них свои сообщения, и сервер проверяет их там.
+     */
     static boolean buy(String branch, String id) {
         return switch (branch) {
-            case OpenSkills.BORYA -> BoryaProgress.known(id) && BoryaSkills.bit(id) == 0 && BoryaProgress.take2(id);
+            case OpenSkills.BORYA -> BoryaProgress.known(id) && BoryaSkills.bit(id) == 0 && BoryaSkills.homeSkillIndex(id) < 0
+                && BoryaProgress.take2(id);
             case OpenSkills.FIGHT -> OpenSkills.fight() && reachable(FIGHT, FightProgress.NEED, branch, id) && FightProgress.take2(id);
             case OpenSkills.MINE -> OpenSkills.mine() && reachable(MINE, MineProgress.NEED, branch, id) && MineProgress.take2(id);
             case OpenSkills.GARDEN, OpenSkills.HERD -> BranchPoints.opensBranch(branch)
