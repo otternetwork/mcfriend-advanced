@@ -1,47 +1,59 @@
-// Code that is the same for every Minecraft version: common/shared. Compiled by every loader project, so it must be
-// Java 17 and may name neither a loader nor a game version. What differs between the versions stays in
-// common/src/main/java (1.21.1) and versions/forge-1.20.1/common/src/main/java, in classes with the same name.
+// What is the same for every Minecraft version: common/shared (code and resources). Every loader project builds it, so the
+// code must be Java 17 and may name neither a loader nor a game version. What differs between the versions stays in
+// common/src/main (1.21.1) and versions/forge-1.20.1/common/src/main, code in classes with the same name.
 // Apply it after the project's own sourceSets block.
 
 def repositoryRoot = buildscript.sourceFile.parentFile.parentFile
-def shared = new File(repositoryRoot, 'common/shared/src/main/java')
-def modern = new File(repositoryRoot, 'common/src/main/java')
-def older = new File(repositoryRoot, 'versions/forge-1.20.1/common/src/main/java')
+def shared = new File(repositoryRoot, 'common/shared/src/main')
+def modern = new File(repositoryRoot, 'common/src/main')
+def older = new File(repositoryRoot, 'versions/forge-1.20.1/common/src/main')
 
-sourceSets.main.java.srcDir shared
+sourceSets.main.java.srcDir new File(shared, 'java')
+sourceSets.main.resources.srcDir new File(shared, 'resources')
 
 tasks.register('checkSharedSources') {
     group = 'verification'
-    description = 'Fails if common/shared names a loader, or if both version folders hold the same file.'
+    description = 'Fails if common/shared names a loader, or if the same file lies in more than one of the shared and version folders.'
     doLast {
-        def javaFiles = { File root ->
+        def filesIn = { File root ->
             def found = [:]
             root.eachFileRecurse(groovy.io.FileType.FILES) { file ->
-                if (file.name.endsWith('.java')) {
-                    found[root.toPath().relativize(file.toPath()).toString().replace('\\', '/')] = file
-                }
+                found[root.toPath().relativize(file.toPath()).toString().replace('\\', '/')] = file
             }
             return found
         }
-        def sharedFiles = javaFiles(shared)
-        def modernFiles = javaFiles(modern)
-        def olderFiles = javaFiles(older)
-        def text = { File file -> file.getText('UTF-8').replace('\r', '') }
+        def sharedFiles = filesIn(shared)
+        def modernFiles = filesIn(modern)
+        def olderFiles = filesIn(older)
+        // One character per byte, so that pictures compare too; line endings don't count.
+        def content = { File file -> file.getText('ISO-8859-1').replace('\r', '') }
 
         def loaders = ['net.fabricmc', 'net.minecraftforge', 'net.neoforged']
-        def naming = sharedFiles.findAll { path, file -> def body = text(file); loaders.any { body.contains(it) } }.keySet()
+        def naming = sharedFiles.findAll { path, file ->
+            if (!path.endsWith('.java')) {
+                return false
+            }
+            def text = content(file)
+            return loaders.any { text.contains(it) }
+        }.keySet()
         if (!naming.isEmpty()) {
             throw new GradleException('common/shared must not name a loader:\n' + naming.join('\n'))
+        }
+        // 1.20.1 and 1.21.1 read these from folders with other names (tags/items and tags/item, recipes and recipe).
+        def perVersion = sharedFiles.keySet().findAll { it ==~ '(?s)resources/data/[^/]+/(tags|recipes?|advancements?|loot_tables?|structures?|functions?|predicates?|item_modifiers?)/.*' }
+        if (!perVersion.isEmpty()) {
+            throw new GradleException('the folder of these depends on the game version, keep them in the version folders:\n' + perVersion.join('\n'))
         }
         def twice = sharedFiles.keySet().findAll { modernFiles.containsKey(it) || olderFiles.containsKey(it) }
         if (!twice.isEmpty()) {
             throw new GradleException('in common/shared and in a version folder too, keep one:\n' + twice.join('\n'))
         }
-        def copies = modernFiles.findAll { path, file -> olderFiles.containsKey(path) && text(file) == text(olderFiles[path]) }.keySet()
+        def copies = modernFiles.findAll { path, file -> olderFiles.containsKey(path) && content(file) == content(olderFiles[path]) }.keySet()
         if (!copies.isEmpty()) {
-            throw new GradleException('the same in both version folders, move to common/shared/src/main/java:\n' + copies.join('\n'))
+            throw new GradleException('the same in both version folders, move to common/shared/src/main:\n' + copies.join('\n'))
         }
-        println "common/shared: ${sharedFiles.size()} files, only in 1.21.1: ${modernFiles.size()}, only in 1.20.1: ${olderFiles.size()}"
+        def java = { files -> files.keySet().count { it.endsWith('.java') } }
+        println "Java files in common/shared: ${java(sharedFiles)}, only in 1.21.1: ${java(modernFiles)}, only in 1.20.1: ${java(olderFiles)}"
     }
 }
 
