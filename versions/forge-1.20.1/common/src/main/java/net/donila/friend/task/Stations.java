@@ -228,6 +228,11 @@ final class Stations {
             return CraftOrderTask.Made.CHANGED;
         }
 
+        // После /reload под тем же id мог оказаться рецепт другого станка: лишние вещи пропали бы.
+        if (way.slots().size() != (found.get() instanceof SmithingTransformRecipe ? 3 : 1)) {
+            return CraftOrderTask.Made.CHANGED;
+        }
+
         Recipe<Container> recipe = (Recipe<Container>)found.get();
         Container bag = who.bag();
         SimpleContainer input = new SimpleContainer(way.slots().size());
