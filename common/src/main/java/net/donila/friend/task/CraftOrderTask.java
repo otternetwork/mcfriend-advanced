@@ -107,6 +107,8 @@ public final class CraftOrderTask implements Task {
     /** Что берётся в дело и неношеным (основы кузнечного стола), по нынешнему плану. */
     private Set<Item> unworn = Set.of();
     private BlockPos walkTarget;
+    /** У какого блока (верстак, печка) стоит walkTarget; null - идёт не к блоку. */
+    private BlockPos walkBlock;
     private int trip = -1;
     private long walkSince;
     private long sendNotBefore;
@@ -1082,7 +1084,7 @@ public final class CraftOrderTask implements Task {
             return;
         }
 
-        if (!this.near(who, WoodenThings.whereGettingUp(world3, who, where), CLOSE + 1.0, now2)) {
+        if (!this.nearBlock(who, world3, where, CLOSE + 1.0, now2)) {
             return;
         }
 
@@ -1174,7 +1176,7 @@ public final class CraftOrderTask implements Task {
             }
         }
 
-        if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.stationPos), CLOSE, now2)) {
+        if (!this.nearBlock(who, world3, this.stationPos, CLOSE, now2)) {
             return;
         }
 
@@ -1217,7 +1219,7 @@ public final class CraftOrderTask implements Task {
                 }
             }
 
-            if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.table), CLOSE, now2)) {
+            if (!this.nearBlock(who, world3, this.table, CLOSE, now2)) {
                 return;
             }
 
@@ -1477,7 +1479,7 @@ public final class CraftOrderTask implements Task {
             }
 
             order.phase(Stations.blast(world3, this.furnacePos) ? "Плавит в плавильной печи" : "Плавит в печке");
-            if (!this.near(who, WoodenThings.whereGettingUp(world3, who, this.furnacePos), CLOSE, now2)) {
+            if (!this.nearBlock(who, world3, this.furnacePos, CLOSE, now2)) {
                 return;
             }
 
@@ -1548,7 +1550,7 @@ public final class CraftOrderTask implements Task {
             return -1;
         }
 
-        if (!this.near(who, WoodenThings.whereGettingUp(world3, who, where), CLOSE + 1.0, now2)) {
+        if (!this.nearBlock(who, world3, where, CLOSE + 1.0, now2)) {
             return -1;
         }
 
@@ -1824,6 +1826,29 @@ public final class CraftOrderTask implements Task {
         }
     }
 
+    /**
+     * Подойти к верстаку, печке или станку. Место рядом выбирается по тому, где он сейчас, и из ямы под домом две
+     * стороны верстака чередовались с каждым шагом: поход начинался заново, а найденная дорога наверх пропадала. Поэтому
+     * в пути место не меняется, а другая сторона того же блока после неудачи - та же попытка, счёт идёт дальше.
+     */
+    private boolean nearBlock(BoryaEntity who, ServerLevel world3, BlockPos block, double close, long now2) {
+        boolean same = this.walkTarget != null && block.equals(this.walkBlock);
+        boolean going = same && this.trip >= 0 && who.trip() == this.trip;
+        BlockPos stand = going ? this.walkTarget : WoodenThings.whereGettingUp(world3, who, block);
+        if (same) {
+            this.walkTarget = stand.immutable();
+        }
+
+        boolean there = this.near(who, stand, close, now2);
+        this.walkBlock = block.immutable();
+        if (!there && this.operations > 0) {
+            // Дорога - не работа без толку (OPERATIONS): у похода свой предел, REACH_FOR и три неудачи.
+            this.operations--;
+        }
+
+        return there;
+    }
+
     private boolean near(BoryaEntity who, BlockPos stand, double close, long now2) {
         double toward = Math.hypot(who.getX() - (stand.getX() + 0.5), who.getZ() - (stand.getZ() + 0.5));
         if (toward <= close && Math.abs(who.getY() - stand.getY()) < 2.5) {
@@ -1837,6 +1862,7 @@ public final class CraftOrderTask implements Task {
 
         if (!stand.equals(this.walkTarget)) {
             this.walkTarget = stand.immutable();
+            this.walkBlock = null;
             this.walkSince = now2;
             this.sendFailed = 0;
             this.trip = -1;
