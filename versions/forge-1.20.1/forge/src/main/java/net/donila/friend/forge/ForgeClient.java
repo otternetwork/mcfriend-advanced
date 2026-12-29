@@ -19,12 +19,16 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.donila.friend.client.Blur;
 import net.donila.friend.client.BoryaModel;
+import net.donila.friend.client.Sprites;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
@@ -89,6 +93,12 @@ public final class ForgeClient implements Client {
             event.registerLayerDefinition(BoryaModel.LAYER, BoryaModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> RENDERERS.forEach(registration -> registration.register(event)));
         modBus.addListener((RegisterShadersEvent event) -> SHADERS.forEach(shader -> shader.register(event)));
+        // The listener is called on the render thread, so the blur chain may free its GL objects there.
+        ResourceManagerReloadListener dropCachedPictures = resources -> {
+            Sprites.reset();
+            Blur.reset();
+        };
+        modBus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(dropCachedPictures));
         // 1.20.1 draws the HUD as a list of overlays; the name is resolved in the mod's own
         // namespace, and "above all" is where 1.21 appended the layer.
         modBus.addListener((RegisterGuiOverlaysEvent event) -> event.registerAboveAll(HUD_LAYER.getPath(), (gui, graphics, partialTick, screenWidth, screenHeight) -> {

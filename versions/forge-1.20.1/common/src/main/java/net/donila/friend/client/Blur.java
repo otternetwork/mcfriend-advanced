@@ -29,6 +29,25 @@ public final class Blur {
     private Blur() {
     }
 
+    /**
+     * Resource packs were reloaded: build the chain anew on the next use, also after a failure.
+     * Frees GL objects, so it must run on the render thread.
+     */
+    public static void reset() {
+        didNotWork = false;
+        dispose();
+    }
+
+    private static void dispose() {
+        PostChain old = chain;
+        chain = null;
+        width = -1;
+        height = -1;
+        if (old != null) {
+            old.close();
+        }
+    }
+
     public static void applied(float partialValues) {
         Minecraft game = Minecraft.getInstance();
         RenderTarget goals2 = game.getMainRenderTarget();
@@ -51,11 +70,7 @@ public final class Blur {
             chain.process(partialValues);
         } catch (Exception couldNot) {
             didNotWork = true;
-            if (chain != null) {
-                chain.close();
-                chain = null;
-            }
-
+            dispose();
             McFriend.LOGGER.warn("Размытие фона недоступно, экран рисуется без него", couldNot);
         }
     }
