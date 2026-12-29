@@ -14,8 +14,11 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.FakePlayers;
+import net.donila.friend.home.BoryaBed;
+import net.donila.friend.home.HomeMemory;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.move.Snapshot;
@@ -161,6 +164,27 @@ public final class Colonies implements FriendModule {
             meet(world, who, own, person);
         }
         return contains(own.of(person), pos);
+    }
+
+    /**
+     * Можно ли в его нынешнем деле брать из обычного хранилища тут: на закрытой земле - только в его собственном доме.
+     * Хижины, стеллажи и склады колонии (mcfriend:not_storage) он не открывает нигде.
+     */
+    static boolean mayTake(BoryaEntity who, BlockPos chest) {
+        ClosedChunks own = OWN.get(who);
+        if (own == null || own.current().isEmpty() || inHisHome(who, chest)) {
+            return true;
+        }
+
+        // Двойной сундук на границе: закрыта одна половина - закрыт весь.
+        BlockPos half = Storage.otherHalf(chest, who.level().getBlockState(chest));
+        return !contains(own.current(), chest) && (half == null || !contains(own.current(), half));
+    }
+
+    private static boolean inHisHome(BoryaEntity who, BlockPos pos) {
+        HomeMemory.Home primary = who.home().primaryHome();
+        HomeMemory.Home temporary = who.home().temporaryHome();
+        return primary != null && BoryaBed.inHome(primary, pos) || temporary != null && BoryaBed.inHome(temporary, pos);
     }
 
     private static boolean contains(LongSet closed, BlockPos pos) {

@@ -1239,6 +1239,11 @@ public final class Eat implements Task {
     }
 
     private void takeRides(BoryaEntity who, ServerLevel world3) {
+        // Колония могла закрыть землю, пока он шёл.
+        if (!Colonies.mayTake(who, this.chest)) {
+            return;
+        }
+
         Container boxN = Storage.container(world3, this.chest);
         SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
         if (store != null) {

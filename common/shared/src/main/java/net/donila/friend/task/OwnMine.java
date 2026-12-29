@@ -684,7 +684,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if (be instanceof Container cont && Storage.is(world3, toward)) {
+            if (be instanceof Container cont && Storage.is(world3, toward) && Colonies.mayTake(who, toward)) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack s = cont.getItem(i);
                     if (s.is(Items.IRON_INGOT)) {
@@ -776,7 +776,7 @@ public final class OwnMine {
     // уголь и палки из него же и крафт. Берёт только отсюда: из других сундуков дома - когда дойдёт и до них
     // (finishTorchChest), издалека ничего не берёт.
     private static void takeTorchesAt(BoryaEntity who, ServerLevel world3, BlockPos chest) {
-        if (prepareTorchesFromBag(who) || !(who.bag() instanceof BoryaSack sack)) {
+        if (prepareTorchesFromBag(who) || !(who.bag() instanceof BoryaSack sack) || !Colonies.mayTake(who, chest)) {
             return;
         }
         int took = collectFrom(world3, chest, sack, stack -> stack.is(Items.TORCH), TORCHES - carriedTorchCount(who));
@@ -1010,7 +1010,7 @@ public final class OwnMine {
             BlockEntity be = world3.getBlockEntity(toward);
             // Хранилище мода (ящики и подобные) - через SlotStore; оттуда факелы и уголь потом возьмёт collectFrom.
             SlotStore store = be == null || be instanceof Container ? null : Storage.handler(world3, toward);
-            if (be instanceof Container && Storage.is(world3, toward) || store != null) {
+            if ((be instanceof Container && Storage.is(world3, toward) || store != null) && Colonies.mayTake(who, toward)) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
                 boolean hasSticks = false;
