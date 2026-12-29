@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
-import net.minecraft.world.level.block.HalfTransparentBlock;
+import net.minecraft.world.level.block.AbstractGlassBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -276,7 +276,7 @@ public final class HomeGuess {
                         clue |= HomeGuess.Clue.CRAFTING_TABLE.bit();
                     } else if (state.getLightEmission() > 0) {
                         clue |= HomeGuess.Clue.LIGHT_N.bit();
-                    } else if (block instanceof HalfTransparentBlock || block instanceof IronBarsBlock) {
+                    } else if (block instanceof AbstractGlassBlock || block instanceof IronBarsBlock) {
                         clue |= HomeGuess.Clue.WINDOW.bit();
                     } else if (decor(state)) {
                         clue |= HomeGuess.Clue.DECOR.bit();
