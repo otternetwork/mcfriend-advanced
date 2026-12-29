@@ -1744,7 +1744,7 @@ public final class HimselfIntoMine implements Task {
                         return true;
                     } else {
                         this.stands2(who);
-                        if (!Burrow.setDown2(who, world3, floor2)) {
+                        if (Colonies.closed(world3, floor2) || !Burrow.setDown2(who, world3, floor2)) {
                             this.springy2(eh, z2, "провал, а блоков нет");
                             return true;
                         } else {
@@ -3228,7 +3228,7 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
         }
-        if (!this.takeTorch(who)) {
+        if (Colonies.closed(world3, torchWhere) || !this.takeTorch(who)) {
             return;
         }
         world3.setBlock(torchWhere, torch, 3);

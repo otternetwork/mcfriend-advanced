@@ -94,10 +94,14 @@ public final class Colonies implements FriendModule {
         return !work(task) || !closed(who.level(), who.blockPosition()) || task instanceof Wood && Wood.onlyEnds(who);
     }
 
-    /** Идёт через закрытую землю к месту вне её: дело не бросает. Ломать и ставить в пути ему здесь и так нельзя. */
-    static boolean walksThrough(BoryaEntity who) {
+    /**
+     * Стоит на закрытой земле, а дело вне её: идёт через неё к месту снаружи или достал до наружного блока с этой
+     * стороны границы. Тогда дело не бросает; ломать и ставить на самой закрытой земле ему и так нельзя.
+     */
+    static boolean worksOutside(BoryaEntity who, Task task) {
         BlockPos goal = who.goalsMove();
-        return goal != null && !closed(who.level(), goal);
+        BlockPos work = task.workAt();
+        return goal != null && !closed(who.level(), goal) || work != null && !closed(who.level(), work);
     }
 
     /** Незаконченный заказ игрока: вещь, блоки или дрова. */

@@ -354,7 +354,7 @@ public final class Farming implements Task {
             center.getX() - r, center.getY() - 3, center.getZ() - r,
             center.getX() + r, center.getY() + 4, center.getZ() + r
         )) {
-            if (!world3.isLoaded(toward)) {
+            if (!world3.isLoaded(toward) || Colonies.closed(world3, toward)) {
                 continue;
             }
             BlockState st = world3.getBlockState(toward);

@@ -66,6 +66,7 @@ public final class MineOrderTask implements Task {
     private final LongOpenHashSet cannot = new LongOpenHashSet();
     private String cannotFor = "";
     private BlockPos target;
+    private BlockPos center;
     private BlockPos stand;
     private BlockPos beating;
     private long targetSince;
@@ -80,6 +81,11 @@ public final class MineOrderTask implements Task {
     @Override
     public String name() {
         return "добывает по заказу";
+    }
+
+    @Override
+    public BlockPos workAt() {
+        return this.target != null ? this.target : this.center;
     }
 
     @Override
@@ -122,6 +128,7 @@ public final class MineOrderTask implements Task {
         }
 
         this.ended = false;
+        this.center = order.center();
         this.scan = scanFrom(order.center());
         this.minedThisScan = false;
         this.scanNext = 0L;

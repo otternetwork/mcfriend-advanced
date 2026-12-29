@@ -664,6 +664,10 @@ public final class WoodenThings {
     }
 
     public static boolean maySetDown(ServerLevel world3, BoryaEntity who, BlockPos p) {
+        if (Colonies.closed(world3, p)) {
+            return false;
+        }
+
         BlockState there2 = world3.getBlockState(p);
         if (there2.canBeReplaced() && there2.getFluidState().isEmpty() && world3.getBlockState(p.below()).isFaceSturdy(world3, p.below(), Direction.UP)) {
             net.minecraft.world.phys.AABB cell = new net.minecraft.world.phys.AABB(p);

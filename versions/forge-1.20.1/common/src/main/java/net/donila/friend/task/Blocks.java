@@ -89,6 +89,11 @@ public final class Blocks implements Task {
     }
 
     @Override
+    public BlockPos workAt() {
+        return this.goals2;
+    }
+
+    @Override
     public String doing() {
         if (this.step2 == Blocks.Step.DIG && !this.arrivedHe) {
             return "идёт на своё место";

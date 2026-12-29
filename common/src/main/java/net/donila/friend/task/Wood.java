@@ -2090,10 +2090,11 @@ public final class Wood implements Task {
         }
     }
 
-    /** Рубку игрок отменил или она кончилась: осталось прекратить и отдать дрова, блоков он уже не тронет. */
+    /** Рубку игрок отменил или она кончилась: осталось прекратить и отдать дрова или отнести их в сундук. */
     static boolean onlyEnds(BoryaEntity who) {
         Request r2 = who.firewood();
-        return r2 != null && (throwName(r2) || !r2.go2());
+        return r2 != null
+            && (throwName(r2) || !r2.go2() || r2.step2 == Request.Step.FROM_GIVE || r2.step2 == Request.Step.CHEST);
     }
 
     private static boolean throwName(Request r2) {
@@ -2366,6 +2367,11 @@ public final class Wood implements Task {
     }
 
     private boolean setDown2(BoryaEntity who, ServerLevel world3, BlockPos where, List<BlockPos> whereTo) {
+        // На закрытой земле колонии ни столба, ни моста: и чужое, и разобрать их там потом нельзя.
+        if (Colonies.closed(world3, where)) {
+            return false;
+        }
+
         ItemStack than = thanPlaces(who, !this.withoutLog());
         if (!than.isEmpty() && than.getItem() instanceof BlockItem block) {
             BlockState var8 = block.getBlock().defaultBlockState();
@@ -2388,6 +2394,13 @@ public final class Wood implements Task {
     private void descent(BoryaEntity who, ServerLevel world3, Request r2) {
         if (this.searching != null && !this.searching.ready()) {
             this.searching.step2(world3);
+        }
+
+        // Колонию закрыли, пока он был на столбе: разобрать его уже нельзя - забывает и слезает как может.
+        if (r2.pillar2.stream().anyMatch(b -> Colonies.closed(world3, b)) || r2.bridge.stream().anyMatch(b -> Colonies.closed(world3, b))) {
+            McFriend.LOGGER.info("Боря: дрова — столб на закрытой земле колонии, оставляю его");
+            r2.pillar2.clear();
+            r2.bridge.clear();
         }
 
         if (!r2.bridge.isEmpty()) {
@@ -3107,6 +3120,10 @@ public final class Wood implements Task {
             this.notLeftPlacePillar(who, world3, r2, "с крыши к тебе не дойти");
         } else {
             BlockPos lower = placeForPillar(world3, who, you);
+            if (lower != null && Colonies.closed(world3, lower)) {
+                lower = null;
+            }
+
             int height = lower == null ? 0 : you.blockPosition().getY() - lower.getY();
             int block = howManyNotLog(who);
             if (lower != null && block >= height) {

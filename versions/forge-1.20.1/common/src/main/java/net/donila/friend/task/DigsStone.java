@@ -76,6 +76,11 @@ public final class DigsStone implements Task {
     }
 
     @Override
+    public BlockPos workAt() {
+        return this.goals2;
+    }
+
+    @Override
     public String doing() {
         return (this.you != null ? "рядом с тобой, " : "")
             + "надо "

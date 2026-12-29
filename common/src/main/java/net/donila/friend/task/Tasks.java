@@ -306,7 +306,8 @@ public final class Tasks {
                 ended = this.current;
                 this.drop(who, "кончилось само", false);
                 who.freed();
-            } else if (this.current != null && !Colonies.allows(who, this.current) && !Colonies.walksThrough(who)) {
+            } else if (this.current != null && !Colonies.allows(who, this.current)
+                && !Colonies.worksOutside(who, this.current)) {
                 this.drop(who, "зашёл в чужую колонию", true);
                 this.colonyVisit.dropped(who.level().getGameTime());
             }

@@ -25,6 +25,11 @@ public interface Task {
         return null;
     }
 
+    /** Блок, над которым это дело сейчас работает (или место, вокруг которого его ищет); null - такого нет. */
+    default net.minecraft.core.BlockPos workAt() {
+        return null;
+    }
+
     default boolean hold2(BoryaEntity who) {
         return false;
     }
