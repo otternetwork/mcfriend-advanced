@@ -4,7 +4,7 @@ import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.settings.SettingsFile;
 
 /**
- * Light graphics for weak computers: no fade into the dimmed background when the mine and fight screens open,
+ * Light graphics for weak computers: no fade into the dimmed background when the skill, mine and fight screens open,
  * and no live picture of the world in Borya's window (H), which then shows his figure, as it does when its shader
  * cannot load. Only this computer's look, so it is on the appearance page of the settings, which is shown on someone
  * else's server too. The skill, mine and fight screens draw no blur at all, with this switch on or off: the world

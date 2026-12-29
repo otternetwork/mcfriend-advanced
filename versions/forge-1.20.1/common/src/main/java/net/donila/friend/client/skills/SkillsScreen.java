@@ -1,6 +1,7 @@
 package net.donila.friend.client.skills;
 
 
+import net.donila.friend.client.LowGraphics;
 import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
 
@@ -394,7 +395,9 @@ public class SkillsScreen extends Screen {
     }
 
     private void backdrop(GuiGraphics context, long now) {
-        float opacity = (float)SkillHover.smooth(Math.max(0.0, Math.min(1.0, (now - this.opens) / 300.0)));
+        float opacity = LowGraphics.on()
+            ? 1.0F
+            : (float)SkillHover.smooth(Math.max(0.0, Math.min(1.0, (now - this.opens) / 300.0)));
         context.flush();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacity);
         SkillPanel.backdrop(context, this.width, this.height);
