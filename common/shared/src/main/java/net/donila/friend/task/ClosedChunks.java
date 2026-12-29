@@ -20,6 +20,8 @@ final class ClosedChunks {
     private final Map<UUID, LongSet> byPerson = new HashMap<>();
     /** Что было закрыто вокруг до первого удачного опроса: пока ответа нет, оно закрыто каждому. */
     private final LongSet atStart;
+    /** Известные куски колоний, кому бы они ни были открыты. */
+    private LongSet colonies = LongSets.EMPTY_SET;
     private boolean asked;
     private int askedX;
     private int askedZ;
@@ -82,24 +84,24 @@ final class ClosedChunks {
     }
 
     /**
-     * Удачный опрос: seen - спрошенные куски, shut - какие из них кому закрыты. Кого в shut нет, того забывает. Кусок не
-     * из seen (не загружен или далеко) остаётся, каким был.
+     * Удачный опрос: seen - спрошенные куски, inColony - какие из них в колонии, shut - какие кому закрыты. Кого в shut
+     * нет, того забывает. Кусок не из seen (не загружен или далеко) остаётся, каким был.
      */
-    void judged(boolean colonyFound, LongSet seen, Map<UUID, LongSet> shut) {
+    void judged(LongSet inColony, LongSet seen, Map<UUID, LongSet> shut) {
         Map<UUID, LongSet> renewed = new HashMap<>();
         shut.forEach((one, closed) -> renewed.put(one, renewed(this.of(one), seen, closed)));
         this.byPerson.clear();
         this.byPerson.putAll(renewed);
         this.asked = true;
-        this.colonyNear = colonyFound;
+        this.colonies = renewed(this.colonies, seen, inColony);
+        this.colonyNear = !inColony.isEmpty();
         this.settle();
     }
 
-    /** Опрос не удался: что известно, остаётся, а кого ещё не судили, тому закрыто то же, что сейчас. */
+    /** Опрос не удался: что известно, остаётся, а кого ещё не судили, тому закрыта вся известная земля колоний. */
     void notJudged(Set<UUID> persons) {
-        LongSet known = this.current;
         for (UUID one : persons) {
-            this.byPerson.putIfAbsent(one, known);
+            this.byPerson.putIfAbsent(one, this.asked ? this.colonies : this.atStart);
         }
         this.settle();
     }

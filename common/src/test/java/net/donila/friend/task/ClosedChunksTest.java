@@ -35,7 +35,7 @@ class ClosedChunksTest {
     /** One scan that saw HERE and THERE: open to the owner, HERE closed to the guest. */
     private static ClosedChunks ownerAndGuest() {
         ClosedChunks own = new ClosedChunks(chunks());
-        own.judged(true, chunks(HERE, THERE), Map.of(OWNER, chunks(), GUEST, chunks(HERE)));
+        own.judged(chunks(HERE, THERE), chunks(HERE, THERE), Map.of(OWNER, chunks(), GUEST, chunks(HERE)));
         return own;
     }
 
@@ -56,7 +56,7 @@ class ClosedChunksTest {
         ClosedChunks own = ownerAndGuest();
         assertTrue(own.knows(GUEST));
         assertFalse(own.knows(null));
-        own.judged(true, chunks(HERE), Map.of(OWNER, chunks()));
+        own.judged(chunks(HERE), chunks(HERE), Map.of(OWNER, chunks()));
         assertFalse(own.knows(GUEST));
     }
 
@@ -64,21 +64,36 @@ class ClosedChunksTest {
     void aNewScanOpensAndClosesButKeepsWhatItDidNotSee() {
         ClosedChunks own = ownerAndGuest();
         own.turnTo(GUEST);
-        own.judged(true, chunks(THERE), Map.of(GUEST, chunks(THERE)));
+        own.judged(chunks(THERE), chunks(THERE), Map.of(GUEST, chunks(THERE)));
         assertEquals(chunks(HERE, THERE), own.current());
-        own.judged(true, chunks(HERE, THERE), Map.of(GUEST, chunks()));
+        own.judged(chunks(HERE, THERE), chunks(HERE, THERE), Map.of(GUEST, chunks()));
         assertTrue(own.current().isEmpty());
     }
 
     @Test
-    void aFailedScanKeepsTheLastKnownState() {
+    void aFailedScanKeepsTheLastKnownStateAndClosesAllColoniesToAStranger() {
         ClosedChunks own = ownerAndGuest();
-        own.turnTo(GUEST);
+        own.turnTo(OWNER);
         UUID stranger = new UUID(3L, 3L);
         own.notJudged(Set.of(GUEST, stranger));
-        assertEquals(chunks(HERE), own.current());
-        assertEquals(chunks(HERE), own.of(stranger));
-        assertTrue(own.of(OWNER).isEmpty());
+        assertTrue(own.current().isEmpty());
+        assertEquals(chunks(HERE), own.of(GUEST));
+        assertEquals(chunks(HERE, THERE), own.of(stranger));
+    }
+
+    @Test
+    void aColonyThatIsGoneIsNotClosedToAStranger() {
+        ClosedChunks own = ownerAndGuest();
+        own.judged(chunks(THERE), chunks(HERE, THERE), Map.of(OWNER, chunks()));
+        own.notJudged(Set.of(GUEST));
+        assertEquals(chunks(THERE), own.of(GUEST));
+    }
+
+    @Test
+    void aFailedFirstScanClosesToAllWhatWasClosedAround() {
+        ClosedChunks own = new ClosedChunks(chunks(HERE));
+        own.notJudged(Set.of(GUEST));
+        assertEquals(chunks(HERE), own.of(GUEST));
     }
 
     @Test
@@ -87,7 +102,7 @@ class ClosedChunksTest {
         assertTrue(own.matters());
         own.turnTo(OWNER);
         assertEquals(chunks(HERE), own.current());
-        own.judged(false, chunks(HERE), Map.of(OWNER, chunks()));
+        own.judged(chunks(), chunks(HERE), Map.of(OWNER, chunks()));
         assertTrue(own.current().isEmpty());
         assertFalse(own.matters());
     }
@@ -106,7 +121,7 @@ class ClosedChunksTest {
         ClosedChunks own = new ClosedChunks(chunks());
         Map<UUID, LongSet> shut = new HashMap<>();
         shut.put(ColonyPerson.NEAREST, chunks(HERE));
-        own.judged(true, chunks(HERE), shut);
+        own.judged(chunks(HERE), chunks(HERE), shut);
         own.turnTo(ColonyPerson.NEAREST);
         assertEquals(chunks(HERE), own.current());
     }

@@ -22,6 +22,11 @@ final class ColonyPerson {
         return home == null ? NEAREST : home.whose();
     }
 
+    /** Привал дал хозяин постоянного дома, а не гость. */
+    static boolean ownCamp(HomeMemory.Home primary, HomeMemory.Home temporary) {
+        return primary != null && temporary != null && primary.whose() != null && primary.whose().equals(temporary.whose());
+    }
+
     /**
      * Кто просил то, что Боря добывает ради заказа на вещь: записанный в подзаказе, а в старом сохранении там сам Боря
      * или никто - тогда тот, кто дал заказ на вещь.

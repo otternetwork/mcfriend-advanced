@@ -181,10 +181,12 @@ public final class Colonies implements FriendModule {
         return !contains(own.current(), chest) && (half == null || !contains(own.current(), half));
     }
 
+    // Привал - его дом, только если его дал хозяин постоянного дома: иначе гость привалом открыл бы сундуки колонии.
     private static boolean inHisHome(BoryaEntity who, BlockPos pos) {
         HomeMemory.Home primary = who.home().primaryHome();
         HomeMemory.Home temporary = who.home().temporaryHome();
-        return primary != null && BoryaBed.inHome(primary, pos) || temporary != null && BoryaBed.inHome(temporary, pos);
+        return primary != null && BoryaBed.inHome(primary, pos)
+            || ColonyPerson.ownCamp(primary, temporary) && BoryaBed.inHome(temporary, pos);
     }
 
     private static boolean contains(LongSet closed, BlockPos pos) {
@@ -355,6 +357,7 @@ public final class Colonies implements FriendModule {
         Map<UUID, LongSet> shut = new HashMap<>();
         persons.forEach(person -> shut.put(person, new LongOpenHashSet()));
         LongOpenHashSet seen = new LongOpenHashSet();
+        LongOpenHashSet inColony = new LongOpenHashSet();
         // Колония -> наборы тех, кому она закрыта: о правах каждого спрашиваем колонию один раз за опрос.
         Map<Object, List<LongSet>> closedTo = new IdentityHashMap<>();
         int centreX = borya.blockPosition().getX() >> 4;
@@ -375,6 +378,7 @@ public final class Colonies implements FriendModule {
                         continue;
                     }
 
+                    inColony.add(key);
                     List<LongSet> sets = closedTo.get(colony);
                     if (sets == null) {
                         sets = new ArrayList<>();
@@ -398,7 +402,7 @@ public final class Colonies implements FriendModule {
             return;
         }
 
-        own.judged(!closedTo.isEmpty(), seen, shut);
+        own.judged(inColony, seen, shut);
     }
 
     /** Действующий набор мира: его, вместе с тем, что закрыто другим Борям этого мира в их нынешних делах. */

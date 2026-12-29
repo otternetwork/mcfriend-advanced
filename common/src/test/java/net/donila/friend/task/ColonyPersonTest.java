@@ -1,6 +1,8 @@
 package net.donila.friend.task;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
 import net.donila.friend.home.HomeGuess;
@@ -44,6 +46,15 @@ class ColonyPersonTest {
         assertEquals(OWNER, ColonyPerson.homeOwner(home(OWNER), home(CAMPER)));
         assertEquals(CAMPER, ColonyPerson.homeOwner(null, home(CAMPER)));
         assertEquals(ColonyPerson.NEAREST, ColonyPerson.homeOwner(home(null), home(CAMPER)));
+    }
+
+    @Test
+    void aCampIsHisOwnOnlyFromTheOwnerOfTheMainHome() {
+        assertTrue(ColonyPerson.ownCamp(home(OWNER), home(OWNER)));
+        assertFalse(ColonyPerson.ownCamp(home(OWNER), home(CAMPER)));
+        assertFalse(ColonyPerson.ownCamp(null, home(CAMPER)));
+        assertFalse(ColonyPerson.ownCamp(home(null), home(null)));
+        assertFalse(ColonyPerson.ownCamp(home(OWNER), null));
     }
 
     /** Old saves have Borya himself as the giver of the wood and stone he fetches for a craft order. */
