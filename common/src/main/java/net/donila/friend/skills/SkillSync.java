@@ -12,6 +12,7 @@ import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -50,7 +51,7 @@ public final class SkillSync {
     /** Сервер: сколько запросов каждого игрока уже обработано. */
     private static final Map<UUID, Integer> handled = new HashMap<>();
     /** Клиент: на какие запросы сервер ещё не ответил. */
-    private static final SkillReplies replies = new SkillReplies();
+    private static final SkillReplies<Snapshot> replies = new SkillReplies<>();
 
     private SkillSync() {
     }
@@ -87,7 +88,23 @@ public final class SkillSync {
                 accepted(snapshot, context.client().getConnection().registryAccess());
             }
         }));
+        // За прокси сервер меняется без выхода. Вход обрабатывается до первого снимка: сервер шлёт снимок после него.
+        Platform.get().client().playJoin((handler, minecraft) -> replies.reset());
         Platform.get().client().playDisconnect((handler, minecraft) -> forget());
+        Platform.get().client().tickEnd(SkillSync::showOverdue);
+    }
+
+    /** Клиент: ответ на запрос потерялся, а новых снимков может и не быть - показать последний отложенный. */
+    @ClientOnly
+    private static void showOverdue(Minecraft minecraft) {
+        if (minecraft.getConnection() == null) {
+            return;
+        }
+
+        Snapshot overdue = replies.takeOverdue(Util.getMillis());
+        if (overdue != null && WorldSkills.remoteClient()) {
+            show(overdue, minecraft.getConnection().registryAccess());
+        }
     }
 
     private static boolean applyNotice(int kind) {
@@ -161,10 +178,13 @@ public final class SkillSync {
             return;
         }
 
-        if (!replies.accept(snapshot.answered, Util.getMillis())) {
-            return;
+        if (replies.accept(snapshot, snapshot.answered, Util.getMillis())) {
+            show(snapshot, registries);
         }
+    }
 
+    @ClientOnly
+    private static void show(Snapshot snapshot, HolderLookup.Provider registries) {
         WorldSkills old = WorldSkills.get();
         WorldSkills skills = WorldSkills.load(snapshot.data, registries);
         // Часы первого копания клиент ведёт сам, в сохранение и в снимок они не попадают.

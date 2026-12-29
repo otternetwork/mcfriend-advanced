@@ -46,7 +46,7 @@ public final class SkillSync {
     /** Сервер: сколько запросов каждого игрока уже обработано. */
     private static final Map<UUID, Integer> handled = new HashMap<>();
     /** Клиент: на какие запросы сервер ещё не ответил. */
-    private static final SkillReplies replies = new SkillReplies();
+    private static final SkillReplies<Snapshot> replies = new SkillReplies<>();
 
     private SkillSync() {
     }
@@ -79,7 +79,19 @@ public final class SkillSync {
     @ClientOnly
     public static void registerClient() {
         Platform.get().network().onClient(Snapshot.class, (snapshot, context) -> context.execute(() -> accepted(snapshot)));
+        // За прокси сервер меняется без выхода. Вход обрабатывается до первого снимка: сервер шлёт снимок после него.
+        Platform.get().client().playJoin((handler, minecraft) -> replies.reset());
         Platform.get().client().playDisconnect((handler, minecraft) -> forget());
+        Platform.get().client().tickEnd(minecraft -> showOverdue());
+    }
+
+    /** Клиент: ответ на запрос потерялся, а новых снимков может и не быть - показать последний отложенный. */
+    @ClientOnly
+    private static void showOverdue() {
+        Snapshot overdue = replies.takeOverdue(Util.getMillis());
+        if (overdue != null && WorldSkills.remoteClient()) {
+            show(overdue);
+        }
     }
 
     private static boolean applyNotice(int kind) {
@@ -153,10 +165,13 @@ public final class SkillSync {
             return;
         }
 
-        if (!replies.accept(snapshot.answered, Util.getMillis())) {
-            return;
+        if (replies.accept(snapshot, snapshot.answered, Util.getMillis())) {
+            show(snapshot);
         }
+    }
 
+    @ClientOnly
+    private static void show(Snapshot snapshot) {
         WorldSkills old = WorldSkills.get();
         WorldSkills skills = WorldSkills.load(snapshot.data);
         // Часы первого копания клиент ведёт сам, в сохранение и в снимок они не попадают.
