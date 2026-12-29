@@ -177,6 +177,53 @@ public final class BoryaCamera {
         }
     }
 
+    /** The drawing state before the live picture; put back only when the picture fails halfway. */
+    record StateBefore(PoseStack.Pose modelView, float fogStart, float fogEnd, float[] fogColor, FogShape fogShape) {
+        static StateBefore now() {
+            return new StateBefore(
+                RenderSystem.getModelViewStack().last(),
+                RenderSystem.getShaderFogStart(),
+                RenderSystem.getShaderFogEnd(),
+                (float[])RenderSystem.getShaderFogColor().clone(),
+                RenderSystem.getShaderFogShape()
+            );
+        }
+
+        void restore() {
+            // 1.20.1: ParticleEngine.render leaves its own entry on the stack when a particle throws.
+            PoseStack stack = RenderSystem.getModelViewStack();
+            while (stack.last() != this.modelView) {
+                stack.popPose();
+            }
+
+            RenderSystem.applyModelViewMatrix();
+            // The shared builder stays begun after a failed particle or rain: the next begin() would throw
+            // "Already building!".
+            BufferBuilder builder = Tesselator.getInstance().getBuilder();
+            if (builder.building()) {
+                BufferBuilder.RenderedBuffer rest = builder.endOrDiscardIfEmpty();
+                if (rest != null) {
+                    rest.release();
+                }
+
+                builder.discard();
+            }
+
+            VertexBuffer.unbind();
+            RenderSystem.setShaderFogStart(this.fogStart);
+            RenderSystem.setShaderFogEnd(this.fogEnd);
+            RenderSystem.setShaderFogColor(this.fogColor[0], this.fogColor[1], this.fogColor[2], this.fogColor[3]);
+            RenderSystem.setShaderFogShape(this.fogShape);
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(515);
+            RenderSystem.depthMask(true);
+            RenderSystem.enableCull();
+            GL11.glCullFace(1029);
+        }
+    }
+
     static void drawPic(GuiGraphics g, LivingEntity whomGen, int x1, int y1, int x2, int y2, float share2) {
         Minecraft game = Minecraft.getInstance();
         int w = x2 - x1;

@@ -945,6 +945,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
      */
     private static void liveImage(BoryaWindowScreen SCREEN_N, GuiGraphics g, LivingEntity whomGen) {
         double gs = SCREEN_N.minecraft.getWindow().getGuiScale();
+        BoryaCamera.StateBefore before = BoryaCamera.StateBefore.now();
         try {
             BoryaCamera.drawPic(
             g,
@@ -955,6 +956,9 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             (int)Math.round((SCREEN_N.y0 + 175.0F * SCREEN_N.k) * gs),
                 SCREEN_N.minecraft.getFrameTime()
             );
+        } catch (RuntimeException fault) {
+            before.restore();
+            throw fault;
         } finally {
             // Картинка гасит слой света под себя; если не вернуть его (в том числе после сбоя),
             // весь мир и сущности после окна рисуются чёрными.

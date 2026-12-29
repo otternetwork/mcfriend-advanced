@@ -182,6 +182,33 @@ public final class BoryaCamera {
         }
     }
 
+    /** The drawing state before the live picture; put back only when the picture fails halfway. */
+    record StateBefore(float fogStart, float fogEnd, float[] fogColor, FogShape fogShape) {
+        static StateBefore now() {
+            return new StateBefore(
+                RenderSystem.getShaderFogStart(),
+                RenderSystem.getShaderFogEnd(),
+                (float[])RenderSystem.getShaderFogColor().clone(),
+                RenderSystem.getShaderFogShape()
+            );
+        }
+
+        void restore() {
+            VertexBuffer.unbind();
+            RenderSystem.setShaderFogStart(this.fogStart);
+            RenderSystem.setShaderFogEnd(this.fogEnd);
+            RenderSystem.setShaderFogColor(this.fogColor[0], this.fogColor[1], this.fogColor[2], this.fogColor[3]);
+            RenderSystem.setShaderFogShape(this.fogShape);
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(515);
+            RenderSystem.depthMask(true);
+            RenderSystem.enableCull();
+            GL11.glCullFace(1029);
+        }
+    }
+
     static void drawPic(GuiGraphics g, LivingEntity whomGen, int x1, int y1, int x2, int y2, float share2) {
         Minecraft game = Minecraft.getInstance();
         int w = x2 - x1;
