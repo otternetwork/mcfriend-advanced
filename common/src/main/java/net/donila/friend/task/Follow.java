@@ -178,7 +178,9 @@ final class Follow implements Task {
             return false;
         }
 
-        if (this.inTunnel(who) && !firewoodAlongRequestWord(who) && !(who.tasks().current() instanceof DigsStone)) {
+        // Ход, который он роет по заказу добычи, - не ваш общий: из-за него он бросал бы заказ на каждом шагу.
+        boolean minesByOrder = who.mineOrder().active() && !who.mineOrder().waitingTool();
+        if (this.inTunnel(who) && !firewoodAlongRequestWord(who) && !(who.tasks().current() instanceof DigsStone) && !minesByOrder) {
             return true;
         }
 
