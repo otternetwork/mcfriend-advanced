@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
 const root = opt("--root", path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), ".."));
 const only = opt("--lang", null);
-const res = path.join(root, "common", "src", "main", "resources", "assets", "mcfriend");
+const res = path.join(root, "common", "shared", "src", "main", "resources", "assets", "mcfriend");
 const linesRu = path.join(res, "lines");
 const lang = path.join(res, "lang");
 

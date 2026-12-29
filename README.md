@@ -397,20 +397,20 @@ Code that is the same for 1.20.1 and 1.21.1 lives in `common/shared/`. What depe
 (1.21.1) and `versions/forge-1.20.1/common/` (1.20.1). The differences in behaviour are described
 in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
-The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
-`common/src/main/resources`: the 1.20.1 build picks them up on its own. If a version needs its own
-variant of a file, it is placed at the same path in `versions/*/common/src/main/resources` and overrides the shared one.
+Lines (`lines/`, translations `lines_<code>/`), translations (`lang/`), textures and sounds are the same for all versions and live in
+`common/shared/src/main/resources`. The version folders keep only what the game reads from differently named folders (tags, recipes,
+advancements) or what exists for one version only.
 
 ### Structure
 
 ```
 common/                        mod code without loaders
-  shared/src/main/java/        the same for 1.20.1 and 1.21.1; below: 1.21.1 only
+  shared/src/main/             code and assets, the same for 1.20.1 and 1.21.1; below: 1.21.1 only
   src/main/java/net/donila/friend/
     platform/                  SPI: Platform, Registry, Network, Events, Client, ClientOnly
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...
     client/                    window, camera, sprites, client mixins
-  src/main/resources/          assets, mcfriend.mixins.json, mcfriend.client.mixins.json
+  src/main/resources/          tags, recipe, advancement
   src/test/java/               unit tests, one set for 1.21.1 and 1.20.1
 
 loaders/

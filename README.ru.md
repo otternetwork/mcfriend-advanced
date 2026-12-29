@@ -393,20 +393,20 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 (1.21.1) и `versions/forge-1.20.1/common/` (1.20.1). Различия в поведении описаны
 в [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
-Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
-`common/src/main/resources`: сборка 1.20.1 подтягивает их сама. Если версии нужен свой
-вариант файла, он кладётся по тому же пути в `versions/*/common/src/main/resources` и перекрывает общий.
+Реплики (`lines/`, переводы `lines_<код>/`), переводы (`lang/`), текстуры и звуки у всех версий общие и лежат в
+`common/shared/src/main/resources`. В папках версий остаётся только то, что игра читает из папок с разными именами (теги, рецепты,
+достижения), и то, что есть лишь в одной версии.
 
 ### Структура
 
 ```
 common/                        код мода без лоадеров
-  shared/src/main/java/        одинаковый для 1.20.1 и 1.21.1; ниже - только 1.21.1
+  shared/src/main/             код и ассеты, одинаковые для 1.20.1 и 1.21.1; ниже - только 1.21.1
   src/main/java/net/donila/friend/
     platform/                  SPI: Platform, Registry, Network, Events, Client, ClientOnly
     entity/ mind/ skills/ task/ home/ place/ talk/ diary/ ...
     client/                    окно, камера, спрайты, миксины клиента
-  src/main/resources/          ассеты, mcfriend.mixins.json, mcfriend.client.mixins.json
+  src/main/resources/          теги, рецепт, достижение
   src/test/java/               юнит-тесты, один набор для 1.21.1 и 1.20.1
 
 loaders/

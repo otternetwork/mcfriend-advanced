@@ -14,8 +14,8 @@ on:
       - 'loaders/fabric-1.21.1/**'
       - 'common/src/main/java/net/donila/friend/entity/BoryaEntity.java'
       - 'common/src/main/java/net/donila/friend/client/BoryaModel.java'
-      - 'common/src/main/resources/assets/mcfriend/lines/emotecraft_notice.md'
-      - 'common/src/main/resources/assets/mcfriend/lines_en/emotecraft_notice.md'
+      - 'common/shared/src/main/resources/assets/mcfriend/lines/emotecraft_notice.md'
+      - 'common/shared/src/main/resources/assets/mcfriend/lines_en/emotecraft_notice.md'
       - '.github/workflows/emotecraft.yml'
 
 concurrency:

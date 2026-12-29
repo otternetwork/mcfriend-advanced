@@ -139,19 +139,6 @@ processResources {
     }
 }
 
-// #70: СЂРµРїР»РёРєРё (lines/, lines_<РєРѕРґ>/) Рё РїРµСЂРµРІРѕРґС‹ (lang/) РѕР±С‰РёРµ СЃ 1.21.1 Рё Р»РµР¶Р°С‚ РІ РєРѕСЂРЅРµРІРѕРј
-// common/src/main/resources. Р¤Р°Р№Р» СЃ С‚РµРј Р¶Рµ РїСѓС‚С‘Рј РІ ../common/src/main/resources РїРµСЂРµРєСЂС‹РІР°РµС‚ РѕР±С‰РёР№:
-// С‚Р°Рє РІРµСЂСЃРёСЏ РґРµСЂР¶РёС‚ СЃРІРѕРё РѕС‚Р»РёС‡РёСЏ (РЅР°РїСЂРёРјРµСЂ, ui_en.json РЅР° 1.16.5), Р° РєРѕРїРёРё РѕСЃС‚Р°Р»СЊРЅРѕРіРѕ РЅРµ РЅСѓР¶РЅС‹.
-def sharedResources = file('../../../common/src/main/resources')
-def versionResources = file('../common/src/main/resources')
-processResources {
-    from(sharedResources) {
-        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**', 'assets/mcfriend/textures/entity/skins/**',
-                'assets/mcfriend/textures/gui/glow/**'
-        exclude { element -> !element.directory && new File(versionResources, element.relativePath.pathString).exists() }
-    }
-}
-
 // Reobfuscation to the runtime names of 1.20.1 (SRG) and the manifest entries Forge reads on start.
 tasks.named('jar', Jar).configure {
     manifest {

@@ -18,7 +18,7 @@ on:
     # otter: our fork's build branch (otternetwork/mcfriend-advanced).
     branches: [main, otter]
     # otter: docs-only commits don't build. Explicit paths, not '**/*.md': the line files
-    # (common/src/main/resources/assets/mcfriend/lines/*.md) are build input. A tag on a docs-only commit has no
+    # (common/shared/src/main/resources/assets/mcfriend/lines/*.md) are build input. A tag on a docs-only commit has no
     # push run: release.yml then asks for `gh workflow run ci.yml --ref <tag>` (workflow_dispatch ignores paths).
     paths-ignore: &docs-only
       - 'README*.md'

@@ -19,8 +19,8 @@
      метки в квадратных скобках и метки подстановки ({где} → {where}) у каждой реплики, а также служебные
      строки («взгляд …», «голос …»). Русский файл без перевода — предупреждение (покажется английский или
      русский). Папка lines_<код> для языка, которого нет в Language.LANGUAGES, — ошибка: сервер её не прочитает.
-  4. versions/*/common: свои lines/, lines_<код>/, lang/ версии (перекрывают общие из common/, #70) —
-     валидный JSON, у lines_<код> есть русский двойник; точная копия общего файла — предупреждение.
+  4. versions/*/common: свои lines/, lines_<код>/, lang/ версии — валидный JSON, у lines_<код> есть русский
+     двойник. Файл с тем же путём, что и в common/shared, не нужен: сборка на нём остановится.
 
 Запуск из корня репозитория:
   python3 tools/check_lang.py             все языки
@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "common" / "src" / "main"
 SHARED = ROOT / "common" / "shared" / "src" / "main" / "java"
 PORTS = sorted((ROOT / "versions").glob("*/common/src/main"))
-RES = COMMON / "resources" / "assets" / "mcfriend"
+RES = ROOT / "common" / "shared" / "src" / "main" / "resources" / "assets" / "mcfriend"
 LANG = RES / "lang"
 SOURCE, FALLBACK = "ru", "en"
 errors, warnings = [], []
