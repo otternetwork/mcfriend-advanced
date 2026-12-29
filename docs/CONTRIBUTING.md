@@ -42,9 +42,10 @@ Sollarix Software (см. [`docs/REVIEW.md`](REVIEW.md)).
 
 ## 1. Правка общего кода
 
-Код в `common/` (и его копии в `versions/*/common/`) — общий для всех лоадеров.
+Код в `common/` и `versions/*/common/` — общий для всех лоадеров, в `common/shared` — ещё и для всех версий игры.
 
-1. Код идёт в `common/src/main/java`; для 1.20.1 — `versions/forge-1.20.1/common`.
+1. Код идёт в `common/shared/src/main/java`. Если он зависит от API версии: `common/src/main/java` (1.21.1) и
+   `versions/forge-1.20.1/common` (1.20.1), см. `docs/ARCHITECTURE.md`, §3.
 2. Никаких `net.fabricmc` / `net.minecraftforge` / `net.neoforged` в `common/`:
    `checkCommonPurity` валит сборку. Нужен лоадерный вызов — добавьте метод в SPI
    и реализуйте его в обёртках.

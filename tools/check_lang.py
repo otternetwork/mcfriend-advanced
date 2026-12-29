@@ -35,6 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMON = ROOT / "common" / "src" / "main"
+SHARED = ROOT / "common" / "shared" / "src" / "main" / "java"
 PORTS = sorted((ROOT / "versions").glob("*/common/src/main"))
 RES = COMMON / "resources" / "assets" / "mcfriend"
 LANG = RES / "lang"
@@ -68,14 +69,14 @@ def lang_of(locale):
     return locale.split("_", 1)[0]
 
 
-code = "\n".join(p.read_text(encoding="utf-8") for p in (COMMON / "java").rglob("*.java"))
+code = "\n".join(p.read_text(encoding="utf-8") for root in (COMMON / "java", SHARED) for p in root.rglob("*.java"))
 ui_code = "\n".join(
     p.read_text(encoding="utf-8")
     for root in [*(port / "java" for port in PORTS), ROOT / "modules"]
     for p in root.rglob("*.java")
 )
 literals = {java_unescape(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', code + "\n" + ui_code)}
-declared = re.search(r"LANGUAGES\s*=\s*List\.of\(([^)]*)\)", (COMMON / "java" / "net" / "donila" / "friend" / "talk" / "Language.java").read_text(encoding="utf-8"))
+declared = re.search(r"LANGUAGES\s*=\s*List\.of\(([^)]*)\)", (SHARED / "net" / "donila" / "friend" / "talk" / "Language.java").read_text(encoding="utf-8"))
 LANGUAGES = re.findall(r'"([a-z]+)"', declared.group(1)) if declared else []
 if not LANGUAGES:
     errors.append("talk/Language.java: не нашёлся список LANGUAGES")

@@ -66,6 +66,7 @@ sourceSets {
         }
     }
 }
+apply from: '../../gradle/shared-sources.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     it.options.encoding = 'UTF-8'

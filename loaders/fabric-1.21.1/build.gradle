@@ -53,6 +53,7 @@ sourceSets {
         }
     }
 }
+apply from: '../../gradle/shared-sources.gradle'
 
 if (emoteAcceptance) {
     sourceSets.main.java.srcDir '../../tools/ci/emotecraft/java'

@@ -388,8 +388,8 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 
-У 1.20.1 **своя копия** общего кода (`versions/forge-1.20.1/common/`): API 1.20.1 и 1.21.1
-расходятся слишком сильно для одной папки. Расхождение описано
+Одинаковый для 1.20.1 и 1.21.1 код лежит в `common/shared/`. То, что зависит от версии игры, - в `common/src/`
+(1.21.1) и `versions/forge-1.20.1/common/` (1.20.1). Различия в поведении описаны
 в [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
 Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом

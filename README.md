@@ -392,8 +392,8 @@ a violation fails the build.
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
 
-1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
-differ too much for one folder. The differences are described
+Code that is the same for 1.20.1 and 1.21.1 lives in `common/shared/`. What depends on the game version is in `common/src/`
+(1.21.1) and `versions/forge-1.20.1/common/` (1.20.1). The differences in behaviour are described
 in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
 The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root

@@ -51,12 +51,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for root in common versions/forge-1.20.1/common; do
-            output="$(mktemp -d)"
-            javac -encoding UTF-8 -d "$output" "$root/src/main/java/net/donila/friend/settings/AiProvider.java" \
-              tools/ci/AiProviderAcceptance.java
-            java -cp "$output" net.donila.friend.settings.AiProviderAcceptance
-          done
+          output="$(mktemp -d)"
+          javac -encoding UTF-8 -d "$output" common/shared/src/main/java/net/donila/friend/settings/AiProvider.java \
+            tools/ci/AiProviderAcceptance.java
+          java -cp "$output" net.donila.friend.settings.AiProviderAcceptance
 
       - name: Validate dialogue and interface translations
         run: python3 tools/check_lang.py
@@ -67,6 +65,7 @@ jobs:
           set -euo pipefail
           roots=(
             modules
+            common/shared/src/main/java
             common/src/main/java
             versions/forge-1.20.1/common/src/main/java
           )
