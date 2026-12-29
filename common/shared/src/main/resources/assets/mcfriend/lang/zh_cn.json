@@ -117,7 +117,7 @@
   "mcfriend.settings.group.integrations": "集成",
   "mcfriend.report.button": "报告错误",
   "mcfriend.report.hint": "在服务器上，/borya report 会附上鲍里亚正在做什么。",
-  "mcfriend.report.message": "浏览器会打开 GitHub 上已填好的表单。在那里点击 Submit 之前不会发送任何内容。该页面是公开的。",
+  "mcfriend.report.message": "浏览器会打开 GitHub 上已填好的表单，GitHub 会立即收到其中的内容。点击 Submit 之前不会公开发布。",
   "mcfriend.settings.onboarding": "重新查看引导",
   "mcfriend.settings.onboarding.title": "相识",
   "mcfriend.settings.onboarding.welcome": "鲍里亚第一次和你一起进入世界。接下来是他的设置。",

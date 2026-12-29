@@ -1077,7 +1077,7 @@
   "Отчёт об ошибке готов:": "Rapport de bug prêt :",
   "[Открыть на GitHub]": "[Ouvrir sur GitHub]",
   "[Скопировать адрес]": "[Copier l'adresse]",
-  "Ничего не отправится, пока ты не нажмёшь там Submit. Страница публичная.": "Rien n'est envoyé avant que tu n'y cliques sur Submit. La page est publique.",
+  "GitHub увидит заполненную форму, как только ты её откроешь. Опубликуется она, только когда ты нажмёшь Submit.": "GitHub voit le formulaire prérempli dès que tu l'ouvres. Rien n'est publié tant que tu n'as pas cliqué sur Submit.",
   "Подожди немного перед следующим отчётом": "Attends un peu avant le prochain rapport",
   "Сообщить об ошибке так может только игрок в игре": "Seul un joueur en jeu peut signaler un bug de cette façon"
 }

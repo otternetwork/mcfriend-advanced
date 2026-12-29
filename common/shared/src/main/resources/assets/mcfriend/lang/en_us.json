@@ -150,7 +150,7 @@
   "mcfriend.settings.group.integrations": "Integrations",
   "mcfriend.report.button": "Report a bug",
   "mcfriend.report.hint": "On a server, /borya report adds what Borya is doing.",
-  "mcfriend.report.message": "Your browser opens a prefilled form on GitHub. Nothing is sent until you press Submit there. The page is public.",
+  "mcfriend.report.message": "Your browser opens a filled-in form on GitHub, and GitHub sees it right away. Nothing is published until you press Submit.",
   "mcfriend.settings.onboarding": "Run introduction",
   "mcfriend.settings.onboarding.title": "Introduction",
   "mcfriend.settings.onboarding.welcome": "Borya is joining a world with you for the first time. The next pages are his settings.",
