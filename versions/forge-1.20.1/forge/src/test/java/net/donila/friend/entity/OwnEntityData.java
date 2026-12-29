@@ -19,4 +19,9 @@ final class OwnEntityData {
         data.define((EntityDataAccessor<Boolean>)perished.get(null), false);
         WithoutConstructor.set(Entity.class, "entityData", borya, data);
     }
+
+    /** He is saved from the same entity data that clients get. */
+    static boolean clientsSeeHimPerished(BoryaEntity borya) {
+        return borya.perished();
+    }
 }
