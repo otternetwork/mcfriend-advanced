@@ -209,6 +209,14 @@ class SmallStackStorageTest {
     }
 
     @Test
+    void aFurnaceWithAnEmptyBucketForFuelIsNotChosen() {
+        Container furnace = storage(3);
+        assertTrue(Furnace.takesFuel(furnace));
+        furnace.setItem(Furnace.FUEL, new ItemStack(Items.BUCKET));
+        assertFalse(Furnace.takesFuel(furnace));
+    }
+
+    @Test
     void aFullStorageTakesNothing() {
         for (PutsIn way : WAYS) {
             Container storage = storage(1);

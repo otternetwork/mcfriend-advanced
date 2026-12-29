@@ -53,6 +53,15 @@ public final class Furnace {
         return most - furnace2.getItem(slot).getCount();
     }
 
+    // Топливо в неё положить можно - сейчас или когда прогорит то, что там лежит. Нельзя, если слот занят тем, что не
+    // горит (ведро от лавы): сам он его не вынимает, и плавка встала бы. Вход у свободной печки пуст, там место есть.
+    static boolean takesFuel(Container furnace2) {
+        ItemStack firebox = furnace2.getItem(FUEL);
+        return firebox.isEmpty()
+            ? furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL)) && room(furnace2, FUEL, Items.COAL) > 0
+            : AbstractFurnaceBlockEntity.getFuel().containsKey(firebox.getItem());
+    }
+
     // Печка для железа: обычная или модовая, если плавит как обычная (AnyFurnace).
     static Container there(ServerLevel world3, BlockPos p) {
         return AnyFurnace.at(world3, p, RecipeType.SMELTING);
@@ -90,7 +99,7 @@ public final class Furnace {
 
     static boolean free(ServerLevel world3, BlockPos p) {
         Container furnace2 = there(world3, p);
-        if (furnace2 != null && furnace2.getItem(0).isEmpty() && furnace2.getItem(2).isEmpty()) {
+        if (furnace2 != null && furnace2.getItem(0).isEmpty() && furnace2.getItem(2).isEmpty() && takesFuel(furnace2)) {
             for (Direction d : Direction.values()) {
                 if (world3.getBlockState(p.relative(d)).is(Blocks.HOPPER)) {
                     return false;
