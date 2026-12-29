@@ -1,17 +1,24 @@
 package net.donila.friend;
 
+import static net.donila.friend.SavedTags.checkFlags;
 import static net.donila.friend.SavedTags.checkRoundTrip;
 import static net.donila.friend.SavedTags.checkStored;
 import static net.donila.friend.SavedTags.sorted;
 
 import java.io.IOException;
+import java.util.UUID;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeEvents;
 import net.donila.friend.meter.Growth;
 import net.donila.friend.meter.Meters;
+import net.donila.friend.meter.Tiredness;
 import net.donila.friend.note.Notes;
 import net.donila.friend.talk.Met;
 import net.donila.friend.talk.Said;
+import net.donila.friend.task.Hunger;
+import net.donila.friend.task.LongRun;
+import net.donila.friend.task.ThingMemory;
+import net.donila.friend.wood.Request;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -19,7 +26,7 @@ import net.minecraft.nbt.StringTag;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Parts of Borya's own save outside his tasks: bed, home events, meters, growth, notes, what he said to whom. */
+/** Parts of Borya's own save: bed, home events, meters, hunger, notes, what he said to whom, the request for wood. */
 class BoryaSavesTest {
     /** Game time at loading; later times in a save are cut to it. */
     private static final long NOW = 100000L;
@@ -163,7 +170,127 @@ class BoryaSavesTest {
         });
     }
 
+    private static CompoundTag tirednessAgain(CompoundTag saved) {
+        Tiredness tiredness = new Tiredness();
+        tiredness.load(saved);
+        CompoundTag again = new CompoundTag();
+        tiredness.save(again);
+        return again;
+    }
+
+    @Test
+    void tiredness() throws Exception {
+        CompoundTag sample = new CompoundTag();
+        sample.putDouble("отнялГолод", 0.75);
+        sample.putBoolean("отдыхает", true);
+        sample.putBoolean("отказалЗаМной", true);
+        checkRoundTrip("tiredness", sample, BoryaSavesTest::tirednessAgain);
+        checkFlags(sample, BoryaSavesTest::tirednessAgain, "отдыхает", "отказалЗаМной");
+    }
+
+    private static CompoundTag hungerAgain(CompoundTag saved) {
+        Hunger hunger = new Hunger();
+        hunger.load(saved, NOW);
+        CompoundTag again = new CompoundTag();
+        hunger.save(again);
+        return again;
+    }
+
+    @Test
+    void hunger() throws Exception {
+        CompoundTag sample = new CompoundTag();
+        sample.putLong("ГолодПросилВ", 1000L);
+        sample.putBoolean("ГолодСообщил", true);
+        sample.putLong("ГолодБезТебяС", 2000L);
+        sample.putBoolean("ГолодЖдалТебя", true);
+        checkRoundTrip("hunger", sample, BoryaSavesTest::hungerAgain);
+        checkFlags(sample, BoryaSavesTest::hungerAgain, "ГолодСообщил", "ГолодЖдалТебя");
+    }
+
+    @Test
+    void longRun() throws Exception {
+        CompoundTag sample = new CompoundTag();
+        sample.putLong("ДолгийБег", 300L);
+        sample.putLong("ДолгийБегСтоим", 400L);
+        sample.putBoolean("ДолгийБегВторой", true);
+        checkRoundTrip("long_run", sample, saved -> {
+            LongRun loaded = new LongRun();
+            loaded.load(saved);
+            CompoundTag again = new CompoundTag();
+            loaded.save(again);
+            return again;
+        });
+    }
+
+    // ---- request for wood ----
+
+    /**
+     * Trees he can't chop ("no") are kept in a set, so there is one: the order of the other positions has a meaning and
+     * must not be sorted away. "forOrder" is saved only when it is on, so it stays on.
+     */
+    @Test
+    void woodRequest() throws Exception {
+        String[] flags = {
+            "yours", "hands", "asked", "follow", "far", "already", "slept", "help", "treeGiant", "treeYours",
+            "helpStarted", "helpFarSaid", "helpYouLeft", "helpYouRan", "waitedDown", "pillarToYou", "pastYou", "self", "makeAxe",
+            "areaAll", "areaSaid"
+        };
+        CompoundTag sample = new CompoundTag();
+        for (String flag : flags) {
+            sample.putBoolean(flag, true);
+        }
+
+        sample.putBoolean("forOrder", true);
+        sample.putUUID("who", new UUID(12L, 34L));
+        sample.putLong("from", new BlockPos(1, 2, 3).asLong());
+        sample.putInt("want", 11);
+        sample.putInt("have", 12);
+        sample.putString("step", Request.Step.CHOPPED_WOOD.savedName);
+        sample.putLong("tree", new BlockPos(4, 5, 6).asLong());
+        sample.putLong("until", 1000L);
+        sample.putString("quit", "передумал");
+        sample.putLongArray("no", new long[]{new BlockPos(7, 8, 9).asLong()});
+        sample.putLongArray("pillar", new long[]{101L, 102L});
+        sample.putLongArray("bridge", new long[]{103L, 104L});
+        sample.putLongArray("holes", new long[]{105L, 106L});
+        sample.putLongArray("treeLogs", new long[]{107L, 108L});
+        sample.putLong("chest", new BlockPos(-1, 70, -2).asLong());
+        sample.putInt("inChest", 13);
+        sample.putInt("chosen", 14);
+        sample.putString("question", "Чем рубить?");
+        sample.putString("answer", "Топором");
+        sample.putLong("waitDown", 2000L);
+        sample.putLong("notBefore", 3000L);
+        sample.putInt("die", 15);
+        sample.putInt("yourShare", 16);
+        sample.putInt("selfNeed", 17);
+        sample.putInt("ownLogs", 18);
+        sample.putInt("ownSticks", 19);
+        sample.putLong("area", new BlockPos(-3, 80, -4).asLong());
+        sample.putInt("areaR", 20);
+        checkRoundTrip("wood_request", sample, saved -> Request.load(saved).save());
+        checkFlags(sample, saved -> Request.load(saved).save(), flags);
+    }
+
     // ---- notes and speech ----
+
+    @Test
+    void thingsOfMods() throws Exception {
+        CompoundTag times = new CompoundTag();
+        times.putLong("thing_fridge", 1000L);
+        times.putLong("thing_globe", 2000L);
+        CompoundTag things = new CompoundTag();
+        things.put("знает", strings("thing_fridge", "thing_globe"));
+        things.put("говорил", times);
+        things.putString("прошлая", "thing_globe");
+        checkRoundTrip("things_of_mods", in("Вещи модов", things), saved -> {
+            ThingMemory loaded = new ThingMemory();
+            loaded.load(saved, NOW);
+            CompoundTag again = new CompoundTag();
+            loaded.save(again);
+            return again;
+        });
+    }
 
     /** Only notes that are on are saved. */
     @Test
