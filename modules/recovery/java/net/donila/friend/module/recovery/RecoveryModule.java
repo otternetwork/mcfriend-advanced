@@ -240,7 +240,9 @@ public final class RecoveryModule {
             if (target != null && player.isAlive() && !player.isSpectator()) {
                 boolean sameWorld = target.dimension().equals(player.level().dimension().location());
                 if (sameWorld && grave(target.provider()) && option(target.provider(), "marker")) marker = target.pos();
-                if (!target.death().equals(announced.put(player.getUUID(), target.death()))) {
+                // While he helps somebody else the wheel offers nothing: he says it when he is free.
+                boolean helpsAnother = routes.values().stream().anyMatch(route -> !route.owner.equals(player.getUUID()));
+                if (!helpsAnother && !target.death().equals(announced.put(player.getUUID(), target.death()))) {
                     if (sameWorld) say(player, target.provider(), grave(target.provider()) ? "grave_offer" : "corpse_offer");
                     else say(player, target.provider(), "other_dimension", target.dimension().toString());
                 }
