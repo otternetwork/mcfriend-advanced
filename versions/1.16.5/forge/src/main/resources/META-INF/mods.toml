@@ -1,9 +1,0 @@
-modLoader = "javafml"
-loaderVersion = "[36,)"
-license = "All Rights Reserved"
-
-[[mods]]
-modId = "mcfriend"
-version = "${version}"
-displayName = "McFriend"
-description = "Borya companion mod."

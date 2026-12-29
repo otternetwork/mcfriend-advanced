@@ -30,7 +30,6 @@ $targetDirs = @{
     'forge-1.21.1'    = 'loaders/forge-1.21.1'
     'neoforge-1.21.1' = 'loaders/neoforge-1.21.1'
     'forge-1.20.1'    = 'versions/forge-1.20.1/forge'
-    'fabric-1.16.5'   = 'versions/1.16.5/fabric'
 }
 
 if ($Targets.Count -eq 1 -and $Targets[0] -like '*,*') { $Targets = $Targets[0] -split ',' }

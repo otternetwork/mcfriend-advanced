@@ -1,7 +1,6 @@
 """Verify optional Emotecraft adapter registration in packaged server builds."""
 
 import argparse
-import os
 from pathlib import Path
 import shutil
 
@@ -11,8 +10,6 @@ from serene_seasons import install_loader, install_mod, running
 EMOTECRAFT = {
     "neoforge-1.21.1": ("2.4.12+1.21.1-forge", "2.0.1+1.21.1-forge"),
     "forge-1.20.1": ("2.2.7-b.build.50+1.20.1-forge", "1.0.2-rc1+1.20-forge"),
-    "fabric-1.16.5": ("2.2.7-b.build.47+1.16.5-fabric", None),
-    "forge-1.16.5": ("2.2.7-b.build.47+1.16.5-forge", "0.4.0+1.16.5-forge"),
 }
 READY = "Emotecraft server integration ready"
 FAILED = "Could not register the Emotecraft server integration"
@@ -36,12 +33,8 @@ def main():
     loader, minecraft = args.target.split("-", 1)
     emote_version, animator_version = EMOTECRAFT[args.target]
     install_mod(directory, "emotecraft", emote_version, loader, minecraft)
-    if animator_version:
-        install_mod(directory, "playeranimator", animator_version, loader, minecraft)
-    if loader == "fabric":
-        install_mod(directory, "fabric-api", "0.42.0+1.16", loader, minecraft)
-    java = str(Path(os.environ["JAVA_HOME_8_X64"]) / "bin/java") if args.target == "forge-1.16.5" else "java"
-    command = install_loader(directory, args.target, java)
+    install_mod(directory, "playeranimator", animator_version, loader, minecraft)
+    command = install_loader(directory, args.target, "java")
 
     for phase in ("with-emotecraft", "disabled"):
         enabled = phase == "with-emotecraft"

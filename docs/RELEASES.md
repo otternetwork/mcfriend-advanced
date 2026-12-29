@@ -24,10 +24,9 @@ One mod, five builds. The files are NOT interchangeable: a jar for the wrong gam
 `<version>` is the tag without `v`, for example `mcfriend-1.3.4-packmate-1.20.1-forge.jar`. Versions end in
 `-packmate` since v1.3.2-packmate (`-otter` before). Loader versions and build folders: README, "Build targets".
 
-1.16.5 (Fabric and Forge) jars were released only in v1.0.0-otter and v1.1.0-otter. The 1.16.5 code here is
-Sollarix's and gets none of this fork's changes; for 1.16.5 take
-[Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases). CI still builds it, as a
-non-blocking check.
+1.16.5 (Fabric and Forge) jars were released only in v1.0.0-otter and v1.1.0-otter. The 1.16.5 code has since
+been removed from this fork; for 1.16.5 take
+[Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases).
 
 ## Where the version comes from
 

@@ -17,10 +17,8 @@ gradle.properties         @MrHelenberg
 /version.properties       @MrHelenberg
 
 # Корневого gradlew в репозитории нет: обёртки лежат в loaders/ и versions/.
-# Пайплайн Forge 1.16.5 — в versions/1.16.5/tools/. Общие Gradle-скрипты —
-# gradle/mod-version.gradle и tools/ci/*.gradle.
+# Общие Gradle-скрипты — gradle/mod-version.gradle и tools/ci/*.gradle.
 gradle/                   @MrHelenberg
 gradlew                   @MrHelenberg
 gradlew.bat               @MrHelenberg
 *.gradle                  @MrHelenberg
-/versions/1.16.5/tools/   @MrHelenberg

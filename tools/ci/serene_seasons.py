@@ -4,7 +4,6 @@ import argparse
 from contextlib import contextmanager
 import hashlib
 import json
-import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -20,19 +19,16 @@ SERENE = {
     "forge-1.21.1": ("10.1.0.9", "2.1.0.0"),
     "neoforge-1.21.1": ("10.1.0.9", "2.1.0.0"),
     "forge-1.20.1": ("9.1.0.3", "0.0.1.1"),
-    "forge-1.16.5": ("4.0.1.91", None),
 }
 TOUGH_AS_NAILS = {
     "fabric-1.21.1": "10.1.0.13",
     "forge-1.21.1": "10.1.0.5",
     "neoforge-1.21.1": "10.1.0.13",
     "forge-1.20.1": "9.2.0.171",
-    "forge-1.16.5": "4.1.0.9",
 }
 FORGE = {
     "forge-1.21.1": "1.21.1-52.1.20",
     "forge-1.20.1": "1.20.1-47.4.28",
-    "forge-1.16.5": "1.16.5-36.2.39",
 }
 TAG = "@e[tag=ci_seasons,limit=1]"
 WORLD_PREFIX = '{McFriendSeasons:{"minecraft:overworld":'
@@ -95,8 +91,6 @@ def install_loader(directory, target, java):
             time.sleep(attempt * 15)
     if last_error is not None:
         raise last_error
-    if minecraft == "1.16.5":
-        return [java, "-Xmx2G", "-jar", f"forge-{version}.jar", "nogui"]
     return ["bash", "run.sh", "nogui"]
 
 
@@ -158,20 +152,15 @@ def running(directory, command, phase):
                 process.wait()
 
 
-def supported_scenarios(directory, command, legacy, probe):
-    def set_season(server, season):
-        server.send("season set " + season)
-        if legacy:
-            server.send("season set " + season.upper())
-
+def supported_scenarios(directory, command, probe):
     with running(directory, command, "enabled") as server:
         server.send("forceload add 0 0")
         server.send("gamerule doMobSpawning false")
-        set_season(server, "early_spring")
+        server.send("season set early_spring")
         server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,PersistenceRequired:1b,Tags:["ci_seasons"]}')
         server.condition(f"if entity {TAG}", "CI_SEASONS_ENTITY")
         server.memory('{Season:"SPRING"}', "CI_SEASONS_BASELINE")
-        set_season(server, "mid_autumn")
+        server.send("season set mid_autumn")
         server.memory('{Season:"AUTUMN"}', "CI_SEASONS_AUTUMN")
         diary = '{Журнал:[{что:"смена сезона",дело:"Serene Seasons"}]}'
         # Quote the two localized NBT keys for the legacy SNBT parser.
@@ -182,7 +171,7 @@ def supported_scenarios(directory, command, legacy, probe):
             server.await_log("CI_SEASONS_RESERVES_OK", 12)
             server.send("mcfriend_seasons_messages_test")
             server.await_log("CI_SEASONS_MESSAGES_OK", 12)
-        set_season(server, "late_winter")
+        server.send("season set late_winter")
         server.memory('{Season:"WINTER"}', "CI_SEASONS_WINTER")
         if probe:
             server.send("fill 2 -11 5 8 -11 11 minecraft:stone")
@@ -205,7 +194,7 @@ def supported_scenarios(directory, command, legacy, probe):
     config.write_text("sereneseasons=false\n", encoding="utf-8")
     with running(directory, command, "disabled") as server:
         server.condition(f"if entity {TAG}", "CI_SEASONS_RELOADED_DISABLED")
-        set_season(server, "early_summer")
+        server.send("season set early_summer")
         time.sleep(6)
         server.memory('{Season:"WINTER"}', "CI_SEASONS_DISABLED")
 
@@ -246,8 +235,7 @@ def run_inventory_and_tough_as_nails(directory, command, target, probe):
     install_mod(directory, "tough-as-nails", TOUGH_AS_NAILS[target], loader, minecraft)
     with running(directory, command, "with-tough-as-nails") as server:
         server.await_log("Tough As Nails thirst API ready")
-        if minecraft != "1.16.5":
-            server.await_log("Tough As Nails temperature API ready")
+        server.await_log("Tough As Nails temperature API ready")
         server.condition(f"if entity {test_borya}", "CI_WITH_TAN")
         if probe:
             server.send("mcfriend_inventory_test verify")
@@ -297,7 +285,7 @@ def run_fabric_felling(directory, command):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("target", choices=[*SERENE, "fabric-1.16.5"])
+    parser.add_argument("target", choices=SERENE)
     parser.add_argument("jar", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--probe", type=Path)
@@ -317,33 +305,22 @@ def main():
     if args.probe:
         shutil.copyfile(args.probe, directory / "mods" / "seasons-probe.jar")
     loader, minecraft = args.target.split("-", 1)
-    legacy = args.target == "forge-1.16.5"
-    java = str(Path(os.environ["JAVA_HOME_8_X64"]) / "bin/java") if legacy else "java"
-    command = install_loader(directory, args.target, java)
-    if args.target == "fabric-1.16.5":
-        install_mod(directory, "fabric-api", "0.42.0+1.16", loader, minecraft)
-    elif loader == "fabric":
+    command = install_loader(directory, args.target, "java")
+    if loader == "fabric":
         version = "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  directory / "mods" / "fabric-api.jar")
     if args.dynamic_trees_only:
         run_fabric_felling(directory, command)
         return
-    if args.target not in SERENE:
-        with running(directory, command, "without-mod") as server:
-            server.send("forceload add 0 0")
-            server.send('summon mcfriend:borya 5 100 5 {NoAI:1b,NoGravity:1b,Tags:["ci_seasons"]}')
-            server.condition(f"if entity {TAG}", "CI_SEASONS_BASE_GAME")
-        return
 
     serene, glitchcore = SERENE[args.target]
-    if glitchcore is not None:
-        install_mod(directory, "glitchcore", glitchcore, loader, minecraft)
+    install_mod(directory, "glitchcore", glitchcore, loader, minecraft)
     run_inventory_and_tough_as_nails(directory, command, args.target, args.probe)
     with (directory / "server.properties").open("a", encoding="ascii") as properties:
         properties.write("\nlevel-name=seasons\n")
     install_mod(directory, "serene-seasons", serene, loader, minecraft)
-    supported_scenarios(directory, command, legacy, args.probe)
+    supported_scenarios(directory, command, args.probe)
     if args.probe:
         run_harvest_and_felling(directory, command)
         run_component_switches(directory, command)
