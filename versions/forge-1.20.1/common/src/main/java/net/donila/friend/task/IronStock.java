@@ -122,7 +122,7 @@ public final class IronStock {
 
     private boolean furnaceDoes(BoryaEntity who, ServerLevel world3) {
         HomeMemory.Home home = who.home().home();
-        return home == null
+        return home == null || Furnace.waits(who, world3)
             ? false
             : MakesThings.smelter3(IronThings.countUp(who, world3)) > 0 && Furnace.choice(who, world3, BlockPos.containing(home.x(), home.lower(), home.z())) == null;
     }
@@ -204,7 +204,7 @@ public final class IronStock {
     }
 
     private void tookOff(ServerLevel world3) {
-        Container furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
+        Container furnace2 = this.smelter2 == null ? null : Furnace.look(world3, this.smelter2);
         if (furnace2 == null) {
             this.wasOre = -1;
         } else {
@@ -372,7 +372,9 @@ public final class IronStock {
 
     void punish(BoryaEntity who, ServerLevel world3, ServerPlayer who2) {
         int tookAway = who2 == null ? 0 : Furnace.tookFrom(who2, this.debtWhat, this.debtThing, this.debt);
-        int my2 = this.myInFurnace();
+        // Из запертой печки взять нельзя: своё в ней он помнит дальше, а слитков за него не получает.
+        boolean waits = Furnace.waits(who, world3);
+        int my2 = waits ? 0 : this.myInFurnace();
         int ingot = my2 + (this.debtWhat == IronStock.What.FUEL ? 0 : this.debt);
         if (this.smelter2 != null && my2 > 0) {
             Furnace.byTakeMy(world3, this.smelter2, my2);
@@ -397,7 +399,10 @@ public final class IronStock {
 
         this.debt = 0;
         this.debtWho = null;
-        this.ended();
+        if (!waits) {
+            this.ended();
+        }
+
         if (who2 != null) {
             who2.displayClientMessage(Component.translatable("mcfriend.furnace.jerk"), false);
             long to = world3.getGameTime() + 1200L;
@@ -495,7 +500,8 @@ public final class IronStock {
 
     private void track(BoryaEntity who, ServerLevel world3) {
         if (this.smelter2 != null && world3.isLoaded(this.smelter2)) {
-            Container furnace2 = Furnace.there(world3, this.smelter2);
+            // Запертая - не сломанная: плавка в ней идёт, запись остаётся, и убыль видна как обычно.
+            Container furnace2 = Furnace.look(world3, this.smelter2);
             if (furnace2 == null) {
                 this.furnaceBroke(who, world3);
             } else if (this.wasOre < 0) {

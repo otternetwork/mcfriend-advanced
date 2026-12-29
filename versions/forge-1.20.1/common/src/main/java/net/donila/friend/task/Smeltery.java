@@ -38,7 +38,8 @@ final class Smeltery {
             IronStock emph = who.stockIron();
             Container furnace2 = Furnace.there(world3, this.furnace);
             if (furnace2 == null) {
-                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "печки нет");
+                String why = AnyFurnace.locked(world3, this.furnace) ? "печка заперта" : "печки нет";
+                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, why);
             }
 
             if (emph.debt() > 0) {

@@ -227,7 +227,7 @@ public final class Cooking implements Task {
         long now2 = world3.getGameTime();
         Container furnace2 = FurnaceWork.at(world3, this.furnace);
         if (furnace2 == null) {
-            this.end2("печки нет");
+            this.end2(AnyFurnace.locked(world3, this.furnace) ? "печка заперта, моё осталось в ней" : "печки нет");
             return;
         }
 

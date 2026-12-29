@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Storage;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.Platform;
 import net.minecraft.core.BlockPos;
@@ -66,8 +67,22 @@ public final class AnyFurnace {
         return !state.is(NOT_FURNACE);
     }
 
-    /** Печка в p, которая жарит рецептами одного из kinds, как обычная печь; null - нет. */
+    /**
+     * Печка в p, которая жарит рецептами одного из kinds, как обычная печь; null - нет или заперта (NBT Lock, как у
+     * сундука). Кому важно, пропала печка или заперта, - {@link #locked} или {@link #look}.
+     */
     static Container at(Level world3, BlockPos p, RecipeType<?>... kinds) {
+        Container furnace = look(world3, p, kinds);
+        return furnace instanceof BlockEntity entity && Storage.locked(entity) ? null : furnace;
+    }
+
+    /** Печка в p заперта: она на месте, но Боря в неё не кладёт и из неё не берёт. */
+    static boolean locked(Level world3, BlockPos p) {
+        return p != null && block(world3.getBlockState(p)) && Storage.locked(world3.getBlockEntity(p));
+    }
+
+    /** То же, что {@link #at}, но и запертая: только смотреть, класть и брать нельзя. */
+    static Container look(Level world3, BlockPos p, RecipeType<?>... kinds) {
         if (p == null || !block(world3.getBlockState(p))) {
             return null;
         }

@@ -1079,7 +1079,8 @@ public final class CraftOrderTask implements Task {
         Item output = order.backFurnaceItem();
         Container furnace = Stations.oven(world3, where);
         if (furnace == null) {
-            McFriend.LOGGER.info("Боря: заказ отменён — печки {} больше нет", where.toShortString());
+            String why = AnyFurnace.locked(world3, where) ? "заперта, плавка остаётся в ней" : "больше нет";
+            McFriend.LOGGER.info("Боря: заказ отменён — печка {}: {}", where.toShortString(), why);
             order.backFurnaceDone();
             return;
         }
@@ -1542,6 +1543,12 @@ public final class CraftOrderTask implements Task {
     // Ждать у печки, пока выплавится; -1 - ещё плавится (или идёт), иначе сколько забрал.
     private int atFurnace(BoryaEntity who, ServerLevel world3, CraftOrder order, long now2) {
         BlockPos where = order.furnace();
+        if (AnyFurnace.locked(world3, where)) {
+            // Плавка заказа осталась внутри: печку он помнит и проверит снова, когда кончится ожидание.
+            this.stuck(who, world3, order, "Печка заперта");
+            return -1;
+        }
+
         Container furnace = Stations.oven(world3, where);
         if (furnace == null) {
             McFriend.LOGGER.info("Боря: заказ — печки {} больше нет", where.toShortString());

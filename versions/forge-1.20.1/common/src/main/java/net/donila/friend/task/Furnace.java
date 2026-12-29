@@ -51,6 +51,17 @@ public final class Furnace {
         return AnyFurnace.at(world3, p, RecipeType.SMELTING);
     }
 
+    // Она же, но и запертая: только посмотреть, на месте ли и что в ней.
+    static Container look(ServerLevel world3, BlockPos p) {
+        return AnyFurnace.look(world3, p, RecipeType.SMELTING);
+    }
+
+    // Плавка идёт, но её печка заперта или в незагруженном чанке: подождать её, другую не искать и не ставить.
+    static boolean waits(BoryaEntity who, ServerLevel world3) {
+        BlockPos smelter = who.stockIron().smelter2();
+        return smelter != null && (!world3.isLoaded(smelter) || AnyFurnace.locked(world3, smelter));
+    }
+
     static int ore(Container furnace2) {
         ItemStack s = furnace2.getItem(0);
         return IronThings.raw(s) ? s.getCount() : 0;
@@ -124,15 +135,16 @@ public final class Furnace {
         return best;
     }
 
+    // null - печки нет; сначала спросить waits: там печка есть, но сейчас недоступна.
     static BlockPos choice(BoryaEntity who, ServerLevel world3, BlockPos byHome) {
         IronStock emph = who.stockIron();
         if (emph.smelter2() != null) {
-            return there(world3, emph.smelter2()) != null ? emph.smelter2() : null;
+            return !waits(who, world3) && there(world3, emph.smelter2()) != null ? emph.smelter2() : null;
         }
 
         BlockPos own2 = emph.furnace();
         if (own2 != null && world3.isLoaded(own2)) {
-            if (there(world3, own2) == null) {
+            if (look(world3, own2) == null) {
                 emph.furnace(null, false);
             } else if (free(world3, own2)) {
                 return own2;

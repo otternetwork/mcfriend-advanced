@@ -1141,7 +1141,7 @@ public final class MakesThings implements Task, Crafts {
         }
 
         int smelter3 = smelter3(r2);
-        if (smelter3 <= 0) {
+        if (smelter3 <= 0 || Furnace.waits(who, world3)) {
             return null;
         }
 
@@ -1345,7 +1345,10 @@ public final class MakesThings implements Task, Crafts {
 
     private void streetFurnace(BoryaEntity who, ServerLevel world3, long now2) {
         IronStock emph = who.stockIron();
-        if (this.furnace == null || Furnace.there(world3, this.furnace) == null) {
+        if (this.furnace != null && AnyFurnace.locked(world3, this.furnace)) {
+            // Заперли, пока шёл: печка его, заберёт потом.
+            this.ended = true;
+        } else if (this.furnace == null || Furnace.there(world3, this.furnace) == null) {
             emph.furnace(null, false);
             this.ended = true;
         } else if (this.alongWillReach(who, world3, this.furnace, 2.5)) {

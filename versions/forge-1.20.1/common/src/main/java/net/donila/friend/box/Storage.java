@@ -240,7 +240,7 @@ public final class Storage {
     }
 
     // Замок ванильный (NBT Lock): открывает только предмет с этим именем, а у Бори в руках его нет.
-    private static boolean locked(BlockEntity entity) {
+    public static boolean locked(BlockEntity entity) {
         return entity instanceof BaseContainerBlockEntity box && !((ContainerLockAccess)box).mcfriend$lockKey().unlocksWith(ItemStack.EMPTY);
     }
 }
