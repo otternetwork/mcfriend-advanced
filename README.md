@@ -231,8 +231,9 @@ on the loaders where the mod exists; exceptions are marked below.
 - **MineColonies:** he chops, digs, builds and farms on colony land only if the colony lets the player he does it for
   break and place blocks: whoever gave the order, and for his own work the owner of his home. That player may be far
   away or offline. He says why he won't work there, still crosses such land on his way, and takes blocks for orders
-  from outside it; there he takes nothing from chests either, except at his own home; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
-  and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
+  from outside it; there he takes nothing from chests either, except at his own home. Colonists, guards and visitors
+  are friends; huts, racks and warehouses are not his storage, and he never breaks huts, construction tape or other
+  colony blocks (Forge 1.20.1, NeoForge 1.21.1).
 - **Friends & Foes:** he goes for the real Illusioner and doesn't mistake the copies for an army; when your tame Glare
   grumbles at a dark corner of his home, he offers to put a torch there ("House check" skill). He has a line for each new
   creature, leaves Maulers unfed, breeds Penguins and Crabs only when asked, steps around crab eggs, and counts the

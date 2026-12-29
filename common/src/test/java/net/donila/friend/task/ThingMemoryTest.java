@@ -99,5 +99,12 @@ class ThingMemoryTest {
         visit.inside(5020L, null);
         visit.inside(5030L, giver);
         assertTrue(visit.shouldTell(5030L, true));
+        visit.tell();
+        // Прежний заказ сменился заказом другого игрока без перерыва.
+        visit.inside(5040L, new UUID(3L, 4L));
+        assertTrue(visit.shouldTell(5040L, true));
+        visit.tell();
+        visit.inside(5050L, new UUID(3L, 4L));
+        assertFalse(visit.shouldTell(5050L, true));
     }
 }

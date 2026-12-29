@@ -26,6 +26,7 @@
     makeAxe: 1b,
     no: [L; 1924145385480L],
     notBefore: 3000L,
+    orderedBy: [I; 0, 56, 0, 78],
     ownLogs: 18,
     ownSticks: 19,
     pastYou: 1b,
