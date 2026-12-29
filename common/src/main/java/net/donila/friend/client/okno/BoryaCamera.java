@@ -688,6 +688,30 @@ public final class BoryaCamera {
         stack.set(kind);
         RenderSystem.applyModelViewMatrix();
         Lighting.setupLevel();
+
+        // Also after a failure: the window then shows the figure, and the world must not keep this camera.
+        try {
+            drawThingAndBorya(game, whomGen, camera, middle, he, share2, turns, tilt, background);
+        } finally {
+            game.getEntityRenderDispatcher().setRenderShadow(true);
+            Lighting.setupFor3DItems();
+            stack.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
+        }
+    }
+
+    private static void drawThingAndBorya(
+        Minecraft game,
+        LivingEntity whomGen,
+        Vec3 camera,
+        Vec3 middle,
+        Vec3 he,
+        float share2,
+        float turns,
+        float tilt,
+        float[] background
+    ) {
         BufferSource buffer = game.renderBuffers().bufferSource();
         PoseStack pose = new PoseStack();
         WorldCopy world3 = WorldCopy.HE;
@@ -765,10 +789,6 @@ public final class BoryaCamera {
         buffer.endBatch();
         drawsEntity.setRenderShadow(true);
         precipitation(game, world3, camera, share2);
-        Lighting.setupFor3DItems();
-        stack.popMatrix();
-        RenderSystem.applyModelViewMatrix();
-        RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
     }
 
     private static void precipitation(Minecraft game, WorldCopy world3, Vec3 camera, float share2) {

@@ -869,25 +869,22 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                 Math.round(this.y0 + 175.0F * this.k)
             );
         } else if (whomGen != null) {
-            if (BoryaCamera.may()) {
-                double gs = this.minecraft.getWindow().getGuiScale();
-                BoryaCamera.drawPic(
-                    g,
-                    whomGen,
-                    (int)Math.round((this.x0 + 54.0F * this.k) * gs),
-                    (int)Math.round((this.y0 + 31.0F * this.k) * gs),
-                    (int)Math.round((this.x0 + 196.0F * this.k) * gs),
-                    (int)Math.round((this.y0 + 175.0F * this.k) * gs),
-                    this.minecraft.getTimer().getGameTimeDeltaPartialTick(false)
-                );
-            } else {
-                int x1 = Math.round(this.x0 + 55.0F * this.k);
-                int y1 = Math.round(this.y0 + 32.0F * this.k);
-                int x2 = Math.round(this.x0 + 195.0F * this.k);
-                int y2 = Math.round(this.y0 + 174.0F * this.k);
-                int scale = Math.round((y2 - y1) * 0.42F);
-                InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, whomGen);
+            if (BoryaCamera.may() && !BoryaWindowScreen.imageDropped) {
+                try {
+                    BoryaWindowScreen.liveImage(this, g, whomGen);
+                    return;
+                } catch (RuntimeException fault) {
+                    BoryaWindowScreen.imageDropped = true;
+                    McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", fault);
+                }
             }
+
+            int x1 = Math.round(this.x0 + 55.0F * this.k);
+            int y1 = Math.round(this.y0 + 32.0F * this.k);
+            int x2 = Math.round(this.x0 + 195.0F * this.k);
+            int y2 = Math.round(this.y0 + 174.0F * this.k);
+            int scale = Math.round((y2 - y1) * 0.42F);
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625F, mouseX, mouseY, whomGen);
         }
     }
 
@@ -929,6 +926,38 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         this.lastBody = alive.yBodyRot;
         this.lastHeadO = alive.yHeadRotO;
         this.lastBodyO = alive.yBodyRotO;
+    }
+
+    /** Один раз упавшая картинка мира больше не пытается рисоваться — окно живёт дальше. */
+    private static boolean imageDropped;
+
+    /**
+     * Живая картинка мира внутри окна.
+     *
+     * <p>Вынесена отдельным методом, чтобы сбой отрисовки можно было поймать в одном месте:
+     * картинка — самая хрупкая часть окна (свой рендер мира, свой шейдер, свой буфер), и её
+     * падение не должно закрывать игру.
+     */
+    private static void liveImage(BoryaWindowScreen SCREEN_N, GuiGraphics g, LivingEntity whomGen) {
+        double gs = SCREEN_N.minecraft.getWindow().getGuiScale();
+        try {
+            BoryaCamera.drawPic(
+            g,
+            whomGen,
+            (int)Math.round((SCREEN_N.x0 + 54.0F * SCREEN_N.k) * gs),
+            (int)Math.round((SCREEN_N.y0 + 31.0F * SCREEN_N.k) * gs),
+            (int)Math.round((SCREEN_N.x0 + 196.0F * SCREEN_N.k) * gs),
+            (int)Math.round((SCREEN_N.y0 + 175.0F * SCREEN_N.k) * gs),
+                SCREEN_N.minecraft.getTimer().getGameTimeDeltaPartialTick(false)
+            );
+        } finally {
+            // Картинка гасит слой света под себя; если не вернуть его (в том числе после сбоя),
+            // весь мир и сущности после окна рисуются чёрными.
+            SCREEN_N.minecraft.gameRenderer.lightTexture().turnOnLightLayer();
+            // После сбоя активным остаётся буфер картинки: фигура и остаток окна должны идти на экран.
+            SCREEN_N.minecraft.getMainRenderTarget().bindWrite(true);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
     }
 
     private void hintText(GuiGraphics g, int mouseX, int mouseY) {

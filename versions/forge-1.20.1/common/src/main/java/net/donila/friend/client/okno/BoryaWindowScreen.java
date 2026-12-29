@@ -959,6 +959,8 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             // Картинка гасит слой света под себя; если не вернуть его (в том числе после сбоя),
             // весь мир и сущности после окна рисуются чёрными.
             SCREEN_N.minecraft.gameRenderer.lightTexture().turnOnLightLayer();
+            // После сбоя активным остаётся буфер картинки: фигура и остаток окна должны идти на экран.
+            SCREEN_N.minecraft.getMainRenderTarget().bindWrite(true);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }
