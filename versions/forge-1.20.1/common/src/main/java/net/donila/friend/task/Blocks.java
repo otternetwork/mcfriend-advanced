@@ -166,7 +166,8 @@ public final class Blocks implements Task {
         HomeMemory.Home home = who.home().home();
         if (home != null && stock.byOwnHome(who) && who.bag() instanceof BoryaSack sack) {
             int var8 = BlockStock.all2(who);
-            if (sack.blockInSack() >= 64 && this.reachableChestHome(who, world3, home, true) != null) {
+            // Кладёт только то, что сверх FULL (byChest): нет такого - и ходить незачем, иначе каждую секунду «положил 0 шт.».
+            if (sack.blockInSack() >= 64 && var8 > BlockStock.FULL && this.reachableChestHome(who, world3, home, true) != null) {
                 return Blocks.Step.PLACED;
             } else if (var8 < 128 && sack.canAddItem(new ItemStack(Items.DIRT)) && this.reachableChestHome(who, world3, home, false) != null) {
                 return Blocks.Step.TAKE;
