@@ -65,8 +65,7 @@ public final class MineOrderTask implements Task {
     private final ArrayDeque<BlockPos> vein = new ArrayDeque<>();
     private final LongOpenHashSet cannot = new LongOpenHashSet();
     private String cannotFor = "";
-    // Заказ, для которого снаружи ничего не нашлось, а место заказа - на закрытой земле колонии: ждёт, пока откроют.
-    private String waitsColony = "";
+
     private BlockPos target;
     // Последний выбранный блок, а до первого - середина заказа: между двумя блоками цели нет, а дело всё ещё там.
     private BlockPos lastTarget;
@@ -120,10 +119,6 @@ public final class MineOrderTask implements Task {
             return false;
         }
 
-        if (!this.waitsColony.isEmpty() && this.waitsColony.equals(orderKey(order))
-            && Colonies.closed(who.level(), order.center())) {
-            return false;
-        }
 
         if (order.waitingTool()) {
             if (who.tickCount % 20 != 0 || !hasTool(who, order.block().defaultBlockState())) {
@@ -140,8 +135,7 @@ public final class MineOrderTask implements Task {
     @Override
     public void begin(BoryaEntity who) {
         MineOrder order = who.mineOrder();
-        this.waitsColony = "";
-        String orderKey = orderKey(order);
+        String orderKey = order.blockId() + "@" + order.center().asLong() + "/" + order.want();
         if (!orderKey.equals(this.cannotFor)) {
             this.cannotFor = orderKey;
             this.cannot.clear();
@@ -166,9 +160,6 @@ public final class MineOrderTask implements Task {
             );
     }
 
-    private static String orderKey(MineOrder order) {
-        return order.blockId() + "@" + order.center().asLong() + "/" + order.want();
-    }
 
     private static Iterator<BlockPos> scanFrom(BlockPos center) {
         return BlockPos.withinManhattan(center, MineOrder.RADIUS, MineOrder.DEPTH, MineOrder.RADIUS).iterator();
@@ -305,9 +296,11 @@ public final class MineOrderTask implements Task {
                 // За проход что-то добыл: под выкопанным могли открыться новые блоки, пройдём ещё раз.
                 this.scan = scanFrom(order.center());
                 this.minedThisScan = false;
-            } else if (!order.forCraft() && Colonies.closed(world3, order.center())) {
-                McFriend.LOGGER.info("Боря: заказ добычи — земля колонии закрыта, жду ({} из {})", order.mined(), order.want());
-                this.waitsColony = orderKey(order);
+            } else if (!order.forCraft() && Colonies.closed(who, order.center())) {
+                McFriend.LOGGER.info("Боря: заказ добычи — земля колонии закрыта, бросаю ({} из {})", order.mined(), order.want());
+                who.said().forgets(Lines.COLONY_CLOSED);
+                this.say(who, order, Lines.COLONY_CLOSED);
+                order.cancel();
                 this.ended = true;
             } else {
                 McFriend.LOGGER
