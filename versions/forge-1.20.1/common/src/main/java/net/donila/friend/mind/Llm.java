@@ -67,7 +67,7 @@ public final class Llm {
         } catch (Llm.LlmUnavailable e) {
             throw e;
         } catch (Exception e) {
-            throw new Llm.LlmUnavailable("не достучался до модели: " + Secrets.redact(String.valueOf(e.getMessage())), e);
+            throw new Llm.LlmUnavailable("не достучался до модели: " + Secrets.redact(e.getMessage()), e);
         } finally {
             if (connection != null) {
                 connection.disconnect();
