@@ -1692,7 +1692,7 @@ public final class HimselfIntoMine implements Task {
                     }
 
                     if (!Route.empty(world3, toward, s)) {
-                        if (!Route.breaks(world3, who, sh, your, toward, s)) {
+                        if (!Route.digsAnew(world3, who, sh, your, toward, s)) {
                             this.springy2(eh, z2, "нельзя ломать");
                             return true;
                         }
@@ -1814,7 +1814,7 @@ public final class HimselfIntoMine implements Task {
         BlockPos TRACK = this.plan.peekFirst();
         if (Route.sides(lower, TRACK) >= 0 && TRACK.getY() <= lower.getY() && lower.getY() - TRACK.getY() <= 1) {
             this.what = "копает лестницу";
-            switch (this.ready(who, world3, sh, p, lower, TRACK)) {
+            switch (this.ready(who, world3, sh, p, lower, TRACK, false, true)) {
                 case WORK:
                     return;
                 case CANNOT:
@@ -1881,6 +1881,13 @@ public final class HimselfIntoMine implements Task {
     }
 
     private HimselfIntoMine.Tier ready(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, BlockPos offFrom, BlockPos TRACK, boolean stock) {
+        return this.ready(who, world3, sh, p, offFrom, TRACK, stock, false);
+    }
+
+    /** anew - ступень новой лестницы: она обходит и постройки ({@link Route#digsAnew}). */
+    private HimselfIntoMine.Tier ready(
+        BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p, BlockPos offFrom, BlockPos TRACK, boolean stock, boolean anew
+    ) {
         Placed your = Placed.of(world3);
         int higher = TRACK.getY() >= offFrom.getY() && !stock ? 1 : 2;
         if (this.heat2(world3, TRACK)) {
@@ -1903,7 +1910,8 @@ public final class HimselfIntoMine implements Task {
             }
 
             if (!Route.empty(world3, toward, s)) {
-                if (!Route.breaks(world3, who, sh, your, toward, s, this.passageDig)) {
+                boolean may = anew ? Route.digsAnew(world3, who, sh, your, toward, s) : Route.breaks(world3, who, sh, your, toward, s, this.passageDig);
+                if (!may) {
                     return this.cannot(toward, "нельзя ломать");
                 }
 

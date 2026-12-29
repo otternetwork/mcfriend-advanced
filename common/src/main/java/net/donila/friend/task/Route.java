@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.home.Landscape;
 import net.donila.friend.home.Placed;
 import net.donila.friend.move.Heat;
 import net.donila.friend.move.Terrain;
@@ -252,7 +253,7 @@ final class Route {
 
                     price += 30;
                 } else {
-                    if (!breaks(this.world3, this.who, this.mine, this.your, p, s)) {
+                    if (!digsAnew(this.world3, this.who, this.mine, this.your, p, s)) {
                         return -1;
                     }
 
@@ -324,6 +325,14 @@ final class Route {
 
     static boolean harms(BlockState s) {
         return s.is(BlockTags.FIRE) || s.is(Blocks.COBWEB) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.WITHER_ROSE) || s.is(Blocks.POWDER_SNOW);
+    }
+
+    /**
+     * Можно ли вести здесь новый ход. Стену подвала, построенного до мода, отметки игрока не защищают, поэтому постройки
+     * (Landscape.built) новый ход обходит. Дороге наружу и починке своей лестницы это не запрет: там {@link #breaks}.
+     */
+    static boolean digsAnew(ServerLevel world3, BoryaEntity who, OwnMine mine, Placed your, BlockPos p, BlockState s) {
+        return !Landscape.built(s) && breaks(world3, who, mine, your, p, s);
     }
 
     static boolean breaks(ServerLevel world3, BoryaEntity who, OwnMine mine, Placed your, BlockPos p, BlockState s) {
