@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+import static net.donila.friend.SavedTags.assertSame;
+import static net.donila.friend.SavedTags.checkStored;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,7 +10,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import net.donila.friend.GameBootstrap;
-import net.donila.friend.StoredFiles;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.diary.DiaryBook;
 import net.donila.friend.home.HomeMemory;
@@ -16,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.SnbtPrinterTagVisitor;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -38,19 +38,6 @@ class SaveFilesTest {
     @BeforeAll
     static void startGame() {
         GameBootstrap.start();
-    }
-
-    /** NBT as text with sorted keys, one per line. */
-    private static String text(CompoundTag tag) {
-        return new SnbtPrinterTagVisitor().visit(tag) + "\n";
-    }
-
-    private static void assertSame(CompoundTag expected, CompoundTag actual) {
-        assertEquals(text(expected), text(actual));
-    }
-
-    private static void checkStored(String name, CompoundTag saved) throws IOException {
-        StoredFiles.check("saves/" + name + ".txt", text(saved));
     }
 
     // ---- home ----

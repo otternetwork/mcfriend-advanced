@@ -4547,6 +4547,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     @Override
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.loadOwn(nbt);
+    }
+
+    /** His own part of the save, without the game's and WalkerEntity's: BoryaOwnSaveTest runs it without a world. */
+    void loadOwn(CompoundTag nbt) {
         this.tasks.loadCarcasses(nbt);
         SeasonalWork.load(this, nbt);
         this.bubble.readHistory(nbt);
@@ -4668,6 +4673,10 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
         this.savesUnderCopy(nbt);
+        this.saveOwn(nbt);
+    }
+
+    void saveOwn(CompoundTag nbt) {
         this.tasks.saveCarcasses(nbt);
         SeasonalWork.save(this, nbt);
         nbt.put("SpeechHistory", this.bubble.historySnapshot());

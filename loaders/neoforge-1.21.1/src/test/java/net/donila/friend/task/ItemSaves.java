@@ -31,6 +31,16 @@ public final class ItemSaves {
         rescue.load(tag, registries());
     }
 
+    static CompoundTag save(Life life) {
+        CompoundTag tag = new CompoundTag();
+        life.save(tag, registries());
+        return tag;
+    }
+
+    static void load(Life life, CompoundTag tag) {
+        life.load(tag, registries());
+    }
+
     static CompoundTag save(DiaryBook diary) {
         CompoundTag tag = new CompoundTag();
         diary.save(tag, registries());

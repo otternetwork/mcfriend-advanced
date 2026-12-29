@@ -1,0 +1,19 @@
+{
+    targets: [
+        {
+            death: [I; 0, 1, 0, 2],
+            dimension: "minecraft:the_nether",
+            entity: [I; 0, 5, 0, 6],
+            owner: [I; 0, 12, 0, 34],
+            pos: -329853474172968L,
+            provider: "corpse"
+        },
+        {
+            death: [I; 0, 3, 0, 4],
+            dimension: "minecraft:overworld",
+            owner: [I; 0, 56, 0, 78],
+            pos: 4947433685192L,
+            provider: "gravestone"
+        }
+    ]
+}

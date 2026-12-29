@@ -1,5 +1,6 @@
 package net.donila.friend.skills;
 
+import static net.donila.friend.SavedTags.checkRoundTrip;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -90,6 +91,12 @@ class WorldSkillsTest {
         for (String key : before.getAllKeys()) {
             assertEquals(before.get(key), after.get(key), key);
         }
+    }
+
+    /** The same tag goes to clients in the packet SkillSync.Snapshot. */
+    @Test
+    void keysStayTheSame() throws Exception {
+        checkRoundTrip("skills", fullSave(), saved -> SkillSaves.save(SkillSaves.load(saved)));
     }
 
     @Test

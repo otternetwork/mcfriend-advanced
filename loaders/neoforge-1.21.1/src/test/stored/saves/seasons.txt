@@ -1,0 +1,20 @@
+{
+    McFriendSeasons: {
+        "minecraft:overworld": {
+            Clock: 1000,
+            Pending: "spring",
+            Season: "winter",
+            Snow: 1b,
+            Tropical: "dry",
+            Warning: 1b
+        },
+        "othermod:garden": {
+            Clock: 2000,
+            Pending: "autumn",
+            Season: "summer",
+            Snow: 1b,
+            Tropical: "wet",
+            Warning: 1b
+        }
+    }
+}

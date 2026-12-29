@@ -1,0 +1,19 @@
+{
+    SpeechHistory: [
+        {
+            addressed: 0b,
+            text: "Дождь.",
+            tick: 1000L,
+            tr: {}
+        },
+        {
+            addressed: 1b,
+            text: "Привет. Как ты?",
+            tick: 1000L,
+            tr: {
+                de: "Hallo.",
+                en: "Hello. How are you?"
+            }
+        }
+    ]
+}

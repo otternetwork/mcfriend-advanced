@@ -1,0 +1,6 @@
+{
+    "Молчание": {
+        "mcfriend:rain_start": 2000L,
+        "minecraft:cow": 1000L
+    }
+}
