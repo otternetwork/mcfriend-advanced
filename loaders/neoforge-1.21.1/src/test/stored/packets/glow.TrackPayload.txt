@@ -1,0 +1,7 @@
+mcfriend:track
+sample 1, 1 bytes
+03
+sample 2, 26 bytes
+04013ff8000000000000c002000000000000400e000000000000
+sample 3, 2 bytes
+0400

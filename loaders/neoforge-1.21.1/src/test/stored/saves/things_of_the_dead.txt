@@ -1,0 +1,44 @@
+{
+    Rescue: {
+        Kept: [
+            {
+                Dropped: 20,
+                Gathered: 13,
+                Name: "Alex",
+                Things: [
+                    {
+                        count: 12,
+                        id: "minecraft:bread"
+                    },
+                    {
+                        components: {
+                            "minecraft:damage": 17
+                        },
+                        count: 1,
+                        id: "minecraft:iron_pickaxe"
+                    }
+                ],
+                Whose: [I; 0, 12, 0, 34]
+            },
+            {
+                Dropped: 8,
+                Gathered: 3,
+                Name: "Sam",
+                Things: [
+                    {
+                        count: 3,
+                        id: "minecraft:diamond"
+                    }
+                ],
+                Whose: [I; 0, 56, 0, 78]
+            }
+        ],
+        Lying: [
+            {
+                Item: [I; 0, 90, 0, 91],
+                Until: 5900L,
+                Whose: [I; 0, 12, 0, 34]
+            }
+        ]
+    }
+}

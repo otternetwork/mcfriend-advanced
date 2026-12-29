@@ -1,0 +1,2 @@
+mcfriend:world_loaded
+sample 1, 0 bytes

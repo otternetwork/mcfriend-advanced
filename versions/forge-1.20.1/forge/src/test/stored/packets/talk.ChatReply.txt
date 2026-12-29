@@ -1,0 +1,3 @@
+mcfriend:chat_reply
+sample 1, 16 bytes
+08d091d0bed180d18f06d09cd18fd183

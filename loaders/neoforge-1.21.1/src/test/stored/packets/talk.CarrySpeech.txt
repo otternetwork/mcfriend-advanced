@@ -1,0 +1,3 @@
+mcfriend:carry_speech
+sample 1, 28 bytes
+0cd09fd180d0b8d0b2d0b5d1820ed180d0b0d0b4d0bed181d182d18c

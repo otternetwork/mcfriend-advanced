@@ -1,0 +1,3 @@
+mcfriend:placed_marks
+sample 1, 17 bytes
+020000047fea0700c80000014000007006
