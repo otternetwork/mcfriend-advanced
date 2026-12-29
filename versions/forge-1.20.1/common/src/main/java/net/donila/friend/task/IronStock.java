@@ -539,7 +539,12 @@ public final class IronStock {
                 "Боря: железо — печку {} больше не жду ({}), моего в ней осталось {}, долг {}",
                 new Object[]{this.smelter2.toShortString(), locked ? "заперта" : "далеко от дома", left, this.debt}
             );
-        if (left > 0 && world3.getNearestPlayer(who, -1.0) instanceof ServerPlayer player) {
+        // The place goes to a player beside him, else to the one whose home it is, never to a stranger far away.
+        Player nearest = world3.getNearestPlayer(who, 32.0);
+        if (nearest == null && home != null && home.whose() != null) {
+            nearest = world3.getServer().getPlayerList().getPlayer(home.whose());
+        }
+        if (left > 0 && nearest instanceof ServerPlayer player) {
             String told = PlayerLanguage.tr(player, "Боря больше не ждёт печку, его железо осталось в ней:");
             player.sendSystemMessage(Component.literal(told + " " + left + " (" + this.smelter2.toShortString() + ")"));
         }
