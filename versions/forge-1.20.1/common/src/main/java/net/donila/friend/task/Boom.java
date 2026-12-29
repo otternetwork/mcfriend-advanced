@@ -847,6 +847,18 @@ public final class Boom implements Task {
         return stock;
     }
 
+    /** Занят горящим фитилём - слышит, бежит или ждёт взрыва: враг вдали, которого он только заметил, подождёт. */
+    static boolean awayFromFuse(BoryaEntity who) {
+        if (!(who.tasks().current() instanceof Boom boom)) {
+            return false;
+        }
+
+        return switch (boom.move2) {
+            case FUSE_LISTEN, FUSE_BEHIND_WALL, FUSE_NOTICED, FUSE_RUN, FUSE_WAIT -> true;
+            default -> false;
+        };
+    }
+
     private static Entity findFuse(BoryaEntity who) {
         Entity nearest2 = null;
         double nearest = Double.MAX_VALUE;
