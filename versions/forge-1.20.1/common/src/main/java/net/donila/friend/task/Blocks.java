@@ -383,7 +383,7 @@ public final class Blocks implements Task {
                 double d = who.distanceToSqr(Vec3.atCenterOf(p));
                 Container boxN = Box.at(world3, p);
                 SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
-                if (boxN != null && (placed2 ? placeExists(boxN) : Box.has(boxN, BoryaSack::block))
+                if (boxN != null && (placed2 ? placeExists(who.bag(), boxN) : Box.has(boxN, BoryaSack::block))
                     || store != null && (placed2 ? placeExists(who, store) : store.has(BoryaSack::block))) {
                     int rank = placed2
                         ? StockOrder.rank(world3, p, marksInHome, boxN, store, sample)
@@ -423,10 +423,10 @@ public final class Blocks implements Task {
         return false;
     }
 
-    private static boolean placeExists(Container boxN) {
-        for (int i = 0; i < boxN.getContainerSize(); i++) {
-            ItemStack s = boxN.getItem(i);
-            if (s.isEmpty() || BoryaSack.block(s) && s.getCount() < s.getMaxStackSize()) {
+    static boolean placeExists(Container sack, Container boxN) {
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = sack.getItem(i);
+            if (BoryaSack.block(s) && Excess.roomFor(boxN, s)) {
                 return true;
             }
         }
@@ -550,15 +550,11 @@ public final class Blocks implements Task {
             if (BoryaSack.block(s)) {
                 int n = Math.min(s.getCount(), excess - placed);
                 ItemStack parts2 = s.copyWithCount(n);
-                int lay = n - inBoxN(boxN, parts2).getCount();
+                int lay = n - Excess.inBoxN(boxN, parts2).getCount();
                 s.shrink(lay);
                 placed += lay;
                 if (s.isEmpty()) {
                     sack.setItem(i, ItemStack.EMPTY);
-                }
-
-                if (lay < n) {
-                    break;
                 }
             }
         }
@@ -566,29 +562,6 @@ public final class Blocks implements Task {
         sack.setChanged();
         boxN.setChanged();
         return placed;
-    }
-
-    static ItemStack inBoxN(Container boxN, ItemStack s) {
-        for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
-            ItemStack there2 = boxN.getItem(i);
-            // Предел стопки - и предмета, и самого хранилища: setItem сверх него обрезает стопку, и остаток пропал бы.
-            int most = Math.min(there2.getMaxStackSize(), boxN.getMaxStackSize());
-            if (!there2.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < most && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(most - there2.getCount(), s.getCount());
-                there2.grow(n);
-                s.shrink(n);
-            }
-        }
-
-        for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
-            if (boxN.getItem(i).isEmpty() && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(s.getCount(), Math.min(s.getMaxStackSize(), boxN.getMaxStackSize()));
-                boxN.setItem(i, s.copyWithCount(n));
-                s.shrink(n);
-            }
-        }
-
-        return s;
     }
 
     private void digOnPrepPlace(BoryaEntity who, ServerLevel world3, long now2) {

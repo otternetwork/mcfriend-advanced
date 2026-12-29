@@ -3541,13 +3541,8 @@ public final class Wood implements Task {
     static boolean existsPlace(Container boxN, Container sack) {
         for (int j = 0; j < sack.getContainerSize(); j++) {
             ItemStack log = sack.getItem(j);
-            if (!log.isEmpty() && WoodenThings.log(log)) {
-                for (int i = 0; i < boxN.getContainerSize(); i++) {
-                    ItemStack s = boxN.getItem(i);
-                    if (s.isEmpty() || ItemStack.isSameItemSameComponents(s, log) && s.getCount() < s.getMaxStackSize()) {
-                        return true;
-                    }
-                }
+            if (!log.isEmpty() && WoodenThings.log(log) && Box.room(boxN, log) > 0) {
+                return true;
             }
         }
 

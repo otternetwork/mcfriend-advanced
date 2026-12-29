@@ -555,7 +555,7 @@ public final class WoodenThings {
             if (!p.equals(noRoad) && boxN != null) {
                 for (int i = 0; i < sack.getContainerSize(); i++) {
                     ItemStack s = sack.getItem(i);
-                    if (what.test(s) && fits(boxN, s)) {
+                    if (what.test(s) && Box.room(boxN, s) > 0) {
                         return p;
                     }
                 }
@@ -563,17 +563,6 @@ public final class WoodenThings {
         }
 
         return null;
-    }
-
-    private static boolean fits(Container boxN, ItemStack s) {
-        for (int i = 0; i < boxN.getContainerSize(); i++) {
-            ItemStack there2 = boxN.getItem(i);
-            if (there2.isEmpty() && boxN.canPlaceItem(i, s) || ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < there2.getMaxStackSize()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public static ItemStack readyIn(Container boxN, WoodenThings.Thing in, List<ItemStack> my, WoodenThings.Tier need) {
