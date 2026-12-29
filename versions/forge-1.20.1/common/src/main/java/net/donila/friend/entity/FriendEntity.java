@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.PathReport;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.mind.Mind;
 import net.donila.friend.mind.Prompt;
 import net.donila.friend.mind.Settings;
@@ -21,6 +22,7 @@ import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,6 +59,8 @@ public class FriendEntity extends PathfinderMob {
     private int sinceLastLook = 0;
     private boolean staying = false;
     private final SimpleContainer bag = new SimpleContainer(27);
+    /** Saved items that cannot be read (their mod was removed) or did not fit: written back as they were. */
+    private final List<CompoundTag> bagUnread = new ArrayList<>();
     private boolean lookRequested = false;
     private BlockPos miningTarget;
     private final Set<BlockPos> spotted = new HashSet<>();
@@ -306,12 +310,42 @@ public class FriendEntity extends PathfinderMob {
 
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
-        nbt.put("Bag", this.bag.createTag());
+        this.writeBag(nbt);
+    }
+
+    private void writeBag(CompoundTag nbt) {
+        ListTag list = this.bag.createTag();
+        for (CompoundTag unread : this.bagUnread) {
+            list.add(unread.copy());
+        }
+
+        nbt.put("Bag", list);
     }
 
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
-        this.bag.fromTag(nbt.getList("Bag", 10));
+        this.readBag(nbt);
+    }
+
+    // An entry that cannot be read (its mod was removed) or does not fit is kept as it is and written back.
+    private void readBag(CompoundTag nbt) {
+        this.bag.clearContent();
+        this.bagUnread.clear();
+        ListTag list = nbt.getList("Bag", 10);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag stored = list.getCompound(i);
+            ItemStack stack = StoredItems.read(stored);
+            if (!stack.isEmpty()) {
+                ItemStack rest = this.bag.addItem(stack);
+                if (!rest.isEmpty()) {
+                    this.bagUnread.add(rest.save(new CompoundTag()));
+                }
+            } else if (StoredItems.holdsItem(stored)) {
+                this.bagUnread.add(stored.copy());
+            }
+        }
+
+        this.bagUnread.addAll(StoredItems.unreadEquipment(nbt));
     }
 
     public void requestLook() {

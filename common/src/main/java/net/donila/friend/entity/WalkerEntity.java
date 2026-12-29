@@ -21,6 +21,7 @@ import net.donila.friend.debug.TickMeter;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.item.FormerOwnerPickaxe;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Danger;
@@ -379,9 +380,10 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     public void readAdditionalSaveData(CompoundTag nbt) {
-        super.readAdditionalSaveData(nbt);
+        super.readAdditionalSaveData(StoredItems.withUpgradedEquipment(this.registryAccess(), nbt));
         this.applyDefaultSpeed();
         this.readBag(nbt);
+        this.keepUnreadEquipment(nbt);
         if (nbt.contains("Режим")) {
             this.mode = nbt.getBoolean("Режим") ? WalkerEntity.Mode.DIRECTION : WalkerEntity.Mode.FULL;
         }
@@ -449,7 +451,7 @@ public class WalkerEntity extends PathfinderMob {
 
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);
-            ItemStack stack = ItemStack.parse(this.registryAccess(), one).orElse(ItemStack.EMPTY);
+            ItemStack stack = StoredItems.read(this.registryAccess(), one);
             if (stack.isEmpty()) {
                 this.bagUnread.add(one.copy());
                 continue;
@@ -500,6 +502,17 @@ public class WalkerEntity extends PathfinderMob {
         }
         if (moved > 0 || notFit > 0 || unread > 0) {
             McFriend.LOGGER.warn("Мешок {}: {}", this.getName().getString(), String.join("; ", happened));
+        }
+    }
+
+    // A weapon or armor of a removed mod: vanilla code reads its slot as empty and would save it empty. It waits among
+    // the bag's unread entries, without a place of its own, and goes to a free slot of the bag when the mod is back.
+    private void keepUnreadEquipment(CompoundTag tag) {
+        List<CompoundTag> unread = StoredItems.unreadEquipment(this.registryAccess(), tag);
+        this.bagUnread.addAll(unread);
+        if (!unread.isEmpty()) {
+            McFriend.LOGGER.warn("{}: {} вещей в руках и броне не прочитано (предмет неизвестен) - "
+                + "сохраню в мешке как есть", this.getName().getString(), unread.size());
         }
     }
 
@@ -997,6 +1010,21 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         this.bag.clearContent();
+        // Entries that only did not fit into the bag are real items: they drop too.
+        this.bagUnread.removeIf(unread -> {
+            ItemStack stack = StoredItems.read(this.registryAccess(), (CompoundTag)unread);
+            if (stack.isEmpty()) {
+                return false;
+            }
+
+            this.spawnAtLocation(stack);
+            return true;
+        });
+        // An unknown item cannot lie on the ground: its entry is gone with his entity, the log is the only trace.
+        if (!this.bagUnread.isEmpty()) {
+            McFriend.LOGGER.warn("Мешок {}: погиб - не прочитанные записи на землю не положить: {}",
+                this.getName().getString(), this.bagUnread);
+        }
     }
 
     // Выпавшее из разбитого блока. Брошенное игроком и им самим (Toss ставит бросившего) - не его: иначе выкинутый при

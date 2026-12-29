@@ -12,6 +12,7 @@ import net.donila.friend.GameBootstrap;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.skills.CurrentSkills;
+import net.donila.friend.task.ItemSaves;
 import net.donila.friend.task.ToolKind;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -20,6 +21,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -202,6 +204,60 @@ class BagSaveTest {
         WalkerEntity after = load(saved.copy());
         assertTrue(after.bag().isEmpty());
         assertEquals(saved, save(after));
+    }
+
+    @Test
+    void weaponAndArmorOfARemovedModWaitInTheBag() throws ReflectiveOperationException {
+        CompoundTag sword = ItemSaves.save(new ItemStack(Items.IRON_SWORD));
+        CompoundTag boots = ItemSaves.save(new ItemStack(Items.IRON_BOOTS));
+        sword.putString("id", "removedmod:sword");
+        ListTag hands = new ListTag();
+        hands.add(sword);
+        hands.add(new CompoundTag());
+        ListTag armor = new ListTag();
+        armor.add(boots);
+        CompoundTag saved = save(walker());
+        saved.put("HandItems", hands);
+        saved.put("ArmorItems", armor);
+
+        WalkerEntity after = load(saved);
+        call("keepUnreadEquipment", after, saved);
+        CompoundTag savedAgain = save(after);
+        assertEquals(1, entries(savedAgain).size());
+        assertEquals(sword, entries(savedAgain).getCompound(0));
+
+        entries(savedAgain).getCompound(0).putString("id", "minecraft:iron_sword");
+        assertEquals(1, count(load(savedAgain), Items.IRON_SWORD));
+    }
+
+    @Test
+    void whatDoesNotFitTheOldFriendsBagIsKeptInTheSave() throws ReflectiveOperationException {
+        ListTag stored = new ListTag();
+        for (int i = 0; i < 28; i++) {
+            stored.add(ItemSaves.save(new ItemStack(Items.SADDLE)));
+        }
+        CompoundTag saved = new CompoundTag();
+        saved.put("Bag", stored);
+
+        FriendEntity friend = (FriendEntity)unsafe.allocateInstance(FriendEntity.class);
+        set(Entity.class, Level.class, friend, level);
+        set(FriendEntity.class, SimpleContainer.class, friend, new SimpleContainer(27));
+        Field unreadField = FriendEntity.class.getDeclaredField("bagUnread");
+        unreadField.setAccessible(true);
+        unreadField.set(friend, new ArrayList<CompoundTag>());
+        callFriend("readBag", friend, saved);
+        assertEquals(27, friend.getBag().countItem(Items.SADDLE));
+
+        CompoundTag savedAgain = new CompoundTag();
+        callFriend("writeBag", friend, savedAgain);
+        assertEquals(saved, savedAgain);
+    }
+
+    private static void callFriend(String name, FriendEntity friend, CompoundTag tag)
+        throws ReflectiveOperationException {
+        Method method = FriendEntity.class.getDeclaredMethod(name, CompoundTag.class);
+        method.setAccessible(true);
+        method.invoke(friend, tag);
     }
 
     @Test
