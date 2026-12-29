@@ -8,6 +8,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.PlayerLanguage;
@@ -385,7 +386,7 @@ public final class DiaryBook {
         }
 
         CompoundTag tag = nbt.getCompound(KEY);
-        this.book = ItemStack.parseOptional(registries, tag.getCompound("book"));
+        this.book = StoredItems.read(registries, tag.getCompound("book"));
         this.pages.addAll(tag.getList("pages", Tag.TAG_STRING));
         this.day = tag.contains("day", Tag.TAG_LONG) ? tag.getLong("day") : Long.MIN_VALUE;
         CompoundTag counts = tag.getCompound("today");

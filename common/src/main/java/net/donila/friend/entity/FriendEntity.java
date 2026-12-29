@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.PathReport;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.mind.Mind;
 import net.donila.friend.mind.Prompt;
 import net.donila.friend.mind.Settings;
@@ -21,6 +22,7 @@ import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -308,8 +310,13 @@ public class FriendEntity extends PathfinderMob {
     }
 
     public void readAdditionalSaveData(CompoundTag nbt) {
+        StoredItems.upgradeEquipment(nbt);
         super.readAdditionalSaveData(nbt);
-        this.bag.fromTag(nbt.getList("Bag", 10), this.registryAccess());
+        this.bag.clearContent();
+        ListTag list = nbt.getList("Bag", 10);
+        for (int i = 0; i < list.size(); i++) {
+            this.bag.addItem(StoredItems.read(this.registryAccess(), list.getCompound(i)));
+        }
     }
 
     public void requestLook() {

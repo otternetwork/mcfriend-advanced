@@ -21,6 +21,7 @@ import net.donila.friend.debug.TickMeter;
 import net.donila.friend.diary.Where;
 import net.donila.friend.drop.Drops;
 import net.donila.friend.item.FormerOwnerPickaxe;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.move.Breaking;
 import net.donila.friend.move.Danger;
@@ -379,6 +380,7 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     public void readAdditionalSaveData(CompoundTag nbt) {
+        StoredItems.upgradeEquipment(nbt);
         super.readAdditionalSaveData(nbt);
         this.applyDefaultSpeed();
         this.readBag(nbt);
@@ -449,7 +451,7 @@ public class WalkerEntity extends PathfinderMob {
 
         for (int i = 0; i < list.size(); i++) {
             CompoundTag one = list.getCompound(i);
-            ItemStack stack = ItemStack.parse(this.registryAccess(), one).orElse(ItemStack.EMPTY);
+            ItemStack stack = StoredItems.read(this.registryAccess(), one);
             if (stack.isEmpty()) {
                 this.bagUnread.add(one.copy());
                 continue;

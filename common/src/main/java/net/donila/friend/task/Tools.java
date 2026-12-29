@@ -17,6 +17,7 @@ import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.item.FormerOwnerPickaxe;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.skills.OpenSkills;
@@ -173,7 +174,7 @@ public final class Tools {
             for (int i = 0; i < this.raw.size(); i++) {
                 CompoundTag entry = this.raw.getCompound(i);
                 CompoundTag stored = entry.contains("Предмет", 10) ? entry.getCompound("Предмет") : entry;
-                ItemStack stack = ItemStack.parse(this.registries, stored).orElse(ItemStack.EMPTY);
+                ItemStack stack = StoredItems.read(this.registries, stored);
                 if (!stack.isEmpty()) {
                     UUID giver = entry.hasUUID("Даритель") ? entry.getUUID("Даритель") : null;
                     this.temporaryGifts.put(stack, giver);

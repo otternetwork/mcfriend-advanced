@@ -11,6 +11,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.drop.ItemsInside;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.item.StoredItems;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.core.BlockPos;
@@ -436,7 +437,10 @@ public final class Rescue {
             his.gathered = one.getInt("Gathered");
             ListTag things = one.getList("Things", Tag.TAG_COMPOUND);
             for (int j = 0; j < things.size(); j++) {
-                ItemStack.parse(registries, things.getCompound(j)).filter(thing -> !thing.isEmpty()).ifPresent(his.things::add);
+                ItemStack thing = StoredItems.read(registries, things.getCompound(j));
+                if (!thing.isEmpty()) {
+                    his.things.add(thing);
+                }
             }
 
             this.kept.put(one.getUUID("Whose"), his);
