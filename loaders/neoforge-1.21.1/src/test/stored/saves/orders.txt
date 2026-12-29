@@ -1,0 +1,46 @@
+{
+    CraftOrder: {
+        AskedBy: [I; 0, 12, 0, 34],
+        AskedName: "Alex",
+        Count: 9,
+        Delivered: 3,
+        Furnace: 4947801956422L,
+        FurnaceCount: 6,
+        FurnaceItem: "minecraft:glass",
+        FurnaceMade: 4,
+        Item: "minecraft:iron_pickaxe",
+        Made: 5,
+        PutAway: 2,
+        State: "wait",
+        Sub: "mine",
+        WaitCount: 7,
+        WaitFor: "minecraft:iron_ingot"
+    },
+    MineOrder: {
+        asker: [I; 0, 56, 0, 78],
+        block: "minecraft:cobblestone",
+        center: -329853474172968L,
+        forCraft: 1b,
+        mined: 10,
+        waitingTool: 1b,
+        want: 64
+    },
+    OrderQueue: [
+        {
+            AskedBy: [I; 0, 12, 0, 34],
+            AskedName: "Alex",
+            Center: -329853474172968L,
+            Count: 8,
+            Item: "minecraft:stick",
+            Kind: "craft"
+        },
+        {
+            AskedBy: [I; 0, 56, 0, 78],
+            AskedName: "Sam",
+            Center: 4947801956422L,
+            Count: 32,
+            Item: "minecraft:cobblestone",
+            Kind: "mine"
+        }
+    ]
+}

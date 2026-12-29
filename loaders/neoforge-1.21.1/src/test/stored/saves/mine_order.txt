@@ -1,0 +1,11 @@
+{
+    MineOrder: {
+        asker: [I; 0, 12, 0, 34],
+        block: "minecraft:cobbled_deepslate",
+        center: 4947801956422L,
+        forCraft: 1b,
+        mined: 20,
+        waitingTool: 0b,
+        want: 48
+    }
+}

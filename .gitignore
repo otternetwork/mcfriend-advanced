@@ -31,6 +31,8 @@ _build-logs/
 **/config/
 **/mods/
 **/saves/
+# Эталоны сохранений для юнит-тестов (StoredFiles)
+!**/src/test/stored/saves/
 **/mcfriend-chat.html
 **/mcfriend*.html
 

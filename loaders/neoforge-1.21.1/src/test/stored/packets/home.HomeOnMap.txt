@@ -1,0 +1,5 @@
+mcfriend:home_on_map
+sample 1, 9 bytes
+01fffed40000d80fd8
+sample 2, 1 bytes
+00

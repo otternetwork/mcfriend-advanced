@@ -1,0 +1,3 @@
+mcfriend:box
+sample 1, 18 bytes
+01fffed40000d80fd8000000047fea0700c8

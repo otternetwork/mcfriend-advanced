@@ -1,0 +1,36 @@
+{
+    mcfriendDiaryBook: {
+        book: {
+            count: 1,
+            id: "minecraft:writable_book"
+        },
+        day: 7L,
+        lastMob: "minecraft:zombie",
+        pages: [
+            '{"text":"Первый день"}',
+            '{"text":"Второй день"}'
+        ],
+        today: {
+            "алмазы": 4,
+            "мобы": 5
+        }
+    },
+    mcfriendDiaryBookUnread: [
+        {
+            book: {
+                count: 1,
+                id: "removedmod:book"
+            },
+            day: 6L,
+            lastMob: "minecraft:spider",
+            pages: [
+                '{"text":"Первый день"}',
+                '{"text":"Второй день"}'
+            ],
+            today: {
+                "алмазы": 4,
+                "мобы": 5
+            }
+        }
+    ]
+}
