@@ -102,6 +102,12 @@ public final class Food {
         return food == null ? 0 : Math.max(1, Math.round((food.isFastFood() ? 0.8F : 1.6F) * 20.0F));
     }
 
+    /** Посуда, что остаётся от съеденной порции: остаток предмета в рецептах. */
+    public static ItemStack leftover(ItemStack portion) {
+        Item rest = portion.getItem().getCraftingRemainingItem();
+        return rest == null ? ItemStack.EMPTY : new ItemStack(rest);
+    }
+
     public static double eat(Container bag, ItemStack stack) {
         if (bag != null && edible(stack)) {
             double gives = restores(stack);

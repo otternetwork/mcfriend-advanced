@@ -1091,9 +1091,7 @@ public final class Eat implements Task {
                 ItemStack portion = this.food.copyWithCount(1);
                 double give = Food.eat(who.bag(), this.food);
                 if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-                    if (portion.getItem().hasCraftingRemainingItem()) {
-                        HouseholdChests.placedThing(who, new ItemStack(portion.getItem().getCraftingRemainingItem()));
-                    }
+                    HouseholdChests.placedThing(who, Food.leftover(portion));
                 }
                 Meter satiety = who.meters().get("сытость");
                 if (satiety != null) {
