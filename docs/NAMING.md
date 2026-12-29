@@ -309,7 +309,6 @@ python3 tools/find_cyrillic_identifiers.py
 | `Разгрузиться` | `Unload` | `net.donila.friend.task` |
 | `Разгрузка` | `Unloading` | `net.donila.friend.task` |
 | `Разлука` | `Separation` | `net.donila.friend.task` |
-| `Размытие` | `Blur` | `net.donila.friend.client` |
 | `Разобрать` | `Dismantle` | `net.donila.friend.task` |
 | `Расклад` | `Spread` | `net.donila.friend.task` |
 | `Раскладка` | `Arrangement` | `net.donila.friend.client.skills` |
@@ -8973,7 +8972,6 @@ mcfriend:recorder
 mcfriend:refuse_order
 mcfriend:route
 mcfriend:sapling_go
-mcfriend:shaders/post/blur.json
 mcfriend:shield_slow
 mcfriend:shovel_too_good
 mcfriend:skills.amethyst
