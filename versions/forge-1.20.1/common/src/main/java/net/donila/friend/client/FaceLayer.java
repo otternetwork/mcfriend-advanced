@@ -393,8 +393,8 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         int r = left ? 255 : 64;
         int g = left ? 64 : 255;
-        lines.vertex(spot.pose(), x0 / 16.0F, y0 / 16.0F, z / 16.0F).color(r, g, 64, 255).normal(dx, dy, dz).endVertex();
-        lines.vertex(spot.pose(), (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).color(r, g, 64, 255).normal(dx, dy, dz).endVertex();
+        lines.vertex(spot.pose(), x0 / 16.0F, y0 / 16.0F, z / 16.0F).color(r, g, 64, 255).normal(spot.normal(), dx, dy, dz).endVertex();
+        lines.vertex(spot.pose(), (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).color(r, g, 64, 255).normal(spot.normal(), dx, dy, dz).endVertex();
     }
 
     private void lifts(

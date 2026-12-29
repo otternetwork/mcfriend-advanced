@@ -293,8 +293,8 @@ public final class RouteDebugRenderer {
             float ny = (float)(dy / len);
             float nz = (float)(dz / len);
             com.mojang.blaze3d.vertex.PoseStack.Pose pose = stack.last();
-            buffer.vertex(pose.pose(), (float)x1, (float)y1, (float)z1).color(rgb[0], rgb[1], rgb[2], 1.0F).normal(nx, ny, nz).endVertex();
-            buffer.vertex(pose.pose(), (float)x2, (float)y2, (float)z2).color(rgb[0], rgb[1], rgb[2], 1.0F).normal(nx, ny, nz).endVertex();
+            buffer.vertex(pose.pose(), (float)x1, (float)y1, (float)z1).color(rgb[0], rgb[1], rgb[2], 1.0F).normal(pose.normal(), nx, ny, nz).endVertex();
+            buffer.vertex(pose.pose(), (float)x2, (float)y2, (float)z2).color(rgb[0], rgb[1], rgb[2], 1.0F).normal(pose.normal(), nx, ny, nz).endVertex();
         }
     }
 
