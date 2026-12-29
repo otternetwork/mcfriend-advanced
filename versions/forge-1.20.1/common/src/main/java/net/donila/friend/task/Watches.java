@@ -153,7 +153,7 @@ final class Watches {
     }
 
     private static boolean yourBlock(BoryaEntity who, Ears.Sound z2) {
-        return z2.who2() instanceof Player
+        return z2.who2() instanceof Player && !z2.who2().getUUID().equals(who.getUUID())
             && ((z2.thisName(GameEvent.BLOCK_PLACE) && !who.level().getBlockState(BlockPos.containing(z2.where())).is(Blocks.TNT)) || z2.thisName(GameEvent.BLOCK_DESTROY))
             && z2.where().distanceTo(who.getEyePosition()) <= 10.0;
     }
