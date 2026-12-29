@@ -7,6 +7,7 @@ import java.util.Locale;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
+import net.donila.friend.move.TrapZones;
 import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
@@ -231,6 +232,12 @@ public final class GoToBlock implements Task {
         double vertical = Math.abs(who.getY() - place.y);
 
         if (this.arrivedAt >= 0L) {
+            if (TrapZones.byCoil(this.level, who.blockPosition())) {
+                // Дошёл, как просили, но стоять под током не станет: дальше его выводит LeavesCoil.
+                McFriend.LOGGER.info("Боря: у блока {} бьёт катушка Теслы, не стою тут", this.target.toShortString());
+                this.clear();
+                return;
+            }
             if (now - this.arrivedAt >= STAY) {
                 McFriend.LOGGER.info("Боря: постоял у блока {}, пошёл дальше", this.target.toShortString());
                 this.clear();
