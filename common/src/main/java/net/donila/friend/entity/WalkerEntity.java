@@ -2921,6 +2921,13 @@ public class WalkerEntity extends PathfinderMob {
             return false;
         }
 
+        if (net.donila.friend.task.Colonies.closed(this.level(), cell)) {
+            // Земля закрылась, пока он шёл: ставить тут больше нельзя, ищет другую дорогу.
+            this.laying = false;
+            this.carryOn("земля колонии закрыта");
+            return true;
+        }
+
         if (this.layRest > 0) {
             this.layRest--;
             this.getNavigation().stop();
@@ -4856,7 +4863,8 @@ public class WalkerEntity extends PathfinderMob {
     private boolean doorBecame(BlockPos at) {
         Level level = this.level();
         BlockPos below = at.below();
-        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)
+        return !net.donila.friend.task.Colonies.closed(level, at)
+            && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)
             && (level.getBlockState(at).canBeReplaced() || !level.getFluidState(at).isEmpty())
             && (level.getBlockState(at.above()).canBeReplaced() || !level.getFluidState(at.above()).isEmpty());
     }
@@ -4972,6 +4980,10 @@ public class WalkerEntity extends PathfinderMob {
         }
     }
 
+    private boolean closedAmong(List<BlockPos> cells) {
+        return cells.stream().anyMatch(cell -> net.donila.friend.task.Colonies.closed(this.level(), cell));
+    }
+
     private boolean dryShaft(Move move) {
         BlockPos at = move.from();
         Level level = this.level();
@@ -4990,6 +5002,10 @@ public class WalkerEntity extends PathfinderMob {
                 if (!this.doorBecame(at)) {
                     McFriend.LOGGER.info(this.label() + "Ходок: сухая шахта в {} — двери не на что встать, пересчитываю", at.toShortString());
                     this.carryOn("сухая шахта: двери не на что встать");
+                    return true;
+                } else if (this.closedAmong(Moves.shaftWalls(level, at))) {
+                    this.blame(move, "земля колонии закрыта");
+                    this.carryOn("сухая шахта: земля колонии закрыта");
                     return true;
                 } else if (!this.door(at)) {
                     this.getMoveControl().setWantedPosition(middle.x, this.getY(), middle.z, 0.5);
@@ -5010,7 +5026,8 @@ public class WalkerEntity extends PathfinderMob {
 
             this.minePause = 0;
             List<BlockPos> wall2 = Moves.shaftWalls(level, at);
-            if (!wall2.isEmpty()) {
+            boolean closed = this.closedAmong(wall2);
+            if (!wall2.isEmpty() && !closed) {
                 BlockPos wall = wall2.get(0);
                 BlockState ground = Blocks.DIRT.defaultBlockState();
                 level.setBlock(wall, ground, 3);
@@ -5025,6 +5042,14 @@ public class WalkerEntity extends PathfinderMob {
                 level.removeBlock(at, false);
                 if (level.getBlockState(at.above()).getBlock() instanceof DoorBlock) {
                     level.removeBlock(at.above(), false);
+                }
+
+                if (closed) {
+                    // Земля закрылась, пока он обкладывал: дверь снял, шахты тут не будет.
+                    this.mineStep = 0;
+                    this.blame(move, "земля колонии закрыта");
+                    this.carryOn("сухая шахта: земля колонии закрыта");
+                    return true;
                 }
 
                 this.mineStep = 2;
