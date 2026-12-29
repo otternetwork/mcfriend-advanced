@@ -217,6 +217,13 @@ class SmallStackStorageTest {
     }
 
     @Test
+    void theFireLeftByLavaIsEnoughForAFullBatchOf64() {
+        assertTrue(Furnace.lastsFullBatch(20000));
+        assertTrue(Furnace.lastsFullBatch(12800));
+        assertFalse(Furnace.lastsFullBatch(12799));
+    }
+
+    @Test
     void aFullStorageTakesNothing() {
         for (PutsIn way : WAYS) {
             Container storage = storage(1);

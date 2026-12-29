@@ -54,12 +54,19 @@ public final class Furnace {
     }
 
     // Топливо в неё положить можно - сейчас или когда прогорит то, что там лежит. Нельзя, если слот занят тем, что не
-    // горит (ведро от лавы): сам он его не вынимает, и плавка встала бы. Вход у свободной печки пуст, там место есть.
+    // горит (ведро от лавы): сам он его не вынимает, и плавка встала бы. Но пока огня в ней хватает на полную закладку,
+    // топливо и не нужно. Вход у свободной печки пуст, там место есть.
     static boolean takesFuel(Container furnace2) {
         ItemStack firebox = furnace2.getItem(FUEL);
-        return firebox.isEmpty()
-            ? furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL)) && room(furnace2, FUEL, Items.COAL) > 0
-            : AbstractFurnaceBlockEntity.getFuel().containsKey(firebox.getItem());
+        if (firebox.isEmpty()) {
+            return furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL)) && room(furnace2, FUEL, Items.COAL) > 0;
+        }
+
+        return AbstractFurnaceBlockEntity.isFuel(firebox) || lastsFullBatch(FurnaceWork.fire(furnace2));
+    }
+
+    static boolean lastsFullBatch(int fire) {
+        return fire >= Smelting.BATCH * FurnaceWork.PER_ITEM;
     }
 
     // Печка для железа: обычная или модовая, если плавит как обычная (AnyFurnace).
