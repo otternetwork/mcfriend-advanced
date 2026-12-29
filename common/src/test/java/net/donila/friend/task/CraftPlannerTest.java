@@ -124,6 +124,36 @@ class CraftPlannerTest {
     }
 
     @Test
+    void slabsAreMadeFromLogsWhenThePlanksInStockAreUsedUp() {
+        // Played: barrel x2 with 82 logs and 2 planks asked for acacia.
+        Map<Item, List<Way>> recipes = new HashMap<>(RECIPES);
+        List<Item> planks = List.of(Items.ACACIA_PLANKS, Items.BAMBOO_PLANKS, Items.BIRCH_PLANKS, Items.CHERRY_PLANKS, Items.OAK_PLANKS);
+        List<Item> slabs = List.of(Items.ACACIA_SLAB, Items.BAMBOO_SLAB, Items.BIRCH_SLAB, Items.CHERRY_SLAB, Items.OAK_SLAB);
+        for (int kind = 0; kind < slabs.size(); kind++) {
+            List<Item> plank = List.of(planks.get(kind));
+            put(recipes, slabs.get(kind), 6, List.of(plank, plank, plank));
+        }
+        put(recipes, Items.BARREL, 1, List.of(planks, slabs, planks, planks, planks, planks, slabs, planks));
+
+        for (int count = 1; count <= 8; count++) {
+            for (int spare = 0; spare <= 4; spare++) {
+                Map<Item, Integer> stored = Map.of(Items.OAK_LOG, 82, Items.OAK_PLANKS, spare);
+                Plan plan = new CraftPlanner(recipes, Map.of(), stored, true, true).plan(Items.BARREL, count);
+                assertTrue(plan.complete(), count + " barrels, " + spare + " planks: missing " + plan.missing());
+                assertEquals(count, times(plan, Items.BARREL));
+            }
+        }
+    }
+
+    private static void put(Map<Item, List<Way>> recipes, Item output, int made, List<List<Item>> slots) {
+        List<Integer> cells = new ArrayList<>();
+        for (int cell = 0; cell < slots.size(); cell++) {
+            cells.add(cell);
+        }
+        recipes.put(output, List.of(new Way(BuiltInRegistries.ITEM.getKey(output), output, made, slots, cells, 3, 3, true, Station.CRAFT, 0)));
+    }
+
+    @Test
     void oneCoalSmeltsEightAndNoMore() {
         Plan eight = plan(Items.IRON_INGOT, 8, Map.of(Items.RAW_IRON, 9, Items.COAL, 1), Map.of());
         assertTrue(eight.complete());

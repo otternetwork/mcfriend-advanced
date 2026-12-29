@@ -598,7 +598,14 @@ public final class CraftPlanner {
         }
 
         inStock.sort(Comparator.comparingInt(this::available).reversed());
-        others.sort(Comparator.comparingInt(this::promise).reversed().thenComparingInt(CraftPlanner::commonness));
+        Map<Item, Integer> promises = new HashMap<>();
+        others.forEach(option -> promises.put(option, this.promise(option)));
+        if (!promises.containsValue(2)) {
+            // Доски из запаса только что ушли на соседнее место, а брёвна есть: плита из них тоже выйдет, через шаг.
+            promises.replaceAll((option, promise) -> this.inTwoSteps(option) ? 2 : promise);
+        }
+
+        others.sort(Comparator.<Item>comparingInt(promises::get).reversed().thenComparingInt(CraftPlanner::commonness));
         List<Item> ordered = new ArrayList<>(inStock);
         ordered.addAll(others.subList(0, Math.min(ALTERNATIVES, others.size())));
         return ordered;
@@ -626,6 +633,12 @@ public final class CraftPlanner {
         }
 
         return source(item) != Source.ASK ? 1 : 0;
+    }
+
+    // Есть способ, где на каждое место что-то есть в запасе или делается из запаса.
+    private boolean inTwoSteps(Item item) {
+        return this.ways.getOrDefault(item, List.of()).stream().anyMatch(way -> way.slots().stream()
+            .allMatch(slot -> slot.stream().anyMatch(option -> this.available(option) > 0 || this.promise(option) == 2)));
     }
 
     // Чем меньше, тем обычнее: место в COMMON, потом прочие ванильные вещи, потом вещи модов.
