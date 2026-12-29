@@ -1461,6 +1461,14 @@ public final class HimselfIntoMine implements Task {
                     }
                 }
 
+                int upper = this.floorAbove(sh, p);
+                if (upper >= 0 && ya > upper) {
+                    this.what = "поднимается на этаж выше";
+                    this.alongLadder = false;
+                    this.go(who, sh.step().get(upper), true);
+                    return;
+                }
+
                 int lower = sh.step().size() - 1;
                 if (ya < lower) {
                     if (ya > this.steppedToTo) {
@@ -1480,30 +1488,33 @@ public final class HimselfIntoMine implements Task {
                 } else if (sh.lower().getY() > -58 && !this.springy) {
                     this.digTier(who, world3, sh, p);
                 } else {
-                    int last = OwnMine.belt(sh.lower().getY());
-                    OwnMine.Storey lower2 = sh.storey(last);
-                    if (p.must(last) && lower2.began() && lower2.next() == null) {
-                        int higher = lower2.platform().getY() + 5;
-                        int toward = -1;
-
-                        for (int i = sh.step().size() - 1; i >= 0 && OwnMine.belt(higher) == last && higher <= sh.lower().getY() + 20; i--) {
-                            if (sh.step().get(i).getY() == higher) {
-                                toward = i;
-                                break;
-                            }
-                        }
-
-                        if (toward >= 0) {
-                            this.what = "поднимается на этаж выше";
-                            this.go(who, sh.step().get(toward), true);
-                            return;
-                        }
-                    }
-
                     this.home2(who, world3, sh, p, this.springy ? "лестница упёрлась" : "дно");
                 }
             }
         }
+    }
+
+    /**
+     * Ступень, с которой начинается следующий этаж над выработанным нижним; -1 - копать ниже или нового этажа нет. Глубже
+     * неё идти незачем, поэтому снизу он поднимается к ней с любой ступени: раньше только с последней, и первый же шаг
+     * вверх возвращал его вниз. Этажи вверх есть лишь в нижнем поясе ({@link OwnMine#heightFloorN}).
+     */
+    private int floorAbove(OwnMine sh, OwnMine.Expedition p) {
+        int bottom = sh.lower().getY();
+        int last = OwnMine.belt(bottom);
+        OwnMine.Storey done = sh.storey(last);
+        if (last != 2 || bottom > -58 && !this.springy || !p.must(last) || !done.began() || done.next() != null) {
+            return -1;
+        }
+
+        for (int i = sh.step().size() - 1; i >= 0 && sh.step().get(i).getY() <= bottom + 20; i--) {
+            int y = sh.step().get(i).getY();
+            if (y > done.platform().getY() && OwnMine.heightFloorN(last, y)) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private boolean inCave(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
