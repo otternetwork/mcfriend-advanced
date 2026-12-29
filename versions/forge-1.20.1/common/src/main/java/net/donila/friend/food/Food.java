@@ -5,9 +5,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BowlFoodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SuspiciousStewItem;
 
 public final class Food {
     public static final double SCALE = 2.0;
@@ -102,10 +104,16 @@ public final class Food {
         return food == null ? 0 : Math.max(1, Math.round((food.isFastFood() ? 0.8F : 1.6F) * 20.0F));
     }
 
-    /** Посуда, что остаётся от съеденной порции: остаток предмета в рецептах. */
+    /** Посуда, что остаётся от съеденной порции: остаток предмета в рецептах, а у ванильных похлёбок - миска. */
     public static ItemStack leftover(ItemStack portion) {
         Item rest = portion.getItem().getCraftingRemainingItem();
-        return rest == null ? ItemStack.EMPTY : new ItemStack(rest);
+        if (rest != null) {
+            return new ItemStack(rest);
+        }
+
+        // Ванильные похлёбки остатка в рецептах не называют: миску отдаёт сам предмет, когда его доели.
+        boolean stew = portion.getItem() instanceof BowlFoodItem || portion.getItem() instanceof SuspiciousStewItem;
+        return stew ? new ItemStack(Items.BOWL) : ItemStack.EMPTY;
     }
 
     public static double eat(Container bag, ItemStack stack) {

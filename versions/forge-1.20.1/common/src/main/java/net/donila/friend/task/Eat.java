@@ -1090,8 +1090,9 @@ public final class Eat implements Task {
                 String name = this.food.getHoverName().getString();
                 ItemStack portion = this.food.copyWithCount(1);
                 double give = Food.eat(who.bag(), this.food);
-                if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-                    HouseholdChests.placedThing(who, Food.leftover(portion));
+                if (give > 0) {
+                    net.donila.friend.module.delight.DelightModule.ate(who, portion);
+                    keepsDish(who, portion);
                 }
                 Meter satiety = who.meters().get("сытость");
                 if (satiety != null) {
@@ -1109,6 +1110,11 @@ public final class Eat implements Task {
                 this.ate(who);
             }
         }
+    }
+
+    /** Миска или бутылка от съеденной порции - в мешок. Сама еда её не вернёт: он дожёвывает копию и бросает раньше. */
+    public static void keepsDish(BoryaEntity who, ItemStack portion) {
+        HouseholdChests.placedThing(who, Food.leftover(portion));
     }
 
     private void ate(BoryaEntity who) {
