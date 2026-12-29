@@ -8,7 +8,7 @@ name: telegram
 # with ${{ }}. Keep it that way. No permissions: the job doesn't need the GitHub API.
 #
 # Not reported: reviews with inline comments on pull requests from forks (GitHub gives those runs no secrets).
-# Ordinary comments there are reported.
+# Ordinary comments there are reported. Comments on single commits: GitHub has no trigger for them.
 
 on:
   issues:
@@ -21,7 +21,6 @@ on:
     types: [submitted]
   pull_request_review_comment:
     types: [created]
-  commit_comment:
   watch:
     types: [started]
   fork:
@@ -95,9 +94,6 @@ jobs:
               }
               case 'pull_request_review_comment':
                 return [`Inline comment by ${who} in ${event.comment.path}`, title(event.pull_request),
-                  shorten(event.comment.body, EXCERPT_LIMIT), event.comment.html_url];
-              case 'commit_comment':
-                return [`Comment by ${who} on commit ${event.comment.commit_id.slice(0, 8)}`,
                   shorten(event.comment.body, EXCERPT_LIMIT), event.comment.html_url];
               case 'watch':
                 return [`New star from ${who} (${event.repository.stargazers_count} in all)`, event.sender.html_url];
