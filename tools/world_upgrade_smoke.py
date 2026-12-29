@@ -8,22 +8,20 @@ from pathlib import Path
 import shutil
 import struct
 
-from ci.serene_seasons import download, install_loader, install_mod, running
+from ci.serene_seasons import download, install_loader, running
 from recovery_smoke import nbt_string, old_skills_file
 
 
 BASELINE = "1.0.8"
 RELEASE = "https://github.com/Sollarix-Software/mcfriend-advanced/releases/download"
 DIGESTS = {
-    "fabric-1.16.5": "d44164f9b278f5eeccd7abacbaec8cb6fcc11c0b7bae332ed7e28d4d43cefe56",
-    "forge-1.16.5": "26551963703d05226d0b3922eb84c3ceba341e0c81499370c2ef26991113a704",
     "forge-1.20.1": "456eec615207b7765c6e9f2f529a025e2be2db87f7805e0034033e2134f8105d",
     "neoforge-1.20.1": "120eee5aef7a2d72402c29d1863aa5b10235aaf39603c4ac2cdd0adc27cd91d5",
     "fabric-1.21.1": "5f2750026ac1ffbd83f7ac428c3a6dff789a69616d01a6e19c1ad4420a1aa53d",
     "forge-1.21.1": "4c888d04323e5a605d2b4a7a930d98745faf335e3a77dc6f06f8ea23d55c58e0",
     "neoforge-1.21.1": "7d29cfbb28ee5065ebfb5e96ffc7191053175f2d3c9c18c96df84ad8828bfaa4",
 }
-DATA_VERSIONS = {"1.16.5": 2586, "1.20.1": 3465, "1.21.1": 3955}
+DATA_VERSIONS = {"1.20.1": 3465, "1.21.1": 3955}
 SKILLS = ("borya.и1", "borya.bag_2")
 LIVED = 36000
 SPENT = 2
@@ -39,8 +37,7 @@ def fixture(minecraft):
             return f"{base},count:{count}" if count != 1 else base
         return f"{base},Count:{count}b"
 
-    tier = "HOME" if minecraft == "1.16.5" else "ДОМ"
-    home = f'{{"ступень":"{tier}",{HOME}}}'
+    home = f'{{"ступень":"ДОМ",{HOME}}}'
     # A duplicate of the held tool is intentionally moved to the spare slot in live ticks.
     bag = f'[{{"Место":12b,{item("diamond", 7)}}},{{"Место":33b,{item("arrow", 13)}}}]'
     hand_items = f'[{{{item("wooden_axe", 1)}}},{{}}]'
@@ -84,16 +81,14 @@ def main():
     if hashlib.sha256(baseline.read_bytes()).hexdigest() != DIGESTS[target]:
         raise RuntimeError(f"Unexpected digest for {baseline_name}")
 
-    jdk = "JAVA_HOME_8_X64" if target == "forge-1.16.5" else "JAVA_HOME_17_X64" if minecraft == "1.20.1" else None
+    jdk = "JAVA_HOME_17_X64" if minecraft == "1.20.1" else None
     java = "java"
     if jdk:
         java_bin = Path(os.environ[jdk]) / "bin"
         os.environ["PATH"] = str(java_bin) + os.pathsep + os.environ["PATH"]
         java = str(java_bin / "java")
     command = install_loader(directory, target, java)
-    if target == "fabric-1.16.5":
-        install_mod(directory, "fabric-api", "0.42.0+1.16", loader, minecraft)
-    elif loader == "fabric":
+    if loader == "fabric":
         version = "0.116.15+1.21.1"
         download(f"https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/{version}/fabric-api-{version}.jar",
                  mods / "fabric-api.jar")
@@ -113,8 +108,7 @@ def main():
         with running(directory, command, phase) as server:
             if phase == "before":
                 server.send("forceload add 0 0")
-                ready = "if block 5 100 5 minecraft:air" if minecraft == "1.16.5" else "if loaded 5 101 5"
-                server.condition(ready, "CI_UPGRADE_CHUNK_READY")
+                server.condition("if loaded 5 101 5", "CI_UPGRADE_CHUNK_READY")
                 server.send("fill 0 100 0 15 100 15 minecraft:stone")
                 server.send("setworldspawn 5 101 5")
                 server.send("gamerule spawnRadius 0")

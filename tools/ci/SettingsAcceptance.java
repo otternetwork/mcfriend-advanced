@@ -19,16 +19,13 @@ class SettingsAcceptance {
         require(Files.isRegularFile(file), "first run created defaults");
         require(reload().hearingRange == defaults.hearingRange, "defaults round trip");
 
-        boolean legacy = args[1].equals("fabric-1.16.5");
-        String old = legacy ? "{\"hearingRange\":24}" : "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\"}";
+        String old = "{\"hearingRange\":24,\"apiKey\":\"synthetic-fixture\"}";
         Files.writeString(file, old);
         Settings migrated = reload();
         require(migrated.hearingRange == 24 && migrated.reactToHits, "old values and missing defaults");
         require(Files.readString(file).equals(old), "old file left in place until save");
         migrated.save();
-        if (!legacy) {
-            require(Files.readString(file).contains("synthetic-fixture"), "synthetic key survived migration");
-        }
+        require(Files.readString(file).contains("synthetic-fixture"), "synthetic key survived migration");
         require(reload().hearingRange == 24, "old value survived save");
 
         byte[] damaged = {'{', '"', 'x', '"', ':', (byte) 0xC3};

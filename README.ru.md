@@ -37,8 +37,8 @@
 папку `mods`.
 
 Этот форк выпускает Minecraft 1.21.1 (Fabric, Forge, NeoForge) и 1.20.1 (Forge, NeoForge). Для 1.16.5 бери
-[релизы Sollarix](https://github.com/Sollarix-Software/mcfriend-advanced/releases): код 1.16.5 здесь - их, и
-изменений этого форка в нём нет.
+[релизы Sollarix](https://github.com/Sollarix-Software/mcfriend-advanced/releases): в этом форке нет
+ни кода, ни сборок 1.16.5.
 
 ## Откуда проект
 
@@ -365,7 +365,7 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 На сервере и в игре по сети язык у каждого игрока свой: один и тот же Боря говорит каждому игроку на его языке.
 Подробности и как добавлять тексты — в [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод). Английский перевод
 сделал **Serj-Kir** в [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
-Английский есть на всех сборках: 1.21.1, 1.20.1 и 1.16.5.
+Английский есть на всех сборках: 1.21.1 и 1.20.1.
 
 ## Как устроен репозиторий
 
@@ -387,21 +387,13 @@ NeoForge) и 1.21.1 (Fabric, Forge, NeoForge), кроме отмеченного
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
-
-Сборки 1.16.5 этот форк не выпускает; код 1.16.5 остаётся таким, каким был у Sollarix, и в CI больше не собирается.
 
 У 1.20.1 **своя копия** общего кода (`versions/forge-1.20.1/common/`): API 1.20.1 и 1.21.1
 расходятся слишком сильно для одной папки. Расхождение описано
 в [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
-У 1.16.5 тоже своя копия (`versions/1.16.5/common/`) на два лоадера: Fabric собирается
-`gradlew build` на JDK 21, Forge — конвейером `versions/1.16.5/build.ps1` (транспайл в Java 8,
-ремап yarn→MCP, `reobfJar`). Подробности — [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
-
 Реплики (`lines/`, переводы `lines_<код>/`) и переводы (`lang/`) у всех версий общие и лежат только в корневом
-`common/src/main/resources`: сборки 1.20.1 и 1.16.5 подтягивают их сами. Если версии нужен свой
+`common/src/main/resources`: сборка 1.20.1 подтягивает их сама. Если версии нужен свой
 вариант файла, он кладётся по тому же пути в `versions/*/common/src/main/resources` и перекрывает общий.
 
 ### Структура
@@ -422,7 +414,6 @@ loaders/
 
 versions/
   forge-1.20.1/                common/ + forge/ + probe/ (поиск несовместимостей с API 1.20.1)
-  1.16.5/                      common/ + fabric/ + forge/
 
 docs/                          архитектура, вклад, ревью, разрешение автора
 tools/                         build-all.ps1, review.ps1
@@ -451,9 +442,8 @@ cmd /c "gradlew.bat build --console=plain"
 В `loaders/neoforge-1.21.1` и `versions/forge-1.20.1/forge` команда `build` запускает и юнит-тесты.
 
 Собрать четыре Gradle-цели по умолчанию сразу и получить таблицу с jar-ами и SHA-256:
-`.\tools\build-all.ps1`. NeoForge 1.20.1 и Fabric 1.16.5 тоже собираются Gradle, но не входят
-в набор целей по умолчанию; Forge 1.16.5 собирается отдельно:
-`.\versions\1.16.5\build.ps1 -Targets forge`.
+`.\tools\build-all.ps1`. NeoForge 1.20.1 тоже собирается Gradle, но скрипт её не собирает:
+запусти `gradlew.bat build -Ploader=neoforge` в `versions/forge-1.20.1/forge`.
 
 Запуск в игре (dev):
 

@@ -37,8 +37,8 @@ Pick the file for your game, for example `mcfriend-…-1.20.1-forge.jar` for Min
 into the `mods` folder.
 
 This fork releases Minecraft 1.21.1 (Fabric, Forge, NeoForge) and 1.20.1 (Forge, NeoForge). For 1.16.5, take
-[Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases): the 1.16.5 code here is
-theirs and gets none of this fork's changes.
+[Sollarix's releases](https://github.com/Sollarix-Software/mcfriend-advanced/releases): this fork has no 1.16.5
+code or builds.
 
 ## Where the project comes from
 
@@ -369,7 +369,7 @@ The interface and Borya's lines follow the player's language: Russian (`ru_*`) g
 On a server and in network play every player has their own language: the same Borya talks to each player in their own language.
 Details and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian).
 The English translation was made by **Serj-Kir** in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
-English is available on all builds: 1.21.1, 1.20.1 and 1.16.5.
+English is available on all builds: 1.21.1 and 1.20.1.
 
 ## How the repository is organized
 
@@ -391,21 +391,13 @@ a violation fails the build.
 | NeoForge 1.21.1 | 1.21.1 | NeoForge 21.1.209 | `loaders/neoforge-1.21.1/` | 21 |
 | Forge 1.20.1 | 1.20.1 | Forge 47.4.28 | `versions/forge-1.20.1/forge/` | 17 |
 | NeoForge 1.20.1 | 1.20.1 | NeoForge 47.1.106 | `versions/forge-1.20.1/forge/` (`-Ploader=neoforge`) | 17 |
-| Fabric 1.16.5 | 1.16.5 | Fabric Loader 0.16.9, API 0.42.0+1.16 | `versions/1.16.5/fabric/` | 21 |
-| Forge 1.16.5 | 1.16.5 | Forge 36.2.39 | `versions/1.16.5/forge/` | 8 |
-
-This fork does not release the 1.16.5 builds; the 1.16.5 code is kept as Sollarix had it, and CI no longer builds it.
 
 1.20.1 has **its own copy** of the shared code (`versions/forge-1.20.1/common/`): the 1.20.1 and 1.21.1 APIs
 differ too much for one folder. The differences are described
 in [`versions/forge-1.20.1/DELTA.md`](versions/forge-1.20.1/DELTA.md).
 
-1.16.5 also has its own copy (`versions/1.16.5/common/`) for two loaders: Fabric is built with
-`gradlew build` on JDK 21, Forge with the `versions/1.16.5/build.ps1` pipeline (transpile to Java 8,
-yarn→MCP remap, `reobfJar`). Details are in [`versions/1.16.5/DELTA.md`](versions/1.16.5/DELTA.md).
-
 The lines (`lines/`, translations `lines_<code>/`) and translations (`lang/`) are shared by all versions and live only in the root
-`common/src/main/resources`: the 1.20.1 and 1.16.5 builds pick them up on their own. If a version needs its own
+`common/src/main/resources`: the 1.20.1 build picks them up on its own. If a version needs its own
 variant of a file, it is placed at the same path in `versions/*/common/src/main/resources` and overrides the shared one.
 
 ### Structure
@@ -426,7 +418,6 @@ loaders/
 
 versions/
   forge-1.20.1/                common/ + forge/ + probe/ (looking for incompatibilities with the 1.20.1 API)
-  1.16.5/                      common/ + fabric/ + forge/
 
 docs/                          architecture, contributing, review, the author's permission
 tools/                         build-all.ps1, review.ps1
@@ -455,9 +446,8 @@ cmd /c "gradlew.bat build --console=plain"
 `build` also runs the unit tests in `loaders/neoforge-1.21.1` and `versions/forge-1.20.1/forge`.
 
 To build the four default Gradle targets at once and get a table of jars and SHA-256 sums:
-`.\tools\build-all.ps1`. NeoForge 1.20.1 and Fabric 1.16.5 are also Gradle targets, but are not
-included in the script's default list; Forge 1.16.5 is built separately by
-`.\versions\1.16.5\build.ps1 -Targets forge`.
+`.\tools\build-all.ps1`. NeoForge 1.20.1 is also a Gradle target, but the script does not build it:
+run `gradlew.bat build -Ploader=neoforge` in `versions/forge-1.20.1/forge`.
 
 Running in game (dev):
 

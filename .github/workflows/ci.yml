@@ -5,15 +5,13 @@ name: ci
 # Тяжёлые прогоны игры живут в live.yml.
 # Имена job-ов — это имена обязательных статус-чеков в ruleset на main:
 #   checkCommonPurity, fabric-1.21.1, forge-1.21.1, neoforge-1.21.1,
-#   forge-1.20.1 (otter: fabric-1.16.5 is gone, see below)
+#   forge-1.20.1
 #
 # Релизы здесь НЕ публикуются: только артефакты на 14 дней.
-# checkCommonPurity — отдельный быстрый job по всем трём деревьям common/
+# checkCommonPurity — отдельный быстрый job по modules/ и обоим деревьям common/
 # (у fabric-1.21.1 встроенная задача проверяет только net.fabricmc).
 #
-# otter: no 1.16.5 jobs (fabric-1.16.5 row, forge-1.16.5 job): we ship no 1.16.5 jars since v1.2.0-otter, so
-# they only cost minutes. checkCommonPurity still scans the 1.16.5 tree (a grep, no build). release.yml gates a
-# tag on the five shipped targets of this workflow's run for the tagged commit.
+# otter: release.yml gates a tag on the five shipped targets of this workflow's run for the tagged commit.
 
 on:
   push:
@@ -29,7 +27,6 @@ on:
       - 'listing/**'
       - '.github/*.md'
       - 'versions/forge-1.20.1/DELTA.md'
-      - 'versions/1.16.5/DELTA.md'
   pull_request:
     branches: [main, otter]
     paths-ignore: *docs-only
@@ -72,7 +69,6 @@ jobs:
             modules
             common/src/main/java
             versions/forge-1.20.1/common/src/main/java
-            versions/1.16.5/common/src/main/java
           )
           pattern='net\.fabricmc|net\.minecraftforge|net\.neoforged'
           fail=0
@@ -125,7 +121,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # У versions/1.16.5/{fabric,forge}/gradlew в git сейчас режим 644.
       - name: Бит исполнения у gradlew
         run: chmod +x "${{ matrix.dir }}/gradlew" tools/ci/gradle-retry.sh
 

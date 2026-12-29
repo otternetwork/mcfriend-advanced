@@ -6,9 +6,9 @@ name: live
 # Запуск: пуш в main, вручную, по расписанию и на PR только если менялись
 # сами live-проверки, модули интеграций или обёртки лоадеров.
 #
-# otter: no 1.16.5 rows or jobs (we ship no 1.16.5 jars, they cost about 9 job-min a run). The nightly cron run
-# on otter (the fork's default branch) first asks the gate job whether this commit already had a green live run;
-# if so, everything else is skipped (about 50 job-min saved on idle days). Manual runs always run.
+# otter: the nightly cron run on otter (the fork's default branch) first asks the gate job whether this commit
+# already had a green live run; if so, everything else is skipped (about 50 job-min saved on idle days).
+# Manual runs always run.
 
 on:
   push:

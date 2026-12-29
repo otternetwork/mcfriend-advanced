@@ -11,7 +11,7 @@ name: release
 # Порядок из-за immutable releases:
 #   1. сверка тега с version.properties; otter: и проверка, что последний прогон ci.yml
 #      на этом коммите (push или workflow_dispatch) зелёный для пяти выпускаемых целей;
-#   2. сборка пяти целей с -Pmod_version=<версия тега> (otter: без 1.16.5);
+#   2. сборка пяти целей с -Pmod_version=<версия тега>;
 #   3. build provenance attestation для всех jar;
 #   4. найти черновик Release Drafter с тем же tag_name, иначе создать новый;
 #   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
@@ -99,8 +99,7 @@ jobs:
       # otter: release.yml itself builds without tests, so a tag is released only from a commit whose newest
       # ci.yml run (push to otter or workflow_dispatch; pull_request runs test a merge commit, not this SHA)
       # passed the five shipped targets. gh run view --json jobs gives each job's latest attempt, so a
-      # re-run that passed counts. 1.16.5 jobs are not shipped and not checked. While the newest run is still
-      # going, wait for it (up to 45 minutes).
+      # re-run that passed counts. While the newest run is still going, wait for it (up to 45 minutes).
       - name: ci.yml зелёный на этом коммите
         env:
           GH_TOKEN: ${{ github.token }}
@@ -247,9 +246,6 @@ jobs:
           path: dist/*.jar
           if-no-files-found: error
           retention-days: 7
-
-  # otter: no 1.16.5 jars in our releases (its own code copy has none of our features; see README).
-  # The 1.16.5 code isn't built by ci.yml or live.yml either any more (no 1.16.5 jobs since 2026-12-28).
 
   publish:
     name: publish
