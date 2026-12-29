@@ -292,13 +292,11 @@ public final class Wheel {
                 )
             );
         }
-        PitFill.wheel(player, borya, answer, wait);
-
-        DiaryBook.wheel(player, borya, answer, wait);
-
-        DungeonLoot.wheel(player, borya, answer, wait);
 
         Jewellery.wheel(player, borya, answer, wait);
+        DungeonLoot.wheel(player, borya, answer, wait);
+        DiaryBook.wheel(player, borya, answer, wait);
+        PitFill.wheel(player, borya, answer, wait);
 
         if (borya.isSleeping()) {
             String cannot = player.distanceTo(borya) > 4.0 ? "Подойди к нему" : wait;
