@@ -199,12 +199,7 @@ public final class BoryaCamera {
         }
 
         void restore() {
-            // RenderSystem.runAsFancy switches "Fabulous!" to Fancy and doesn't switch it back after a failure.
-            OptionInstance<GraphicsStatus> graphicsMode = Minecraft.getInstance().options.graphicsMode();
-            if (graphicsMode.get() != this.graphics) {
-                graphicsMode.set(this.graphics);
-            }
-
+            restoreGraphics(this.graphics);
             VertexBuffer.unbind();
             RenderSystem.setShaderFogStart(this.fogStart);
             RenderSystem.setShaderFogEnd(this.fogEnd);
@@ -222,6 +217,14 @@ public final class BoryaCamera {
             BufferBuilder rest = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
             rest.addVertex(0.0F, 0.0F, 0.0F);
             rest.buildOrThrow().close();
+        }
+    }
+
+    /** RenderSystem.runAsFancy switches "Fabulous!" to Fancy and doesn't switch it back after a failure. */
+    private static void restoreGraphics(GraphicsStatus before) {
+        OptionInstance<GraphicsStatus> graphicsMode = Minecraft.getInstance().options.graphicsMode();
+        if (graphicsMode.get() != before) {
+            graphicsMode.set(before);
         }
     }
 
@@ -755,6 +758,7 @@ public final class BoryaCamera {
         float tilt,
         float[] background
     ) {
+        GraphicsStatus graphics = game.options.graphicsMode().get();
         BufferSource buffer = game.renderBuffers().bufferSource();
         PoseStack pose = new PoseStack();
         WorldCopy world3 = WorldCopy.HE;
@@ -817,6 +821,7 @@ public final class BoryaCamera {
                                 )
                             );
                         } catch (RuntimeException var9) {
+                            restoreGraphics(graphics);
                         }
                     }
                 );
