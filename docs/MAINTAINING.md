@@ -90,6 +90,7 @@ otter: в форке две формы, `bug.yml` (лейбл `bug`) и `feature
 | Токен публикации на Modrinth | Settings → Secrets and variables → Actions, секрет `MODRINTH_TOKEN` |
 | Токен и ID проекта CurseForge | Settings → Secrets and variables → Actions: секрет `CURSEFORGE_TOKEN` и переменная (или секрет) `CURSEFORGE_PROJECT_ID` |
 | Webhook уведомлений о релизе в Discord | Settings → Secrets and variables → Actions или окружение `release`: секрет `DISCORD_WEBHOOK_URL` |
+| Уведомления в Telegram об Issue, PR, комментариях, звёздах, форках и упавших сборках (`telegram.yml`) | Settings → Secrets and variables → Actions: секреты `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`; проверка: `gh workflow run telegram.yml` |
 | Приватные сообщения об уязвимостях | Settings → Code security, вкладка Security → Report a vulnerability; правила — [SECURITY.md](../.github/SECURITY.md) |
 | Первый запуск Actions у внешнего контрибьютора | Settings → Actions: требуется одобрение workflow из форка |
 | Обязательные статус-чеки | в ruleset `main_protect`, после того как job хотя бы раз отработал |
