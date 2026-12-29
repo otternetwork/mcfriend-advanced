@@ -73,6 +73,7 @@ import net.donila.friend.task.Fear;
 import net.donila.friend.task.Fight;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Gaze;
+import net.donila.friend.task.HeldWear;
 import net.donila.friend.task.HomeIdle;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.RainTalk;
@@ -1144,10 +1145,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void hurtCurrentlyUsedShield(float amount) {
         if (this.useItem.is(Items.SHIELD) && !(amount < 3.0F)) {
             InteractionHand hand = this.getUsedItemHand();
-            this.useItem.hurtAndBreak(1 + Mth.floor(amount), this, e -> {});
+            EquipmentSlot shieldSlot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+            HeldWear.wear(this.useItem, 1 + Mth.floor(amount), this, shieldSlot);
             if (this.useItem.isEmpty()) {
                 this.shieldWhere = "щит сломался";
-                this.setItemSlot(hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                this.setItemSlot(shieldSlot, ItemStack.EMPTY);
                 this.useItem = ItemStack.EMPTY;
                 this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().random.nextFloat() * 0.4F);
                 Remark.say2(this, Lines.FIGHT_BROKE, null, Set.of("щит"));
@@ -2495,8 +2497,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     /**
      * Reaction to a piece of equipment that just broke.
      *
-     * <p>1.21 tells the entity about a broken equipped item; 1.20.1 has no such hook, so the
-     * break is noticed by comparing the equipment between two ticks (see {@link #noticeBreakage}).
+     * <p>1.21 tells the entity about a broken equipped item; 1.20.1 has no such hook. What he wears out by his own
+     * work is told by HeldWear at once ({@link #brokeNow}); the rest (armour, wear by other mods) is noticed by
+     * comparing the equipment between two ticks (see {@link #noticeBreakage}).
      */
     public void broken(Item item, EquipmentSlot slot) {
         if (!this.level().isClientSide && slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) {
@@ -2519,6 +2522,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private Item[] wasItem = null;
     private int[] wasDamage = null;
     private boolean[] wasBroken = null;
+
+    /** The item in this slot broke just now: he reacts at once, and noticeBreakage doesn't report the break again. */
+    public void brokeNow(Item item, EquipmentSlot slot) {
+        for (int i = 0; this.was != null && i < TRACKING.length; i++) {
+            if (TRACKING[i] == slot) {
+                this.wasItem[i] = null;
+                this.wasBroken[i] = true;
+            }
+        }
+
+        this.broken(item, slot);
+    }
 
     // hurtAndBreak ломает предмет на месте: тот же стек в слоте становится пустым, а его износ сбрасывается в 0.
     // Так поломка отличается от предмета, который просто убрали из руки в сумку (тот стек не пустеет).

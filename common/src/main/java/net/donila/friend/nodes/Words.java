@@ -16,6 +16,7 @@ import net.donila.friend.food.Food;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.talk.TalkAction;
+import net.donila.friend.task.Eat;
 import net.donila.friend.task.Gaze;
 import net.donila.friend.task.Spots;
 import net.minecraft.core.BlockPos;
@@ -570,7 +571,7 @@ public final class Words {
                 this.pause = Settings.get().eatPause();
                 this.waited = 0;
                 this.chewed = 0;
-                this.chewing = Math.max(1, Food.chewTicks(this.food) - 1);
+                this.chewing = Eat.chewTime(run.who, this.food);
                 return Step.RUNNING;
             }
 
@@ -603,7 +604,11 @@ public final class Words {
                     }
 
                     String name = this.food.getHoverName().getString();
+                    ItemStack portion = this.food.copyWithCount(1);
                     double gives = Food.eat(run.who.bag(), this.food);
+                    if (gives > 0) {
+                        Eat.keepsDish(run.who, portion);
+                    }
                     Meter satiety = run.who.meters().get("сытость");
                     if (satiety != null) {
                         satiety.add(gives);

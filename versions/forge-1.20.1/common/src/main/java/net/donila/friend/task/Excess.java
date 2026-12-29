@@ -2,9 +2,11 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.ItemsInside;
@@ -228,16 +230,9 @@ public final class Excess {
     }
 
     static boolean placeExists(Container boxN, List<ItemStack> what, boolean meatStock) {
-        for (int i = 0; i < boxN.getContainerSize(); i++) {
-            ItemStack there2 = boxN.getItem(i);
-
-            for (ItemStack s : what) {
-                if (!accepts(s, meatStock)) continue;
-                if (there2.isEmpty()
-                    ? boxN.canPlaceItem(i, s)
-                    : ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
-                    return true;
-                }
+        for (ItemStack s : what) {
+            if (accepts(s, meatStock) && roomFor(boxN, s)) {
+                return true;
             }
         }
 
@@ -315,21 +310,39 @@ public final class Excess {
         return placed;
     }
 
+    // Положит ли inBoxN хоть одну такую вещь.
+    static boolean roomFor(Container boxN, ItemStack s) {
+        return roomFor(boxN, s, slot -> boxN.canPlaceItem(slot, s));
+    }
+
+    static boolean roomFor(Container boxN, ItemStack s, IntPredicate mayPut) {
+        for (int i = 0; i < boxN.getContainerSize(); i++) {
+            if (Box.roomInSlot(boxN, i, s) > 0 && mayPut.test(i)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     static ItemStack inBoxN(Container boxN, ItemStack s) {
+        return inBoxN(boxN, s, slot -> boxN.canPlaceItem(slot, s));
+    }
+
+    // mayPut - можно ли класть s в этот слот. Возвращает, что не влезло.
+    static ItemStack inBoxN(Container boxN, ItemStack s, IntPredicate mayPut) {
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
             ItemStack there2 = boxN.getItem(i);
-            // Предел стопки - и предмета, и самого хранилища: у модового он может быть меньше 64.
-            int most = Math.min(there2.getMaxStackSize(), boxN.getMaxStackSize());
-            if (!there2.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < most && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(most - there2.getCount(), s.getCount());
+            int n = Math.min(Box.roomInSlot(boxN, i, s), s.getCount());
+            if (!there2.isEmpty() && n > 0 && mayPut.test(i)) {
                 there2.grow(n);
                 s.shrink(n);
             }
         }
 
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
-            if (boxN.getItem(i).isEmpty() && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(s.getCount(), Math.min(s.getMaxStackSize(), boxN.getMaxStackSize()));
+            if (boxN.getItem(i).isEmpty() && mayPut.test(i)) {
+                int n = Math.min(Box.roomInSlot(boxN, i, s), s.getCount());
                 boxN.setItem(i, s.copyWithCount(n));
                 s.shrink(n);
             }

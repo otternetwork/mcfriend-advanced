@@ -47,7 +47,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Spider;
@@ -2041,7 +2040,7 @@ public final class Wood implements Task {
 
         ItemStack axe = who.getMainHandItem();
         if (!DynamicTreesModule.branch(this.tree.species().defaultBlockState()) && Axes.tier(axe) > 0) {
-            axe.hurtAndBreak(1, who, e -> {});
+            HeldWear.wear(axe, who);
             if (who.getMainHandItem().isEmpty() && Axes.best2(who).isEmpty()) {
                 r2.howMany = Math.min(r2.howMany, 16);
                 r2.throwName = "топор";
@@ -3546,13 +3545,8 @@ public final class Wood implements Task {
     static boolean existsPlace(Container boxN, Container sack) {
         for (int j = 0; j < sack.getContainerSize(); j++) {
             ItemStack log = sack.getItem(j);
-            if (!log.isEmpty() && WoodenThings.log(log)) {
-                for (int i = 0; i < boxN.getContainerSize(); i++) {
-                    ItemStack s = boxN.getItem(i);
-                    if (s.isEmpty() || ItemStack.isSameItemSameTags(s, log) && s.getCount() < s.getMaxStackSize()) {
-                        return true;
-                    }
-                }
+            if (!log.isEmpty() && WoodenThings.log(log) && Box.room(boxN, log) > 0) {
+                return true;
             }
         }
 

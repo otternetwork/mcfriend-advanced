@@ -41,7 +41,7 @@ public final class Smelting {
             return 0;
         }
 
-        int room = entrance.isEmpty() ? new ItemStack(input).getMaxStackSize() : entrance.getMaxStackSize() - entrance.getCount();
+        int room = Furnace.room(furnace, Furnace.ENTRANCE, input);
         ItemStack take = Toss.take(who.bag(), new ItemStack(input), Math.min(howMany, room));
         if (take.isEmpty()) {
             return 0;
@@ -72,7 +72,7 @@ public final class Smelting {
                 continue;
             }
 
-            int room = firebox.isEmpty() ? new ItemStack(fuel).getMaxStackSize() : firebox.getMaxStackSize() - firebox.getCount();
+            int room = Furnace.room(furnace, Furnace.FUEL, fuel);
             ItemStack take = Toss.take(who.bag(), new ItemStack(fuel), Math.min(room, (must + burn - 1) / burn));
             if (take.isEmpty()) {
                 continue;

@@ -219,7 +219,7 @@ final class FurnaceWork {
             return 0;
         }
 
-        int room = firebox.isEmpty() ? new ItemStack(what).getMaxStackSize() : firebox.getMaxStackSize() - firebox.getCount();
+        int room = Furnace.room(furnace2, FUEL, what);
         ItemStack take = Toss.take(who.bag(), new ItemStack(what), Math.min(howMany, room));
         if (take.isEmpty()) {
             return 0;
@@ -243,7 +243,7 @@ final class FurnaceWork {
             return 0;
         }
 
-        int room = entrance.isEmpty() ? new ItemStack(kind).getMaxStackSize() : entrance.getMaxStackSize() - entrance.getCount();
+        int room = Furnace.room(furnace2, ENTRANCE, kind);
         ItemStack take = Toss.take(who.bag(), new ItemStack(kind), Math.min(howMany, room));
         if (take.isEmpty()) {
             return 0;

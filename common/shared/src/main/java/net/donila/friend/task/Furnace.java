@@ -46,6 +46,13 @@ public final class Furnace {
     private Furnace() {
     }
 
+    // Сколько ещё item влезет в слот печки, где пусто или лежит то же. Предел - и предмета, и самой печки: у модовой он
+    // может быть меньше, а setItem сверх него обрезает стопку.
+    static int room(Container furnace2, int slot, Item item) {
+        int most = Math.min(new ItemStack(item).getMaxStackSize(), furnace2.getMaxStackSize());
+        return most - furnace2.getItem(slot).getCount();
+    }
+
     // Печка для железа: обычная или модовая, если плавит как обычная (AnyFurnace).
     static Container there(ServerLevel world3, BlockPos p) {
         return AnyFurnace.at(world3, p, RecipeType.SMELTING);
@@ -232,7 +239,7 @@ public final class Furnace {
             return 0;
         }
 
-        int place3 = entrance.isEmpty() ? new ItemStack(kind).getMaxStackSize() : entrance.getMaxStackSize() - entrance.getCount();
+        int place3 = room(furnace2, ENTRANCE, kind);
         ItemStack take = Toss.take(sack, new ItemStack(kind), Math.min(howMany, place3));
         if (take.isEmpty()) {
             return 0;
@@ -297,7 +304,7 @@ public final class Furnace {
             return 0;
         }
 
-        int place3 = firebox.isEmpty() ? new ItemStack(what).getMaxStackSize() : firebox.getMaxStackSize() - firebox.getCount();
+        int place3 = room(furnace2, FUEL, what);
         ItemStack take = Toss.take(who.bag(), new ItemStack(what), Math.min(howMany, place3));
         if (take.isEmpty()) {
             return 0;

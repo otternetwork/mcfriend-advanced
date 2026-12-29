@@ -52,6 +52,8 @@ public final class Bubble {
     private Map<String, String> translations = Map.of();
     private String howNow = "спокойно";
     private int numberNow;
+    private static final String FALLEN = "fallen";
+    private boolean fallen;
 
     private static final int HISTORY_LIMIT = 32;
     private final ListTag history = new ListTag();
@@ -555,7 +557,27 @@ public final class Bubble {
     private void placed2(String text, Map<String, String> textTranslations) {
         CompoundTag bundle = stackUp(text, textTranslations, this.mood, this.number);
         if (this.whose == BoryaChat.class) bundle.putBoolean("chatReply", true);
+        if (this.fallen) bundle.putBoolean(FALLEN, true);
         this.who.getEntityData().set(this.KEY, bundle);
+    }
+
+    /**
+     * Лежит без сознания и ждёт, пока поднимут: клиент узнаёт это отсюда. Своё поле сущности нельзя - клиент
+     * прошлой версии его не знает и отключится, а незнакомый ключ здесь он просто не читает.
+     */
+    public void fallen(boolean fallen) {
+        this.fallen = fallen;
+        CompoundTag bundle = this.who.getEntityData().get(this.KEY).copy();
+        if (fallen) {
+            bundle.putBoolean(FALLEN, true);
+        } else {
+            bundle.remove(FALLEN);
+        }
+        this.who.getEntityData().set(this.KEY, bundle);
+    }
+
+    public static boolean fallen(CompoundTag bundle) {
+        return bundle.getBoolean(FALLEN);
     }
 
     static int hang(String piece3) {

@@ -241,13 +241,17 @@ public final class CraftPlanner {
                     continue;
                 }
 
-                List<Item> options = options(ingredient);
+                List<Item> options = options(ingredient, smelt);
                 if (options.isEmpty()) {
                     return null;
                 }
 
                 slots.add(options);
                 cells.add(i);
+            }
+
+            if (onlyTools(slots)) {
+                return null;
             }
         }
 
@@ -293,16 +297,33 @@ public final class CraftPlanner {
         return List.copyOf(byId.values());
     }
 
-    // Варианты места по id; предметы с NBT (зелья, особые ингредиенты модов) не годятся.
-    private static List<Item> options(Ingredient ingredient) {
+    /**
+     * Варианты места по id; предметы с NBT (зелья, особые ингредиенты модов) не годятся. Инструмент, оружие и броня -
+     * только там, где названы одни они (лук в раздатчике, ножницы любого мода), а не вместе с простыми вещами: новый меч
+     * не сырьё. В печь - никогда: железный меч ради самородков не плавит.
+     */
+    static List<Item> options(Ingredient ingredient, boolean smelt) {
         TreeMap<String, Item> byId = new TreeMap<>();
         for (ItemStack stack : ingredient.getItems()) {
-            if (!stack.isEmpty() && stack.getComponentsPatch().isEmpty() && stack.getItem() != Items.BARRIER) {
+            if (CraftStock.plain(stack) && stack.getItem() != Items.BARRIER) {
                 byId.put(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getItem());
             }
         }
 
+        if (smelt || !byId.values().stream().allMatch(CraftPlanner::wearsOut)) {
+            byId.values().removeIf(CraftPlanner::wearsOut);
+        }
+
         return List.copyOf(byId.values());
+    }
+
+    // Рецепт из одних инструментов, оружия или брони (железный меч -> слитки у модов) - разборка, а не способ сделать.
+    static boolean onlyTools(List<List<Item>> slots) {
+        return slots.stream().allMatch(options -> options.stream().allMatch(CraftPlanner::wearsOut));
+    }
+
+    private static boolean wearsOut(Item item) {
+        return new ItemStack(item).isDamageableItem();
     }
 
     /** Умеет ли Боря вообще делать такую вещь (есть рецепт верстака, печи, камнереза или кузнечного стола). */

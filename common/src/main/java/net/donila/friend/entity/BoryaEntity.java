@@ -70,6 +70,7 @@ import net.donila.friend.task.Fear;
 import net.donila.friend.task.Fight;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Gaze;
+import net.donila.friend.task.HeldWear;
 import net.donila.friend.task.HomeIdle;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.RainTalk;
@@ -1144,7 +1145,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void hurtCurrentlyUsedShield(float amount) {
         if (this.useItem.is(Items.SHIELD) && !(amount < 3.0F)) {
             InteractionHand hand = this.getUsedItemHand();
-            this.useItem.hurtAndBreak(1 + Mth.floor(amount), this, getSlotForHand(hand));
+            HeldWear.wear(this.useItem, 1 + Mth.floor(amount), this, getSlotForHand(hand));
             if (this.useItem.isEmpty()) {
                 this.shieldWhere = "щит сломался";
                 this.setItemSlot(hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, ItemStack.EMPTY);
@@ -2296,11 +2297,16 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     protected boolean withoutConsciousness() {
-        return Faint.lying(this) || this.perished || Foe.lying(this);
+        return Faint.lying(this) || this.perished() || Foe.lying(this);
     }
 
     public boolean perished() {
-        return this.perished;
+        return this.level().isClientSide ? Bubble.fallen(this.entityData.get(SAYS)) : this.perished;
+    }
+
+    private void perished(boolean perished) {
+        this.perished = perished;
+        this.bubble.fallen(perished);
     }
 
     public BoryaEntity.SeeOff conduct() {
@@ -2637,7 +2643,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void heals() {
-        if (!this.perished
+        if (!this.perished()
             && this.isAlive()
             && !this.isSleeping()
             && !this.inFaint()
@@ -2663,7 +2669,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void die(DamageSource damageSource) {
         if (!this.level().isClientSide && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.setHealth(1.0F);
-            if (!this.perished) {
+            if (!this.perished()) {
                 this.perished2();
             }
         } else {
@@ -2695,7 +2701,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void perished2() {
-        this.perished = true;
+        this.perished(true);
         Component reason = this.getCombatTracker().getDeathMessage();
         BlockPos where = this.blockPosition();
         this.bubble.fallSilent();
@@ -2714,8 +2720,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public void wakeUp() {
-        if (this.perished) {
-            this.perished = false;
+        if (this.perished()) {
+            this.perished(false);
             this.reviving = null;
             this.revivalTick = -1;
             this.setHealth(this.getMaxHealth());
@@ -2724,21 +2730,27 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
-    public boolean startRevival(Player player) {
-        if (!this.perished || this.revivalTick >= 0) {
-            return false;
-        }
+    public String revivalUnavailable(Player player) {
         String recoveryBlock = RecoveryModule.revivalBlock(player);
         if (!recoveryBlock.isEmpty()) {
-            player.displayClientMessage(Component.literal(recoveryBlock), true);
-            return false;
+            return recoveryBlock;
         }
         if (player.distanceTo(this) > 4.5) {
-            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Подойди ближе к Боре")), true);
-            return false;
+            return PlayerLanguage.tr(player, "Подойди к нему");
         }
         if (!player.getAbilities().instabuild && player.getHealth() <= 2.0F) {
-            player.displayClientMessage(Component.literal(PlayerLanguage.tr(player, "Слишком мало здоровья, чтобы поднять Борю")), true);
+            return PlayerLanguage.tr(player, "Нужно больше 1 сердца");
+        }
+        return "";
+    }
+
+    public boolean startRevival(Player player) {
+        if (!this.perished() || this.revivalTick >= 0) {
+            return false;
+        }
+        String unavailable = revivalUnavailable(player);
+        if (!unavailable.isEmpty()) {
+            player.displayClientMessage(Component.literal(unavailable), true);
             return false;
         }
         this.reviving = player.getUUID();
@@ -2750,7 +2762,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private void tickRevival() {
-        if (this.revivalTick < 0 || !this.perished || !(this.level() instanceof ServerLevel world3)) {
+        if (this.revivalTick < 0 || !this.perished() || !(this.level() instanceof ServerLevel world3)) {
             this.reviving = null;
             this.revivalTick = -1;
             return;
@@ -2793,7 +2805,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
                 who2.setHealth(newHealth);
             }
 
-            this.perished = false;
+            this.perished(false);
             this.setHealth(4.0F);
             this.meters.set("сытость", 2.0);
             this.sufferedIn = world3.getGameTime();
@@ -2808,11 +2820,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return this.perished && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(damageSource);
+        return this.perished() && !damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(damageSource);
     }
 
     public boolean canBeSeenAsEnemy() {
-        return !this.perished && super.canBeSeenAsEnemy();
+        return !this.perished() && super.canBeSeenAsEnemy();
     }
 
     public Notes notes() {
@@ -2991,7 +3003,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (this.perished && hand == InteractionHand.MAIN_HAND) {
+        if (this.perished() && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide) {
                 this.startRevival(player);
             }
@@ -3968,7 +3980,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (this.staysDry() && this.inRain(destination, destination.offset(0, Weather.head(this).getY() - this.blockPosition().getY(), 0))) {
             return false;
         }
-        if (owner != null && this.perished) {
+        if (owner != null && this.perished()) {
             return false;
         } else if (owner == null || !Tiredness.withoutStrength(this) && !this.inFaint()) {
             this.ordered = owner != null;
@@ -4549,7 +4561,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.growth.load(nbt);
         this.growth.applyHealth(this);
         this.faintSaved = nbt.getBoolean("Обморок");
-        this.perished = nbt.getBoolean("Погиб");
+        this.perished(nbt.getBoolean("Погиб"));
         int conduct = nbt.getInt("Проводы");
         this.conduct = conduct >= 0 && conduct < BoryaEntity.SeeOff.values().length ? BoryaEntity.SeeOff.values()[conduct] : BoryaEntity.SeeOff.NO;
         this.refusalConduct = nbt.getBoolean("ПроводыОтказ");
@@ -4665,7 +4677,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.tired.save(nbt);
         this.growth.save(nbt);
         nbt.putBoolean("Обморок", this.inFaint() || this.faintSaved);
-        nbt.putBoolean("Погиб", this.perished);
+        nbt.putBoolean("Погиб", this.perished());
         if (this.foundFood != null) {
             nbt.putUUID("НайдиЕды", this.foundFood);
             nbt.putLong("НайдиЕдыС", this.foundFoodWith);

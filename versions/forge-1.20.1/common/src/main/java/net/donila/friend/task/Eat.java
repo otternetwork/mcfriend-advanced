@@ -50,7 +50,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
@@ -1050,11 +1049,15 @@ public final class Eat implements Task {
         this.pause = Settings.get().eatPause();
         this.wait = 0;
         this.chew = 0;
-        // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
-        // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+        this.chew2 = chewTime(who, what);
+    }
+
+    // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
+    // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+    public static int chewTime(BoryaEntity who, ItemStack what) {
         int useTicks = what.getUseDuration();
         int chewTicks = useTicks > 0 ? Math.min(Food.chewTicks(what), useTicks) : Food.chewTicks(what);
-        this.chew2 = Math.max(1, chewTicks - 1);
+        return Math.max(1, chewTicks - 1);
     }
 
     private void exists(BoryaEntity who) {
@@ -1091,10 +1094,9 @@ public final class Eat implements Task {
                 String name = this.food.getHoverName().getString();
                 ItemStack portion = this.food.copyWithCount(1);
                 double give = Food.eat(who.bag(), this.food);
-                if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-                    if (portion.getItem().hasCraftingRemainingItem()) {
-                        HouseholdChests.placedThing(who, new ItemStack(portion.getItem().getCraftingRemainingItem()));
-                    }
+                if (give > 0) {
+                    net.donila.friend.module.delight.DelightModule.ate(who, portion);
+                    keepsDish(who, portion);
                 }
                 Meter satiety = who.meters().get("сытость");
                 if (satiety != null) {
@@ -1112,6 +1114,11 @@ public final class Eat implements Task {
                 this.ate(who);
             }
         }
+    }
+
+    /** Миска или бутылка от съеденной порции - в мешок. Сама еда её не вернёт: он дожёвывает копию и бросает раньше. */
+    public static void keepsDish(BoryaEntity who, ItemStack portion) {
+        HouseholdChests.placedThing(who, Food.leftover(portion));
     }
 
     private void ate(BoryaEntity who) {
@@ -1617,7 +1624,7 @@ public final class Eat implements Task {
             who.setLastHurtMob(z2);
             who.playSound(weapon ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
             if (weapon) {
-                hand.hurtAndBreak(1, who, e -> {});
+                HeldWear.wear(hand, who);
             }
         }
     }

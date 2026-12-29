@@ -165,7 +165,7 @@ public final class Box {
                     int left = fit(into, part);
                     int went = want - left;
                     if (went == 0) {
-                        break;
+                        continue;
                     }
 
                     stack.shrink(went);
@@ -190,21 +190,31 @@ public final class Box {
         }
     }
 
+    // Сколько ещё таких вещей примет слот: пусто или то же самое, и не больше предела ни вещи, ни хранилища (у модового
+    // он бывает меньше 64). Одно правило и для «есть ли место», и для самой укладки. canPlaceItem смотрит вызывающий.
+    public static int roomInSlot(Container into, int slot, ItemStack stack) {
+        ItemStack there = into.getItem(slot);
+        if (!there.isEmpty() && !ItemStack.isSameItemSameTags(there, stack)) {
+            return 0;
+        }
+
+        return Math.max(0, Math.min(stack.getMaxStackSize(), into.getMaxStackSize()) - there.getCount());
+    }
+
     // Сколько из stack положит fit, ничего не меняя: те же слоты, те же пределы (SlotStore берёт из хранилища мода
     // ровно столько, сколько влезет в мешок).
     public static int room(Container into, ItemStack stack) {
         int room = 0;
 
         for (int slot = 0; slot < into.getContainerSize() && room < stack.getCount(); slot++) {
-            ItemStack there = into.getItem(slot);
-            if (!there.isEmpty() && ItemStack.isSameItemSameTags(there, stack)) {
-                room += Math.max(0, Math.min(there.getMaxStackSize(), into.getMaxStackSize()) - there.getCount());
+            if (!into.getItem(slot).isEmpty()) {
+                room += roomInSlot(into, slot, stack);
             }
         }
 
         for (int slot = 0; slot < into.getContainerSize() && room < stack.getCount(); slot++) {
             if (into.getItem(slot).isEmpty() && into.canPlaceItem(slot, stack.copyWithCount(1))) {
-                room += Math.min(stack.getMaxStackSize(), into.getMaxStackSize());
+                room += roomInSlot(into, slot, stack);
             }
         }
 
@@ -216,14 +226,11 @@ public final class Box {
 
         for (int slot = 0; slot < into.getContainerSize() && left > 0; slot++) {
             ItemStack there = into.getItem(slot);
-            if (!there.isEmpty() && ItemStack.isSameItemSameTags(there, stack)) {
-                int room = Math.min(there.getMaxStackSize(), into.getMaxStackSize()) - there.getCount();
-                if (room > 0) {
-                    int put = Math.min(room, left);
-                    there.grow(put);
-                    into.setItem(slot, there);
-                    left -= put;
-                }
+            int put = there.isEmpty() ? 0 : Math.min(roomInSlot(into, slot, stack), left);
+            if (put > 0) {
+                there.grow(put);
+                into.setItem(slot, there);
+                left -= put;
             }
         }
 
@@ -231,7 +238,7 @@ public final class Box {
             if (into.getItem(slot).isEmpty()) {
                 ItemStack part = stack.copyWithCount(1);
                 if (into.canPlaceItem(slot, part)) {
-                    int put = Math.min(Math.min(stack.getMaxStackSize(), into.getMaxStackSize()), left);
+                    int put = Math.min(roomInSlot(into, slot, stack), left);
                     into.setItem(slot, stack.copyWithCount(put));
                     left -= put;
                 }

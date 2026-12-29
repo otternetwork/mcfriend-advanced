@@ -33,11 +33,12 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>A player he follows by the "follow me" button walks through a Nether portal near him: instead of going home he
  * walks into the same portal ({@link IntoPortal}). That is his own move, like the move home from another world:
- * {@link BoryaEntity#canUsePortal} and {@link BoryaEntity#canChangeDimensions} are true only while he goes after
- * the player, and only into the world the player went to. In the Nether his AI runs only following, fighting, eating and talking; home, bed, mine,
- * storage and farm work wait for the overworld. He comes back the same way, through a portal after a player. When
- * no living player is with him in the Nether (died, logged off, left some other way), he goes home by the usual
- * rescue ({@code notInOwnWorld}). The End, Twilight Forest and other worlds stay as before.
+ * {@link BoryaEntity#canChangeDimensions} (in 1.21.1 {@link BoryaEntity#canUsePortal} too) is true only while he goes
+ * after the player, and only into the world the player went to. In the Nether his AI runs only following, fighting,
+ * eating and talking; home, bed, mine, storage and farm work wait for the overworld. He comes back the same way,
+ * through a portal after a player. When no living player is with him in the Nether (died, logged off, left some other
+ * way), he goes home by the usual rescue ({@code notInOwnWorld}). The End, Twilight Forest and other worlds stay as
+ * before.
  */
 public final class NetherTrip {
     // A player counts as gone through a portal next to him if he stood in it at most this long before the move.

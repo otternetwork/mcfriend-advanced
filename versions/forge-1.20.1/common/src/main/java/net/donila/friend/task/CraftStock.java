@@ -209,8 +209,9 @@ final class CraftStock {
         return null;
     }
 
+    /** Без NBT; у нового инструмента, оружия и брони в 1.20.1 всегда есть Damage:0 - это тоже «без NBT». */
     static boolean plain(ItemStack stack) {
-        return !stack.isEmpty() && !stack.hasTag();
+        return unworn(stack);
     }
 
     /** Годится в дело: без NBT, а из unworn - и неношеная (после загрузки мира у инструмента всегда Damage:0). */
