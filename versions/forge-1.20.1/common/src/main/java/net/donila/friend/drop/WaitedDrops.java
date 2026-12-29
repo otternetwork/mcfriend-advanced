@@ -13,13 +13,14 @@ import net.minecraft.world.entity.item.ItemEntity;
 
 // Вещи, которых Боря ждёт (BoryaEntity.wanted: брёвна срубленного дерева, добыча охоты, ягоды, саженцы,
 // обороненная руда, «обратно»), магниты не тянут, пока он ждёт. Метка - ключ PreventRemoteMovement в постоянных
-// данных предмета (соглашение Forge; магнит Sophisticated Backpacks/Core 1.5 смотрит только его наличие -
+// данных предмета (соглашение Forge и NeoForge; магнит Sophisticated Core смотрит только его наличие -
 // MagnetUpgradeWrapper.canNotPickup, и у игрока, и у поставленного рюкзака; блоковый магнит пропустит ещё
 // AllowMachineRemoteMovement, его мы не ставим). Ждать перестал (желание кончилось, отменено, предмет уже не
 // подходит) - метку снимаем. Свою метку узнаём по своему ключу mcfriend:waited; чужую PreventRemoteMovement не
 // трогаем и не снимаем. Ничего не сохраняем: после перезапуска желаний нет, и предмет с нашим ключом рядом с
 // Борей очищается при первом осмотре; дальний исчезнет сам, когда истекут 5 минут жизни предмета.
 // Выключатель drops.noMagnets=false в mcfriend-server.properties: не метить, уже помеченное - снять.
+// На Fabric постоянных данных у сущности нет (Platform.persistentData - null), и метить нечем: там ничего не делаем.
 public final class WaitedDrops {
     public static final String OPTION = "drops.noMagnets";
     static final String PREVENT = "PreventRemoteMovement";
@@ -60,6 +61,11 @@ public final class WaitedDrops {
             }
 
             CompoundTag data = Platform.get().persistentData(lying);
+            if (data == null) {
+                // Fabric: nothing is ever marked, so the list above stays empty too.
+                return;
+            }
+
             boolean ours = data.getBoolean(OURS);
             if (on && waiting && (ours || !data.contains(PREVENT)) && waited.test(lying)) {
                 data.putBoolean(PREVENT, true);
