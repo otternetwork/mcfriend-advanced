@@ -201,6 +201,7 @@ public final class MakesThings implements Task, Crafts {
         this.ironMust = 0;
         IronThings.Spread jr = null;
         if (IronThings.makes()) {
+            who.stockIron().waitSmelter(who, world3, 0);
             who.stockIron().recount();
             jr = who.stockIron().spread(who, world3);
             MakesThings.Step urgent = this.ironUrgent(who, world3);

@@ -15,21 +15,29 @@ enum SmelterWait {
     static final int LOCKED_LIMIT = 24000;
 
     /**
-     * own - в печке его железо или ему ещё должны; atHome - он сам сейчас у дома; furnaceFromHome - от печки до этого
-     * дома; lockedTicks - сколько тиков видел её запертой. Незагруженная ждёт не по времени: ушёл в шахту или за
-     * игроком - запись остаётся. Забывает её, только когда вернулся домой, а печка не здесь (прежний дом, времянка).
+     * own - в печке его железо или ему ещё должны; atHome - он сам сейчас у дома ({@link #atHome}); furnaceFromHome -
+     * от печки до этого дома; lockedTicks - сколько тиков видел её запертой. Незагруженная ждёт не по времени: ушёл в
+     * шахту или за игроком - запись остаётся. Забывает её, только когда вернулся домой, а печка не здесь (прежний дом,
+     * времянка), и чанк печки тут не важен: его держит загруженным он сам, пока смотрит на свою плавку.
      */
     static SmelterWait decide(
         boolean loaded, boolean locked, boolean own, boolean atHome, double furnaceFromHome, int lockedTicks
     ) {
-        if (loaded && !locked) {
+        if (!locked && atHome && furnaceFromHome > FAR_FROM_HOME) {
+            return FORGET;
+        } else if (loaded && !locked) {
             return USE;
         } else if (!own) {
             return FORGET;
         } else if (!loaded) {
-            return atHome && furnaceFromHome > FAR_FROM_HOME ? FORGET : WAIT;
+            return WAIT;
         } else {
             return lockedTicks >= LOCKED_LIMIT ? FORGET : WAIT;
         }
+    }
+
+    /** Он у дома, а не у печки: времянка с печкой может стоять чуть дальше FAR_FROM_HOME, и у неё он плавит дальше. */
+    static boolean atHome(double fromHome, double fromFurnace) {
+        return fromHome <= FAR_FROM_HOME && fromHome < fromFurnace;
     }
 }
