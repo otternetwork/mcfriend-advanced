@@ -18,8 +18,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
 }
 
-tasks.named('test', Test).configure {
-    useJUnitPlatform()
+tasks.withType(Test).configureEach {
     maxHeapSize = '768m'
     maxParallelForks = 1
     defaultCharacterEncoding = 'UTF-8'
@@ -39,4 +38,23 @@ tasks.named('test', Test).configure {
         events 'skipped', 'failed'
         exceptionFormat = 'full'
     }
+}
+
+// PacketOrderTest runs the whole McFriend.init. What that leaves in static fields must not reach other tests, so it
+// gets a JVM of its own. Runs after every `test`.
+tasks.named('test', Test).configure {
+    useJUnitPlatform { excludeTags 'modInit' }
+    finalizedBy 'modInitTest'
+}
+
+tasks.register('modInitTest', Test) {
+    description = 'Tests that run the init of the whole mod.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'modInit' }
+}
+
+tasks.named('check').configure {
+    dependsOn 'modInitTest'
 }

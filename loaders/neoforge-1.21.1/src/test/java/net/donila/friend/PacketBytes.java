@@ -24,6 +24,11 @@ final class PacketBytes {
         return ((CustomPacketPayload)packet).type().id().toString();
     }
 
+    /** Id in the first argument of Network.s2c and Network.c2s. */
+    static String declaredId(Object type) {
+        return ((CustomPacketPayload.Type<?>)type).id().toString();
+    }
+
     static byte[] write(Object packet) throws ReflectiveOperationException {
         RegistryFriendlyByteBuf buf = buffer(Unpooled.buffer());
         codec(packet.getClass()).encode(buf, packet);

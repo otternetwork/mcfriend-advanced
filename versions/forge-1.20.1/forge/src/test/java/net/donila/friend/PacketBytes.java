@@ -24,6 +24,11 @@ final class PacketBytes {
         return ((Network.Payload)packet).id().toString();
     }
 
+    /** Id in the first argument of Network.s2c and Network.c2s. */
+    static String declaredId(Object type) {
+        return ((Network.Type<?>)type).id().toString();
+    }
+
     static byte[] write(Object packet) {
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
         ((Network.Payload)packet).write(buf);
