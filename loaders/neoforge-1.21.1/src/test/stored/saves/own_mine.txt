@@ -1,0 +1,50 @@
+{
+    "СвояШахта": {
+        button: 1b,
+        crumbs: [L; 274877919234L, 549755826178L],
+        danger: [L; 824633733122L, 1099511640066L],
+        entry: -329853474172968L,
+        floor0: {
+            along: 1,
+            branch: [I; 6, 7, 8, 9],
+            branchClosed: [B; 0B, 1B, 1B, 0B],
+            branchesUpTo: [I; 4, 5],
+            closed: [B; 1B, 0B],
+            landing: 4947801956422L,
+            length: [I; 2, 3]
+        },
+        floor1: {
+            along: 3,
+            branch: [I; 13, 14, 15, 16],
+            branchClosed: [B; 0B, 1B, 1B, 0B],
+            branchesUpTo: [I; 11, 12],
+            closed: [B; 1B, 0B],
+            landing: 1374389563398L,
+            length: [I; 9, 10]
+        },
+        floor2: {},
+        rainGoal: "ВЕРХ",
+        rainOwner: [I; 0, 56, 0, 78],
+        rainSince: 3000L,
+        steps: [L; -329853474172968L, -329578596266025L],
+        trip: {
+            dry: 83,
+            dug: 82,
+            follow: 1b,
+            goal: "АЛМАЗЫ",
+            got: [I; 31, 32, 33],
+            guest: 1b,
+            kinds: [I; 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61],
+            notBefore: 2000L,
+            owner: [I; 0, 12, 0, 34],
+            quit: "позвали",
+            quota: 20,
+            scared: 81,
+            share: [I; 21, 22, 23],
+            start: 1000L,
+            step: "ОТДАТЬ",
+            upself: 1b
+        },
+        walls: [L; 1374389547010L, 1649267453954L]
+    }
+}

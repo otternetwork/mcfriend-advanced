@@ -1,0 +1,42 @@
+{
+    HomeRepair: {
+        Accepted: 1b,
+        Bounds: [I; -10, 60, -20, 30, 80, 40],
+        Ci: 1b,
+        Crater: [
+            {
+                D: 0b,
+                P: -329853474172968L,
+                S: {
+                    Name: "minecraft:dirt"
+                }
+            },
+            {
+                D: 1b,
+                P: 4947801956422L,
+                S: {
+                    Name: "minecraft:stone"
+                }
+            }
+        ],
+        Offered: 1b,
+        Paused: 0b,
+        PendingUntil: 2000L,
+        ReviewUntil: 1000L,
+        Spent: 3,
+        Structure: [
+            {
+                D: 0b,
+                P: 1374389563398L,
+                S: {
+                    Name: "minecraft:oak_stairs",
+                    Properties: {
+                        facing: "west",
+                        half: "top"
+                    }
+                }
+            }
+        ],
+        Who: [I; 0, 12, 0, 34]
+    }
+}

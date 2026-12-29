@@ -1,0 +1,22 @@
+{
+    HomeRepair: {
+        Accepted: 0b,
+        Bounds: [I; 0, 0, 0, 0, 0, 0],
+        Ci: 0b,
+        Crater: [],
+        Offered: 0b,
+        Paused: 1b,
+        PendingUntil: 0L,
+        ReviewUntil: 0L,
+        Spent: 0,
+        Structure: [
+            {
+                D: 0b,
+                P: -329853474172968L,
+                S: {
+                    Name: "minecraft:cobblestone"
+                }
+            }
+        ]
+    }
+}
