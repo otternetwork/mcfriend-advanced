@@ -25,6 +25,15 @@ tasks.named('test', Test).configure {
     defaultCharacterEncoding = 'UTF-8'
     // The game writes logs/ into the working directory.
     workingDir = temporaryDir
+    // Packets and saves are compared with the text files in src/test/stored of this project (StoredFiles).
+    // -PwriteStoredFiles writes them anew instead: only for a change of the format that is meant.
+    def storedFiles = project.file('src/test/stored')
+    def writeStoredFiles = project.providers.gradleProperty('writeStoredFiles').isPresent()
+    inputs.files(project.fileTree(storedFiles)).withPropertyName('storedFiles')
+    outputs.upToDateWhen { !writeStoredFiles }
+    outputs.doNotCacheIf('writes the stored files') { writeStoredFiles }
+    systemProperty 'mcfriend.storedFiles', storedFiles.absolutePath
+    systemProperty 'mcfriend.writeStoredFiles', writeStoredFiles
     testLogging {
         events 'skipped', 'failed'
         exceptionFormat = 'full'
