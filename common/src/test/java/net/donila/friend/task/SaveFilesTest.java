@@ -18,6 +18,7 @@ import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.SnbtPrinterTagVisitor;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -166,6 +167,19 @@ class SaveFilesTest {
         checkStored("orders", saved);
     }
 
+    /** The mine order above has both flags on; here only one, so swapped flags show. */
+    @Test
+    void mineOrderNotWaitingForATool() throws IOException {
+        MineOrder mine = new MineOrder();
+        assertTrue(mine.startForCraft(ALEX, FURNACE, Blocks.COBBLED_DEEPSLATE, 48));
+        assertFalse(mine.mined(20));
+        mine.waitingTool(false);
+
+        CompoundTag saved = saveOrders(new CraftOrder(), mine, new OrderQueue());
+        assertSame(saved, ordersAgain(saved));
+        checkStored("mine_order", saved);
+    }
+
     // ---- diary ----
 
     @Test
@@ -249,6 +263,10 @@ class SaveFilesTest {
         rescue.keep(ALEX, "Alex", List.of(new ItemStack(Items.BREAD, 12), wornPickaxe));
         rescue.keep(SAM, "Sam", List.of(new ItemStack(Items.DIAMOND, 3)));
         CompoundTag sample = ItemSaves.save(rescue);
+        // Some things were lost: more dropped than gathered.
+        ListTag owners = sample.getCompound(Rescue.SAVED).getList("Kept", Tag.TAG_COMPOUND);
+        owners.getCompound(0).putInt("Dropped", 20);
+        owners.getCompound(1).putInt("Dropped", 8);
         // Things still on the ground come only from a death in a world.
         CompoundTag lying = new CompoundTag();
         lying.putUUID("Item", new UUID(90L, 91L));

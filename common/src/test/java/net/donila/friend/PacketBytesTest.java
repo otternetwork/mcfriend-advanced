@@ -47,6 +47,7 @@ import net.donila.friend.okno.BoryaWindowState;
 import net.donila.friend.okno.BoryaWindowWorld;
 import net.donila.friend.okno.SpeechHistoryPacket;
 import net.donila.friend.skills.MineWindow;
+import net.donila.friend.skills.SkillSync;
 import net.donila.friend.talk.CarrySpeech;
 import net.donila.friend.talk.ChatReply;
 import net.donila.friend.talk.PlayerLanguage;
@@ -63,6 +64,7 @@ import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
@@ -97,7 +99,7 @@ class PacketBytesTest {
         samples.add(new HoldKeys(true, false, false));
         samples.add(new HoldKeys(false, true, false));
         samples.add(new HoldKeys(false, false, true));
-        samples.add(new PathReport(300, List.of(HERE, THERE), 1, List.of(FAR), HERE, List.of(THERE), List.of(FAR, HERE)));
+        samples.add(new PathReport(300, List.of(HERE, THERE), 4, List.of(FAR), HERE, List.of(THERE), List.of(FAR, HERE)));
         samples.add(new PathReport(301, List.of(), 2, List.of(), null, List.of(), List.of()));
         samples.add(new RouteReport(302, List.of(HERE, THERE), List.of(3, -1), 4, FAR, 5, 6.5F, 700));
         samples.add(new RouteReport(303, List.of(), List.of(), 0, null, 1));
@@ -128,7 +130,7 @@ class PacketBytesTest {
             ),
             new BoryaWindowBeings.Being(
                 305, ResourceLocation.tryParse("minecraft:cow"), 4.25, 65.5, -6.75, 11.0F, 21.0F, 31.0F, 41.0F, 501,
-                List.of(), equipment(), 0.5F, false, 0, 0, null, 0
+                List.of(), equipment(), 0.5F, false, 3, 4, null, 5
             )
         )));
         samples.add(new BoryaWindowFigure(
@@ -136,7 +138,7 @@ class PacketBytesTest {
             10.0F, 20.0F, 30.0F, 40.0F
         ));
         samples.add(new BoryaWindowFigure(
-            307, 2.25, 65.5, -4.75, 503, List.of(), equipment(), 0.5F, false, 8, 9, 0.5F, true, 33, 3,
+            307, 2.25, 65.5, -4.75, 503, List.of(), equipment(), 0.5F, false, 8, 9, 0.625F, true, 33, 3,
             11.0F, 21.0F, 31.0F, 41.0F
         ));
         samples.add(new BoryaWindowOpen());
@@ -160,19 +162,19 @@ class PacketBytesTest {
             new OrderQueueState.Entry(3, OrderState.MINE, "minecraft:cobblestone", 64, "Sam")
         )));
         samples.add(new OrderState(
-            true, 1, "почему", "почему не добыть", "отказ", OrderState.CRAFT, "minecraft:iron_pickaxe", 5, 4, 3, "плавит",
+            true, 2, "почему", "почему не добыть", "отказ", OrderState.CRAFT, "minecraft:iron_pickaxe", 5, 4, 3, "плавит",
             "minecraft:iron_ingot", 200, "Alex"
         ));
         samples.add(new WheelAsk(HERE.asLong()));
         samples.add(new WheelPick("дневник_отдай", THERE.asLong()));
         samples.add(new WheelShow("Что делать?", List.of(
             new WheelShow.Answer("спать", "Ложись спать", false, "Ещё день", "дом"),
-            new WheelShow.Answer("идти", "Идём", true, "", "")
+            new WheelShow.Answer("идти", "Идём", true, "", "прогулка")
         ), FAR.asLong()));
 
         samples.add(hidden("net.donila.friend.module.recovery.RecoveryNetwork$Buy", 200));
         samples.add(hidden("net.donila.friend.module.recovery.RecoveryNetwork$State", 201, 2, 300, HERE));
-        samples.add(hidden("net.donila.friend.module.recovery.RecoveryNetwork$State", 1, 0, 0, null));
+        samples.add(hidden("net.donila.friend.module.recovery.RecoveryNetwork$State", 1, 2, 3, null));
         samples.add(hidden("net.donila.friend.skills.HomeSkillNetwork$Buy", 202));
         samples.add(hidden("net.donila.friend.skills.HomeSkillNetwork$State", 203, 40000, 300, 4));
         samples.add(hidden("net.donila.friend.skills.SkillSync$Snapshot", 310, data()));
@@ -211,7 +213,13 @@ class PacketBytesTest {
             wornPickaxe(), new ItemStack(Items.TORCH, 40), ItemStack.EMPTY, PacketBytes.named(Items.STICK, "Палка"),
             ItemStack.EMPTY, new ItemStack(Items.IRON_HELMET)
         );
-        assertEquals(BoryaWindowFigure.PLACE.size(), equipment.size());
+        // The packets send items in this order and do not name the slots.
+        List<EquipmentSlot> slots = List.of(
+            EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND, EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST,
+            EquipmentSlot.HEAD
+        );
+        assertEquals(slots, BoryaWindowFigure.PLACE);
+        assertEquals(slots.size(), equipment.size());
         return equipment;
     }
 
@@ -286,6 +294,33 @@ class PacketBytesTest {
             Class<?> other = packets.put(PacketBytes.id(entry.getValue().get(0)), entry.getKey());
             assertNull(other,"same id as " + entry.getKey());
         }
+    }
+
+    /** The other side knows only the numbers. */
+    @Test
+    void numbersOfActionsStayTheSame() {
+        assertEquals(0, OrderAsk.WATCH);
+        assertEquals(1, OrderAsk.CLOSE);
+        assertEquals(2, OrderAsk.CRAFT);
+        assertEquals(3, OrderAsk.MINE);
+        assertEquals(4, OrderAsk.CANCEL);
+        assertEquals(5, OrderAsk.QUEUE_CRAFT);
+        assertEquals(6, OrderAsk.QUEUE_MINE);
+        assertEquals(7, OrderAsk.QUEUE_REMOVE);
+        assertEquals(8, OrderAsk.QUEUE_EARLIER);
+        assertEquals(9, OrderAsk.QUEUE_LATER);
+
+        assertEquals(0, TrackPayload.PASSIVE);
+        assertEquals(1, TrackPayload.SEARCH_ON);
+        assertEquals(2, TrackPayload.SEARCH_OFF);
+        assertEquals(3, TrackPayload.SEARCH_FOUND);
+        assertEquals(4, TrackPayload.POS);
+
+        assertEquals(0, SkillSync.FIGHT_LOCK_BROKE);
+        assertEquals(1, SkillSync.FIGHT_LOCK_CLOSED);
+        assertEquals(2, SkillSync.MINE_PICKAXE_SHOWN);
+        assertEquals(3, SkillSync.MINE_WINDOW_OPENED);
+        assertEquals(4, SkillSync.MINE_BACK_IN_GAME);
     }
 
     @Test
