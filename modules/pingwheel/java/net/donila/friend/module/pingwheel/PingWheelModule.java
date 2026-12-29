@@ -182,7 +182,8 @@ public final class PingWheelModule implements FriendModule {
         ServerLevel level = (ServerLevel) borya.level();
         BlockPos destination = level.hasChunkAt(ore) && Underground.ore(level.getBlockState(ore)) != null
             ? footing(borya, level, ore) : null;
-        int distance = range();
+        // Между предложением и ответом он успевает отойти: руду, к которой сам позвал, берёт и с двойного расстояния.
+        int distance = range() * 2;
         if (destination == null || borya.distanceToSqr(Vec3.atCenterOf(ore)) > distance * distance) {
             say(borya, "pingwheel_refuse");
         } else {
