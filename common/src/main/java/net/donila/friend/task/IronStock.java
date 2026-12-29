@@ -7,6 +7,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.PlayerLanguage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -38,6 +39,7 @@ public final class IronStock {
     private boolean street;
     boolean placesFurnace;
     private BlockPos smelter2;
+    private int lockedTicks;
     private int placed;
     private int tookAway;
     private int foreign;
@@ -158,6 +160,7 @@ public final class IronStock {
 
     void began2(ServerLevel world3, BlockPos where) {
         this.smelter2 = where.immutable();
+        this.lockedTicks = 0;
         this.placed = 0;
         this.tookAway = 0;
         this.foreign = 0;
@@ -194,6 +197,7 @@ public final class IronStock {
         }
 
         this.smelter2 = null;
+        this.lockedTicks = 0;
         this.placed = 0;
         this.tookAway = 0;
         this.foreign = 0;
@@ -491,11 +495,56 @@ public final class IronStock {
             }
 
             this.track(who, world3);
+            if (who.tickCount % COUNTS == 0) {
+                this.waitSmelter(who, world3);
+            }
         }
     }
 
     void check(BoryaEntity who, ServerLevel world3) {
         this.track(who, world3);
+    }
+
+    // Печка плавки заперта или далеко: ждать её или забыть (SmelterWait). Долг игрока при этом остаётся: его он и так
+    // просит у самого игрока, печка для этого не нужна.
+    private void waitSmelter(BoryaEntity who, ServerLevel world3) {
+        if (this.smelter2 == null || !OtherWorld.top(world3)) {
+            return;
+        }
+
+        boolean loaded = world3.isLoaded(this.smelter2);
+        boolean locked = loaded && AnyFurnace.locked(world3, this.smelter2);
+        if (locked) {
+            this.lockedTicks += COUNTS;
+        } else if (loaded) {
+            this.lockedTicks = 0;
+        }
+
+        // Главный дом, а не времянка: пока он ночует во времянке, плавка в печке дома не забывается.
+        HomeMemory memory = who.home();
+        HomeMemory.Home home = memory.primaryHome() != null ? memory.primaryHome() : memory.temporaryHome();
+        boolean atHome = home != null
+            && Math.hypot(who.getX() - home.x(), who.getZ() - home.z()) <= SmelterWait.FAR_FROM_HOME;
+        double furnaceFromHome = home == null
+            ? 0.0
+            : Math.hypot(this.smelter2.getX() + 0.5 - home.x(), this.smelter2.getZ() + 0.5 - home.z());
+        boolean own = this.myInFurnace() > 0 || this.debt > 0;
+        if (SmelterWait.decide(loaded, locked, own, atHome, furnaceFromHome, this.lockedTicks) != SmelterWait.FORGET) {
+            return;
+        }
+
+        int left = this.myInFurnace();
+        McFriend.LOGGER
+            .info(
+                "Боря: железо — печку {} больше не жду ({}), моего в ней осталось {}, долг {}",
+                new Object[]{this.smelter2.toShortString(), locked ? "заперта" : "далеко от дома", left, this.debt}
+            );
+        if (left > 0 && world3.getNearestPlayer(who, -1.0) instanceof ServerPlayer player) {
+            String told = PlayerLanguage.tr(player, "Боря больше не ждёт печку, его железо осталось в ней:");
+            player.sendSystemMessage(Component.literal(told + " " + left + " (" + this.smelter2.toShortString() + ")"));
+        }
+
+        this.ended();
     }
 
     private void track(BoryaEntity who, ServerLevel world3) {
@@ -603,6 +652,7 @@ public final class IronStock {
 
         if (this.smelter2 != null) {
             t.putLong("ЖелезоПлавит", this.smelter2.asLong());
+            t.putInt("ЖелезоПечкаЗаперта", this.lockedTicks);
             t.putInt("ЖелезоПоложил", this.placed);
             t.putInt("ЖелезоЗабрал", this.tookAway);
             t.putInt("ЖелезоЧужого", this.foreign);
@@ -635,6 +685,7 @@ public final class IronStock {
         this.furnace = t.contains("ЖелезоПечка") ? BlockPos.of(t.getLong("ЖелезоПечка")) : null;
         this.street = t.getBoolean("ЖелезоПечкаНаУлице");
         this.smelter2 = t.contains("ЖелезоПлавит") ? BlockPos.of(t.getLong("ЖелезоПлавит")) : null;
+        this.lockedTicks = t.getInt("ЖелезоПечкаЗаперта");
         this.placed = t.getInt("ЖелезоПоложил");
         this.tookAway = t.getInt("ЖелезоЗабрал");
         this.foreign = t.getInt("ЖелезоЧужого");
