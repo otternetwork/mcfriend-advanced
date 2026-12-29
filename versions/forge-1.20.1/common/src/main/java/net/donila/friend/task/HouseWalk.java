@@ -271,6 +271,12 @@ public final class HouseWalk implements Task {
         return RANK;
     }
 
+    /** Поправить найденное - просьба того, кто сказал «да»; сам обход - своё дело. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.chore == null ? null : this.asker;
+    }
+
     @Override
     public boolean claims(BoryaEntity who) {
         if (!(who.level() instanceof ServerLevel world)) {

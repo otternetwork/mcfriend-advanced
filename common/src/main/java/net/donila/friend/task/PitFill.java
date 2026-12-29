@@ -99,6 +99,7 @@ public final class PitFill implements Task {
     private int placed;
     private int lastProgress;
     private long nextPlacement;
+    private UUID askedBy;
     private BlockPos jumpedOver;
     private long jumpedAt;
     private boolean atChest;
@@ -187,6 +188,7 @@ public final class PitFill implements Task {
         job.cells = survey.cells();
         job.level = player.serverLevel();
         job.askedAt = job.level.getGameTime();
+        job.askedBy = player.getUUID();
         job.placed = 0;
         job.chestTrips = 0;
         job.noChest = false;
@@ -357,6 +359,11 @@ public final class PitFill implements Task {
     @Override
     public int rank() {
         return RANK;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.cells == null ? null : this.askedBy;
     }
 
     // Землю, набранную для ямы, по дороге на мост и столб не тратит.

@@ -99,6 +99,13 @@ abstract class DownedPlayerModule implements FriendModule {
         return false;
     }
 
+    static UUID helped(BoryaEntity borya) {
+        for (DownedPlayerModule adapter : adapters) {
+            if (adapter.walkTo(borya) != null) return adapter.companions.get(borya).player();
+        }
+        return null;
+    }
+
     static BlockPos destination(BoryaEntity borya) {
         for (DownedPlayerModule adapter : adapters) {
             BlockPos pos = adapter.walkTo(borya);

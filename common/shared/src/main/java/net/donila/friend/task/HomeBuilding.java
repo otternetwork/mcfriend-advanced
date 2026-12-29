@@ -210,6 +210,8 @@ public final class HomeBuilding implements Task {
         return -1;
     }
 
+    @Override public UUID doneFor(BoryaEntity who) { return requester; }
+
     @Override public boolean done(BoryaEntity who) { return plan == null; }
 
     @Override

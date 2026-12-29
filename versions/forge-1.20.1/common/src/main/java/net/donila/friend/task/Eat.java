@@ -253,6 +253,12 @@ public final class Eat implements Task {
         return 11;
     }
 
+    /** Кто попросил найти еды; сам захотел есть - своё дело. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return who.foundFood();
+    }
+
     @Override
     public String doing() {
         if (this.towardThrowWent) {
