@@ -511,10 +511,13 @@ public final class IronStock {
         return memory.primaryHome() != null ? memory.primaryHome() : memory.temporaryHome();
     }
 
-    /** Он дома, а печка далеко от дома (SmelterWait.leftBehind). Без дома - никогда. */
+    /**
+     * Он дома, а печка далеко от дома (SmelterWait.leftBehind). Без дома - никогда, и пока его дом сейчас - времянка
+     * (HomeMemory.home: она рядом и ближе главного дома) - тоже.
+     */
     static boolean leftBehind(BoryaEntity who, BlockPos furnace) {
         HomeMemory.Home home = mainHome(who);
-        if (home == null) {
+        if (home == null || who.home().home() != home) {
             return false;
         }
 
