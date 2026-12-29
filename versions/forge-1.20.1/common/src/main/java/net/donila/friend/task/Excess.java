@@ -2,6 +2,7 @@ package net.donila.friend.task;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.donila.friend.McFriend;
@@ -316,11 +317,16 @@ public final class Excess {
     }
 
     static ItemStack inBoxN(Container boxN, ItemStack s) {
+        return inBoxN(boxN, s, slot -> boxN.canPlaceItem(slot, s));
+    }
+
+    // mayPut - можно ли класть s в этот слот. Возвращает, что не влезло.
+    static ItemStack inBoxN(Container boxN, ItemStack s, IntPredicate mayPut) {
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
             ItemStack there2 = boxN.getItem(i);
             // Предел стопки - и предмета, и самого хранилища: у модового он может быть меньше 64.
             int most = Math.min(there2.getMaxStackSize(), boxN.getMaxStackSize());
-            if (!there2.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < most && boxN.canPlaceItem(i, s)) {
+            if (!there2.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && there2.getCount() < most && mayPut.test(i)) {
                 int n = Math.min(most - there2.getCount(), s.getCount());
                 there2.grow(n);
                 s.shrink(n);
@@ -328,7 +334,7 @@ public final class Excess {
         }
 
         for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
-            if (boxN.getItem(i).isEmpty() && boxN.canPlaceItem(i, s)) {
+            if (boxN.getItem(i).isEmpty() && mayPut.test(i)) {
                 int n = Math.min(s.getCount(), Math.min(s.getMaxStackSize(), boxN.getMaxStackSize()));
                 boxN.setItem(i, s.copyWithCount(n));
                 s.shrink(n);

@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import net.donila.friend.GameBootstrap;
+import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,12 +19,12 @@ import org.junit.jupiter.api.Test;
 class SmallStackStorageTest {
     private static final int SMALL = 16;
 
-    /** Both ways he puts things into a chest: spare blocks and the rest of the excess. */
+    /** All ways he puts things into a chest: spare blocks, the rest of the excess, ore. */
     private interface PutsIn {
         ItemStack put(Container storage, ItemStack stack);
     }
 
-    private static final List<PutsIn> WAYS = List.of(Blocks::inBoxN, Excess::inBoxN);
+    private static final List<PutsIn> WAYS = List.of(Blocks::inBoxN, Excess::inBoxN, OreIntoChest::fromAbove);
 
     @BeforeAll
     static void startGame() {
@@ -77,6 +79,62 @@ class SmallStackStorageTest {
             assertEquals(SMALL, count(storage, Items.DIRT));
             assertEquals(3, count(storage, Items.COBBLESTONE));
         }
+    }
+
+    /** Its first slot is closed from above, the second is open there but refuses everything, the third takes. */
+    private static final class SidedStorage extends SimpleContainer implements WorldlyContainer {
+        private SidedStorage() {
+            super(3);
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return SMALL;
+        }
+
+        @Override
+        public int[] getSlotsForFace(Direction side) {
+            return side == Direction.UP ? new int[]{1, 2} : new int[]{0};
+        }
+
+        @Override
+        public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+            return slot == 2;
+        }
+
+        @Override
+        public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+            return true;
+        }
+    }
+
+    @Test
+    void oreGoesOnlyWhereAHopperAboveWouldPutIt() {
+        Container storage = new SidedStorage();
+        assertEquals(20 - SMALL, OreIntoChest.fromAbove(storage, new ItemStack(Items.RAW_IRON, 20)).getCount());
+        assertTrue(storage.getItem(0).isEmpty());
+        assertTrue(storage.getItem(1).isEmpty());
+        assertEquals(SMALL, storage.getItem(2).getCount());
+    }
+
+    @Test
+    void theStartedStackIsFilledBeforeAnEmptySlot() {
+        for (PutsIn way : WAYS) {
+            Container storage = storage(2);
+            storage.setItem(1, new ItemStack(Items.RAW_IRON, 10));
+            assertTrue(way.put(storage, new ItemStack(Items.RAW_IRON, 8)).isEmpty());
+            assertEquals(SMALL, storage.getItem(1).getCount());
+            assertEquals(2, storage.getItem(0).getCount());
+        }
+    }
+
+    @Test
+    void aFurnaceGetsNoMoreThanItHolds() {
+        Container furnace = storage(3);
+        assertEquals(SMALL, Furnace.room(furnace, Furnace.ENTRANCE, Items.RAW_IRON));
+        furnace.setItem(Furnace.ENTRANCE, new ItemStack(Items.RAW_IRON, 10));
+        assertEquals(SMALL - 10, Furnace.room(furnace, Furnace.ENTRANCE, Items.RAW_IRON));
+        assertEquals(1, Furnace.room(furnace, Furnace.FUEL, Items.LAVA_BUCKET));
     }
 
     @Test
