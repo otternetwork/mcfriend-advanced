@@ -23,6 +23,10 @@ public final class OptionalMixins implements IMixinConfigPlugin {
                 break;
             }
         }
+        if (present("tschipp.carryon.common.config.ListHandler")
+                && present("net.donila.friend.mixin.CarryOnPermits")) {
+            mixins.add("CarryOnPermits");
+        }
         if (present("io.github.mortuusars.exposure.world.item.camera.Shutter")
                 && present("net.donila.friend.mixin.ExposureShutter")) {
             mixins.add("ExposureShutter");

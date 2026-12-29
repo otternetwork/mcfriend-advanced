@@ -26,6 +26,17 @@ public final class CarryOnModule implements FriendModule {
         return borya.home().home() == null || borya.home().home().whose() == null || player.equals(borya.home().home().whose());
     }
 
+    /** Carry On is deciding about Borya right now, on this thread (CarryOnPickup, CarryOnPermits). */
+    private static final ThreadLocal<Boolean> LIFTING_BORYA = ThreadLocal.withInitial(() -> false);
+
+    public static void lifting(boolean borya) {
+        LIFTING_BORYA.set(borya);
+    }
+
+    public static boolean liftingBorya() {
+        return LIFTING_BORYA.get();
+    }
+
     // Only the copy owned by Carry On receives the marker.
     public static void markCarried(CompoundTag saved, BoryaEntity borya) {
         if (!FriendModules.enabled("carryon")) return;
