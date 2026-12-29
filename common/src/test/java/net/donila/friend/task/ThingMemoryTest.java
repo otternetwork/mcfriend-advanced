@@ -71,13 +71,31 @@ class ThingMemoryTest {
     @Test
     void tellsAboutTheColonyOncePerVisit() {
         ColonyVisit visit = new ColonyVisit();
-        visit.inside(5000L);
-        assertFalse(visit.told());
+        visit.inside(5000L, false);
+        assertFalse(visit.shouldTell(5000L, false));
+        visit.dropped(5000L);
+        // Другая фраза ещё висит: ждёт её конца, но не вечно.
+        assertTrue(visit.shouldTell(5000L + ColonyVisit.WAITS - 1L, false));
+        assertFalse(visit.shouldTell(5000L + ColonyVisit.WAITS, false));
         visit.tell();
-        visit.inside(5001L);
-        visit.inside(5001L + ColonyVisit.LEFT - 1L);
-        assertTrue(visit.told());
-        visit.inside(5000L + 2L * ColonyVisit.LEFT);
-        assertFalse(visit.told());
+        visit.inside(5001L, false);
+        visit.dropped(5001L);
+        assertFalse(visit.shouldTell(5001L, false));
+        visit.inside(5001L + ColonyVisit.LEFT, false);
+        visit.dropped(5001L + ColonyVisit.LEFT);
+        assertTrue(visit.shouldTell(5001L + ColonyVisit.LEFT, false));
+    }
+
+    @Test
+    void tellsAboutTheColonyAgainForANewOrder() {
+        ColonyVisit visit = new ColonyVisit();
+        visit.inside(5000L, true);
+        assertTrue(visit.shouldTell(5000L, true));
+        visit.tell();
+        visit.inside(5010L, true);
+        assertFalse(visit.shouldTell(5010L, true));
+        visit.inside(5020L, false);
+        visit.inside(5030L, true);
+        assertTrue(visit.shouldTell(5030L, true));
     }
 }

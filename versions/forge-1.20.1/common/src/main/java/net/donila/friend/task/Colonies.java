@@ -13,6 +13,7 @@ import net.donila.friend.entity.FakePlayers;
 import net.donila.friend.module.FriendModule;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.move.Snapshot;
+import net.donila.friend.wood.Request;
 import net.donila.friend.wood.Trees;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -90,7 +91,20 @@ public final class Colonies implements FriendModule {
 
     /** Дело, которое меняет блоки или трогает хозяйство вокруг: в закрытой колонии Боря за него не берётся. */
     static boolean allows(BoryaEntity who, Task task) {
-        return !work(task) || !closed(who.level(), who.blockPosition());
+        return !work(task) || !closed(who.level(), who.blockPosition()) || task instanceof Wood && Wood.onlyEnds(who);
+    }
+
+    /** Идёт через закрытую землю к месту вне её: дело не бросает. Ломать и ставить в пути ему здесь и так нельзя. */
+    static boolean walksThrough(BoryaEntity who) {
+        BlockPos goal = who.goalsMove();
+        return goal != null && !closed(who.level(), goal);
+    }
+
+    /** Незаконченный заказ игрока: вещь, блоки или дрова. */
+    static boolean hasOrder(BoryaEntity who) {
+        Request wood = who.firewood();
+        return who.craftOrder().active() || who.mineOrder().active()
+            || wood != null && !wood.oneself && !wood.help && !Wood.onlyEnds(who);
     }
 
     private static boolean work(Task task) {

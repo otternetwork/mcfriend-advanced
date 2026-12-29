@@ -291,7 +291,7 @@ public final class Tasks {
 
     private void step(BoryaEntity who) {
         if (Colonies.closed(who.level(), who.blockPosition())) {
-            this.colonyVisit.inside(who.level().getGameTime());
+            this.insideClosedColony(who);
         }
 
         if (who.ordered()) {
@@ -306,9 +306,9 @@ public final class Tasks {
                 ended = this.current;
                 this.drop(who, "кончилось само", false);
                 who.freed();
-            } else if (this.current != null && !Colonies.allows(who, this.current)) {
+            } else if (this.current != null && !Colonies.allows(who, this.current) && !Colonies.walksThrough(who)) {
                 this.drop(who, "зашёл в чужую колонию", true);
-                this.tellColonyClosed(who);
+                this.colonyVisit.dropped(who.level().getGameTime());
             }
 
             for (Task task : this.all) {
@@ -385,9 +385,16 @@ public final class Tasks {
         }
     }
 
-    /** Почему бросил работу: колония не даёт. Раз за заход и только при игроке рядом. */
-    private void tellColonyClosed(BoryaEntity who) {
-        if (!this.colonyVisit.told() && !who.bubble().say() && !who.isSleeping() && !who.inFaint()
+    /** Почему бросил работу или не берётся за заказ: колония не даёт. Раз за заход и только при игроке рядом. */
+    private void insideClosedColony(BoryaEntity who) {
+        long now = who.level().getGameTime();
+        boolean hasOrder = Colonies.hasOrder(who);
+        this.colonyVisit.inside(now, hasOrder);
+        // За игроком, в бою и по другим важным делам заказ и так ждёт: колония тут ни при чём.
+        boolean orderWaits = hasOrder
+            && (this.current == null || this.current.rank() < Follow.RANK && Colonies.allows(who, this.current));
+        if (who.tickCount % 10 == 0 && this.colonyVisit.shouldTell(now, orderWaits)
+            && !who.bubble().say() && !who.isSleeping() && !who.inFaint()
             && who.level().getNearestPlayer(who, 16.0) != null && Remark.say2(who, Lines.COLONY_CLOSED, null)) {
             this.colonyVisit.tell();
         }

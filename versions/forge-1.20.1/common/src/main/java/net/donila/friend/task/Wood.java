@@ -2094,6 +2094,12 @@ public final class Wood implements Task {
         }
     }
 
+    /** Рубку игрок отменил или она кончилась: осталось прекратить и отдать дрова, блоков он уже не тронет. */
+    static boolean onlyEnds(BoryaEntity who) {
+        Request r2 = who.firewood();
+        return r2 != null && (throwName(r2) || !r2.go2());
+    }
+
     private static boolean throwName(Request r2) {
         return !r2.throwName.isEmpty() && !"топор".equals(r2.throwName);
     }

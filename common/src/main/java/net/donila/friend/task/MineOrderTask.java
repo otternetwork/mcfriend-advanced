@@ -296,6 +296,7 @@ public final class MineOrderTask implements Task {
             || !MineOrder.source(wanted, world3.getBlockState(p).getBlock())
             || placed.exists(p)
             || Landscape.built(world3.getBlockState(p))
+            || Colonies.closed(world3, p)
             || inHome(who, p)
             || underPlayer(world3, p)) {
             return false;

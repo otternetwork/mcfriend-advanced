@@ -92,7 +92,7 @@ public final class Said {
 
             // Раз за заход считает ColonyVisit.
             if (Lines.COLONY_CLOSED.equals(kind)) {
-                return 1200L;
+                return 200L;
             }
 
             // Мирится раз за обиду - пауза не нужна.
