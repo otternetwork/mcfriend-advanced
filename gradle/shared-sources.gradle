@@ -40,7 +40,7 @@ tasks.register('checkSharedSources') {
             throw new GradleException('common/shared must not name a loader:\n' + naming.join('\n'))
         }
         // 1.20.1 and 1.21.1 read these from folders with other names (tags/items and tags/item, recipes and recipe).
-        def perVersion = sharedFiles.keySet().findAll { it ==~ '(?s)resources/data/[^/]+/(tags|recipes?|advancements?|loot_tables?)/.*' }
+        def perVersion = sharedFiles.keySet().findAll { it ==~ '(?s)resources/data/[^/]+/(tags|recipes?|advancements?|loot_tables?|structures?|functions?|predicates?|item_modifiers?)/.*' }
         if (!perVersion.isEmpty()) {
             throw new GradleException('the folder of these depends on the game version, keep them in the version folders:\n' + perVersion.join('\n'))
         }

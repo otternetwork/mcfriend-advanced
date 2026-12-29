@@ -223,8 +223,8 @@ for lang in languages:
             warnings.append(f"{lang}: нет lines_{lang}/ — реплики Бори покажутся по-английски")
     summary.append(f"{lang}: " + "; ".join(parts))
 
-# 4. Оверлеи версий (#70). forge-1.20.1 при сборке берёт lines/, lines_<код>/ и lang/ из корневого
-# common/; в versions/*/common остаются только свои отличия, и они перекрывают общий файл.
+# 4. Свои файлы версий. lines/, lines_<код>/ и lang/ все версии берут из common/shared; в versions/*/common может
+# лежать только файл, которого там нет.
 overlays = 0
 for ver in sorted((ROOT / "versions").glob("*/common/src/main/resources/assets/mcfriend")):
     for sub in sorted(x for x in ver.iterdir() if x.is_dir() and (x.name == "lang" or x.name.startswith("lines"))):
