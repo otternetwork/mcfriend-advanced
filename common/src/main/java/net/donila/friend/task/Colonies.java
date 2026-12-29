@@ -35,7 +35,9 @@ import net.minecraft.world.level.block.state.BlockState;
 // Закрытый кусок для Бори - неломаемый (Breaking.ticks), туда он не кладёт мост (Moves), рабочие дела там не берёт
 // (allows), деревья в нём не выбирает (Wood), а Level.destroyBlock от его имени там отменяется (mixin/ColonyBreakGuard).
 // Данных колонии не меняем: только чтение. Всё через отражение; если API не нашлось - одна строка в лог, и колонии
-// не учитываются. Жители, гости и наёмники - свои (тег mcfriend:friendly, OwnedMobs.truce), хижины, стеллажи и
+// не учитываются. Нашлось, но на вопрос ответило ошибкой - закрытое остаётся закрытым, как было известно, одна строка
+// в лог, и через REFRESH тиков спрашиваем снова.
+// Жители, гости и наёмники - свои (тег mcfriend:friendly, OwnedMobs.truce), хижины, стеллажи и
 // склады - не его хранилище (mcfriend:not_storage). Хижины, ленты стройки, путевые точки, ворота, флаги и прочие
 // блоки колонии из тега mcfriend:never_break Боря не ломает нигде, даже если ему можно (Breaking.ticks, ColonyBreakGuard).
 public final class Colonies implements FriendModule {
@@ -49,6 +51,8 @@ public final class Colonies implements FriendModule {
     private static final Map<ResourceKey<Level>, LongSet> CLOSED = new ConcurrentHashMap<>();
     private static Api api;
     private static boolean lookedUp;
+    /** Об ошибке API уже сказано в лог; снова - только если после неё API успело ответить. */
+    private static boolean warned;
 
     public static void register() {
         FriendModules.register(ID, ID, Colonies::new);
@@ -62,6 +66,7 @@ public final class Colonies implements FriendModule {
     @Override
     public void serverStarted() {
         CLOSED.clear();
+        warned = false;
     }
 
     @Override
@@ -166,11 +171,15 @@ public final class Colonies implements FriendModule {
                 }
             }
         } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
-            api = null;
-            CLOSED.clear();
-            McFriend.LOGGER.warn("MineColonies colony API failed, colony borders are not respected", error);
+            // Обойдённую часть кусков не публикуем: в CLOSED остаётся прежний набор целиком.
+            if (!warned) {
+                warned = true;
+                McFriend.LOGGER.warn("MineColonies colony API failed, borders keep their last known state", error);
+            }
             return;
         }
+
+        warned = false;
 
         if (!closed.equals(was)) {
             CLOSED.put(world.dimension(), closed.isEmpty() ? LongSets.EMPTY_SET : LongSets.unmodifiable(closed));
