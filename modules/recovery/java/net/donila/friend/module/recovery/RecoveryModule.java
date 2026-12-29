@@ -214,13 +214,14 @@ public final class RecoveryModule {
             level.dimension().location(), pos.immutable(), entity));
         data.setDirty();
         missingCorpse.remove(identity.owner());
+        // A new death ends the help with the former one: otherwise he would count as busy with a body nobody asks about.
+        routes.values().removeIf(route -> route.owner.equals(identity.owner()));
         if (entity == null || !option(CORPSE, "guard") || !BoryaSkills.learned(BoryaSkills.RETURN_ITEMS)
-                || !(level.getPlayerByUUID(identity.owner()) instanceof ServerPlayer player)) return;
+                || !(level.getPlayerByUUID(identity.owner()) instanceof ServerPlayer)) return;
         BoryaEntity guard = level.getEntitiesOfClass(BoryaEntity.class, new AABB(pos).inflate(24),
-                borya -> able(borya) && !routes.containsKey(borya.getUUID()) && accompanies(borya, player))
+                borya -> able(borya) && !routes.containsKey(borya.getUUID()))
             .stream().min(Comparator.comparingDouble(borya -> borya.distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
         if (guard != null) {
-            routes.values().removeIf(route -> route.owner.equals(identity.owner()));
             routes.put(guard.getUUID(), new Route(identity.owner(), identity.death(), level.getServer().getTickCount() + 6000));
         }
     }
@@ -336,8 +337,8 @@ public final class RecoveryModule {
         Route route = routes.get(borya.getUUID());
         if (route == null || route.offer == null || !canOffer(player, borya, target, route)) return false;
         if (id.equals(NO + route.offer)) {
-            route.offer = null;
-            route.declined = true;
+            // He is free again, and the player can still ask for help with this body.
+            routes.remove(borya.getUUID());
             return true;
         }
         if (!id.equals(YES + route.offer)) return false;
@@ -426,12 +427,6 @@ public final class RecoveryModule {
     static boolean danger(BoryaEntity borya, BlockPos point) {
         return borya.getTarget() != null || borya.fightHimNow() || borya.runsAwayNow()
             || !borya.level().getEntitiesOfClass(Mob.class, new AABB(point).inflate(8), Enemies::angry).isEmpty();
-    }
-
-    /** He guards a new body unasked for the owner of his home and for the player he follows. */
-    private static boolean accompanies(BoryaEntity borya, ServerPlayer player) {
-        var home = borya.home().home();
-        return home != null && player.getUUID().equals(home.whose()) || borya.tasks().boatCompanion() == player;
     }
 
     private static String text(ServerPlayer player, String russian, String english) {
