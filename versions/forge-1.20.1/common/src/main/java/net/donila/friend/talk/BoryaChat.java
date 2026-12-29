@@ -2,6 +2,7 @@ package net.donila.friend.talk;
 
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +24,9 @@ public final class BoryaChat {
     );
     private static final int MAX_REPLY_CODE_POINTS = 360;
     private static final Set<BoryaEntity> PENDING = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+
+    /** The latest question asked while he was still thinking, one per Borya. Server thread only. */
+    private static final Map<BoryaEntity, Runnable> WAITING = new WeakHashMap<>();
 
     private BoryaChat() {
     }
@@ -49,7 +53,12 @@ public final class BoryaChat {
         BoryaEntity borya = from.serverLevel().getEntities(ModEntities.BORYA, candidate ->
                 canAnswer(from, candidate, maxDistance))
             .stream().min(Comparator.comparingDouble(from::distanceToSqr)).orElse(null);
-        if (borya == null || borya.bubble().my(BoryaChat.class) || !PENDING.add(borya)) return;
+        if (borya == null) return;
+        if (!PENDING.add(borya)) {
+            // Ещё думает над прошлым вопросом: последний новый ждёт, а не пропадает молча
+            WAITING.put(borya, () -> request(server, from, question));
+            return;
+        }
 
         Llm.Settings provider = settings.forRequest();
         CompletableFuture<String> response;
@@ -63,6 +72,8 @@ public final class BoryaChat {
         response.whenComplete((answer, failure) ->
             server.execute(() -> {
                 PENDING.remove(borya);
+                Runnable next = WAITING.remove(borya);
+                if (next != null) server.execute(next);
                 if (failure != null) {
                     McFriend.LOGGER.warn("Боря: модель не ответила на обращение в чате");
                     return;
