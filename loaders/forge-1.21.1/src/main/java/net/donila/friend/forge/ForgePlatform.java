@@ -87,6 +87,11 @@ public final class ForgePlatform implements Platform {
     }
 
     @Override
+    public String loaderName() {
+        return "Forge";
+    }
+
+    @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         network.sendToPlayer(player, payload);
     }

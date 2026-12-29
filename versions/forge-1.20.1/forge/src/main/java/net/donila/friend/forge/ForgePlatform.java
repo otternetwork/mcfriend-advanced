@@ -96,6 +96,15 @@ public final class ForgePlatform implements Platform {
                 .orElse("?");
     }
 
+    /** NeoForge 1.20.1 runs the same classes; only the name of its own mod {@code forge} tells it apart. */
+    @Override
+    public String loaderName() {
+        return ModList.get().getModContainerById("forge")
+                .map(container -> container.getModInfo().getDisplayName())
+                .filter("NeoForge"::equals)
+                .orElse("Forge");
+    }
+
     @Override
     public void sendToPlayer(ServerPlayer player, Network.Payload payload) {
         network.sendToPlayer(player, payload);

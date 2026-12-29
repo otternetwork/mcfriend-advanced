@@ -251,6 +251,7 @@ public class McFriend {
         net.donila.friend.task.Rescue.register();
         net.donila.friend.task.StealsFood.register();
         net.donila.friend.skills.TreeCommand.register();
+        net.donila.friend.report.ReportCommand.register();
         BoryaTab.register();
         Replay.register();
         HomePlots.register();

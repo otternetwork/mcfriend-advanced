@@ -99,6 +99,11 @@ public final class NeoPlatform implements Platform {
     }
 
     @Override
+    public String loaderName() {
+        return "NeoForge";
+    }
+
+    @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         network.sendToPlayer(player, payload);
     }
