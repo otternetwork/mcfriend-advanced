@@ -894,7 +894,11 @@ public final class CraftOrderTask implements Task {
     private void passBy(BoryaEntity who, ServerLevel world3, BlockPos where, String why) {
         this.chest.stop(who);
         this.endWayOut(who);
-        this.passedBy.put(where, world3.getGameTime() + PASS_BY);
+        // Сломали, пока шёл: обходить нечего, а новое на том же месте - уже другое хранилище.
+        if (CraftStock.modStorage(world3, where)) {
+            this.passedBy.put(where, world3.getGameTime() + PASS_BY);
+        }
+
         this.replans = 0;
         McFriend.LOGGER.info("Боря: заказ — хранилище мода {}: {}, пока обхожусь без него", where.toShortString(), why);
     }
@@ -1001,6 +1005,7 @@ public final class CraftOrderTask implements Task {
 
             if (where == null) {
                 McFriend.LOGGER.info("Боря: заказ отменён — взятое из сундуков и сделанное {} класть некуда, оставляю в мешке", back);
+                tellLeftInBag(who, world3, order, back);
                 order.forgetFetched();
                 this.ended = true;
                 return;
@@ -1034,6 +1039,7 @@ public final class CraftOrderTask implements Task {
             if (result == ToTheChest.Result.NOT_STEPPED_TO) {
                 this.chest.closes2(world3);
                 McFriend.LOGGER.info("Боря: заказ отменён — до сундука не дошёл, взятое остаётся в мешке");
+                tellLeftInBag(who, world3, order, stillInBag(who, order.toReturn()));
             }
 
             this.atChest = false;
@@ -1792,6 +1798,13 @@ public final class CraftOrderTask implements Task {
 
         Player player = world3.getPlayerByUUID(order.askedBy());
         return player instanceof ServerPlayer you && you.isAlive() && !you.isSpectator() && you.distanceTo(who) <= ASKER_FAR ? you : null;
+    }
+
+    // Вернуть некуда или не вышло: сказать, где вещи, иначе похоже, что они пропали.
+    private static void tellLeftInBag(BoryaEntity who, ServerLevel world3, CraftOrder order, Map<Item, Integer> left) {
+        for (Map.Entry<Item, Integer> entry : left.entrySet()) {
+            tell(who, world3, order, "Боря, от заказа осталось у него в мешке:", new ItemStack(entry.getKey()), entry.getValue());
+        }
     }
 
     /** Сообщение в чат попросившему и игрокам рядом: текст на их языке и вещь (её имя переводит клиент). */
