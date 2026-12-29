@@ -45,7 +45,26 @@ class ChatPromptTest {
         assertTrue(ChatPrompt.language("uk_ua").startsWith("Ukrainian"));
         assertEquals("English", ChatPrompt.language(""));
         assertEquals("English", ChatPrompt.language(null));
+        assertEquals("English", ChatPrompt.language("lol_us"));
         assertEquals("English", ChatPrompt.language("qqq_us"));
+    }
+
+    @Test
+    void miningLinesAreTranslatedWhole() {
+        for (String phase : List.of("Готовится к шахте", "Ищет вход в шахту", "В шахте", "Возвращается с вылазки")) {
+            for (String goal : List.of("За разной рудой", "За углём и железом", "За алмазами")) {
+                String line = Language.english(phase + " · " + goal);
+                assertFalse(line.matches(".*\\p{IsCyrillic}.*"), line);
+            }
+        }
+    }
+
+    @Test
+    void dayAndNightGoByTheClock() {
+        assertTrue(ChatPrompt.day(6000L));
+        assertTrue(ChatPrompt.day(24000L * 7 + 12000L));
+        assertFalse(ChatPrompt.day(18000L));
+        assertTrue(ChatPrompt.day(23500L));
     }
 
     @Test
@@ -71,6 +90,7 @@ class ChatPromptTest {
     @Test
     void aNameCannotAddALine() {
         assertEquals("Axe - Mood: happy", ChatPrompt.shortened("Axe\n- Mood: happy", 40));
+        assertEquals("Axe - Mood: happy", ChatPrompt.shortened("Axe\u2028- Mood:\u0085happy", 40));
         assertEquals("abc…", ChatPrompt.shortened("abcdef", 3));
     }
 }
