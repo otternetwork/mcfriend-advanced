@@ -65,6 +65,8 @@ public final class MineOrderTask implements Task {
     private final ArrayDeque<BlockPos> vein = new ArrayDeque<>();
     private final LongOpenHashSet cannot = new LongOpenHashSet();
     private String cannotFor = "";
+    // Заказ, для которого снаружи ничего не нашлось, а место заказа - на закрытой земле колонии: ждёт, пока откроют.
+    private String waitsColony = "";
     private BlockPos target;
     // Последний выбранный блок, а до первого - середина заказа: между двумя блоками цели нет, а дело всё ещё там.
     private BlockPos lastTarget;
@@ -118,6 +120,10 @@ public final class MineOrderTask implements Task {
             return false;
         }
 
+        if (this.waitsColony.equals(orderKey(order)) && Colonies.closed(who.level(), order.center())) {
+            return false;
+        }
+
         if (order.waitingTool()) {
             if (who.tickCount % 20 != 0 || !hasTool(who, order.block().defaultBlockState())) {
                 return false;
@@ -133,7 +139,8 @@ public final class MineOrderTask implements Task {
     @Override
     public void begin(BoryaEntity who) {
         MineOrder order = who.mineOrder();
-        String orderKey = order.blockId() + "@" + order.center().asLong() + "/" + order.want();
+        this.waitsColony = "";
+        String orderKey = orderKey(order);
         if (!orderKey.equals(this.cannotFor)) {
             this.cannotFor = orderKey;
             this.cannot.clear();
@@ -156,6 +163,10 @@ public final class MineOrderTask implements Task {
                 "Боря: заказ добычи — {}: добыто {} из {}, ищу в {} бл. от {}",
                 new Object[]{order.blockId(), order.mined(), order.want(), MineOrder.RADIUS, order.center().toShortString()}
             );
+    }
+
+    private static String orderKey(MineOrder order) {
+        return order.blockId() + "@" + order.center().asLong() + "/" + order.want();
     }
 
     private static Iterator<BlockPos> scanFrom(BlockPos center) {
@@ -200,8 +211,9 @@ public final class MineOrderTask implements Task {
 
         BlockPos b = this.target;
         BlockState s = world3.getBlockState(b);
-        if (!MineOrder.source(wanted, s.getBlock()) || Placed.of(world3).exists(b) || Landscape.built(s)) {
-            // Блок уже кто-то сломал или поставил своими руками: просто следующий.
+        if (!MineOrder.source(wanted, s.getBlock()) || Placed.of(world3).exists(b) || Landscape.built(s)
+            || Colonies.closed(world3, b)) {
+            // Блок уже кто-то сломал или поставил своими руками, или колония закрыла землю: просто следующий.
             this.dropTarget(who, world3);
             return;
         }
@@ -292,6 +304,10 @@ public final class MineOrderTask implements Task {
                 // За проход что-то добыл: под выкопанным могли открыться новые блоки, пройдём ещё раз.
                 this.scan = scanFrom(order.center());
                 this.minedThisScan = false;
+            } else if (!order.forCraft() && Colonies.closed(world3, order.center())) {
+                McFriend.LOGGER.info("Боря: заказ добычи — земля колонии закрыта, жду ({} из {})", order.mined(), order.want());
+                this.waitsColony = orderKey(order);
+                this.ended = true;
             } else {
                 McFriend.LOGGER
                     .info(

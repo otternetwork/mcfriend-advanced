@@ -507,7 +507,7 @@ public final class PitFill implements Task {
     }
 
     private boolean place(BoryaEntity who, BlockPos cell) {
-        if (!take(who, Items.DIRT)) {
+        if (Colonies.closed(this.level, cell) || !take(who, Items.DIRT)) {
             return false;
         }
         BlockState state = Blocks.DIRT.defaultBlockState();

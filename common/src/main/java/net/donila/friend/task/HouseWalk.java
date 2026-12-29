@@ -737,7 +737,7 @@ public final class HouseWalk implements Task {
         }
 
         for (BlockPos p : where) {
-            if (!world.getWorldBorder().isWithinBounds(p) || player != null && !world.mayInteract(player, p)) {
+            if (!world.getWorldBorder().isWithinBounds(p) || Colonies.closed(world, p) || player != null && !world.mayInteract(player, p)) {
                 return false;
             }
         }

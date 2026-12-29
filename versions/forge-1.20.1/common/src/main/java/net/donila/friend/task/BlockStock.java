@@ -993,7 +993,7 @@ public final class BlockStock {
         }
 
         static boolean mayDig(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Player you) {
-            if (world3.isLoaded(toward) && ground(world3.getBlockState(toward)) && withTopMay(world3.getBlockState(toward.above()))) {
+            if (world3.isLoaded(toward) && !Colonies.closed(world3, toward) && ground(world3.getBlockState(toward)) && withTopMay(world3.getBlockState(toward.above()))) {
                 int sky = world3.getHeight(Types.MOTION_BLOCKING, toward.getX(), toward.getZ());
 
                 for (int y = toward.getY() + 2; y < sky && y < toward.getY() + 24; y++) {

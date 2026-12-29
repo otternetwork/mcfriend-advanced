@@ -641,6 +641,13 @@ public final class Burrow {
         BlockState s = world3.getBlockState(where);
         if (!s.isAir() && !(s.getDestroySpeed(world3, where) < 0.0F)) {
             Burrow.Move move2 = move22(whose);
+            if (Colonies.closed(world3, where)) {
+                // Земля закрылась, пока он бил: блок цел, трещины нет. Выбрать другое - дело того, кто звал.
+                world3.destroyBlockProgress(who.getId(), where, -1);
+                move2.where = null;
+                return false;
+            }
+
             if (!where.equals(move2.where)) {
                 move2.where = where;
                 move2.made = 0.0;
@@ -680,6 +687,10 @@ public final class Burrow {
     }
 
     static boolean setDown2(BoryaEntity who, ServerLevel world3, BlockPos where) {
+        if (Colonies.closed(world3, where)) {
+            return false;
+        }
+
         ItemStack than = Moves.canLayWith(who.getMainHandItem()) ? who.getMainHandItem() : ItemStack.EMPTY;
         if (than.isEmpty() && who.bag() instanceof BoryaSack sack) {
             sack.completeBlock();

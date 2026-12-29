@@ -637,6 +637,10 @@ public final class HomeRepair implements Task {
             retryLater(cell, now, "закрыл бы себе выход");
             return;
         }
+        if (Colonies.closed(world, cell.pos)) {
+            retryLater(cell, now, "земля колонии закрыта");
+            return;
+        }
         if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {
             retryLater(cell, now, "блок тут не держится");
             return;

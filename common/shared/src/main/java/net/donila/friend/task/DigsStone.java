@@ -475,7 +475,7 @@ public final class DigsStone implements Task {
     }
 
     private static boolean fit(ServerLevel world3, BlockPos toward, HomeMemory.Home home, Placed setDown, Set<Long> plan, boolean first) {
-        if (!world3.isLoaded(toward)) {
+        if (!world3.isLoaded(toward) || Colonies.closed(world3, toward)) {
             return false;
         }
 

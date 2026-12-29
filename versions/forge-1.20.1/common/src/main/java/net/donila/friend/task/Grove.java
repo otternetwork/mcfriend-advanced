@@ -792,7 +792,7 @@ public final class Grove {
         if (s.isAir()) return false;
 
         for (BlockPos p : l.where()) {
-            if (!fit(world3, p, s)) {
+            if (Colonies.closed(world3, p) || !fit(world3, p, s)) {
                 return false;
             }
         }

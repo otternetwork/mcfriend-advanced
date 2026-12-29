@@ -1960,6 +1960,7 @@ public final class Wood implements Task {
         }
         // Бревно в закрытой для него колонии MineColonies или из mcfriend:never_break: не рубит.
         if (Colonies.untouchable(world3, where, s)) {
+            world3.destroyBlockProgress(who.getId(), where, -1);
             this.cannotReach2.add(where);
             this.choppedWood2 = null;
             return false;

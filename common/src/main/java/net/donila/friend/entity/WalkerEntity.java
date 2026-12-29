@@ -2639,6 +2639,10 @@ public class WalkerEntity extends PathfinderMob {
                     this.diggingOut(cell, state);
                     return true;
                 }
+
+                if (cell.equals(this.digging)) {
+                    this.stopDigging();
+                }
             }
 
             if (this.level().getGameTime() - this.nowhereWhen >= 100L) {
