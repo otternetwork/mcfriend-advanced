@@ -260,7 +260,9 @@ public class FriendEntity extends PathfinderMob {
                     boolean bright = this.level().getMaxLocalRawBrightness(this.blockPosition()) >= 8;
                     boolean english = !Language.isRussian(PlayerLanguage.code(nearby));
                     String situation = Prompt.noticed(fresh, bright, english);
-                    if (this.mind.ask(nearby.getName().getString(), null, situation, english)) {
+                    // Имя игрока ИИ не отправляем.
+                    String neutralName = english ? "player" : "игрок";
+                    if (this.mind.ask(neutralName, null, situation, english)) {
                         this.askedBy = nearby.getUUID();
                     } else {
                         this.speak(
