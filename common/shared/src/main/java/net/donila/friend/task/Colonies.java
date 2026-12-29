@@ -234,21 +234,50 @@ public final class Colonies implements FriendModule {
 
     /** Дело, которое меняет блоки или трогает хозяйство вокруг: в закрытой колонии Боря за него не берётся. */
     static boolean allows(BoryaEntity who, Task task) {
-        return allows(who, task, closed(who, who.blockPosition()));
+        boolean mining = task instanceof HimselfIntoMine || task instanceof MinePrep;
+        return allows(who, task, closed(who, mining ? mineAt(who) : who.blockPosition()));
     }
 
     private static boolean allows(BoryaEntity who, Task task, boolean shut) {
-        return !shut || !work(task) || task instanceof Wood && Wood.onlyEnds(who) || supply(who, task);
+        return !shut || !work(task) || onlyEnds(who, task) || supply(who, task);
+    }
+
+    /** Осталось кончить начатое: подняться, отдать или отнести в сундук. Блоков колонии это не трогает. */
+    private static boolean onlyEnds(BoryaEntity who, Task task) {
+        return task instanceof Wood && Wood.onlyEnds(who)
+            || task instanceof HimselfIntoMine && HimselfIntoMine.onlyEnds(who);
     }
 
     /**
      * Дрова или камень ради заказа на вещь. Его дом может стоять на земле, закрытой давшему заказ, а нужное расти
      * снаружи: за такое дело он берётся и отсюда. Деревья, блоки, путь и столб на закрытой земле отсеяны и так.
+     * Заказ на блоки - любой: он сам кончится, если вокруг всё закрыто, и не держит очередь.
      */
     private static boolean supply(BoryaEntity who, Task task) {
         Request wood = who.firewood();
         return task instanceof Wood && wood != null && wood.forOrder
-            || task instanceof MineOrderTask && who.mineOrder().active() && who.mineOrder().forCraft();
+            || task instanceof MineOrderTask && who.mineOrder().active();
+    }
+
+    /** Поход в свою шахту судят по ней самой: идти к ней можно и через закрытое. Шахты нет - по месту, где он стоит. */
+    private static BlockPos mineAt(BoryaEntity who) {
+        return who.ownMine().exists() ? who.ownMine().entrance() : who.blockPosition();
+    }
+
+    /** Копать свою шахту (или новую тут) giver не может: в поход за него не идёт. */
+    public static boolean mineClosedTo(BoryaEntity who, UUID giver) {
+        return closedTo(who, giver, mineAt(who));
+    }
+
+    /** Рядом есть земля, закрытая giver: не нашёл он там нужное, может быть, только поэтому. */
+    static boolean closedNear(BoryaEntity who, UUID giver) {
+        if (closedTo(who, giver, who.blockPosition())) {
+            return true;
+        }
+
+        ClosedChunks own = OWN.get(who);
+        return own != null && !ClosedChunks.around(own.of(person(who, giver)), who.blockPosition().getX() >> 4,
+            who.blockPosition().getZ() >> 4, RADIUS).isEmpty();
     }
 
     /**

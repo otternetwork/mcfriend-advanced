@@ -433,6 +433,7 @@ class TaskSavesTest {
     void ownMine() throws Exception {
         CompoundTag trip = new CompoundTag();
         trip.putUUID("owner", ALEX);
+        trip.putUUID("orderedBy", SAM);
         trip.putLong("start", 1000L);
         trip.putInt("quota", 20);
         trip.putIntArray("share", numbers(21, 3));

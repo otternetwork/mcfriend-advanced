@@ -15,6 +15,7 @@ import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
 import net.donila.friend.wheel.Wheel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -622,6 +623,7 @@ public final class OwnMine {
             this.afterRainCheck(who, world3);
             this.checkPickaxeWait(who, world3);
             this.checkTorchRequest(who, world3);
+            this.checkColony(who, world3);
             if (this.returnButton) {
                 Player you = world3.getNearestPlayer(who, 16.0);
                 if (OreIntoChest.carry(who).isEmpty() || you != null && you.isAlive() && !you.isSpectator()) {
@@ -631,6 +633,31 @@ public final class OwnMine {
                     }
                 }
             }
+        }
+    }
+
+    // Шахта оказалась на земле, закрытой тому, кто его послал (понизили в пути, вход был не загружен): в шахту он больше
+    // не возьмётся. Кончает поход, а не ждёт: иначе тот висел бы вечно и держал «Иди за мной» и очередь заказов.
+    private void checkColony(BoryaEntity who, ServerLevel world3) {
+        boolean goes = this.trip != null && !HimselfIntoMine.onlyEnds(who);
+        if (!goes && !this.fetchingTorches()) {
+            return;
+        }
+
+        Task task = goes ? who.tasks().find(HimselfIntoMine.class) : who.tasks().find(MinePrep.class);
+        if (task == null || who.tasks().current() == task || !Colonies.mineClosedTo(who, task.doneFor(who))) {
+            return;
+        }
+
+        McFriend.LOGGER.info("Боря: своя шахта — земля колонии закрыта, поход кончаю");
+        who.said().forgets(Lines.COLONY_CLOSED);
+        Remark.say2(who, Lines.COLONY_CLOSED, null);
+        if (goes) {
+            HimselfIntoMine.finish(who, world3, this, this.trip);
+        } else {
+            this.torchChest = null;
+            this.torchChestOwner = null;
+            this.torchChestSince = -1L;
         }
     }
 
@@ -1219,6 +1246,9 @@ public final class OwnMine {
             if (this.trip.whose != null) {
                 p.putUUID("owner", this.trip.whose);
             }
+            if (this.trip.orderedBy != null) {
+                p.putUUID("orderedBy", this.trip.orderedBy);
+            }
 
             p.putLong("start", this.trip.began);
             p.putInt("quota", this.trip.norm);
@@ -1303,6 +1333,7 @@ public final class OwnMine {
                 CompoundTag p = tr.getCompound("trip");
                 OwnMine.Expedition trip = new OwnMine.Expedition();
                 trip.whose = p.hasUUID("owner") ? p.getUUID("owner") : null;
+                trip.orderedBy = p.hasUUID("orderedBy") ? p.getUUID("orderedBy") : null;
                 trip.began = Math.min(p.getLong("start"), now2);
                 trip.norm = Math.max(1, p.getInt("quota"));
                 int[] share2 = p.getIntArray("share");
@@ -1398,6 +1429,8 @@ public final class OwnMine {
 
     public static final class Expedition {
         public UUID whose;
+        /** Поход за рудой для заказа на вещь: кто его дал. Остаётся и после отмены заказа. */
+        UUID orderedBy;
         public long began;
         public int norm;
         public final int[] share2 = new int[3];

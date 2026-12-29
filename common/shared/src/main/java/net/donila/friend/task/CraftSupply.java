@@ -125,7 +125,7 @@ final class CraftSupply {
             return "Боря ещё не ходит в шахту сам";
         } else if (who.home().home() == null) {
             return "Дома нет";
-        } else if (Colonies.closedTo(who, who.craftOrder().askedBy(), mineAt(who))) {
+        } else if (Colonies.mineClosedTo(who, who.craftOrder().askedBy())) {
             // Иначе он ждал бы у закрытой земли поход, за который не возьмётся: лучше сразу попросить руду.
             return "Земля колонии закрыта давшему заказ";
         } else {
@@ -133,9 +133,6 @@ final class CraftSupply {
         }
     }
 
-    private static BlockPos mineAt(BoryaEntity who) {
-        return who.ownMine().exists() ? who.ownMine().entrance() : who.blockPosition();
-    }
 
     static boolean trip(BoryaEntity who, ServerLevel world3, OwnMine.Goal goal) {
         if (!tripCannot(who).isEmpty() || who.ownMine().waitRain() || Wood.rain(world3, who)) {
@@ -145,6 +142,7 @@ final class CraftSupply {
         OwnMine.prepareTorchesFromBag(who);
         // Без адресата: руду он принесёт в сундук дома, а не отдаст игроку.
         Wheel.inMineIWillGo(who, null, world3.getGameTime(), goal);
+        who.ownMine().trip().orderedBy = who.craftOrder().askedBy();
         McFriend.LOGGER.info("Боря: заказ — иду в шахту за рудой ({})", goal);
         return true;
     }

@@ -261,7 +261,11 @@ public final class HimselfIntoMine implements Task {
             return null;
         }
 
-        // За рудой для заказа на вещь он идёт без адресата (CraftSupply.trip).
+        if (p.orderedBy != null) {
+            return p.orderedBy;
+        }
+
+        // Старое сохранение: за рудой для заказа на вещь он идёт без адресата, а кто дал заказ, в походе не записано.
         boolean forOrder = p.whose == null && CraftOrder.SUB_TRIP.equals(who.craftOrder().sub());
         return forOrder ? who.craftOrder().askedBy() : p.whose;
     }
@@ -861,6 +865,12 @@ public final class HimselfIntoMine implements Task {
         }
 
         return false;
+    }
+
+    /** Копать больше не будет: поднимается, отдаёт или ждёт, кому отдать. */
+    static boolean onlyEnds(BoryaEntity who) {
+        OwnMine.Expedition p = who.ownMine().trip();
+        return p != null && p.step2 != OwnMine.Step.PLACE && p.step2 != OwnMine.Step.DOWN;
     }
 
     // «Закончить вылазку» в походе: путь «хватит» - наверх с тем, что набрал. Идёт поход сейчас - сразу, через
