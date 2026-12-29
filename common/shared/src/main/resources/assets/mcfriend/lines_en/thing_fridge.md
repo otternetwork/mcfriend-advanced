@@ -1,7 +1,7 @@
 # Fridge: first look and opinions
 1. A cupboard with winter inside! Who locked it in there? [новое] [взгляд удивление]
 2. Food and cold in one box. I'm torn. [новое] [взгляд удивление]
-3. Keep the fish in there and me by the stove. Don't mix us up.
+3. Fish goes in there. I go by the fire. Don't mix us up.
 4. Why hide food in winter? You could hide it in me.
 5. Open it, and my paws get cold. Close it, and the food's gone. That's life. [взгляд прищур]
 6. Knows where the food is and says nothing. Suspicious cupboard. [взгляд прищур]

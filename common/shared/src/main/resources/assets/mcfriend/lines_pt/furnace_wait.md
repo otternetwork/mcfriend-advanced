@@ -3,7 +3,7 @@
 голос спокойно
 1. Fundindo... [взгляд обычный]
 2. Vai, funde mais rápido. [взгляд обычный]
-3. Quentinho perto da fornalha. [взгляд радость]
+3. Tá quentinho aqui, perto do fogo. [взгляд радость]
 4. O ferro tá saindo. [взгляд обычный]
 5. O fogo é bonito. [взгляд радость]
 6. Eu espero. Não tenho pressa. [взгляд обычный]
