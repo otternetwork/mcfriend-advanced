@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import java.util.UUID;
+import net.donila.friend.home.Landscape;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -171,6 +172,11 @@ public final class MineOrder {
         Block block = state.getBlock();
         if (state.is(BlockTags.LOGS)) {
             return "Для брёвен есть «Добудь дерева»";
+        }
+
+        // Из построек он ничего не берёт (Landscape.built); булыжник добывает из камня (source).
+        if (Landscape.built(state) && block != Blocks.COBBLESTONE && block != Blocks.COBBLED_DEEPSLATE) {
+            return "Такой блок Боря не добывает";
         }
 
         if (state.isAir()

@@ -1,5 +1,6 @@
 package net.donila.friend.move;
 
+import net.donila.friend.home.Landscape;
 import net.donila.friend.module.CreateTerrain;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,6 +33,7 @@ public final class Moves {
     private static final double SHAFT_DOOR = 40.0;
     private static final int SHAFT_DEPTH = 4;
     public static final double PLACE_COST = 20.0;
+    private static final double BUILT_TAX = 200.0;
     public static final double STEP_OUT_COST = 3.0;
     public static volatile boolean FLOW_ALONG_MOVE = true;
     public static volatile double SHARE_FLOW = 0.3333333333333333;
@@ -1344,7 +1346,7 @@ public final class Moves {
         }
 
         double ticks = Breaking.ticks(level, cell, state, digs.kit().best(state), digs.mining(), digs.haste(), true);
-        return ticks >= 1000000.0 ? ticks : ticks + tax(state);
+        return ticks >= 1000000.0 ? ticks : ticks + tax(state, digs.own().contains(cell));
     }
 
     private static double fallen(BlockGetter level, List<BlockPos> cells, Moves.Digging digs) {
@@ -1368,7 +1370,7 @@ public final class Moves {
                         return 1000000.0;
                     }
 
-                    price += ticks + tax(state);
+                    price += ticks + tax(state, digs.own().contains(up));
                     up = up.above();
                 }
             }
@@ -1377,7 +1379,15 @@ public final class Moves {
         return price;
     }
 
-    private static double tax(BlockState state) {
+    /**
+     * Надбавка за сломанный блок. Стена старого дома (Landscape.built) стоит около 40 лишних шагов: он обойдёт, если есть
+     * где, но не окажется заперт за ней. Больше нельзя: поиск разойдётся до предела работы и не найдёт ничего.
+     */
+    private static double tax(BlockState state, boolean own) {
+        if (!own && Landscape.built(state)) {
+            return BUILT_TAX;
+        }
+
         if (state.is(BlockTags.BASE_STONE_OVERWORLD)
             || state.is(BlockTags.BASE_STONE_NETHER)
             || state.is(BlockTags.STONE_ORE_REPLACEABLES)
