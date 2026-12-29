@@ -360,9 +360,10 @@ public final class Burrow {
         return angry2.isEmpty() ? null : angry2.get(0);
     }
 
+    // Пустая клетка, которую можно потом заложить: на закрытой земле колонии закрыться нечем.
     private static boolean empty(ServerLevel world3, BlockPos p) {
         BlockState s = world3.getBlockState(p);
-        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced());
+        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced()) && !Colonies.closed(world3, p);
     }
 
     private static boolean hard(ServerLevel world3, List<BlockPos> where) {

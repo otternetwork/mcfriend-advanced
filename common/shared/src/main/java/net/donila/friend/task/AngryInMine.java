@@ -295,6 +295,7 @@ public final class AngryInMine {
 
                 for (BlockPos with : wall) {
                     closes2.add(with.asLong());
+                    occupied |= Colonies.closed(world3, with);
                     occupied |= with.equals(ya) || with.equals(ya.above()) || !world3.getEntitiesOfClass(LivingEntity.class, new AABB(with)).isEmpty();
                 }
 
