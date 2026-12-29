@@ -380,8 +380,7 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     public void readAdditionalSaveData(CompoundTag nbt) {
-        StoredItems.upgradeEquipment(nbt);
-        super.readAdditionalSaveData(nbt);
+        super.readAdditionalSaveData(StoredItems.withUpgradedEquipment(this.registryAccess(), nbt));
         this.applyDefaultSpeed();
         this.readBag(nbt);
         this.keepUnreadEquipment(nbt);
@@ -1011,6 +1010,21 @@ public class WalkerEntity extends PathfinderMob {
         }
 
         this.bag.clearContent();
+        // Entries that only did not fit into the bag are real items: they drop too.
+        this.bagUnread.removeIf(unread -> {
+            ItemStack stack = StoredItems.read(this.registryAccess(), (CompoundTag)unread);
+            if (stack.isEmpty()) {
+                return false;
+            }
+
+            this.spawnAtLocation(stack);
+            return true;
+        });
+        // An unknown item cannot lie on the ground: its entry is gone with his entity, the log is the only trace.
+        if (!this.bagUnread.isEmpty()) {
+            McFriend.LOGGER.warn("Мешок {}: погиб - не прочитанные записи на землю не положить: {}",
+                this.getName().getString(), this.bagUnread);
+        }
     }
 
     // Выпавшее из разбитого блока. Брошенное игроком и им самим (Toss ставит бросившего) - не его: иначе выкинутый при

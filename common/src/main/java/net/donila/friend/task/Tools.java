@@ -198,7 +198,7 @@ public final class Tools {
      */
     public void dropAll(BoryaEntity who, String why) {
         this.unpackSaved(who.registryAccess());
-        // An unknown item cannot lie on the ground: the entries stay with him, and the log keeps them for an admin.
+        // An unknown item cannot lie on the ground: its entry is gone with his entity, the log is the only trace.
         if (!this.unreadGifts.isEmpty()) {
             McFriend.LOGGER.warn("Боря: {} - инструменты неизвестных модов на землю не положить: {}",
                 why, this.unreadGifts);

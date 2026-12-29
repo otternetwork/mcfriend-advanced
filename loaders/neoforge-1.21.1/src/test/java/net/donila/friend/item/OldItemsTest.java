@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import net.donila.friend.GameBootstrap;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -12,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -135,25 +137,29 @@ class OldItemsTest {
     }
 
     @Test
-    void handsAndArmorAreUpgradedInPlace() {
+    void vanillaCodeGetsHandsAndArmorInTheNewForm() {
         CompoundTag boots = (CompoundTag)new ItemStack(Items.IRON_BOOTS).save(registries);
         ListTag armor = new ListTag();
         armor.add(boots.copy());
         armor.add(new CompoundTag());
         ListTag hands = new ListTag();
         hands.add(oldEntry("minecraft:torch", 32));
-        hands.add(new CompoundTag());
+        hands.add(oldEntry("minecraft:diamond", 120));
         CompoundTag entity = new CompoundTag();
         entity.put("HandItems", hands);
         entity.put("ArmorItems", armor);
         entity.put("Tags", StringTag.valueOf("untouched"));
+        CompoundTag before = entity.copy();
 
-        StoredItems.upgradeEquipment(entity);
-        assertEquals(32, StoredItems.read(registries, hands.getCompound(0)).getCount());
-        assertFalse(StoredItems.isOldForm(hands.getCompound(0)));
-        assertTrue(hands.getCompound(1).isEmpty());
-        assertEquals(boots, armor.getCompound(0));
-        assertTrue(armor.getCompound(1).isEmpty());
-        assertEquals("untouched", entity.getString("Tags"));
+        CompoundTag upgraded = StoredItems.withUpgradedEquipment(registries, entity);
+        ListTag newHands = upgraded.getList("HandItems", Tag.TAG_COMPOUND);
+        assertEquals(32, newHands.getCompound(0).getInt("count"));
+        assertTrue(newHands.getCompound(1).isEmpty());
+        assertEquals(armor, upgraded.getList("ArmorItems", Tag.TAG_COMPOUND));
+        assertEquals("untouched", upgraded.getString("Tags"));
+
+        // The 120 diamonds fit no stack of the new form: the caller finds them in the NBT it has.
+        assertEquals(before, entity);
+        assertEquals(List.of(hands.getCompound(1)), StoredItems.unreadEquipment(registries, entity));
     }
 }

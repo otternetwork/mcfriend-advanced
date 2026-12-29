@@ -199,4 +199,25 @@ class UnreadItemsTest {
         assertEquals(1, waiting.size());
         assertEquals(7L, waiting.getCompound(0).getLong("day"));
     }
+
+    @Test
+    void everyReadableDiaryIsTakenOutAndTheOthersStay() {
+        CompoundTag saved = new CompoundTag();
+        saved.put(DIARY, diary(ItemSaves.save(new ItemStack(Items.WRITABLE_BOOK)), 9L));
+        ListTag others = new ListTag();
+        others.add(diary(ItemSaves.save(new ItemStack(Items.WRITABLE_BOOK)), 8L));
+        others.add(diary(removedModItem(1), 7L));
+        saved.put(DIARY + "Unread", others);
+
+        DiaryBook diaryBook = new DiaryBook();
+        ItemSaves.load(diaryBook, saved);
+        List<ItemStack> books = ItemSaves.takeBooks(diaryBook);
+        assertEquals(2, books.size());
+        assertTrue(books.stream().allMatch(book -> book.is(Items.WRITABLE_BOOK)));
+        assertFalse(diaryBook.has());
+        CompoundTag left = ItemSaves.save(diaryBook);
+        assertEquals(7L, left.getCompound(DIARY).getLong("day"));
+        assertFalse(left.contains(DIARY + "Unread"));
+        assertTrue(ItemSaves.takeBooks(diaryBook).isEmpty());
+    }
 }

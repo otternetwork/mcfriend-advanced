@@ -397,7 +397,7 @@ public final class Rescue {
             }
 
             his.things.clear();
-            // An unknown item cannot lie on the ground: the entries stay with him, and the log keeps them for an admin.
+            // An unknown item cannot lie on the ground: its entry is gone with his entity, the log is the only trace.
             if (!his.unread.isEmpty()) {
                 McFriend.LOGGER.warn("Боря: {} - вещи неизвестных модов игрока {} на землю не положить: {}",
                     new Object[]{why, his.name, his.unread});

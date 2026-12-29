@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.List;
 import net.donila.friend.diary.DiaryBook;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -38,6 +39,10 @@ public final class ItemSaves {
 
     static void load(DiaryBook diary, CompoundTag tag) {
         diary.load(tag, registries());
+    }
+
+    static List<ItemStack> takeBooks(DiaryBook diary) {
+        return diary.takeBooks(registries());
     }
 
     static void unpack(Tools tools) {

@@ -59,7 +59,7 @@ public class FriendEntity extends PathfinderMob {
     private int sinceLastLook = 0;
     private boolean staying = false;
     private final SimpleContainer bag = new SimpleContainer(27);
-    /** Saved items that cannot be read (their mod was removed): written back as they were. */
+    /** Saved items that cannot be read (their mod was removed) or did not fit: written back as they were. */
     private final List<CompoundTag> bagUnread = new ArrayList<>();
     private boolean lookRequested = false;
     private BlockPos miningTarget;
@@ -308,6 +308,10 @@ public class FriendEntity extends PathfinderMob {
 
     public void addAdditionalSaveData(CompoundTag nbt) {
         super.addAdditionalSaveData(nbt);
+        this.writeBag(nbt);
+    }
+
+    private void writeBag(CompoundTag nbt) {
         ListTag list = this.bag.createTag();
         for (CompoundTag unread : this.bagUnread) {
             list.add(unread.copy());
@@ -318,6 +322,11 @@ public class FriendEntity extends PathfinderMob {
 
     public void readAdditionalSaveData(CompoundTag nbt) {
         super.readAdditionalSaveData(nbt);
+        this.readBag(nbt);
+    }
+
+    // An entry that cannot be read (its mod was removed) or does not fit is kept as it is and written back.
+    private void readBag(CompoundTag nbt) {
         this.bag.clearContent();
         this.bagUnread.clear();
         ListTag list = nbt.getList("Bag", 10);
@@ -325,7 +334,10 @@ public class FriendEntity extends PathfinderMob {
             CompoundTag stored = list.getCompound(i);
             ItemStack stack = StoredItems.read(stored);
             if (!stack.isEmpty()) {
-                this.bag.addItem(stack);
+                ItemStack rest = this.bag.addItem(stack);
+                if (!rest.isEmpty()) {
+                    this.bagUnread.add(rest.save(new CompoundTag()));
+                }
             } else if (StoredItems.holdsItem(stored)) {
                 this.bagUnread.add(stored.copy());
             }

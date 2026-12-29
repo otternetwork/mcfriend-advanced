@@ -125,6 +125,7 @@ public final class Departure extends SavedData {
             // Вещи погибших игроков, которые он берёг (task/Rescue), остаются здесь.
             who.life().leaves(who);
             who.gear().tool().dropAll(who, "ушёл навсегда");
+            who.diaryBook().dropAll(who, "ушёл навсегда");
             who.discard();
         }
     }

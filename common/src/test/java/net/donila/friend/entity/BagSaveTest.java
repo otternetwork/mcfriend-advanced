@@ -21,6 +21,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -227,6 +228,36 @@ class BagSaveTest {
 
         entries(savedAgain).getCompound(0).putString("id", "minecraft:iron_sword");
         assertEquals(1, count(load(savedAgain), Items.IRON_SWORD));
+    }
+
+    @Test
+    void whatDoesNotFitTheOldFriendsBagIsKeptInTheSave() throws ReflectiveOperationException {
+        ListTag stored = new ListTag();
+        for (int i = 0; i < 28; i++) {
+            stored.add(ItemSaves.save(new ItemStack(Items.SADDLE)));
+        }
+        CompoundTag saved = new CompoundTag();
+        saved.put("Bag", stored);
+
+        FriendEntity friend = (FriendEntity)unsafe.allocateInstance(FriendEntity.class);
+        set(Entity.class, Level.class, friend, level);
+        set(FriendEntity.class, SimpleContainer.class, friend, new SimpleContainer(27));
+        Field unreadField = FriendEntity.class.getDeclaredField("bagUnread");
+        unreadField.setAccessible(true);
+        unreadField.set(friend, new ArrayList<CompoundTag>());
+        callFriend("readBag", friend, saved);
+        assertEquals(27, friend.getBag().countItem(Items.SADDLE));
+
+        CompoundTag savedAgain = new CompoundTag();
+        callFriend("writeBag", friend, savedAgain);
+        assertEquals(saved, savedAgain);
+    }
+
+    private static void callFriend(String name, FriendEntity friend, CompoundTag tag)
+        throws ReflectiveOperationException {
+        Method method = FriendEntity.class.getDeclaredMethod(name, CompoundTag.class);
+        method.setAccessible(true);
+        method.invoke(friend, tag);
     }
 
     @Test

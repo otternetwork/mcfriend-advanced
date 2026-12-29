@@ -126,16 +126,33 @@ public final class StoredItems {
         return item;
     }
 
-    /** Items in hands and armor of our entity: to be called before the vanilla code reads them from this NBT. */
-    public static void upgradeEquipment(CompoundTag entity) {
+    /**
+     * NBT of our entity for the vanilla code to read hands and armor from: old items in the new form, and those that
+     * cannot be read as empty slots. The given NBT stays as it was, {@link #unreadEquipment} finds the latter in it.
+     */
+    public static CompoundTag withUpgradedEquipment(HolderLookup.Provider registries, CompoundTag entity) {
+        CompoundTag upgraded = new CompoundTag();
+        for (String key : entity.getAllKeys()) {
+            upgraded.put(key, entity.get(key));
+        }
+
         for (String key : EQUIPMENT) {
-            ListTag slots = entity.getList(key, Tag.TAG_COMPOUND);
+            if (!entity.contains(key, Tag.TAG_LIST)) {
+                continue;
+            }
+
+            ListTag slots = entity.getList(key, Tag.TAG_COMPOUND).copy();
             for (int slot = 0; slot < slots.size(); slot++) {
                 CompoundTag stored = slots.getCompound(slot);
                 if (isOldForm(stored)) {
-                    slots.set(slot, upgrade(stored));
+                    ItemStack stack = read(registries, stored);
+                    slots.set(slot, stack.isEmpty() ? new CompoundTag() : stack.save(registries));
                 }
             }
+
+            upgraded.put(key, slots);
         }
+
+        return upgraded;
     }
 }

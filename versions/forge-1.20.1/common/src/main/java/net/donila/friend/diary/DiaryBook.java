@@ -358,15 +358,43 @@ public final class DiaryBook {
 
     /** Умер по-настоящему: дневник падает рядом, как вещи из мешка. */
     public void dropOnDeath(BoryaEntity who) {
+        this.dropAll(who, "погиб");
+    }
+
+    /** Погиб по-настоящему или ушёл навсегда ({@link net.donila.friend.task.Departure}): дневники остаются на земле. */
+    public void dropAll(BoryaEntity who, String why) {
+        for (ItemStack diary : this.takeBooks()) {
+            who.spawnAtLocation(diary);
+        }
+
+        // An unknown item cannot lie on the ground: its entry is gone with his entity, the log is the only trace.
+        if (!this.unread.isEmpty()) {
+            McFriend.LOGGER.warn("Боря: {} - дневник неизвестного мода на землю не положить: {}", why, this.unread);
+        }
+    }
+
+    /** Every diary that can be read, signed; the current one and those that waited. The others stay in {@link #unread}. */
+    public List<ItemStack> takeBooks() {
+        List<ItemStack> books = new ArrayList<>();
         if (this.has()) {
-            who.spawnAtLocation(this.signed(null));
+            books.add(this.signed(null));
             this.clear();
         }
 
-        // An unknown item cannot lie on the ground: the entries stay with him, and the log keeps them for an admin.
-        if (!this.unread.isEmpty()) {
-            McFriend.LOGGER.warn("Боря: дневник неизвестного мода на землю не положить: {}", this.unread);
+        List<CompoundTag> waiting = List.copyOf(this.unread);
+        this.unread.clear();
+        for (CompoundTag diary : waiting) {
+            ItemStack saved = StoredItems.read(diary.getCompound("book"));
+            if (saved.isEmpty()) {
+                this.unread.add(diary);
+            } else {
+                this.loadCurrent(saved, diary);
+                books.add(this.signed(null));
+                this.clear();
+            }
         }
+
+        return books;
     }
 
     public void save(CompoundTag nbt) {

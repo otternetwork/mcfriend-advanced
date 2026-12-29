@@ -1,5 +1,6 @@
 package net.donila.friend.task;
 
+import java.util.List;
 import net.donila.friend.diary.DiaryBook;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +32,10 @@ public final class ItemSaves {
 
     static void load(DiaryBook diary, CompoundTag tag) {
         diary.load(tag);
+    }
+
+    static List<ItemStack> takeBooks(DiaryBook diary) {
+        return diary.takeBooks();
     }
 
     static void unpack(Tools tools) {
