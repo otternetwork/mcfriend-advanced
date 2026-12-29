@@ -11,6 +11,8 @@ import net.donila.friend.McFriend;
 import net.donila.friend.platform.ClientOnly;
 import net.donila.friend.platform.Network;
 import net.donila.friend.platform.Platform;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,8 +39,6 @@ public final class SkillSync {
     private static final int MAX_NAME = 32;
     private static final int MAX_WALLS = 8;
     private static final int MAX_NODES = 32;
-    /** Если ответа на запрос нет так долго, клиент снова принимает любые снимки. */
-    private static final long ANSWER_WAIT_MS = 3000L;
 
     public static final int FIGHT_LOCK_BROKE = 0;
     public static final int FIGHT_LOCK_CLOSED = 1;
@@ -50,9 +50,8 @@ public final class SkillSync {
     private static CompoundTag sent;
     /** Сервер: сколько запросов каждого игрока уже обработано. */
     private static final Map<UUID, Integer> handled = new HashMap<>();
-    /** Клиент: сколько запросов отправлено с входа на сервер и когда последний. */
-    private static volatile int requested;
-    private static volatile long requestedAtMs;
+    /** Клиент: на какие запросы сервер ещё не ответил. */
+    private static final SkillReplies<Snapshot> replies = new SkillReplies<>();
 
     private SkillSync() {
     }
@@ -89,7 +88,23 @@ public final class SkillSync {
                 accepted(snapshot, context.client().getConnection().registryAccess());
             }
         }));
+        // За прокси сервер меняется без выхода. Вход обрабатывается до первого снимка: сервер шлёт снимок после него.
+        Platform.get().client().playJoin((handler, minecraft) -> replies.reset());
         Platform.get().client().playDisconnect((handler, minecraft) -> forget());
+        Platform.get().client().tickEnd(SkillSync::showOverdue);
+    }
+
+    /** Клиент: ответ на запрос потерялся, а новых снимков может и не быть - показать последний отложенный. */
+    @ClientOnly
+    private static void showOverdue(Minecraft minecraft) {
+        if (minecraft.getConnection() == null) {
+            return;
+        }
+
+        Snapshot overdue = replies.takeOverdue(Util.getMillis());
+        if (overdue != null && WorldSkills.remoteClient()) {
+            show(overdue, minecraft.getConnection().registryAccess());
+        }
     }
 
     private static boolean applyNotice(int kind) {
@@ -163,10 +178,13 @@ public final class SkillSync {
             return;
         }
 
-        if (snapshot.answered < requested && System.currentTimeMillis() - requestedAtMs < ANSWER_WAIT_MS) {
-            return;
+        if (replies.accept(snapshot, snapshot.answered, Util.getMillis())) {
+            show(snapshot, registries);
         }
+    }
 
+    @ClientOnly
+    private static void show(Snapshot snapshot, HolderLookup.Provider registries) {
         WorldSkills old = WorldSkills.get();
         WorldSkills skills = WorldSkills.load(snapshot.data, registries);
         // Часы первого копания клиент ведёт сам, в сохранение и в снимок они не попадают.
@@ -182,8 +200,7 @@ public final class SkillSync {
             WorldSkills.resetClient();
         }
 
-        requested = 0;
-        requestedAtMs = 0L;
+        replies.reset();
     }
 
     /** Клиент: окно купило узел в своей копии, теперь покупку проверяет и делает сервер. */
@@ -212,9 +229,9 @@ public final class SkillSync {
     @ClientOnly
     private static void request(CustomPacketPayload payload) {
         if (WorldSkills.remoteClient() && Platform.get().canSendToServer(payload.type())) {
-            requested++;
-            requestedAtMs = System.currentTimeMillis();
+            // Сначала отправка: на сорвавшийся запрос ответа не будет, ждать его нельзя.
             Platform.get().sendToServer(payload);
+            replies.requestSent(Util.getMillis());
         }
     }
 

@@ -33,6 +33,12 @@ public final class Sprites {
     private Sprites() {
     }
 
+    /** Resource packs were reloaded: a picture may have moved, appeared or changed its size. */
+    public static void reset() {
+        TEXTURES.clear();
+        SIZES.clear();
+    }
+
     /**
      * The texture a picture id actually lives in.
      *
