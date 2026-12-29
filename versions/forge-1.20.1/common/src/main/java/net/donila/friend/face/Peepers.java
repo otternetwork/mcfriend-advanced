@@ -26,7 +26,10 @@ public final class Peepers {
 
     public static void register() {
         Platform.get().registry().entityAttributes(PEEPER, Peeper::createAttributes);
-        Platform.get().registry().creativeTab(TOOLS, entries -> entries.accept(GAZE));
+        // A developer's tool like those in ModItems: registered for old worlds and /give, not listed for players.
+        if (Platform.get().isDevelopment()) {
+            Platform.get().registry().creativeTab(TOOLS, entries -> entries.accept(GAZE));
+        }
         FacePanel.start();
     }
 }
