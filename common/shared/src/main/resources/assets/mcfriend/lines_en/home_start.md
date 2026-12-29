@@ -43,7 +43,7 @@
 26. no... Don't tell me we're livin' in a snowy biome... [взгляд прищур] [иглу] [смотрит на вещи]
 27. couldn't find a better spot to settle? [взгляд прищур] [иглу] [смотрит на вещи]
 28. you wanna live in a snowy biome?! It's freezing! [взгляд прищур] [иглу]
-29. My old owner was a witch, by the way. Reckon that's why I'm different from other cats. [хижина ведьмы]
+29. My old human was a witch, by the way. Reckon that's why I'm different from other cats. [хижина ведьмы]
 30. It's actually cozy here. We livin' here? [хижина ведьмы] [смотрит на вещи]
 31. Let's live here! Reminds me of my old home. [хижина ведьмы] [смотрит на вещи]
 32. hope we're only here temporarily. [крепость] [смотрит на вещи]

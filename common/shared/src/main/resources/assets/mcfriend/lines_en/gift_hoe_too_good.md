@@ -11,7 +11,7 @@
 8. Iron? That's for real gardeners. Here. [взгляд обычный] [железная] [тебе]
 9. Nice hoe. Shame the gardener holding it is me. Here. [взгляд грусть] [железная] [тебе]
 10. Gold? Too precious to till dirt with. Here. [взгляд прищур] [золотая] [тебе]
-11. A gold hoe? My owner didn't even have one. Here. [взгляд удивление] [золотая] [тебе]
+11. A gold hoe? Even my old human didn't have one. Here. [взгляд удивление] [золотая] [тебе]
 12. Diamond? Too early for me to work with that. Here. [взгляд удивление] [алмазная] [тебе]
 13. Diamond? Come on, I'd just ruin it. Here. [взгляд испуг] [алмазная] [тебе]
 14. Netherite hoe? Scares me. Here. [взгляд испуг] [незеритовая] [тебе]

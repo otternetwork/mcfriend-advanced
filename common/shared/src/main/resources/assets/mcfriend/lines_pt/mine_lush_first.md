@@ -6,6 +6,6 @@
 3. Olha, tá brilhando! Isso são frutas? [тебе] [впервые] [взгляд вопрос] [голос вопрос]
 4. Tão bonito... Nem quero ir embora. [впервые] [взгляд радость]
 5. Musgo pra todo lado, que nem tapete. Fofinho. [впервые] [взгляд радость]
-6. Nunca vi tanto verde na casa da dona. [впервые] [взгляд радость]
+6. Minha antiga humana não tinha nada assim no jardim. [впервые] [взгляд радость]
 7. A gente tá debaixo da terra, mas tem mais verde que lá em cima! [впервые]
 8. Isso sim é caverna! Um gato podia morar aqui. [впервые]

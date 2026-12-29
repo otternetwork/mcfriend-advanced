@@ -13,6 +13,6 @@
 10. Quero, mas não dá. Tem lava. [тебе] [взгляд грусть]
 11. Tem {ore} {where}. Não vou cavar em cima de lava. [тебе] [под]
 12. Pena... {ore} {where}, mas a lava tá bem ali. [тебе] [взгляд грусть]
-13. Lava bem do lado do minério. A dona não deixaria. [тебе]
+13. Lava bem do lado do minério. Minha antiga humana não ia deixar. [тебе]
 14. {ore} {where}, mas a lava tá bem ali. Talvez você pense em alguma coisa? [тебе] [взгляд вопрос] [голос вопрос]
 15. Não. Tem lava, e eu quero viver. [тебе] [взгляд испуг]

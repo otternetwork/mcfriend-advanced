@@ -29,7 +29,7 @@
 27. Na ja... ist ein bisschen wärmer geworden. Ein kleines bisschen. [взгляд прищур] [иглу] [смотрит на вещи]
 28. Ein Iglu ist fast ein Zuhause. Kalt, aber Zuhause. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] Immer noch eiskalt! [взгляд обычный] [голос спокойно] Aber man kann hier wohnen. [иглу] [смотрит на вещи]
-30. Fast wie bei meiner alten Besitzerin. Nur riecht es nicht nach Tränken. [хижина ведьмы] [смотрит на вещи]
+30. Fast wie bei meinem alten Frauchen. Nur riecht es nicht nach Tränken. [хижина ведьмы] [смотрит на вещи]
 31. Weißt du, du hättest ihr gefallen. Wahrscheinlich. [хижина ведьмы]
 32. Ich bin hier zu Hause. Obwohl... das ist wirklich fast ein Zuhause. [взгляд радость] [хижина ведьмы] [смотрит на вещи]
 33. [взгляд прищур] Sind wir immer noch hier? [взгляд обычный] Na gut... so unheimlich ist es nicht mehr. [крепость] [смотрит на вещи]

@@ -15,4 +15,4 @@
 12. Der Stein ist heiß... Hinter dem Erz ist Lava. [тебе] [взгляд испуг]
 13. Ich spür die Hitze. Das Erz lass ich in Ruhe. [тебе]
 14. Da ist Lava, direkt hinter dem Erz. Mach ich nicht. [тебе] [взгляд страх]
-15. Die Besitzerin hat's mir beigebracht: warmer Stein heißt Lava in der Nähe. [тебе]
+15. Mein altes Frauchen hat's mir beigebracht: warmer Stein heißt Lava in der Nähe. [тебе]

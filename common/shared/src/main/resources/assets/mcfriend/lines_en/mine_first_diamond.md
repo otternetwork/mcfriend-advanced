@@ -9,7 +9,7 @@
 6. Diamond! Sniffed it. Smells like nothing. [взгляд удивление]
 7. No way. Diamond. In my paw. [взгляд удивление]
 8. Diamond! Tried it on my tooth. Hard. [взгляд удивление]
-9. Owner wouldn't believe it.
+9. My old human wouldn't believe it.
 10. They make diamond pickaxes out of these!
 11. Prettiest rock in my whole life.
 12. Just don't scream... Diamond!

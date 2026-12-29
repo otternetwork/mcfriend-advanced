@@ -13,6 +13,6 @@
 10. I'll stash it in my inventory, just in case. Thanks! [взгляд обычный] [тебе]
 11. A second hoe comes in handy. Thanks! [взгляд радость] [тебе]
 12. You gave me another hoe? Thanks, taking it as a spare. [взгляд вопрос] [тебе]
-13. My owner had two hoes too. Thanks! [взгляд радость] [тебе]
+13. My old human had two hoes too. Thanks! [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'll take yours. [взгляд обычный] [тебе]
 15. A spare hoe, now that's planning ahead! Thanks. [взгляд радость] [тебе]

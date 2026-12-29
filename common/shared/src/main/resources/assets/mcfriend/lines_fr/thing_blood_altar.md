@@ -3,6 +3,6 @@
 2. Un grand bol en pierre. Dis-moi que c'est pour la soupe. [новое] [взгляд настороженный]
 3. Ma patte, il l'aura pas. Ni ma queue. Ni mes moustaches. [взгляд настороженный]
 4. Bien lavé, ça ferait une belle gamelle. Pour deux.
-5. Chez ma maîtresse, des crapauds nageaient dans le chaudron. C'était quand même plus douillet.
+5. Chez mon ancienne humaine, des crapauds nageaient dans le chaudron. C'était quand même plus douillet.
 6. D'habitude, c'est moi qui regarde la gamelle avec faim. Là, c'est elle. [взгляд прищур]
 7. Toi, t'as à faire ici, moi, j'attends. Derrière le mur.

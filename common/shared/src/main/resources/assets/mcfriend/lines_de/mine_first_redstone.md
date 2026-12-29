@@ -8,7 +8,7 @@
 5. Redstone-Staub! Hab dran geschnuppert. Hatschi! [взгляд удивление]
 6. Gesehen? Das hab ich abgebaut! [тебе]
 7. Die ganze Pfote ist jetzt rot. [взгляд удивление]
-8. Meine Besitzerin hat so was in Tränke gestreut. [взгляд обычный] [голос спокойно]
+8. Mein altes Frauchen hat so was in ihre Tränke gestreut. [взгляд обычный] [голос спокойно]
 9. Daraus baut man Mechanismen. Davon versteh ich nichts. [взгляд обычный] [голос спокойно]
 10. Kein Gold. Aber hübsch.
 11. Nur Staub, und so viel Freude!

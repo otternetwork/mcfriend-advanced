@@ -13,6 +13,6 @@
 10. Mit zwei Hacken komm ich prima klar. Hier. [взгляд обычный] [тебе]
 11. Oh, wie großzügig! Aber eine dritte Hacke nützt mir nichts. Hier. [взгляд радость] [тебе]
 12. Nee, nee, zwei reichen. Nimm sie zurück. [взгляд обычный] [тебе]
-13. Nicht mal meine Besitzerin hatte so viele Hacken. Hier. [взгляд удивление] [тебе]
+13. Nicht mal mein altes Frauchen hatte so viele Hacken. Hier. [взгляд удивление] [тебе]
 14. Du schenkst mir noch eine Hacke? Ich hab schon zwei. Hier. [взгляд вопрос] [тебе]
 15. Genug Hacken für mich! Nimm du die hier. [взгляд радость] [тебе]

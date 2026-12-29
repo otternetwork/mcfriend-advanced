@@ -15,4 +15,4 @@
 12. La pierre est chaude... De la lave derrière le minerai. [тебе] [взгляд испуг]
 13. Je sens la chaleur. Je laisse ce minerai tranquille. [тебе]
 14. De la lave, juste derrière le minerai. Je le fais pas. [тебе] [взгляд страх]
-15. Ma maîtresse me l'a appris : pierre tiède, lave à côté. [тебе]
+15. Mon ancienne humaine me l'a appris : pierre tiède, lave à côté. [тебе]

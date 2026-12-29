@@ -9,7 +9,7 @@
 6. Diamant! Hab dran geschnuppert. Riecht nach nichts. [взгляд удивление]
 7. Nicht zu fassen. Ein Diamant. In meiner Pfote. [взгляд удивление]
 8. Diamant! Hab draufgebissen. Hart. [взгляд удивление]
-9. Das würde mir die Besitzerin nicht glauben.
+9. Das würde mir mein altes Frauchen nie glauben.
 10. Daraus macht man Diamantspitzhacken!
 11. Der schönste Stein meines Lebens.
 12. Nur nicht schreien... Diamant!

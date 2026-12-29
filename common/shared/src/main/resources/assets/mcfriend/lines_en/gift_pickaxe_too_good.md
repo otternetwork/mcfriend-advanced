@@ -7,7 +7,7 @@
 4. Nice pickaxe. Shame I'm a terrible miner. Here. [взгляд грусть] [тебе]
 5. Too early for me to be swinging this. Here. [взгляд обычный] [тебе]
 6. Can't even use a wooden one yet, imagine that? Here. [взгляд грусть] [деревянная] [тебе]
-7. I don't even dig for my owner yet. Here. [взгляд обычный] [деревянная] [тебе]
+7. I can't even dig with my old human's pickaxe yet. Here. [взгляд обычный] [деревянная] [тебе]
 8. I steer clear of stone for now. Here. [взгляд обычный] [деревянная] [тебе]
 9. Stone? I haven't grown into that yet. Here. [взгляд удивление] [каменная] [тебе]
 10. Stone? I'd better figure out the old one first. Here. [взгляд обычный] [каменная] [тебе]

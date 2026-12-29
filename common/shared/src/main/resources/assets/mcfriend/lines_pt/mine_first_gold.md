@@ -11,4 +11,4 @@
 8. Viu? Ouro! Eu minerei! [тебе]
 9. Ouro! Agora sou um gato rico.
 10. Fazem maçã dourada com isso!
-11. Queria que meu humano visse isso!
+11. Queria que minha antiga humana visse isso!

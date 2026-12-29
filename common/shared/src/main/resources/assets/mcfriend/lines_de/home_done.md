@@ -31,7 +31,7 @@
 29. [взгляд прищур] [голос ворчит] Immer noch eiskalt. [взгляд радость] [голос спокойно] Aber es ist unser Zuhause. [иглу] [смотрит на вещи]
 30. [взгляд вопрос] Lass mich hier bloß nicht allein, okay? [иглу]
 31. Fühlt sich an, als wär's wirklich mein altes Zuhause. [пауза 1] [взгляд радость] Ich vermiss es. [хижина ведьмы] [смотрит на вещи]
-32. Die Besitzerin würde sich freuen. Ihr Kater hat wieder ein Zuhause. [взгляд радость] [хижина ведьмы]
+32. Mein altes Frauchen würde sich freuen. Ihr Kater hat wieder ein Zuhause. [взгляд радость] [хижина ведьмы]
 33. [взгляд прищур] Fass bloß den Kessel nicht an. Wer weiß, was da drin gebraut wurde. [хижина ведьмы] [смотрит на вещи]
 34. So, jetzt wohnen wir hier. [пауза 1] [взгляд обычный] Die Festung gehört uns. [крепость] [смотрит на вещи]
 35. Das sicherste Haus der Welt. [взгляд прищур] Aber düster. [крепость] [смотрит на вещи]

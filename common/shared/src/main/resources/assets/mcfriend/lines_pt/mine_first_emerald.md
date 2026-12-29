@@ -12,4 +12,4 @@
 9. Pedra rara. E eu achei!
 10. Não vou dar pros aldeões. É minha.
 11. Verde e brilhante. Linda.
-12. Tenho que mostrar pra dona.
+12. Queria poder mostrar pra minha antiga humana.

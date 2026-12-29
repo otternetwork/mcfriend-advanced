@@ -11,4 +11,4 @@
 8. Gesehen? Gold! Das hab ich abgebaut! [тебе]
 9. Gold! Jetzt bin ich ein reicher Kater.
 10. Daraus macht man goldene Äpfel!
-11. Wenn meine Besitzerin das sehen könnte!
+11. Wenn mein altes Frauchen das sehen könnte!

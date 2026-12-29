@@ -11,7 +11,7 @@
 8. De ferro? Isso é pra jardineiro de verdade. Toma. [взгляд обычный] [железная] [тебе]
 9. Bela enxada. Pena que o jardineiro segurando ela sou eu. Toma. [взгляд грусть] [железная] [тебе]
 10. De ouro? Preciosa demais pra arar terra. Toma. [взгляд прищур] [золотая] [тебе]
-11. Uma enxada de ouro? Nem minha dona tinha uma. Toma. [взгляд удивление] [золотая] [тебе]
+11. Uma enxada de ouro? Nem minha antiga humana tinha uma. Toma. [взгляд удивление] [золотая] [тебе]
 12. De diamante? Cedo demais pra eu trabalhar com isso. Toma. [взгляд удивление] [алмазная] [тебе]
 13. De diamante? Qual é, eu só ia estragar. Toma. [взгляд испуг] [алмазная] [тебе]
 14. Enxada de netherita? Me dá medo. Toma. [взгляд испуг] [незеритовая] [тебе]

@@ -3,7 +3,7 @@
 голос спокойно
 1. So viele Bücher!
 2. Wow, eine ganze Bibliothek! [тебе]
-3. So viele Bücher hatte meine Besitzerin nie!
+3. So viele Bücher hatte mein altes Frauchen nie!
 4. Guck dir die Regale an, vom Boden bis zur Decke!
 5. Was wohl in diesen Büchern steht? [взгляд вопрос] [голос вопрос]
 6. Hier hat jemand viel gelesen! [взгляд радость] [голос радость]

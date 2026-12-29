@@ -10,7 +10,7 @@
 7. Jetzt hab ich was, um die Beete zu bearbeiten. Danke! [взгляд радость] [тебе]
 8. Wow, eine Hacke! Die werd ich hüten wie einen Schatz. [взгляд радость] [тебе]
 9. Du schenkst mir eine Hacke? Danke! [взгляд вопрос] [тебе]
-10. Eine Hacke! Genau wie die, mit der meine Besitzerin im Garten gearbeitet hat. Danke! [взгляд радость] [тебе]
+10. Eine Hacke! Wie die im Garten von meinem alten Frauchen. Danke! [взгляд радость] [тебе]
 11. Eine Hacke! Das ist mal eine schlaue Idee. [взгляд радость] [тебе]
 12. Danke! Erde mit den Pfoten umgraben ist mühsam. [взгляд обычный] [тебе]
 13. Ich liebe Gärtnern. Danke! [взгляд радость] [тебе]

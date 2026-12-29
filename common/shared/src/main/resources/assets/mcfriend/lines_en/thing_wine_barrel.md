@@ -5,4 +5,4 @@
 4. Every sniff makes me sneeze. And I still want another. [взгляд прищур]
 5. Grapes go bad in there, and you call it aging. Clever.
 6. Old milk gets poured out. Old grapes get praised. Where's the justice? [взгляд прищур]
-7. My owner used to ferment things too. Then the cauldron sang till morning.
+7. My old human brewed too. Her cauldron got drunk and sang till dawn.

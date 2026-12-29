@@ -10,7 +10,7 @@
 7. Now I've got something to till the beds with. Thanks! [взгляд радость] [тебе]
 8. Whoa, a hoe! I'll treasure it. [взгляд радость] [тебе]
 9. You gave me a hoe? Thanks! [взгляд вопрос] [тебе]
-10. A hoe! Just like the lady of the house uses in the garden. Thanks! [взгляд радость] [тебе]
+10. A hoe! Just like the one in my old human's garden. Thanks! [взгляд радость] [тебе]
 11. A hoe! Now that's a bright idea. [взгляд радость] [тебе]
 12. Thanks! Tilling dirt by hand is a pain. [взгляд обычный] [тебе]
 13. Love gardening. Thanks! [взгляд радость] [тебе]

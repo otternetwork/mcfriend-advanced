@@ -14,5 +14,5 @@
 11. Tu m'as donné une houe meilleure que la mienne ? Merci ! [взгляд вопрос] [тебе]
 12. La mienne est correcte, mais celle-là est meilleure. Merci ! [взгляд обычный] [тебе]
 13. Ça, c'est un cadeau ! Celle-là en service, la mienne en réserve. [взгляд радость] [тебе]
-14. Meilleure que la mienne ! La voisine en serait jalouse. [взгляд радость] [тебе]
+14. Meilleure que la mienne ! Mon ancienne humaine en serait jalouse. [взгляд радость] [тебе]
 15. Merci ! Maintenant, j'ai une houe qui marche vraiment. [взгляд радость] [тебе]

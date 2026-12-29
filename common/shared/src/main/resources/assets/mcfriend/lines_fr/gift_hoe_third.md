@@ -13,6 +13,6 @@
 10. Je me débrouille très bien avec deux houes. Tiens. [взгляд обычный] [тебе]
 11. Oh, comme t'es généreux ! Mais une troisième houe me sert à rien. Tiens. [взгляд радость] [тебе]
 12. Non, non, deux, ça suffit. Reprends-la. [взгляд обычный] [тебе]
-13. Même ma maîtresse avait pas autant de houes. Tiens. [взгляд удивление] [тебе]
+13. Même mon ancienne humaine avait pas autant de houes. Tiens. [взгляд удивление] [тебе]
 14. Tu m'as donné une autre houe ? J'en ai déjà deux. Tiens. [взгляд вопрос] [тебе]
 15. Assez de houes pour moi ! Prends celle-là. [взгляд радость] [тебе]

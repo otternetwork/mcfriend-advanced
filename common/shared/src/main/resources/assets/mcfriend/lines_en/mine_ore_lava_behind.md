@@ -15,4 +15,4 @@
 12. Stone's hot... Lava behind the ore. [тебе] [взгляд испуг]
 13. Feeling the heat. Leaving this ore alone. [тебе]
 14. Lava there, right behind the ore. Not doing it. [тебе] [взгляд страх]
-15. Owner taught me: warm stone means lava nearby. [тебе]
+15. My old human taught me: warm stone means lava nearby. [тебе]

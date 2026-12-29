@@ -7,7 +7,7 @@
 4. Schöne Spitzhacke. Schade, dass ich ein miserabler Bergmann bin. Hier. [взгляд грусть] [тебе]
 5. Für so eine ist es bei mir noch zu früh. Hier. [взгляд обычный] [тебе]
 6. Stell dir vor, nicht mal mit einer Holzspitzhacke komm ich klar. Hier. [взгляд грусть] [деревянная] [тебе]
-7. Ich grab ja nicht mal für meine Besitzerin. Hier. [взгляд обычный] [деревянная] [тебе]
+7. Ich kann ja nicht mal mit der von meinem alten Frauchen graben. Hier. [взгляд обычный] [деревянная] [тебе]
 8. Von Stein halt ich mich erst mal fern. Hier. [взгляд обычный] [деревянная] [тебе]
 9. Aus Stein? Dafür bin ich noch nicht groß genug. Hier. [взгляд удивление] [каменная] [тебе]
 10. Aus Stein? Ich komm lieber erst mit der alten klar. Hier. [взгляд обычный] [каменная] [тебе]
