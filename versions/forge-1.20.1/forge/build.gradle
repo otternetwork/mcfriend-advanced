@@ -112,6 +112,19 @@ tasks.withType(JavaCompile).configureEach {
     it.options.release = 17
 }
 
+// The mixin processor writes the refmap in a different order each time. Sort it, so that the same sources give the same jar.
+def sortKeys
+sortKeys = { value -> value instanceof Map ? new TreeMap(value.collectEntries { key, inner -> [(key): sortKeys(inner)] }) : value }
+def sortRefmaps = { File directory ->
+    directory.listFiles()?.findAll { it.name.endsWith('refmap.json') }?.each { file ->
+        def sorted = sortKeys(new groovy.json.JsonSlurper().parse(file, 'UTF-8'))
+        file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(sorted)) + '\n', 'UTF-8')
+    }
+}
+tasks.named('compileJava', JavaCompile).configure {
+    doLast { sortRefmaps(temporaryDir) }
+}
+
 apply from: '../../../gradle/unit-tests.gradle'
 
 // Forge discovers a development mod by looking for mods.toml and the @Mod classes in the same

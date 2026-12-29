@@ -29,7 +29,9 @@ project.version = resolved
 logger.lifecycle("mod_version=${resolved}")
 
 // Строка сборки для лога «ВЕРСИЯ» (debug/BetaLog): assets/mcfriend/beta.txt пишется при каждой сборке любой цели -
-// версия, короткий коммит (git, без него - GITHUB_SHA из CI), есть ли правки вне коммита, дата и время сборки.
+// версия, короткий коммит (git, без него - GITHUB_SHA из CI), есть ли правки вне коммита, дата и время.
+// Время - самого коммита, в UTC: две сборки одного коммита дают один и тот же jar. Только сборка с правками вне
+// коммита пишет время сборки, повторить её всё равно нельзя.
 // В git этого файла нет, устареть он не может. Нет ни git, ни GITHUB_SHA (архив исходников) - «коммит неизвестен».
 def buildInfoDir = layout.buildDirectory.dir('generated/buildinfo').get().asFile
 
@@ -54,8 +56,15 @@ def generateBuildInfo = tasks.register('generateBuildInfo') {
             commit = fromCi.take(7)
         }
 
-        def built = java.time.ZonedDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern('dd.MM.yyyy HH:mm xxx'))
-        def line = "${resolved}, " + (commit == null ? 'коммит неизвестен' : "коммит ${commit}" + (changed ? ' и правки вне коммита' : '')) + ", собрано ${built}"
+        def pattern = java.time.format.DateTimeFormatter.ofPattern('dd.MM.yyyy HH:mm xxx')
+        def seconds = gitOutput(['log', '-1', '--format=%ct'])
+        def when = ''
+        if (changed) {
+            when = ", собрано ${java.time.ZonedDateTime.now().format(pattern)}"
+        } else if (seconds != null && seconds.isLong()) {
+            when = " от ${java.time.Instant.ofEpochSecond(seconds.toLong()).atZone(java.time.ZoneOffset.UTC).format(pattern)}"
+        }
+        def line = "${resolved}, " + (commit == null ? 'коммит неизвестен' : "коммит ${commit}" + (changed ? ' и правки вне коммита' : '')) + when
         def file = new File(buildInfoDir, 'assets/mcfriend/beta.txt')
         file.parentFile.mkdirs()
         file.setText(line + '\n', 'UTF-8')
@@ -65,4 +74,13 @@ def generateBuildInfo = tasks.register('generateBuildInfo') {
 tasks.matching { it.name == 'processResources' }.configureEach { task ->
     task.dependsOn generateBuildInfo
     task.from(buildInfoDir)
+}
+
+// Reproducible jars: the same commit and version give the same file, on any PC (PLAN: step 1 of the shared code move).
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    // Fixed permissions too: on Linux they would come from the files on disk.
+    fileMode = 0644
+    dirMode = 0755
 }
