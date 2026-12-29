@@ -1,5 +1,6 @@
 package net.donila.friend.entity;
 
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
 public final class Appearance extends SavedData {
@@ -38,6 +40,8 @@ public final class Appearance extends SavedData {
     public static boolean firstBottomOnPrepWall;
     private static final boolean WALL = System.getProperty("fabric-api.gametest") != null;
     private boolean decision;
+    /** Решено по-настоящему: до 1.3.6 «решено» ставилось и там, где Боря так и не появился. */
+    private boolean certain;
     private static final Set<UUID> LOADED = ConcurrentHashMap.newKeySet();
 
     public static boolean firstBottom(Level world3) {
@@ -50,11 +54,13 @@ public final class Appearance extends SavedData {
     private static Appearance load(CompoundTag TAG) {
         Appearance memory = new Appearance();
         memory.decision = TAG.getBoolean("решено");
+        memory.certain = TAG.getBoolean("точно");
         return memory;
     }
 
     public CompoundTag save(CompoundTag nbt) {
         nbt.putBoolean("решено", this.decision);
+        nbt.putBoolean("точно", this.certain);
         return nbt;
     }
 
@@ -98,7 +104,7 @@ public final class Appearance extends SavedData {
         if (System.getProperty("fabric-api.gametest") == null) {
             ServerLevel world3 = server.overworld();
             Appearance memory = (Appearance)world3.getDataStorage().computeIfAbsent(Appearance::load, Appearance::new, "mcfriend_borya_appeared");
-            if (!memory.decision) {
+            if (!memory.decision || !memory.certain && neverLived(server)) {
                 firstJoin(player, world3, memory);
             }
         }
@@ -141,8 +147,18 @@ public final class Appearance extends SavedData {
         borya.greet(true);
     }
 
+    /**
+     * Боря здесь не жил ни разу: файла с тем, где он сохранён ({@link OwnLoading}), в мире нет, а появляется он вместе с
+     * Борей и больше не пропадает. Так выглядит старый мир, куда мод до 1.3.6 добавили поздно: он решал, что Боря уже
+     * появлялся. Смотрим файл, а не данные в памяти: пустые заводятся сами.
+     */
+    private static boolean neverLived(MinecraftServer server) {
+        return Files.notExists(server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(OwnLoading.NAME + ".dat"));
+    }
+
     private void decided() {
         this.decision = true;
+        this.certain = true;
         this.setDirty();
     }
 

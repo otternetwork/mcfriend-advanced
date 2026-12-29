@@ -23,7 +23,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class OwnLoading extends SavedData {
-    private static final String NAME = "mcfriend_own_loading";
+    static final String NAME = "mcfriend_own_loading";
     public static final Factory<OwnLoading> FACTORY = new Factory<>(OwnLoading::new, OwnLoading::load, null);
     // Ключ билета - UUID Бори, а не кусок (AUDIT 0060): у двух Борь в одном куске с одним радиусом билеты были равны, и
     // уход одного снимал прогрузку второго. Билеты-области не сохраняются в мир, смена ключа старым сохранениям не мешает.
