@@ -20,4 +20,4 @@
 17. Finalmente, um soninho
 18. Shh... dormindo. [тебе]
 19. Boa noitinha. [тебе]
-20. Boa noite. Obrigado por estar aqui. [тебе]
+20. Boa noite. Que bom que você existe. [тебе]

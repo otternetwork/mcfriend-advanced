@@ -15,4 +15,4 @@
 12. Trop content que tu sois là. Maintenant, côté nourriture... [тебе]
 13. Ça fait des siècles que j'attends. Tu partages ? [тебе]
 14. T'es là ! Mais t'as apporté à manger ? [тебе]
-15. J'ai attendu si longtemps. Surtout à manger. [тебе]
+15. Je t'ai tellement attendu. Enfin, surtout la gamelle. [тебе]

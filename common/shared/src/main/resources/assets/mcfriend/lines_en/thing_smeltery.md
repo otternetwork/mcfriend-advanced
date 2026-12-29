@@ -5,4 +5,4 @@
 4. If you lose me in winter, look here.
 5. Iron soup. You don't dip bread in that. [взгляд прищур]
 6. Warming up, yes. Peeking inside, no, I value my whiskers. [взгляд настороженный]
-7. Every sword was a puddle once. The things you learn.
+7. Every sword was a puddle once. And nobody tells you.

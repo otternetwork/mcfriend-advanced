@@ -3,7 +3,7 @@
 голос ворчит
 1. A cama tá molhada. Eu tô molhado. Tudo tá molhado.
 2. Quem coloca cama a céu aberto?
-3. Dormir que nem peixe. Na água.
+3. Vou dormir como uma pedra. No fundo do rio.
 4. Um telhado em cima da cama ia bem. Nem que fosse pequeno.
 5. Travesseiro molhado. Meu pesadelo noturno favorito.
 6. Tá. Vou dormir numa poça. Com orgulho.
