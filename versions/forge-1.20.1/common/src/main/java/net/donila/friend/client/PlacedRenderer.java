@@ -318,10 +318,10 @@ public final class PlacedRenderer {
             float nz = (float)(dz / length);
             buffer.vertex(pose.pose(), (float)(x1 - camera.x), (float)(y1 - camera.y), (float)(z1 - camera.z))
                 .color(color2[0], color2[1], color2[2], ALPHA)
-                .normal(nx, ny, nz).endVertex();
+                .normal(pose.normal(), nx, ny, nz).endVertex();
             buffer.vertex(pose.pose(), (float)(x2 - camera.x), (float)(y2 - camera.y), (float)(z2 - camera.z))
                 .color(color2[0], color2[1], color2[2], ALPHA)
-                .normal(nx, ny, nz).endVertex();
+                .normal(pose.normal(), nx, ny, nz).endVertex();
         }
     }
 }

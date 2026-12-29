@@ -229,6 +229,8 @@ public final class ForgeClient implements Client {
             // A copy of the current stack: the level renderer's own stack is not ours to keep.
             PoseStack stack = new PoseStack();
             stack.mulPoseMatrix(event.getPoseStack().last().pose());
+            // mulPoseMatrix leaves the normal matrix alone: without this, lines and shading ignore the camera's turn.
+            stack.last().normal().mul(event.getPoseStack().last().normal());
             return stack;
         }
 
