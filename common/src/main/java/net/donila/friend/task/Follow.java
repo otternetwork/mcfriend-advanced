@@ -399,6 +399,7 @@ final class Follow implements Task {
     public void begin(BoryaEntity who) {
         this.inVain = 0;
         this.cameTo = null;
+        this.toldNoRoad = false;
         this.aim = null;
         this.coilEdge = null;
         this.standsByCoil = false;

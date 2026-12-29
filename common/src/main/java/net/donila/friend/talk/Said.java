@@ -76,12 +76,13 @@ public final class Said {
             }
 
             // Заказ стоит: пробует снова раз в минуту, а говорит об этом реже.
-            if (Lines.CRAFT_ORDER_STUCK.equals(kind)
-                || Lines.CRAFT_ORDER_MISSING.equals(kind)
-                || Lines.MINE_ORDER_NONE.equals(kind)
-                || Lines.MINE_ORDER_NO_TOOL.equals(kind)
-                || Lines.MINE_ORDER_FULL.equals(kind)) {
+            if (Lines.CRAFT_ORDER_STUCK.equals(kind)) {
                 return 6000L;
+            }
+
+            // Не хватает вещи или инструмента: раз на вещь считает сам заказ.
+            if (Lines.CRAFT_ORDER_MISSING.equals(kind) || Lines.MINE_ORDER_NO_TOOL.equals(kind)) {
+                return 1200L;
             }
 
             // Остальное о заказах - ответ игроку на каждый заказ.
