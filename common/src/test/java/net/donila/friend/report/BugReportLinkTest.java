@@ -2,13 +2,17 @@ package net.donila.friend.report;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.lang.reflect.RecordComponent;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -236,5 +240,36 @@ class BugReportLinkTest {
         Map<String, String> fields = fields(BugReportLink.address(titleScreen, ""));
         assertFalse(fields.containsKey("side"));
         assertEquals("No world open\nGame: Minecraft 1.21.1, Fabric, Borya 1.3.7-packmate", fields.get("borya"));
+    }
+
+    /** The form on GitHub and the code must know the same fields and options, or a value is silently dropped there. */
+    @Test
+    void theFormHasEveryFieldAndOption() throws IOException {
+        List<String> form = Files.readAllLines(form()).stream().map(String::trim).toList();
+        for (String field : fields(BugReportLink.address(facts(MODS_49), "text")).keySet()) {
+            if (!field.equals("template") && !field.equals("title")) {
+                assertTrue(form.contains("id: " + field), field);
+            }
+        }
+        for (BugReportFacts.Side side : BugReportFacts.Side.values()) {
+            assertTrue(form.contains("- " + side.option), side.option);
+        }
+        for (String target : List.of("1.21.1 Fabric", "1.21.1 NeoForge", "1.21.1 Forge", "1.20.1 Forge",
+            "1.20.1 NeoForge")) {
+            assertTrue(form.contains("- " + target), target);
+            BugReportFacts.Loader.named(target.substring(target.indexOf(' ') + 1));
+        }
+    }
+
+    private static Path form() {
+        String storedFiles = System.getProperty("mcfriend.storedFiles");
+        assertNotNull(storedFiles);
+        for (Path folder = Path.of(storedFiles); folder != null; folder = folder.getParent()) {
+            Path form = folder.resolve(".github/ISSUE_TEMPLATE/bug.yml");
+            if (Files.exists(form)) {
+                return form;
+            }
+        }
+        throw new IllegalStateException("no bug.yml above " + storedFiles);
     }
 }
