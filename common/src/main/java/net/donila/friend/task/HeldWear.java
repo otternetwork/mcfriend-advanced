@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,7 +20,8 @@ public final class HeldWear {
     /** Одно дело вещью, что лежит в мешке: сломалась - только звук, ведь частицы клиент взял бы у вещи в руке. */
     public static void wearInBag(ItemStack stack, LivingEntity who) {
         if (who.level() instanceof ServerLevel level) {
-            stack.hurtAndBreak(1, level, who, item -> breakSound(who));
+            // Вариант с LivingEntity есть только у NeoForge; без игрока - так на всех загрузчиках.
+            stack.hurtAndBreak(1, level, (ServerPlayer)null, item -> breakSound(who));
         }
     }
 
