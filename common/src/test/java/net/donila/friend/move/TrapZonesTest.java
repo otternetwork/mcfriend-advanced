@@ -12,14 +12,13 @@ import org.junit.jupiter.api.Test;
 
 class TrapZonesTest {
     @Test
-    void claymoreHitsTheCellsInFrontOfIt() {
+    void keepsOutOfTheClaymoresReachAndOneCellMore() {
         BlockPos claymore = new BlockPos(10, 64, 10);
         LongSet expected = new LongOpenHashSet();
         expected.add(new BlockPos(10, 64, 9).asLong());
         expected.add(new BlockPos(10, 64, 8).asLong());
-        assertEquals(expected, TrapZones.claymoreFront(claymore, Direction.NORTH, 3));
-        assertTrue(TrapZones.claymoreFront(claymore, Direction.EAST, 5).contains(new BlockPos(14, 64, 10).asLong()));
-        assertTrue(TrapZones.claymoreFront(claymore, Direction.EAST, 1).isEmpty());
+        assertEquals(expected, TrapZones.claymoreFront(claymore, Direction.NORTH, 2));
+        assertTrue(TrapZones.claymoreFront(claymore, Direction.EAST, 5).contains(new BlockPos(15, 64, 10).asLong()));
     }
 
     @Test

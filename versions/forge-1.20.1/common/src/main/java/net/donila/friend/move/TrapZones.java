@@ -108,10 +108,13 @@ public final class TrapZones {
         return !(deactivated instanceof BooleanProperty off) || !state.getValue(off);
     }
 
-    /** Клетки, по которым бьёт клеймор: его дальность считается вместе с его собственной клеткой. */
+    /**
+     * Клетки, по которым бьёт клеймор (его дальность считается вместе с его собственной клеткой), и ещё одна за ними:
+     * срезая угол по диагонали, Боря иначе задел бы край.
+     */
     static LongSet claymoreFront(BlockPos claymore, Direction facing, int range) {
         LongOpenHashSet front = new LongOpenHashSet();
-        for (int step = 1; step < range; step++) {
+        for (int step = 1; step <= range; step++) {
             front.add(claymore.relative(facing, step).asLong());
         }
         return front;
