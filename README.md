@@ -84,9 +84,9 @@ marked *(1.20.1 only)*.
   Occultism), and what is left over goes back there. A queue of up to 6 orders that he works through one by one;
   anyone can add, reorder or remove them, and the queue survives a restart. Orders also use a stonecutter, smithing
   table or blast furnace that stands near home, and what he makes goes into his bag, never into his tool slots. If an
-  order ends only partly done, he says so and how much he made. If you are away when he is done, he puts the things
-  into a home chest and says in chat what is there. Ordered items already in his bag count, and he waits for his own
-  ingots in the furnace instead of mining more.
+  order ends only partly done, he says so and how much he made. If you are more than 64 blocks away when he is
+  done, he puts the things into a home chest and says in chat what is there, as long as you are in his dimension.
+  Ordered items already in his bag count, and he waits for his own ingots in the furnace instead of mining more.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below
   its minimum; `/borya supplies` shows and sets the minimums for everyone.
@@ -95,8 +95,9 @@ marked *(1.20.1 only)*.
 - **Sleep:** he carries his bed out of the rain, also when it starts after he fell asleep, and walks through the rain
   to a bed that stands dry in another building.
 - **A cat in the warmth:** in the evening, or once per spell of rain or snow, he sits down by a burning furnace or
-  campfire at home when a player is near, dozes with half-closed eyes for a minute or more and sometimes says
-  something about it. A call, an order or an enemy gets him up at once. He never lights a fire or uses up fuel.
+  campfire at home when a player is near (while it rains only if he is already dry indoors), dozes with half-closed
+  eyes for a few minutes and sometimes says something about it. A call, an order or an enemy gets him up at once. He
+  lights no fire and burns no fuel for this.
 - **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
   agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
   and says so at the end, and he stops to eat when hungry; from the home chests he takes only as many blocks as the
@@ -113,11 +114,12 @@ marked *(1.20.1 only)*.
   up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips. His own
   mining trips have a goal ("For diamonds", "Coal and iron"): only the goal's ores count toward the trip target, while
   he still mines every ore he sees and brings it home as extra; he goes on as long as the ore fits into his bag, also
-  onto a started stack, and never throws gold, iron, raw copper, gems, enchanted books or jewelry out of a full bag; a
-  trip ends after 20 minutes, 1500 blocks dug or a long stretch without the goal ore, and he says why; the wheel and
-  the H window show the trip's stage; any player can end a trip with "End the trip", also while he is still preparing.
-  When the lowest floor of his mine is used up, he goes on with the next one above it. "Coal and iron" needs a stone
-  pickaxe or better (greyed in the wheel, and he won't set off without one).
+  onto a started stack, and throws no gold, iron, raw copper, diamonds, emeralds, lapis, enchanted books or Curios
+  rings, necklaces and charms out of a full bag (item tag `mcfriend:never_toss`, a datapack can add more); a trip ends
+  after 20 minutes, 1500 blocks dug or a long stretch without the goal ore, and he says why; the wheel and the H window
+  show the trip's stage; any player can end a trip with "End the trip", also while he is still preparing. When the
+  lowest floor of his mine is used up, he goes on with the next one above it. "Coal and iron" needs a stone pickaxe or
+  better (greyed in the wheel, and he won't set off without one).
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping, needs the Combat skill), crossbow and
   accuracy, modest growth from activity. The combat branch has 17 levels, enough points for all its 17 skills. The
@@ -499,7 +501,8 @@ is not touched without need.
 
 Bugs and suggestions for Borya Packmate go to
 [this fork's Issues](https://github.com/otternetwork/mcfriend-advanced/issues): there are forms in English and
-Russian, and `/borya report` in the game fills the bug form in for you. Problems with Sollarix's own builds, 1.16.5 included, go to
+Russian, and `/borya report` in the game opens the bug form with the versions, the mods he knows and Borya's state
+already filled in. Problems with Sollarix's own builds, 1.16.5 included, go to
 [Sollarix's Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues). Please report a vulnerability
 privately, see [`.github/SECURITY.md`](.github/SECURITY.md).
 How to cut a release and maintain the repository — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
