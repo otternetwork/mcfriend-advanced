@@ -134,7 +134,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
@@ -146,7 +145,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -161,7 +159,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -322,7 +319,6 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private boolean afterBrawlSay;
     private boolean blewPastSay;
     private final Throws throwName2 = new Throws();
-    private static final ResourceKey<DamageType> CHANGE_DUE_KIND = ResourceKey.create(Registries.DAMAGE_TYPE, McFriend.id("borya_hit"));
     private static final float CHANGE_DUE_DAMAGE = 1.0F;
     private BlockPos walled;
     private UUID walledWho;
@@ -2304,12 +2300,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     private DamageSource changeDueHit() {
-        return this.level()
-            .registryAccess()
-            .registryOrThrow(Registries.DAMAGE_TYPE)
-            .getHolder(CHANGE_DUE_KIND)
-            .map(kind -> new DamageSource(kind, this))
-            .orElseGet(() -> this.damageSources().mobAttack(this));
+        return new HitBack(this.damageSources().mobAttack(this).typeHolder(), this);
     }
 
     @Override
