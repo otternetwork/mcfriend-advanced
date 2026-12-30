@@ -224,6 +224,12 @@ public final class Colonies implements FriendModule {
 
     /** Дальше землю судить с правами того, для кого это дело; null - без дела, своё. */
     static void judgeFor(BoryaEntity who, Task task) {
+        // Без колонии рядом чьи права, всё равно: не искать, для кого дело (это спрашивают по два раза на дело в тик).
+        ClosedChunks own = OWN.get(who);
+        if (own == null || !own.matters()) {
+            return;
+        }
+
         judge(who, giver(who, task));
     }
 
