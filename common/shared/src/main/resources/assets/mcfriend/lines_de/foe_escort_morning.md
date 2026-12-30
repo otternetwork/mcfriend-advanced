@@ -6,5 +6,5 @@
 4. Tagesanbruch! Jetzt komm ich allein klar, danke! [взгляд радость] [тебе]
 5. Morgen! Du hast mich heute Nacht gerettet. [взгляд радость] [тебе]
 6. Juhu, Licht! Keine Angst mehr nötig. [взгляд радость]
-7. So, Morgen. Danke für die Nacht! [взгляд радость] [тебе]
+7. So, es ist Morgen. Danke fürs Aufpassen! [взгляд радость] [тебе]
 8. Die Nacht ist vorbei! [взгляд радость] [тебе]

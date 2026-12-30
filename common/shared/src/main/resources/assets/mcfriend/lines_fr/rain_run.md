@@ -8,7 +8,7 @@
 25. Mes pattes, au travail !
 26. Le dernier sous le toit est un chat mouillé !
 27. Fais comme tu veux, moi j'y vais. [тебе]
-28. Chaque chat pour soi !
+28. Sauve qui peut !
 29. Laissez passer le chat mouillé !
 30. Là ! C'est sec là-bas ! Suis-moi ! [тебе]
 31. Je précise : je m'enfuis pas. Je bats en retraite.

@@ -9,7 +9,7 @@
 6. I'd lie down. Just for a bit.
 7. Tired. But holding on.
 8. Wish it was night already.
-9. Oh, my paws are buzzing.
+9. Oh, my aching paws.
 10. Think I might fall asleep standing up.
 11. If I go quiet, I've fallen asleep.
 12. Want my bed.

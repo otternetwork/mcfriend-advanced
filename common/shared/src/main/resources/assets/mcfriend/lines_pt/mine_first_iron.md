@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. Ferro! Ferro de verdade!
-2. Uau, pesado. Isso não é carvão. [взгляд удивление]
+2. Uau, pesado. Isso não é um carvãozinho qualquer. [взгляд удивление]
 3. Meu primeiro ferro. Vou lembrar desse dia.
 4. Olha, ferro! Eu mesmo peguei! [тебе]
 5. A picareta de pedra dá conta!

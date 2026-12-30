@@ -14,5 +14,5 @@
 11. Thanks to whoever gave me that apple. That is, you.
 12. Whew. That was close. [взгляд испуг] [голос спокойно]
 13. Feeling golden.
-14. Right, now let's fight.
+14. Right, now I'm ready for a fight.
 15. Apple eaten, cat intact.

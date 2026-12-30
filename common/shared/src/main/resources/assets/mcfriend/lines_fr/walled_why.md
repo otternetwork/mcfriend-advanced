@@ -10,6 +10,6 @@
 7. Qu'est-ce que j'ai fait pour mériter ça ?! [взгляд обида] [тебе]
 8. Laisse-moi sortir immédiatement ! [взгляд злость] [тебе]
 9. Alors pourquoi t'as fait ça ? Pourquoi tu m'as enterré ? [взгляд недовольный] [тебе]
-10. Laisse-moi sortir gentiment. [взгляд прищур] [тебе]
+10. Laisse-moi sortir tant que je le demande gentiment. [взгляд прищур] [тебе]
 11. Tu trouves ça drôle ? Pas moi. Laisse-moi sortir ! [взгляд недовольный] [тебе]
 12. C'est pas drôle ! Laisse-moi sortir ! [взгляд злость] [тебе]

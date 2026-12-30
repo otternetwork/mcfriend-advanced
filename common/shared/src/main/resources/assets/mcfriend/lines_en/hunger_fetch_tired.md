@@ -9,7 +9,7 @@
 6. Ain't catching anyone right now. [охота] [тебе]
 7. Lemme recharge, I'll bring the goods. [тебе] [взгляд обычный]
 8. Let me loaf a bit. Then grocery run. [тебе]
-9. Hunt? I'm melting into the floor. [охота] [тебе] [взгляд недовольный]
+9. What hunt? I'm dead on my paws. [охота] [тебе] [взгляд недовольный]
 10. Food can wait. Nap time first. [тебе] [взгляд обычный]
 11. Not now. Shopping trip after my nap. [тебе]
 12. Would hunt, but battery's dead. [тебе]

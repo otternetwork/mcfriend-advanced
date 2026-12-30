@@ -5,8 +5,8 @@
 1. AAAA! ABELHA!
 2. Sai de perto de mim!
 3. Me deixa em paz.
-4. Eu odeio essas pestes.
-5. Vamos fazer assim: você não mexe comigo! E eu não mexo com você! [пятится]
+4. EU ODEIO ESSAS PESTES!
+5. VAMOS FAZER ASSIM: VOCÊ NÃO MEXE COMIGO! E EU NÃO MEXO COM VOCÊ! [пятится]
 6. Não! Não!
 7. Eu odeio abelhas!
 8. Quieta! Quieta!

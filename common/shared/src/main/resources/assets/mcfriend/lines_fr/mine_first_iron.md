@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. Du fer ! Du vrai !
-2. Oh, c'est lourd. C'est pas du charbon. [взгляд удивление]
+2. Oh, c'est lourd. Rien à voir avec du charbon. [взгляд удивление]
 3. Mon premier fer. Je vais me souvenir de ce jour.
 4. Regarde, du fer ! Tout seul ! [тебе]
 5. La pioche en pierre fait le travail !

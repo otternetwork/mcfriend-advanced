@@ -9,7 +9,7 @@
 6. Gonna grab some dirt and be back. [тебе]
 7. Can't do without blocks. I'll be quick. [тебе]
 8. Going for dirt, otherwise nothing to build with. [тебе]
-9. Blocks at the bottom. Gonna collect some. [тебе]
+9. Down to my last few blocks. Gonna get more. [тебе]
 10. Could use some dirt. Be there in a flash. [тебе]
 11. Off to dig. It's not far. [тебе]
 12. Dirt's running out. Darting off for more. [тебе]

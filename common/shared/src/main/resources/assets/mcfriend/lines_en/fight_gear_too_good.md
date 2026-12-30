@@ -35,7 +35,7 @@
 33. Too expensive for me. Here. [взгляд испуг] [тебе] [алмазная]
 34. From hell?! That's beyond me. [взгляд удивление] [тебе] [незеритовая]
 35. I can't even lift this. [взгляд удивление] [тебе] [незеритовая]
-36. I'm sitting this one out for now. Take it back. [взгляд обычный] [тебе] [незеритовая]
+36. I'll pass for now. Take it back. [взгляд обычный] [тебе] [незеритовая]
 37. I don't know how to use this yet. Here. [взгляд вопрос] [тебе]
 38. I'm not ready. Take it back. [взгляд вопрос] [тебе]
 39. Which end does the arrow go on? [взгляд вопрос] [тебе] [лук]

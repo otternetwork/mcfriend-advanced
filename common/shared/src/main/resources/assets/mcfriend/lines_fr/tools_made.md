@@ -30,4 +30,4 @@
 27. Pas touche, {item} est à moi. [взгляд прищур] [тебе]
 28. J'ai {item} maintenant. Pratique. [взгляд обычный] [тебе]
 29. Pas mal du tout, {item}. [взгляд обычный] [тебе]
-30. J'en ai encore sous la patte, {item} ! [взгляд прищур] [тебе]
+30. Pas encore rouillé, le vieux matou : {item} ! [взгляд прищур] [тебе]

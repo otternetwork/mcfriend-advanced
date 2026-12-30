@@ -10,4 +10,4 @@
 7. Well, alright then. [взгляд радость] [тебе]
 8. Knew you weren't stingy. [взгляд радость] [тебе]
 9. There, now that's better. [взгляд радость] [тебе]
-10. Truce. [взгляд радость] [тебе]
+10. There. Friends again. [взгляд радость] [тебе]

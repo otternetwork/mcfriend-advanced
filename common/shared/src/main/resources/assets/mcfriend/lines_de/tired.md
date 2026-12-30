@@ -9,7 +9,7 @@
 6. Ich würd mich hinlegen. Nur kurz.
 7. Müde. Aber ich halt durch.
 8. Wär doch schon Nacht.
-9. Oh, meine Pfoten summen.
+9. Oh, mir tun die Pfoten weh.
 10. Ich glaub, ich schlaf gleich im Stehen ein.
 11. Wenn ich nichts mehr sag, bin ich eingeschlafen.
 12. Will in mein Bett.

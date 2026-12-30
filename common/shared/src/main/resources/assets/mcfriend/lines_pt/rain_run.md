@@ -8,7 +8,7 @@
 25. Patas, ao trabalho!
 26. O último a chegar no telhado é gato molhado!
 27. Faz o que quiser, eu vou pra lá. [тебе]
-28. Cada gato por si!
+28. Salve-se quem puder!
 29. Deixa o gato molhado passar!
 30. Ali! Seco ali! Me segue! [тебе]
 31. Só pra constar, não tô fugindo. Tô recuando.

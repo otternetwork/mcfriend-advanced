@@ -6,4 +6,4 @@
 5. Schneegolem.
 6. Warum ist ein Schneemann überhaupt lebendig?
 7. Na ja, wenn man genau hinguckt... bist du eigentlich sogar... ach, nee. Immer noch ein eiskalter Typ.
-8. Der hat so einen kalten, toten Blick.
+8. Der hat irgendwie so einen kalten Blick.

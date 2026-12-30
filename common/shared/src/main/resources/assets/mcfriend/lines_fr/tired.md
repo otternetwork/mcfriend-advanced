@@ -9,7 +9,7 @@
 6. Je m'allongerais bien. Juste un peu.
 7. Fatigué. Mais je tiens bon.
 8. Si seulement c'était déjà la nuit.
-9. Oh, mes pattes fourmillent.
+9. Oh, j'ai les pattes en compote.
 10. Je crois que je vais m'endormir debout.
 11. Si je me tais, c'est que je dors.
 12. Je veux mon lit.

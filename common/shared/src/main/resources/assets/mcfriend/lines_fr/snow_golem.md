@@ -6,4 +6,4 @@
 5. Golem de neige.
 6. Pourquoi un bonhomme de neige est vivant, d'abord ?
 7. Remarque, en regardant bien... t'es presque... en fait, non. Toujours un givré.
-8. Il a un regard froid et vide.
+8. Il a le regard un peu froid, lui.

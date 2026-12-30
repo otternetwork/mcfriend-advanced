@@ -5,7 +5,7 @@
 2. Não vou. Acha você mesmo. [взгляд обида] [тебе]
 3. Não quero. Você pegou o meu. [взгляд обида] [тебе]
 4. Primeiro você pega minhas coisas, depois pede comida? [взгляд обида] [тебе]
-5. Você se vira. [взгляд обида] [тебе]
+5. Vai ficar sem. [взгляд обида] [тебе]
 6. Não. Tô ofendido. [взгляд обида] [тебе]
 7. Primeiro pede desculpa pela fornalha. [взгляд обида] [тебе]
 8. Nada de comida até você pedir desculpa. [взгляд обида] [тебе]

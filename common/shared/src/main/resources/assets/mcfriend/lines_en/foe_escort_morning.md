@@ -6,5 +6,5 @@
 4. Daybreak! I'm good on my own now, thanks! [взгляд радость] [тебе]
 5. Morning! You saved me tonight. [взгляд радость] [тебе]
 6. Yay, light! No need to be scared. [взгляд радость]
-7. Right, morning. Thanks for the night! [взгляд радость] [тебе]
+7. Right, it's morning. Thanks for looking after me! [взгляд радость] [тебе]
 8. Night's over! [взгляд радость] [тебе]

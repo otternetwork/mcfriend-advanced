@@ -116,7 +116,7 @@
 113. {where}, une émeraude ! Faut absolument la prendre. [тебе] [изумруд] [взгляд удивление]
 114. Oh, {where}, une émeraude ! [тебе] [изумруд] [взгляд удивление]
 115. Plein de minerai ici ! [тебе] [много] [взгляд удивление]
-116. Tant de choses ! Je sais pas où regarder. [тебе] [много] [взгляд удивление]
+116. Y en a partout ! Je sais plus où regarder. [тебе] [много] [взгляд удивление]
 117. Oh, tant de minerai ici ! [тебе] [много] [взгляд удивление]
 118. Regarde, du minerai partout ! [тебе] [много] [взгляд удивление]
 119. Assez de minerai ici pour un coffre entier. [тебе] [много] [взгляд удивление]

@@ -12,6 +12,6 @@
 9. Right, lunch is served.
 10. I make one fine hunter, don't I?
 11. Phew. Got it.
-12. Alright, we live to see another day.
+12. There we go. Now this is living.
 13. Sorry. But a cat's gotta eat. [взгляд грусть] [голос спокойно]
 14. My catch!

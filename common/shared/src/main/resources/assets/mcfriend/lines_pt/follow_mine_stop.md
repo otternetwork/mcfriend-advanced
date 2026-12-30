@@ -8,7 +8,7 @@
 5. Sem mim! Lá embaixo não dá pra ver nada! [взгляд испуг] [голос ворчит] [тебе]
 6. Escuro não é comigo. Espero bem aqui. [взгляд грусть] [голос спокойно] [тебе]
 7. Ei, aonde você vai? Lá embaixo tá escuro! [взгляд удивление] [голос спокойно] [тебе]
-8. Mina ainda não é a minha praia. Espero aqui. [взгляд грусть] [голос спокойно] [тебе]
+8. Caverna ainda não é a minha praia. Espero aqui. [взгляд грусть] [голос спокойно] [тебе]
 9. Descer? De jeito nenhum. [взгляд недовольный] [голос ворчит] [тебе]
 10. Sem chance de eu descer aí. [взгляд недовольный] [голос ворчит] [тебе]
 11. Dá medo. Eu fico aqui em cima. [взгляд испуг] [голос спокойно] [тебе]

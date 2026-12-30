@@ -2,7 +2,7 @@
 взгляд грусть
 голос вопрос
 1. Vasculhei tudo. Ninguém. Você tem comida? [тебе]
-2. Os mobs sumiram no ar. Vai me dar comida? [тебе]
+2. Parece que a terra engoliu os bichos. Vai me dar comida? [тебе]
 3. Vazio em volta. Talvez você tenha alguma coisa? [тебе]
 4. Dei a volta toda, sem jantar. [тебе] [взгляд грусть] [голос ворчит]
 5. Não achei ninguém. Me salva. [тебе]

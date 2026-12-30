@@ -5,8 +5,8 @@
 1. AAAA ! UNE ABEILLE !
 2. Éloigne-toi de moi !
 3. Laisse-moi tranquille.
-4. Je déteste ces sales bestioles.
-5. Et si tu ne me touchais pas ! Et moi, je ne te toucherai pas ! [пятится]
+4. JE DÉTESTE CES SALES BESTIOLES !
+5. ON FAIT UN MARCHÉ ! TU ME TOUCHES PAS ! ET JE TE TOUCHE PAS ! [пятится]
 6. Non ! Non !
 7. Je déteste les abeilles !
 8. Chut ! Chut !

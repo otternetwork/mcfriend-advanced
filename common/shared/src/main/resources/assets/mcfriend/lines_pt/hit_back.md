@@ -7,7 +7,7 @@
 3. Terceira vez?! Você vai ver!
 4. Você pediu! Toma!
 5. Eu te aguentei demais! Toma!
-6. Muito bem! Fica com o troco!
+6. Agora chega! Toma o troco!
 7. Chega! Agora é minha vez!
 8. Ah, você é assim?! Pois eu sou assim!
 9. Até quando?! Toma!

@@ -17,6 +17,6 @@
 75. This is exactly what houses are for!
 76. I'm by the fire. If anyone needs me, I'm busy. [тебе] [есть печка] [печка горит]
 77. Dry and warm. Cat doesn't need anything else.
-78. Glad we're not stuck in a field.
+78. Good thing we're not out in the open.
 79. And by the fire it smells of... [пауза 1] [взгляд вопрос] Have you been cooking? [тебе]
 80. Home and the rain ain't scary.

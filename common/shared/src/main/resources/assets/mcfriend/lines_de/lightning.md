@@ -9,5 +9,5 @@
 6. [пауза 1] Ich hasse Gewitter. Nass und laut. [голос ворчит]
 8. [пауза 1] Man sagt, der Blitz schlägt nie zweimal an derselben Stelle ein. Will ich nicht testen.
 9. [пауза 1] Mein Fell ist ganz elektrisch. Nicht anfassen, sonst kriegst du einen Schlag. [тебе]
-12. Miau! [прячется] [есть укрытие]
+12. Mist! [прячется] [есть укрытие]
 14. [пауза 1] Was, wenn er in einen Fisch einschlägt? Sofort Grillfisch?

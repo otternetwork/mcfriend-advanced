@@ -1,7 +1,7 @@
 # De l'eau devant : le chemin passe en plein dedans
 взгляд грусть
 голос ворчит
-1. Elle était là ? Elle était pas là ?
+1. Allez, advienne que pourra.
 2. Et si on faisait juste le tour ?
 3. Il y a un autre chemin ?
 4. Zut...
@@ -10,7 +10,7 @@
 7. Peut-être en bateau ?
 8. Pourquoi de l'eau, d'abord ?
 9. De l'eau...
-10. De l'eau. Zu... zut
+10. De l'eau. Mer... credi.
 11. Encore me mouiller...
 12. Je peux me laver sans eau...
 13. Tant pis...

@@ -7,7 +7,7 @@
 3. Zum dritten Mal?! Na warte!
 4. Du hast es so gewollt! Da!
 5. Ich hab dich lange genug ertragen! Da!
-6. So! Stimmt so!
+6. Jetzt reicht's! Das kriegst du zurück!
 7. Genug! Jetzt bin ich dran!
 8. Ach, so bist du?! Na, dann bin ich eben so!
 9. Wie lange noch?! Da!

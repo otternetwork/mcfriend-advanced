@@ -6,7 +6,7 @@
 43. Ein eigenes Haus mitten im Dorf? Gute Idee. [взгляд радость] [свой в деревне] [смотрит на вещи]
 44. Wir wohnen neben den Dorfbewohnern? Gefällt mir. [взгляд радость] [свой в деревне] [смотрит на вещи]
 45. Wir bauen mitten im Dorf? Dann haben wir Nachbarn. [взгляд удивление] [свой в деревне] [смотрит на вещи]
-46. Ein Haus im Dorf! Die Dorfbewohner werden's lieben. [взгляд радость] [свой в деревне] [смотрит на вещи]
+46. Ein Häuschen im Dorf! Die Dorfbewohner werden's lieben. [взгляд радость] [свой в деревне] [смотрит на вещи]
 47. Ein eigenes Haus, ringsum Nachbarn. Wohnen wir hier? [взгляд вопрос] [свой в деревне] [смотрит на вещи]
 48. Nachbarn der Dorfbewohner? Na gut! [взгляд радость] [свой в деревне] [смотрит на вещи]
 49. Wir bauen im Dorf? Dann wohnen wir also hier. [взгляд вопрос] [свой в деревне] [смотрит на вещи]

@@ -1,7 +1,7 @@
 # Just a reminder
 взгляд обычный
 голос спокойно
-1. gib mir was zu essen, Mann. [тебе]
+1. gib mir bitte was zu essen, Mann. [тебе]
 2. also... was zu essen? [тебе]
 3. hey, ich hab immer noch Hunger. [тебе]
 4. nicht vergessen. will essen. [тебе]

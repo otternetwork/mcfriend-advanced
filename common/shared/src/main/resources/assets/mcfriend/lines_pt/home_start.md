@@ -6,7 +6,7 @@
 43. Casa própria bem na vila? Boa ideia. [взгляд радость] [свой в деревне] [смотрит на вещи]
 44. A gente vai morar do lado dos aldeões? Gostei. [взгляд радость] [свой в деревне] [смотрит на вещи]
 45. Construindo bem na vila? A gente vai ter vizinhos. [взгляд удивление] [свой в деревне] [смотрит на вещи]
-46. Casa na vila! Os aldeões vão adorar. [взгляд радость] [свой в деревне] [смотрит на вещи]
+46. Uma casinha na vila! Os aldeões vão adorar. [взгляд радость] [свой в деревне] [смотрит на вещи]
 47. Casa própria, vizinhos por todo lado. A gente vai morar aqui? [взгляд вопрос] [свой в деревне] [смотрит на вещи]
 48. Vizinhos dos aldeões? Beleza! [взгляд радость] [свой в деревне] [смотрит на вещи]
 49. Construindo na vila? Quer dizer que a gente vai morar aqui. [взгляд вопрос] [свой в деревне] [смотрит на вещи]

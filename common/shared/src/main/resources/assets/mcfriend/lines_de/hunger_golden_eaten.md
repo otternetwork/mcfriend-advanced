@@ -14,5 +14,5 @@
 11. Danke an den, der mir den Apfel geschenkt hat. Also an dich.
 12. Puh. Das war knapp. [взгляд испуг] [голос спокойно]
 13. Ich fühl mich golden.
-14. So, jetzt wird gekämpft.
+14. So, jetzt kann ich wieder kämpfen.
 15. Apfel gegessen, Kater heil.

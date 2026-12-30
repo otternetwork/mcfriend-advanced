@@ -6,7 +6,7 @@
 43. Notre propre maison en plein village ? Bien pensé. [взгляд радость] [свой в деревне] [смотрит на вещи]
 44. On va vivre à côté des villageois ? Ça me plaît. [взгляд радость] [свой в деревне] [смотрит на вещи]
 45. On construit en plein village ? On aura des voisins. [взгляд удивление] [свой в деревне] [смотрит на вещи]
-46. Une maison au village ! Les villageois vont adorer. [взгляд радость] [свой в деревне] [смотрит на вещи]
+46. Une petite maison au village ! Les villageois vont adorer. [взгляд радость] [свой в деревне] [смотрит на вещи]
 47. Une maison à nous, des voisins tout autour. On vit ici ? [взгляд вопрос] [свой в деревне] [смотрит на вещи]
 48. Voisins avec les villageois ? D'accord ! [взгляд радость] [свой в деревне] [смотрит на вещи]
 49. On construit au village ? Donc on vit ici. [взгляд вопрос] [свой в деревне] [смотрит на вещи]

@@ -9,7 +9,7 @@
 6. Agora não alcanço ninguém. [охота] [тебе]
 7. Descanso e trago comida, tá? [тебе] [взгляд обычный]
 8. Me deixa deitar um pouco. Depois vou atrás de comida. [тебе]
-9. Que caçada? Nem fico em pé nas patas. [охота] [тебе] [взгляд недовольный]
+9. Que caçada? Mal me aguento nas patas. [охота] [тебе] [взгляд недовольный]
 10. A comida espera. Primeiro, descansar. [тебе] [взгляд обычный]
 11. Agora não. Vou atrás de comida quando descansar. [тебе]
 12. Eu ia caçar, mas não tenho força nenhuma. [тебе]

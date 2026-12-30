@@ -10,7 +10,7 @@
 8. Je sors pas, ils sont là ! [взгляд испуг] [тебе] [много злых]
 9. Attention, il est tout près ! [взгляд настороженный] [тебе] [один злой]
 10. Attention, ils sont tout près ! [взгляд настороженный] [тебе] [много злых]
-11. Surveille tes arrières ! [взгляд настороженный] [тебе]
+11. Ouvre l'œil ! [взгляд настороженный] [тебе]
 12. Je vais rester assis là encore un peu ! [взгляд испуг] [тебе]
 13. Chasse-le, et je sortirai ! [взгляд вопрос] [тебе] [один злой]
 14. Chasse-les, et je sortirai ! [взгляд вопрос] [тебе] [много злых]

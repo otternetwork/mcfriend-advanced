@@ -9,5 +9,5 @@
 6. [пауза 1] Odeio tempestade. Molha e faz barulho. [голос ворчит]
 8. [пауза 1] Dizem que raio não cai duas vezes no mesmo lugar. Não vou testar.
 9. [пауза 1] Meu pelo tá todo eletrizado. Não encosta, vai levar choque. [тебе]
-12. Miau! [прячется] [есть укрытие]
+12. Droga! [прячется] [есть укрытие]
 14. [пауза 1] E se cair num peixe? Peixe grelhado na hora?

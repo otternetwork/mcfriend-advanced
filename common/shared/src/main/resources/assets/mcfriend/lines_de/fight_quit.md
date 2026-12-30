@@ -8,7 +8,7 @@
 6. Das war's, ich kann nicht mehr! [взгляд испуг] [ранен]
 7. Au! Mir reicht's! [взгляд испуг] [ранен]
 8. Das tut weh! Ich bin raus! [взгляд испуг] [ранен]
-9. Noch so einer, und ich bin erledigt! [взгляд испуг] [ранен]
+9. Noch so ein Treffer, und ich bin erledigt! [взгляд испуг] [ранен]
 10. So, mir reicht's. [взгляд недовольный] [ранен]
 11. Nee, das ist zu viel! [взгляд испуг]
 12. Ich hab's mir anders überlegt! [взгляд испуг]

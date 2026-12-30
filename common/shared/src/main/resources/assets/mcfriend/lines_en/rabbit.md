@@ -6,5 +6,5 @@
 4. Long-eared one.
 5. So cute. Shame I can't get closer.
 6. Rabbit. Cuteness overload.
-7. Rabbit! Fast little brat.
+7. Rabbit! Fast, the little pest.
 8. Loves carrots, I know it. Wait, no. I don't.

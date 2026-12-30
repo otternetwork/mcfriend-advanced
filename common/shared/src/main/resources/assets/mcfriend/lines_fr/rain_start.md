@@ -13,7 +13,7 @@
 10. Mon beau poil ! Et il va encore falloir que je sèche...
 11. Pourquoi l'eau me trouve toujours ?
 12. Ça recommence... [пауза 1] [взгляд прищур] Un vrai scandale, toute cette flotte.
-13. Zut. Pourquoi encore la pluie ?
+13. Zut, encore la pluie ! Mais pourquoi ?
 14. Oh noon. Mais pourquoi...
 15. Il était une fois un chat sec. Bientôt, un chat mouillé.
 16. Bon. Où est le toit le plus proche ?

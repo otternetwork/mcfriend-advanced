@@ -4,7 +4,7 @@
 1. Começou a chover!
 2. Não. Não-não-não. Tudo menos isso.
 3. Céu, o que foi que eu te fiz?
-4. Chuva! Adoro, droga.
+4. Droga, chuva! Que maravilha...
 5. Pelo, aguenta. [пауза 1] Vai ficar feio. [голос злой]
 6. Alguém lá em cima derramou água. E nem pediu desculpa.
 7. Chuva. [пауза 1] Claro. Como não ia ter.

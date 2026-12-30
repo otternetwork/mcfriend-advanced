@@ -20,7 +20,7 @@
 16. Ow... I'm sleeping here... [уставший]
 17. Ow! At least not right now! [уставший]
 18. What was that for?! I was only sleeping... [уставший]
-19. Ow! Got a conscience? [уставший]
+19. Ow! Have you no shame? [уставший]
 20. Ow... hurts and I wanna sleep. [уставший]
 21. Ow... too weak even to say ow... [без сил]
 22. Ow... why... I'm barely alive... [без сил]

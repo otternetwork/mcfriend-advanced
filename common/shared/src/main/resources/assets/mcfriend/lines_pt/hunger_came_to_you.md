@@ -12,5 +12,5 @@
 9. Oi. Uma pergunta: tem comida? [тебе]
 10. Vim o caminho todo pensando em comida. Você tem? [тебе]
 11. Ai. Me deixa comer, por favor. [тебе]
-12. Aqui estou. Com fome de gato. Vai me dar comida? [тебе]
+12. Aqui estou. Faminto que nem um gato. Vai me dar comida? [тебе]
 13. Te achei! Agora é achar comida. [тебе] [взгляд радость] [голос вопрос]

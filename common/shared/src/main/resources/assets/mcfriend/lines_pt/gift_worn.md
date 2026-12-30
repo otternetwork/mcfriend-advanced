@@ -3,7 +3,7 @@
 голос спокойно
 1. Valeu, mesmo que esteja caindo aos pedaços. [взгляд обычный] [тебе]
 2. Valeu! Não vai durar muito, mas serve. [взгляд обычный] [тебе]
-3. Uff, tá nas últimas. Mas valeu! [взгляд удивление] [тебе]
+3. Ih, tá nas últimas. Mas valeu! [взгляд удивление] [тебе]
 4. Valeu! Ainda dá pra tirar um trabalhinho dela. [взгляд радость] [тебе]
 5. Tá quase quebrando. Mas valeu! [взгляд обычный] [тебе]
 6. Uma ferramenta experiente! Valeu. [взгляд радость] [тебе]

@@ -5,7 +5,7 @@
 2. Ich geh nicht. Such's dir selbst. [взгляд обида] [тебе]
 3. Will nicht. Du hast mir meins genommen. [взгляд обида] [тебе]
 4. Erst nimmst du meine Sachen, dann willst du Essen? [взгляд обида] [тебе]
-5. Du schaffst das schon. [взгляд обида] [тебе]
+5. Wirst's überleben. [взгляд обида] [тебе]
 6. Nö. Ich bin beleidigt. [взгляд обида] [тебе]
 7. Erst entschuldigst du dich wegen dem Ofen. [взгляд обида] [тебе]
 8. Kein Essen, bis du dich entschuldigst. [взгляд обида] [тебе]

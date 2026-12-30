@@ -4,7 +4,7 @@
 1. Oops! Pickaxe broke. [взгляд удивление]
 2. That's it, pickaxe fell apart.
 3. Welp, that's the end of the pickaxe.
-4. Pickaxe broke! And I just got started.
+4. Pickaxe broke! And I was just hitting my stride.
 5. Welp, broke it.
 6. Crunch! And no more pickaxe. [взгляд удивление]
 7. Pickaxe couldn't take it.

@@ -3,7 +3,7 @@
 голос спокойно
 1. Thanks, even if it's barely holding together. [взгляд обычный] [тебе]
 2. Thanks! Won't last long, but it'll do. [взгляд обычный] [тебе]
-3. Oof, it's gasping. But thanks! [взгляд удивление] [тебе]
+3. Oh, it's on its last legs. But thanks! [взгляд удивление] [тебе]
 4. Thanks! It'll squeeze out a bit more work. [взгляд радость] [тебе]
 5. About to snap. But thanks! [взгляд обычный] [тебе]
 6. A seasoned tool! Thanks. [взгляд радость] [тебе]

@@ -14,5 +14,5 @@
 11. Obrigado a quem me deu. Ou seja, você.
 12. Ufa. Essa foi por pouco. [взгляд испуг] [голос спокойно]
 13. Me sentindo dourado.
-14. Certo, agora vamos lutar.
+14. Agora sim, dá pra lutar.
 15. Maçã comida, gato inteiro.

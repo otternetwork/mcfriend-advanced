@@ -10,7 +10,7 @@
 8. Not coming out, they're here! [взгляд испуг] [тебе] [много злых]
 9. Careful, he's nearby! [взгляд настороженный] [тебе] [один злой]
 10. Careful, they're nearby! [взгляд настороженный] [тебе] [много злых]
-11. Watch your back! [взгляд настороженный] [тебе]
+11. Keep your eyes peeled! [взгляд настороженный] [тебе]
 12. I'll just sit here for a bit! [взгляд испуг] [тебе]
 13. Chase him off, then I'll come out! [взгляд вопрос] [тебе] [один злой]
 14. Chase them off, then I'll come out! [взгляд вопрос] [тебе] [много злых]

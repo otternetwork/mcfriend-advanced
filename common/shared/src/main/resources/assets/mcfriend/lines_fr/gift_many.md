@@ -8,7 +8,7 @@
 5. Autant d'un coup ? Merci ! [взгляд удивление] [тебе]
 6. Quelle générosité ! Merci ! [взгляд радость] [тебе]
 7. La vache, tout ça ! Merci ! [взгляд радость] [тебе]
-8. Merci ! Je sais plus où donner de la tête. [взгляд радость] [тебе]
+8. Merci ! Je sais même plus où regarder. [взгляд радость] [тебе]
 9. Tu viens de me donner tout un coffre ? Merci ! [взгляд удивление] [тебе]
 10. Merci ! Laisse-moi trier tout ça. [взгляд обычный] [тебе]
 11. Merci ! On dirait un jour de fête. [взгляд радость] [тебе]

@@ -17,6 +17,6 @@
 75. É exatamente pra isso que servem as casas!
 76. Tô deitado perto do fogo. Se precisar de mim, tô ocupado. [тебе] [есть печка] [печка горит]
 77. Seco e quentinho. Gato não precisa de mais nada.
-78. Que bom que a gente não ficou preso no meio do campo.
+78. Que bom que a gente não tá lá fora, no descampado.
 79. E perto do fogo tá um cheiro de... [пауза 1] [взгляд вопрос] Você cozinhou alguma coisa? [тебе]
 80. Em casa, a chuva não dá medo.

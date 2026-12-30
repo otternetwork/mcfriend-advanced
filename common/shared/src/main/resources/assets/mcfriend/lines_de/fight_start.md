@@ -12,7 +12,7 @@
 10. Ich kümmer mich drum. [взгляд настороженный] [нейтральный]
 11. So, der gehört mir. [взгляд настороженный] [нейтральный]
 12. Ruhig. Los geht's. [взгляд настороженный] [нейтральный]
-13. Lass uns nichts Dummes machen. [взгляд прищур] [нейтральный]
+13. Mach bloß keine Dummheiten. [взгляд прищур] [нейтральный]
 14. Komme, komme. [взгляд обычный] [нейтральный]
 15. Zombie. Alles gut, ich mach das. [взгляд настороженный] [нейтральный] [зомби]
 16. Die ganze Truppe? Na gut. [взгляд прищур] [нейтральный] [много]
