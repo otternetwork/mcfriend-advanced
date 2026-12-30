@@ -9,7 +9,7 @@
 6. La maison d'un autre, la nourriture d'un autre... mais j'ai le ventre vide, pas le choix.
 7. Pendant que les villageois regardent pas, je pique un peu à manger.
 8. Les villageois ont à manger ici. J'en prends juste un tout petit peu.
-9. Désolé, les gens. La faim est plus forte que la conscience.
+9. Pardon, messieurs-dames. La faim est plus forte que la conscience.
 10. Nulle part ailleurs où aller, alors le dîner est offert par les villageois.
 11. Les villageois s'en rendront pas compte, et moi je mourrai pas de faim.
 12. Une maison étrangère avec à manger, moi qui ai faim. C'est mathématique.

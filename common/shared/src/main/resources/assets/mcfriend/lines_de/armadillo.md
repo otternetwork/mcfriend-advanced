@@ -1,5 +1,5 @@
 # Armadillo
-1. Gepanzert. Er trägt eine Rüstung.
+1. Gürteltier. Trägt nur Gürtel.
 2. Er kann sich zu einer Kugel machen.
 3. Aus dem kann man Rüstung machen. Für einen Hund.
 4. Was für ein Panzer.

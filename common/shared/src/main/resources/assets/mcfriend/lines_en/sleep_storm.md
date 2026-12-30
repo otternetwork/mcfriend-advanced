@@ -10,5 +10,5 @@
 7. Thunder outside, quiet in here. Zzz.
 8. What, you scared of storms? I'm not. [тебе]
 9. We'll wake up and the storm'll be over. Wouldn't that be nice.
-10. Have a good... day? Yeah, you get it [тебе]
+10. Good ni... day? Well, you get it [тебе]
 11. Fine, I'm laying down.

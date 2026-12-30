@@ -10,5 +10,5 @@
 7. Trovão lá fora, silêncio aqui dentro. Zzz.
 8. Que foi, tem medo de tempestade? Eu não. [тебе]
 9. A gente acorda e a tempestade já passou. Não seria ótimo?
-10. Tenha um bom... dia? É, você entendeu [тебе]
+10. Boa noi... dia? É, você entendeu [тебе]
 11. Tá, tô deitando.

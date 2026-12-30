@@ -10,5 +10,5 @@
 7. Draußen Donner, drinnen Ruhe. Zzz.
 8. Was, hast du Angst vor Gewitter? Ich nicht. [тебе]
 9. Wir wachen auf, und das Gewitter ist vorbei. Wär das nicht schön.
-10. Schönen... Tag? Na, du weißt schon [тебе]
+10. Gute Na... Tag? Na, du weißt schon [тебе]
 11. Na gut, ich leg mich hin.

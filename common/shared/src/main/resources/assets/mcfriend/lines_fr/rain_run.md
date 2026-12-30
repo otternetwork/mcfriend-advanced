@@ -19,4 +19,4 @@
 36. Rattrape-moi ! [тебе]
 37. Un abri ! Juste là !
 38. Encore un peu !
-40. Je me rends pas mouillé !
+40. Mouillé, moi ? Jamais !

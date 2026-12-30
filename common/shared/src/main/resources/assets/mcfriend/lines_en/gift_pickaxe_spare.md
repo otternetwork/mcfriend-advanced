@@ -12,7 +12,7 @@
 9. A spare? Sweet, thanks! [взгляд радость] [тебе]
 10. A backup pickaxe. You think of everything! [взгляд радость] [тебе]
 11. Tucking it in my inventory, just in case. Thanks! [взгляд обычный] [тебе]
-12. A spare weighs nothing. Thanks! [взгляд радость] [тебе]
+12. It never hurts to have extra. Thanks! [взгляд радость] [тебе]
 13. Second pickaxe is right on time. Thanks! [взгляд радость] [тебе]
 14. You gave me another pickaxe? Thanks, taking it as a spare. [взгляд вопрос] [тебе]
 15. Thanks! One for work, one for the bench. [взгляд обычный] [тебе]

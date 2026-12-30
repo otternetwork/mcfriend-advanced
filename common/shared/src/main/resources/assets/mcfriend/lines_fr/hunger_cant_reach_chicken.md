@@ -7,7 +7,7 @@
 4. Descends, tête de plume ! [выше]
 5. Les poules volent pas. Alors pourquoi celle-là vole ? [выше] [взгляд прищур] [голос спокойно]
 6. Bon, la poule, vis ta vie.
-7. Pff, les ailes s'envolent.
+7. Pff, mes ailes de poulet qui s'envolent.
 8. J'arrive pas à l'atteindre. J'en trouverai une autre.
 9. Cot-cot-cot. Ça, c'était moi qui parlais à la poule. Ça a pas aidé. [взгляд прищур] [голос спокойно]
 10. Elle est coriace, cette poule.

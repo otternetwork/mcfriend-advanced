@@ -11,7 +11,7 @@
 7. Tu sais qu'il est à moi. Tu le sais. Et pourtant. [своя]
 8. Je te le laisse. Mais je m'en souviendrai. [своя]
 9. Il est chaud. Je te l'ai réchauffé. Apprécie. [своя]
-10. Oh. C'est le tien ? Je savais pas. Presque. [твоя]
+10. Oh. C'est le tien ? Je savais pas. Enfin, presque pas. [твоя]
 11. D'accord, d'accord, je m'en vais. C'est juste plus confortable. [твоя]
 12. Je voulais juste faire une petite sieste. [твоя]
 13. Le tien, le tien. Prends-le. [твоя]

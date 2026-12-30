@@ -10,7 +10,7 @@
 7. Think I'm about to power down.
 8. Sorry everyone. Sleep time.
 9. One more step and I'll faceplant. Better make it to the bed.
-10. Energy — zero. Well, almost zero.
+10. Strength: zero. Well, almost zero.
 11. Can't do this anymore. For real.
 12. Everything later. Bed now.
 13. Eyes closing on their own. Going while I still can.

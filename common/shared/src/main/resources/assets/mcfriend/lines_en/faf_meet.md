@@ -7,7 +7,7 @@
 6. A crab. Looks tasty. The claws, not so much. [краб]
 7. Nothing but teeth. We're not petting that. [взгляд прищур] [прожора]
 8. A mouth on legs. And I thought I ate a lot. [прожора]
-9. A cow with flowers. Bet the milk smells like a garden. [коровоцвет]
+9. A flower-print cow. Bet her milk smells like a flower bed. [коровоцвет]
 10. A whole flower bed on her back. I could nap there. [коровоцвет]
 11. Small, copper, and presses every button. I would too. [медный голем]
 12. Copper. If he turns green, we'll say he came that way. [медный голем]

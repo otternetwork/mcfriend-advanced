@@ -1,7 +1,7 @@
 # Burro
 1. Burro.
 2. Teimoso, dizem.
-3. Burro-aleikum.
+3. I-ó de casa!
 4. Que orelhas, hein.
 5. Burro. Trabalhador.
 6. Só não grita.

@@ -7,7 +7,7 @@
 4. Get down, feather-brain! [выше]
 5. Chickens don't fly. So why's this one flying? [выше] [взгляд прищур] [голос спокойно]
 6. Fine, chicken, live then.
-7. Ugh, wings flying away.
+7. Ah, there go my chicken wings.
 8. Can't reach it. I'll find another.
 9. Cluck-cluck-cluck. That was me, to her. Didn't help. [взгляд прищур] [голос спокойно]
 10. Got a feisty chicken here.

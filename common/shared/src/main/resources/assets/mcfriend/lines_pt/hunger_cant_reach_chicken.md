@@ -7,7 +7,7 @@
 4. Desce, cabeça de pena! [выше]
 5. Galinha não voa. Então por que essa tá voando? [выше] [взгляд прищур] [голос спокойно]
 6. Tá, galinha, vive então.
-7. Ah, lá se vão as asinhas.
+7. Ah, lá se vão minhas asinhas de frango.
 8. Não alcanço. Vou achar outra.
 9. Có-có-có. Fui eu, falando com a galinha. Não adiantou. [взгляд прищур] [голос спокойно]
 10. Peguei uma galinha brava.

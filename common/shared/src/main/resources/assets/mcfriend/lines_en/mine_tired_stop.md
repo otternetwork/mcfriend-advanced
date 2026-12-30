@@ -14,5 +14,5 @@
 11. Sorry, can't go on. Completely drained. [тебе]
 12. One more swing and I'll keel over. Enough. [тебе]
 13. Digging is so exhausting... [тебе]
-14. That's it, paws are giving out. [тебе]
+14. That's it. My paws have given up. [тебе]
 15. Could use a nap... Not digging another block. [тебе]

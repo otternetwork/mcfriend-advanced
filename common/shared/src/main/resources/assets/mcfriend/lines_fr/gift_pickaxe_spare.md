@@ -12,7 +12,7 @@
 9. Une réserve ? Super, merci ! [взгляд радость] [тебе]
 10. Une pioche de secours. Tu penses à tout ! [взгляд радость] [тебе]
 11. Je la glisse dans mon inventaire, au cas où. Merci ! [взгляд обычный] [тебе]
-12. Une réserve, ça pèse rien. Merci ! [взгляд радость] [тебе]
+12. Des réserves, on n'en a jamais trop. Merci ! [взгляд радость] [тебе]
 13. Une deuxième pioche, ça tombe pile. Merci ! [взгляд радость] [тебе]
 14. Tu m'as donné une autre pioche ? Merci, je la garde en réserve. [взгляд вопрос] [тебе]
 15. Merci ! Une pour bosser, une sur le banc. [взгляд обычный] [тебе]

@@ -19,4 +19,4 @@
 36. Hol mich ein! [тебе]
 37. Unterschlupf! Da drüben!
 38. Nur noch ein bisschen!
-40. Nass geb ich nicht auf!
+40. Nass kriegt ihr mich nie!

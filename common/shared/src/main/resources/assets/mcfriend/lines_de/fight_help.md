@@ -41,7 +41,7 @@
 39. Skelett! Geh hinter einen Block! [взгляд настороженный] [тебе] [нейтральный] [скелет]
 40. Das Skelett ist direkt hier, halt durch, ich komme! [взгляд настороженный] [тебе] [нейтральный] [скелет]
 41. Skelett, das schnapp ich mir! [взгляд прищур] [тебе] [уверенный] [скелет]
-42. Skelett! Ich zerleg dich in deine Knochen! [взгляд прищур] [уверенный] [скелет]
+42. Skelett! Das zerleg ich, Knöchelchen für Knöchelchen! [взгляд прищур] [уверенный] [скелет]
 43. Da drüben ein Skelett, überlass es mir! [взгляд прищур] [тебе] [уверенный] [скелет]
 44. Skelett! HA! [взгляд прищур] [уверенный] [скелет]
 45. Skelett, ich verjag es! [взгляд прищур] [тебе] [уверенный] [скелет]

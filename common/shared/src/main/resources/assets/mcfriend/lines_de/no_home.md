@@ -3,7 +3,7 @@
 голос ворчит
 1. Wir haben nicht mal ein Zuhause. Wo soll ich denn schlafen?
 2. Lass uns ein Haus bauen. Auch ein winziges. Auch heute noch.
-3. Ohne Zuhause bin ich nur eine Streunerkatze. Logisch.
+3. Kein Zuhause... dann bin ich wohl ein Straßenkater. Logisch.
 4. Alle Viecher wohnen irgendwo. Aber wir? Wir sind keine Tiere! Na ja, ich jedenfalls nicht.
 5. Fix und fertig. Und nirgends hin.
 6. Vier Wände und ein Dach. Ich verlange nicht viel.

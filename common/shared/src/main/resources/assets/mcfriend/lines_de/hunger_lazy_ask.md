@@ -5,7 +5,7 @@
 2. Ich würde ja jagen gehen, aber du bist direkt hier. Hast du was zu essen? [тебе]
 3. Hast du Essen? Weit lauf ich nämlich nicht. [тебе]
 4. Du fütterst mich jetzt, ich füttere dich später. [тебе]
-5. Keine Lust zu jagen. Hast du was zu essen? [тебе]
+5. Keine Lust zu jagen. Höchstens nach Resten. Hast du welche? [тебе]
 6. Heute bin ich kein Jäger. Lädst du mich ein? [тебе]
 7. Darf ich das Essenholen ausfallen lassen? Gib du mir was. [тебе]
 8. Die Viecher sind weit weg, du bist nah. Essen wär schön. [тебе]

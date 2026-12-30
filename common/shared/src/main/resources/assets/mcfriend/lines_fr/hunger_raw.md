@@ -4,7 +4,7 @@
 1. Un peu cru. Bah, tant pis.
 2. Pff, j'aurais bien aimé le faire cuire.
 3. Ça va, c'est mangeable. [взгляд обычный] [голос спокойно]
-4. Cru... mais la faim, ça fait pas de cadeaux.
+4. Cru... mais quand on a faim, on fait pas le difficile.
 5. Pas de four, je le mange tel quel.
 6. Mmm... bon, presque bon. [взгляд радость] [голос спокойно]
 7. La prochaine fois, je le cuirai. Peut-être.

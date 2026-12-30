@@ -10,4 +10,4 @@
 7. Can't anymore. Eyes are stickin' shut. [взгляд грусть] [тебе]
 8. Take it. I need a nap. [взгляд обычный] [тебе]
 9. Everything I could chop is right here. [взгляд обычный] [тебе]
-10. Tired like a dog. Heh, get it? Cat? Dog? Pun? [взгляд прищур] [тебе]
+10. I'm dog-tired. Heh-heh, how's that for a pun? [взгляд прищур] [тебе]

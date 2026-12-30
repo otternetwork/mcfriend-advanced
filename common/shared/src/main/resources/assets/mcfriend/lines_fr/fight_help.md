@@ -41,7 +41,7 @@
 39. Un squelette ! Mets-toi derrière un bloc ! [взгляд настороженный] [тебе] [нейтральный] [скелет]
 40. Un squelette juste là, tiens bon, j'arrive ! [взгляд настороженный] [тебе] [нейтральный] [скелет]
 41. Un squelette, je m'en occupe ! [взгляд прищур] [тебе] [уверенный] [скелет]
-42. Un squelette ! Je vais le réduire en os ! [взгляд прищур] [уверенный] [скелет]
+42. Un squelette ! Je vais le démonter os par os ! [взгляд прищур] [уверенный] [скелет]
 43. Un squelette là-bas, laisse-moi faire ! [взгляд прищур] [тебе] [уверенный] [скелет]
 44. Un squelette ! HA ! [взгляд прищур] [уверенный] [скелет]
 45. Un squelette, je le chasse tout de suite ! [взгляд прищур] [тебе] [уверенный] [скелет]

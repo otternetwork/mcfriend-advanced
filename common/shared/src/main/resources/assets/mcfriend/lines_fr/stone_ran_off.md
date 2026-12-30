@@ -12,7 +12,7 @@
 9. J'ai pas eu de pierre. Bon, j'arrive. [взгляд недовольный] [тебе]
 10. Tu me lâches encore à mi-chemin ? J'arrive. [взгляд недовольный] [тебе]
 11. Le trou peut attendre. Je suis avec toi ! [взгляд обычный] [тебе]
-12. Pff, j'ai pas fini. Je cours après toi ! [взгляд недовольный] [тебе]
+12. Pff, j'avais pas fini de creuser. Attends-moi ! [взгляд недовольный] [тебе]
 13. Attends, je suis pas encore sorti ! [взгляд недовольный] [тебе]
 14. Bon, j'y vais. Je creuserai plus tard. [взгляд недовольный] [тебе]
 15. Attends ! J'aurai de la pierre plus tard. [взгляд недовольный] [тебе]

@@ -10,4 +10,4 @@
 7. Kann nicht mehr. Mir fallen die Augen zu. [взгляд грусть] [тебе]
 8. Nimm's. Ich brauch ein Nickerchen. [взгляд обычный] [тебе]
 9. Alles, was ich hacken konnte, ist genau hier. [взгляд обычный] [тебе]
-10. Hundemüde. Heh, kapiert? Katze? Hund? Wortspiel? [взгляд прищур] [тебе]
+10. Hundemüde. Hehe, na, wie findest du das Wortspiel? [взгляд прищур] [тебе]

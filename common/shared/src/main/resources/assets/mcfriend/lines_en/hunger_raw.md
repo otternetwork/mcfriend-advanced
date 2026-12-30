@@ -4,7 +4,7 @@
 1. Kinda raw. Eh, whatever.
 2. Ugh, wish I could fry it up.
 3. It's fine, edible enough. [взгляд обычный] [голос спокойно]
-4. Raw... but hunger's no aunt of mine.
+4. Raw... but hunger isn't picky.
 5. No oven, eating as is.
 6. Mmm... well, almost tasty. [взгляд радость] [голос спокойно]
 7. Next time I'll fry it. Maybe.

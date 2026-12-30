@@ -9,7 +9,7 @@
 6. Casa dos outros, comida dos outros... mas minha barriga tá vazia, não tem jeito.
 7. Enquanto os aldeões não tão olhando, vou surrupiar um pouco de comida.
 8. Os aldeões têm comida aqui. Só vou pegar um pouquinho.
-9. Desculpa, pessoal. A fome é mais forte que a consciência.
+9. Desculpa, donos da casa. A fome é mais forte que a consciência.
 10. Não tenho pra onde ir, então o jantar é por conta dos aldeões.
 11. Os aldeões não vão sentir falta, e eu não vou passar fome.
 12. A casa dos outros tem comida, eu tô com fome. Conta simples.

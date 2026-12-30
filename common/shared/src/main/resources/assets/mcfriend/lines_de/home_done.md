@@ -22,7 +22,7 @@
 20. Der Dorfbewohner ist nie zurückgekommen. [пауза 1] [взгляд радость] Also gehört das Haus uns! [деревня в тайге] [смотрит на вещи]
 21. Wald, Tannen, ein eigenes Zuhause... [пауза 1] [взгляд радость] Ich geh hier nicht mehr weg. [деревня в тайге]
 22. Wir wohnen in einem Tempel. [пауза 1] [взгляд радость] Klingt edel! [храм в джунглях] [смотрит на вещи]
-23. Die Fallen funktionieren nicht mehr. [пауза 1] [взгляд прищур] Meistens. [храм в джунглях] [смотрит на вещи]
+23. Die Fallen funktionieren nicht mehr. [пауза 1] [взгляд прищур] Glaub ich. [храм в джунглях] [смотрит на вещи]
 24. Jede Ecke beschnuppert. [пауза 1] [взгляд радость] Hier lässt sich's leben. [храм в джунглях]
 25. Der Palast ist fertig. [пауза 1] [взгляд вопрос] Und wo ist meine Krone? [пирамида в пустыне] [смотрит на вещи]
 26. [взгляд прищур] Hier hat man früher Katzen verehrt. Nur so nebenbei. Ich will gar nichts andeuten. Fisch? [пирамида в пустыне] [смотрит на вещи]

@@ -8,7 +8,7 @@
 5. Hier ist dein Essen. Meins hab ich schon gegessen. [ел сам] [тебе]
 6. Mitgebracht! Hier. [тебе]
 7. Hier, wie bestellt. [тебе]
-8. Hier, frisch. Na ja, größtenteils. [тебе]
+8. Hier, frisch. Na ja, fast. [тебе]
 9. Hier. Die Jagd lief gut. [охота] [тебе]
 10. Hier, hau rein. [тебе]
 11. Hier, genug für uns beide. [тебе]

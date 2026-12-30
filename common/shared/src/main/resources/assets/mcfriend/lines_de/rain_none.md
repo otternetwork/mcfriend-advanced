@@ -18,6 +18,6 @@
 95. Stehe. Weiche ein. Denke übers Leben nach.
 96. Mein Fell ist hin. Das ist doch kein Fell mehr.
 97. Fühlt sich an, als würde ich ertrinken. Im Stehen.
-98. Nasser Kater = wütender Kater. Merk dir das. [тебе]
+98. Nasser Kater, wütender Kater. Merk dir das. [тебе]
 99. Das ist kein Regen. Das ist eine Prüfung.
 100. Gib mir wenigstens einen Poncho! [тебе]

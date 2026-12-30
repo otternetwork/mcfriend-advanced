@@ -41,7 +41,7 @@
 39. Skeleton! Get behind a block! [взгляд настороженный] [тебе] [нейтральный] [скелет]
 40. Skeleton's right here, hang on, I'm coming! [взгляд настороженный] [тебе] [нейтральный] [скелет]
 41. Skeleton, got him now! [взгляд прищур] [тебе] [уверенный] [скелет]
-42. Skeleton! I'll break him to bones! [взгляд прищур] [уверенный] [скелет]
+42. Skeleton! I'll pick him apart, bone by bone! [взгляд прищур] [уверенный] [скелет]
 43. Skeleton over there, leave it to me! [взгляд прищур] [тебе] [уверенный] [скелет]
 44. Skeleton! HA! [взгляд прищур] [уверенный] [скелет]
 45. Skeleton, chasing him off now! [взгляд прищур] [тебе] [уверенный] [скелет]
