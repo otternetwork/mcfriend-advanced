@@ -777,7 +777,9 @@ public final class WoodenThings {
                 sack.setChanged();
                 ItemStack remainder = who.stow(planks);
                 if (!remainder.isEmpty()) {
+                    // Мешок полон: досок в нём больше не станет, а так он распилил бы под ноги все брёвна.
                     who.spawnAtLocation(remainder);
+                    return went + 1;
                 }
             }
         }
@@ -818,7 +820,9 @@ public final class WoodenThings {
 
             ItemStack remainder = who.stow(new ItemStack(Items.STICK, 4));
             if (!remainder.isEmpty()) {
+                // Мешок полон: дальше на палки под ногами ушли бы все доски.
                 who.spawnAtLocation(remainder);
+                return Box.count(who.bag(), WoodenThings::stick) >= must;
             }
         }
 
