@@ -552,7 +552,8 @@ public final class Farming implements Task {
                 world3.sendParticles(ParticleTypes.HAPPY_VILLAGER, p.getX() + 0.5, p.getY() + 0.4, p.getZ() + 0.5, 5, 0.25, 0.2, 0.25, 0.02);
             }
             case PLANTED -> {
-                ItemStack seed = plantableSeed(who, world3, p);
+                // Копия: последнее семя после траты стало бы пустым, и возвращать было бы нечего.
+                ItemStack seed = plantableSeed(who, world3, p).copyWithCount(1);
                 if (seed.isEmpty()) {
                     return;
                 }
@@ -567,7 +568,7 @@ public final class Farming implements Task {
                 // AUDIT-0013: не посадилось - семя назад в мешок.
                 if (!world3.setBlock(p, culture.defaultBlockState(), 3)) {
                     if (!save) {
-                        HouseholdChests.placedThing(who, seed.copyWithCount(1));
+                        HouseholdChests.placedThing(who, seed);
                     }
                     return;
                 }
