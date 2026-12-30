@@ -61,6 +61,7 @@ import net.donila.friend.talk.Said;
 import net.donila.friend.talk.Speaks;
 import net.donila.friend.talk.Talk;
 import net.donila.friend.talk.TalkPanel;
+import net.donila.friend.talk.Language;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Ashore;
 import net.donila.friend.task.Boom;
@@ -3009,6 +3010,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         if (this.perished() && hand == InteractionHand.MAIN_HAND) {
             if (!this.level().isClientSide) {
                 this.startRevival(player);
+            } else if (!player.canInteractWithEntity(this, 1.0)) {
+                // До ног достал, а до шеи, по которой меряет сервер, далеко: он промолчит, поэтому отвечаем здесь
+                player.displayClientMessage(Component.literal(Language.tr("Подойди к нему")), true);
             }
             return InteractionResult.sidedSuccess(this.level().isClientSide);
         }

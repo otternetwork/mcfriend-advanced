@@ -6,6 +6,7 @@
 		"BoryaOptions",
 		"ExampleClientMixin",
 		"ExposureViewfinderSpeech",
+		"FallenBoryaPick",
 		"GuiTexts",
 		"ModelHeads",
 		"ParticleLightFromWindow"
