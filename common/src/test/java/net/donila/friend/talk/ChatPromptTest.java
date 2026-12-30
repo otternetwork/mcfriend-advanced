@@ -107,7 +107,8 @@ class ChatPromptTest {
     @Test
     void boryaKeepsHisNameButOtherWordsDoNot() {
         List<String> names = List.of("Borya", ".borya", "БОРЯ", "Fish");
-        assertEquals("Borya, are you BORYA or боря? … …", ChatPrompt.withoutNames("Borya, are you BORYA or боря? Fish fish", names));
+        assertEquals("Borya, are you BORYA or боря? … …",
+            ChatPrompt.withoutNames("Borya, are you BORYA or боря? Fish fish", names));
     }
 
     @Test

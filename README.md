@@ -137,14 +137,15 @@ marked *(1.20.1 only)*.
   in the world for everyone. He doesn't get into an empty boat nobody steers, and gets out of one he was left in:
   onto the shore, or in open water into the water to swim after you.
 - **AI chat replies:** with a language model set up in his settings, he answers chat messages that start with his name
-  ("Borya, ..."), in the language of your Minecraft. The model gets your message (names of players
-  seen since the server started or on the whitelist are replaced with "…"), your language, his character and how he is right now: what he is doing, health, hunger, energy,
-  mood, how he feels about the players, whether he has a home, what is in his paw and his bag, the place, time of day
-  and weather, and which creatures and how many players he sees. For ten minutes he remembers your last four questions
-  and his answers (until you leave the world, never on disk) and sends them along with the new one; what other players
-  tell him stays out of it. He adds no player names and no coordinates. This is on by default and asks a model on the
-  same computer (Ollama); the text goes elsewhere only if you choose another address or service, such as OpenAI or
-  OpenRouter. On a server the server's settings and model are used.
+  ("Borya, ..."), in the language of your Minecraft. The model gets your message (names of players seen since the
+  server started or on the whitelist are replaced with "…"), your language, his character and how he is right now:
+  what he is doing, health, hunger, energy, mood, how he feels about the players, whether he has a home, what is in
+  his paw and his bag, the place, time of day and weather, and which creatures and how many players he sees. For ten
+  minutes he remembers your last four questions and his answers (until you leave the world, never on disk) and sends
+  them along with the new one; what other players tell him stays out of it. He adds no player names and no
+  coordinates. This is on by default and asks a model on the same computer (Ollama); the text goes elsewhere only if
+  you choose another address or service, such as OpenAI or OpenRouter. On a server the server's settings and model are
+  used.
 - **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
   his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
   your language must be installed there). On the Behavior page, "AI chat replies" sets how close you must be for him to
