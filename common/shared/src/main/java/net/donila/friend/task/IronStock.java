@@ -217,11 +217,12 @@ public final class IronStock {
         Container furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
         if (furnace2 != null) {
             this.deadTo = world3.getGameTime() + DeadFurnace.PAUSE;
-            this.deadSeen = this.seen(who, world3, furnace2);
+            this.deadSeen = this.seen(who, world3, furnace2, null);
         }
     }
 
-    boolean deadWaits(BoryaEntity who, ServerLevel world3) {
+    // noRoad - сундук, до которого недавно не дошёл (MakesThings): топливо в нём не считать, он за ним не пойдёт.
+    boolean deadWaits(BoryaEntity who, ServerLevel world3, BlockPos noRoad) {
         if (this.deadTo < 0L || this.smelter2 == null) {
             return false;
         }
@@ -231,7 +232,8 @@ public final class IronStock {
             return false;
         }
 
-        if (world3.getGameTime() < this.deadTo && !DeadFurnace.retry(this.deadSeen, this.seen(who, world3, furnace2))) {
+        if (world3.getGameTime() < this.deadTo
+            && !DeadFurnace.retry(this.deadSeen, this.seen(who, world3, furnace2, noRoad))) {
             return true;
         }
 
@@ -239,7 +241,7 @@ public final class IronStock {
         return false;
     }
 
-    private DeadFurnace.Seen seen(BoryaEntity who, ServerLevel world3, Container furnace2) {
+    private DeadFurnace.Seen seen(BoryaEntity who, ServerLevel world3, Container furnace2, BlockPos noRoad) {
         ItemStack firebox = furnace2.getItem(Furnace.FUEL);
         int ingots = Furnace.ingot(furnace2);
         boolean fuelFits = Furnace.fuelFits(furnace2);
@@ -249,19 +251,17 @@ public final class IronStock {
             Furnace.ore(furnace2),
             ingots,
             Math.min(ingots, this.myInFurnace()),
+            Furnace.fire(world3, furnace2) > 0,
             fuelFits,
-            IronThings.cornerByHim(who) + WoodenThings.inSack(who).inPlank(),
-            fuelFits && fuelInChest(who, world3),
+            IronThings.cornerByHim(who) + Furnace.woodFuel(who),
+            fuelFits && fuelInChest(who, world3, noRoad),
             Furnace.bagTakesIngot(who)
         );
     }
 
-    private static boolean fuelInChest(BoryaEntity who, ServerLevel world3) {
+    private static boolean fuelInChest(BoryaEntity who, ServerLevel world3, BlockPos noRoad) {
         return who.bag() instanceof BoryaSack sack
-            && WoodenThings.chestWith(
-                    who, world3, s -> (IronThings.coal(s) || WoodenThings.log(s) || WoodenThings.plank(s)) && sack.canAddItem(s)
-                )
-                != null;
+            && WoodenThings.chestWith(who, world3, s -> Furnace.fuel(s) && sack.canAddItem(s), noRoad) != null;
     }
 
     /** Его руда в погасшей печке, которую можно разжечь: топливо на неё из мешка в сундук не уносить. */
