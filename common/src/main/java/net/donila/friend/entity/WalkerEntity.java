@@ -660,6 +660,30 @@ public class WalkerEntity extends PathfinderMob {
         return this.replan();
     }
 
+    /**
+     * Идёт по готовой дороге (её посчитал Escape), не спрашивая поиск: его поток может быть занят секундами.
+     * false - дороги нет или он сейчас сам отходит от огня либо выбирается; прежний приказ тогда не тронут.
+     */
+    public boolean goBy(Route ready) {
+        if (ready.isEmpty() || this.fleeing || this.getsOut()) {
+            return false;
+        }
+
+        this.stop();
+        this.goal = ready.target(ready.size() - 1);
+        this.route = ready;
+        this.stuck = 0;
+        this.traced = 0;
+        this.closest = Double.MAX_VALUE;
+        this.fruitless = 0;
+        this.nearestTick = this.level().getGameTime();
+        this.usuallyEmpty = false;
+        this.orderedBy = null;
+        this.running = this.runsNow();
+        this.applyDefaultSpeed();
+        return true;
+    }
+
     public boolean choiceUp() {
         BlockPos there = this.blockPosition();
         Level level = this.level();
