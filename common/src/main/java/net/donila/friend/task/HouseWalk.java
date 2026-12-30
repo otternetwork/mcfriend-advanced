@@ -890,7 +890,7 @@ public final class HouseWalk implements Task {
             ItemStack rest = stack.copy();
             for (ItemStack one : merged) {
                 if (ItemStack.isSameItemSameComponents(one, rest)) {
-                    int part = Math.min(rest.getCount(), Math.min(one.getMaxStackSize(), box.getMaxStackSize()) - one.getCount());
+                    int part = Math.min(rest.getCount(), Math.min(one.getMaxStackSize(), box.getMaxStackSize(one)) - one.getCount());
                     if (part > 0) {
                         one.grow(part);
                         rest.shrink(part);
