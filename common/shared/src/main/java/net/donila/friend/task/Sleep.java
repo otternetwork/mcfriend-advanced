@@ -11,6 +11,7 @@ import net.donila.friend.entity.FakePlayers;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
+import net.donila.friend.perception.Weather;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.Sounds;
@@ -195,6 +196,11 @@ public final class Sleep implements Task {
         if (!timeToAlongTime(world3, who)) {
             return false;
         } else if (who.waitNightsBy() != null && !timeToLieDown(world3, who) && (waitNearby(who) || who.tasks().current() instanceof Hide)) {
+            return false;
+        } else if (!timeToLieDown(world3, who) && who.weather().inSheltered() && Hide.dry(who)
+            && (who.waitNightsBy() != null || who.weather().now2().than() != Weather.Roof.LEAF)) {
+            // Лечь ещё рано: ради одного ожидания у кровати под дождь не идёт, пережидает под крышей, где стоит.
+            // Из-под дерева идёт: у кровати лучше. Но не снова, если от неё его и прогнал дождь.
             return false;
         } else if (world3.getGameTime() < who.hurtTo()) {
             return false;
