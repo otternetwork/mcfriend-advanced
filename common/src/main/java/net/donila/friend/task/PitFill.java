@@ -178,6 +178,11 @@ public final class PitFill implements Task {
             say(borya, survey.refusal());
             return true;
         }
+        if (survey.cells().stream().anyMatch(cell -> Colonies.closedTo(borya, player.getUUID(), cell))) {
+            McFriend.LOGGER.info("Боря: колесо — «Засыпь эту яму» у {}: отказ, земля колонии закрыта", floor.toShortString());
+            say(borya, Lines.COLONY_CLOSED);
+            return true;
+        }
         // Земля - до согласия: иначе «возьмусь» и сразу «нечем засыпать» в одном тике.
         if (count(borya) == 0 && HouseholdChests.foundChest(borya, player.serverLevel(), MATERIAL) == null) {
             McFriend.LOGGER.info("Боря: колесо — «Засыпь эту яму» у {}: отказ, земли нет ни в мешке, ни в сундуках дома",
