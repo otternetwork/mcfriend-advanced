@@ -629,8 +629,12 @@ public final class Wood implements Task {
     private int returnNotCan(BoryaEntity who, ServerPlayer you) {
         Container sack = who.bag();
         int returned = 0;
+        boolean closed = HandOver.closed(who, you);
+        if (closed) {
+            returned = HandOver.give(who, you, s -> Axes.tier(s) > 0 && !Axes.fit(s), Integer.MAX_VALUE);
+        }
 
-        for (int i = 0; i < sack.getContainerSize(); i++) {
+        for (int i = 0; i < sack.getContainerSize() && !closed; i++) {
             ItemStack s = sack.getItem(i);
             if (Axes.tier(s) > 0 && !Axes.fit(s)) {
                 sack.setItem(i, ItemStack.EMPTY);
@@ -642,8 +646,7 @@ public final class Wood implements Task {
         ItemStack inHand = who.getMainHandItem();
         if (Axes.tier(inHand) > 0 && !Axes.fit(inHand)) {
             who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            Toss.underFeet(who, inHand, you.position());
-            returned++;
+            returned += HandOver.underFeet(who, inHand, you);
         }
 
         return returned;
@@ -2882,7 +2885,7 @@ public final class Wood implements Task {
                             if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {
                                 this.sackFull = false;
                                 r2.step2 = Request.Step.DESCENT;
-                            } else if (picked && this.sackFull && this.carryFirewood(who)) {
+                            } else if (this.sackFull && this.carryFirewood(who)) {
                                 if (r2.behindMe) {
                                     who.flip("ходить за мной", true);
                                     r2.behindMe = false;
@@ -2989,18 +2992,26 @@ public final class Wood implements Task {
                             }
 
                             List<ItemStack> own = deferredOwn(who, r2);
-                            int throwName = up ? this.throwUp(who, you) : this.throwYouDat(who, you);
+                            // Поднять брошенное игроку тут не дадут (земля колонии): прямо в инвентарь.
+                            boolean closed = HandOver.closed(who, you);
+                            int throwName = closed ? HandOver.give(who, you, Wood::fallenWithTree, Integer.MAX_VALUE)
+                                : up ? this.throwUp(who, you) : this.throwYouDat(who, you);
                             returnOwn(who, own);
-                            if (up && throwName == 0 && this.carryFirewood(who)) {
+                            this.sackFull = closed && this.carryFirewood(who);
+                            if (this.sackFull) {
+                                Remark.say2(who, Lines.FIREWOOD_NOT_LIFTS, this);
+                            }
+
+                            if (!closed && up && throwName == 0 && this.carryFirewood(who)) {
                                 this.descent2(who, world3, r2, you);
                             } else {
-                                this.upThrow = up && throwName > 0;
+                                this.upThrow = !closed && up && throwName > 0;
                                 McFriend.LOGGER
                                     .info(
                                         "Боря: дрова — отдал тебе {} шт. ({}/{}, {})",
                                         new Object[]{throwName, r2.chopped, r2.howMany, r2.throwName.isEmpty() ? "всё" : r2.throwName}
                                     );
-                                if (throwName != 0) {
+                                if (throwName != 0 || this.sackFull) {
                                     this.throwIn = world3.getGameTime();
                                     this.youWhereThrow = you.position();
                                 } else if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {

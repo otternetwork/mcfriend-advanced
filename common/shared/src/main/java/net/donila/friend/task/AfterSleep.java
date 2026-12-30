@@ -219,6 +219,12 @@ public final class AfterSleep implements Task {
             if (s.getItem() instanceof BedItem) {
                 ItemStack one = s.split(1);
                 who.bag().setItem(i, s.isEmpty() ? ItemStack.EMPTY : s);
+                if (HandOver.closed(who, this.you)) {
+                    int given = HandOver.underFeet(who, one, this.you);
+                    McFriend.LOGGER.info("Боря: сон в шахте — кровать {}", given > 0 ? "отдал в руки" : "у меня, у тебя полно");
+                    break;
+                }
+
                 ItemEntity lying = Toss.underFeet(who, one, this.you.position());
                 McFriend.LOGGER.info("Боря: сон в шахте — кинул тебе кровать {}", lying == null ? "(не вышло)" : lying.blockPosition().toShortString());
                 break;

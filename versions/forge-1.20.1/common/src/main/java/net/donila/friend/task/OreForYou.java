@@ -121,10 +121,14 @@ public final class OreForYou implements Task {
                     break;
                 }
 
-                remained -= take.getCount();
-                threw += take.getCount();
-                toward.fromGave(e.getKey(), take.getCount());
-                Toss.underFeet(who, take, this.you.position());
+                int given = HandOver.underFeet(who, take, this.you);
+                remained -= given;
+                threw += given;
+                toward.fromGave(e.getKey(), given);
+                if (given < take.getCount()) {
+                    // Не влезло: остаток снова в мешке.
+                    break;
+                }
             }
         }
 

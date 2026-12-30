@@ -3,7 +3,6 @@ package net.donila.friend.task;
 import java.util.HashSet;
 import java.util.Set;
 import net.donila.friend.McFriend;
-import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.item.Enchantments;
@@ -689,7 +688,7 @@ public final class Gear {
             ItemStack s = sack.getItem(i);
             if (ItemStack.isSameItem(s, what)) {
                 sack.setItem(i, ItemStack.EMPTY);
-                Toss.underFeet(who, s, offFrom.position());
+                HandOver.underFeet(who, s, offFrom);
                 return;
             }
         }
@@ -697,7 +696,7 @@ public final class Gear {
         ItemStack inHand = who.getMainHandItem();
         if (ItemStack.isSameItem(inHand, what)) {
             who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            Toss.underFeet(who, inHand, offFrom.position());
+            HandOver.underFeet(who, inHand, offFrom);
         }
     }
 

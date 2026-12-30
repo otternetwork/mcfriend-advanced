@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
@@ -2326,10 +2327,19 @@ public final class Eat implements Task {
             String text = who.bubble().text();
             boolean word2 = text != null && WORD_FROM_GIVE.matcher(text.toLowerCase(Locale.ROOT)).find();
             if (now2 - this.deferredWith >= 5L && (word2 || !who.bubble().say() || now2 - this.deferredWith >= 100L)) {
+                Predicate<ItemStack> gives = s -> Food.edible(s) && !s.is(Items.GOLDEN_APPLE)
+                    && !s.is(Items.ENCHANTED_GOLDEN_APPLE)
+                    && !(this.deferredCookedOnly && raw(s) && Cooking.cooksFirst(who));
+                if (HandOver.closed(who, this.deferredWhomDat)) {
+                    int most = this.deferred2 < 0 ? Integer.MAX_VALUE : this.deferred2;
+                    int given = HandOver.give(who, this.deferredWhomDat, gives, most);
+                    McFriend.LOGGER.info("Боря: еда — отдал в руки {} шт.", given);
+                    this.deferred2 = 0;
+                }
+
                 for (int i = 0; i < who.bag().getContainerSize() && this.deferred2 != 0; i++) {
                     ItemStack s = who.bag().getItem(i);
-                    if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)
-                        && !(this.deferredCookedOnly && raw(s) && Cooking.cooksFirst(who))) {
+                    if (gives.test(s)) {
                         int howMany = this.deferred2 < 0 ? s.getCount() : Math.min(this.deferred2, s.getCount());
                         Toss.underFeet(who, s.split(howMany), this.deferredWhomDat.position());
                         if (this.deferred2 > 0) {
@@ -2575,7 +2585,7 @@ public final class Eat implements Task {
         this.fromGiveBack(who);
         if (!what.isEmpty()) {
             if (!who.getOffhandItem().isEmpty()) {
-                Toss.toss(who, what, you.getEyePosition());
+                HandOver.toss(who, what, you, you.getEyePosition());
             } else {
                 this.back = what;
                 this.whomDat = you;
@@ -2603,7 +2613,8 @@ public final class Eat implements Task {
             who.show2(false);
             Gaze.release2(who, null);
             if (!what.isEmpty()) {
-                Toss.toss(who, what, this.whomDat != null ? this.whomDat.getEyePosition() : who.getEyePosition());
+                Vec3 where = this.whomDat != null ? this.whomDat.getEyePosition() : who.getEyePosition();
+                HandOver.toss(who, what, this.whomDat, where);
             }
 
             this.back = ItemStack.EMPTY;
