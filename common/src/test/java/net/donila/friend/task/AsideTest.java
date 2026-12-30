@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 import net.donila.friend.move.Danger;
 import net.donila.friend.move.Hazard;
 import net.minecraft.core.BlockPos;
@@ -81,6 +84,85 @@ class AsideTest {
         assertNull(Aside.side(0.5, 0.4, "left", 3.0, null));
         assertNull(Aside.side(0.5, 2.0, null, 3.0, null));
         assertNull(Aside.side(3.0, 3.0, "left", 2.0, "right"));
+    }
+
+    /** Dry ground at y 63 around a pool of water; the pool's own cells are no ground. */
+    private static List<BlockPos> shore(BlockPos you, Predicate<BlockPos> water) {
+        List<BlockPos> dry = new ArrayList<>();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                BlockPos cell = new BlockPos(you.getX() + dx, 63, you.getZ() + dz);
+                int flat = dx * dx + dz * dz;
+                if (flat >= 1 && flat <= 16 && !water.test(cell)) {
+                    dry.add(cell);
+                }
+            }
+        }
+
+        return dry;
+    }
+
+    @Test
+    void youInALakeHePicksTheShoreAwayFromTheEnemy() {
+        // Case A: the pool is x -157..-153, z -112..-104, the enemy comes along the shore from the north.
+        BlockPos you = new BlockPos(-157, 62, -108);
+        Predicate<BlockPos> water = c -> c.getX() >= -157 && c.getX() <= -153 && c.getZ() >= -112 && c.getZ() <= -104;
+        Danger angry = new Danger(List.of(new Vec3(-159.5, 63.0, -110.5)));
+        BlockPos place = Aside.place(null, null, shore(you, water), cell -> true, you, angry);
+        assertFalse(water.test(place));
+        assertTrue(Aside.away(place, you, angry));
+        assertTrue(place.getZ() > you.getZ(), "south of you, the enemy is in the north");
+        assertEquals(place, Aside.place(null, place, shore(you, water), cell -> true, you, angry));
+    }
+
+    @Test
+    void youOnTheBottomOfASmallPoolHeStandsOnTheOtherSide() {
+        // Case B: pool 3x3, 2 deep, the enemy on the north shore.
+        BlockPos you = new BlockPos(-158, 61, -108);
+        Predicate<BlockPos> water = c -> Math.abs(c.getX() + 158) <= 1 && Math.abs(c.getZ() + 108) <= 1;
+        Danger angry = new Danger(List.of(new Vec3(-157.5, 63.0, -110.5)));
+        BlockPos place = Aside.place(null, null, shore(you, water), cell -> true, you, angry);
+        assertEquals(new BlockPos(-158, 63, -104), place);
+    }
+
+    @Test
+    void whereHeStandsNowMayOrMayNotDo() {
+        assertFalse(Aside.mayStay(1.0, 2.5), "on the enemy's side and within its reach");
+        assertTrue(Aside.mayStay(2.5, 1.0));
+        assertTrue(Aside.mayStay(Aside.NEAR + 0.1, 5.0));
+    }
+
+    @Test
+    void theUsualPlaceBehindYouStaysFirstWhileHeCanGetThere() {
+        BlockPos you = new BlockPos(0, 63, 0);
+        BlockPos usual = new BlockPos(0, 63, 2);
+        BlockPos side = new BlockPos(3, 63, 0);
+        Danger angry = new Danger(List.of(new Vec3(0.5, 63.0, -4.5)));
+        assertEquals(usual, Aside.place(usual, side, List.of(side, usual), cell -> true, you, angry));
+        assertEquals(side, Aside.place(usual, null, List.of(side, usual), side::equals, you, angry));
+        assertEquals(usual, Aside.place(usual, null, List.of(side), cell -> false, you, angry));
+        assertNull(Aside.place(null, null, List.of(), cell -> true, you, angry));
+    }
+
+    @Test
+    void withoutAPlaceAwayFromTheEnemyTheNearestDryOneCounts() {
+        BlockPos you = new BlockPos(0, 62, 0);
+        BlockPos near = new BlockPos(-2, 64, 0);
+        BlockPos far = new BlockPos(-4, 64, 0);
+        Danger angry = new Danger(List.of(new Vec3(-7.5, 64.0, 0.5)));
+        BlockPos place = Aside.place(null, null, List.of(far, near), cell -> true, you, angry);
+        assertEquals(near, place);
+        assertFalse(Aside.away(place, you, angry));
+    }
+
+    @Test
+    void acrossWaterIsNotReachedOnDryGround() {
+        BlockPos you = new BlockPos(0, 63, 0);
+        // Water at x 0 divides the ground; behind it the ground is not reached. One step up at x -3.
+        Aside.Ground ground = (x, z, y) -> x == 0 ? null : new BlockPos(x, x == -3 ? 64 : 63, z);
+        Set<BlockPos> dry = Aside.dryAround(new BlockPos(-5, 63, 0), you, 6, ground);
+        assertTrue(dry.contains(new BlockPos(-1, 63, 4)));
+        assertFalse(dry.contains(new BlockPos(1, 63, 0)));
     }
 
     @Test
