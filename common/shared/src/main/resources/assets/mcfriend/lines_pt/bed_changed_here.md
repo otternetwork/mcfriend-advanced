@@ -5,7 +5,7 @@
 2. Cheguei, e ela não é mais minha.
 3. Parece que agora essa é sua. [тебе]
 4. Tá bom. Vou pra minha.
-5. A minha era... era.
+5. Essa era minha... Era.
 6. Opa. Cama errada.
 7. Alguém pegou meu lugar. Tudo bem, agora tenho outra.
 8. Vim parar no lugar errado. Acontece.

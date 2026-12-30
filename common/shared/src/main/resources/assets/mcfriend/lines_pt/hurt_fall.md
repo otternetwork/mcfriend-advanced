@@ -8,4 +8,4 @@
 5. Devia ter ido pela escada.
 6. Não me olha assim. Eu fiz de propósito!
 7. Ai, meus joelhos! Eu tenho joelhos?
-8. Eu caí. Alguém viu isso? [тебе]
+8. Eu caí. Ninguém viu, né? [тебе]

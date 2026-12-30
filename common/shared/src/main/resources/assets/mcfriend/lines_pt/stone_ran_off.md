@@ -12,7 +12,7 @@
 9. Não peguei pedra nenhuma. Tá, tô indo. [взгляд недовольный] [тебе]
 10. Me largando no meio do caminho de novo? Tô indo. [взгляд недовольный] [тебе]
 11. O buraco pode esperar. Tô com você! [взгляд обычный] [тебе]
-12. Ai, não terminei. Correndo atrás de você! [взгляд недовольный] [тебе]
+12. Ah, nem terminei de cavar. Peraí, tô indo! [взгляд недовольный] [тебе]
 13. Espera, ainda não saí! [взгляд недовольный] [тебе]
 14. Tá, tô indo. Cavo depois. [взгляд недовольный] [тебе]
 15. Espera! Pego pedra depois. [взгляд недовольный] [тебе]

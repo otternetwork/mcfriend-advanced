@@ -8,7 +8,7 @@
 5. Attends ! Tiens, prends. [тебе] [взгляд удивление] [голос радость]
 6. Mange, sinon tu vas tomber. [тебе] [взгляд настороженный] [голос спокойно]
 7. Tiens, j'en trouverai d'autre plus tard. [тебе]
-8. Tiens, c'est à toi. Mais dis pas que je partage jamais. [тебе]
+8. Tiens, c'est pour toi. Mais va pas dire que je partage jamais. [тебе]
 9. T'as une petite mine. Tiens, mange. [тебе] [взгляд настороженный] [голос спокойно]
 10. Tiens, prends ça. Je l'ai trouvé moi-même. [тебе]
 11. Sers-toi. [тебе]

@@ -19,5 +19,5 @@
 16. Neues Bett! Erster, meins! [сам]
 17. Wusste, dass du mich nicht vergisst. [тебе] [сам]
 18. Schönes Plätzchen. Hier schlafe ich. [сам]
-19. Danke für das Bett. Hab ich gemerkt. [тебе] [сам]
+19. Danke für das Bett. Das vergess ich dir nicht. [тебе] [сам]
 20. Jetzt hab ich einen Schlafplatz. [сам]

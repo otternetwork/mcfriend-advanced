@@ -8,4 +8,4 @@
 5. J'aurais dû prendre l'escalier.
 6. Me regarde pas comme ça. C'était voulu !
 7. Aïe, mes genoux ! J'ai des genoux, d'ailleurs ?
-8. Je suis tombé. Quelqu'un a vu ? [тебе]
+8. Je suis tombé. Personne a vu, hein ? [тебе]

@@ -24,7 +24,7 @@
 21. Não bati à toa: {item}. [взгляд радость] [тебе]
 22. Olha o que saiu: {item}. [взгляд радость] [тебе]
 23. Belezura: {item}. [взгляд радость] [тебе]
-24. Fiz sozinho, gostei sozinho: {item}. [взгляд радость] [тебе]
+24. Eu que fiz, eu que aprovei: {item}. [взгляд радость] [тебе]
 25. Menos tábuas, mais {item}. [взгляд прищур] [тебе]
 26. E bem na hora: {item}. [взгляд обычный] [тебе]
 27. Esse é meu, já aviso: {item}. [взгляд прищур] [тебе]

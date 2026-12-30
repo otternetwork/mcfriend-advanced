@@ -9,6 +9,6 @@
 5. Find yourself another sidekick.
 6. Apologize first. Then we’ll talk.
 7. No‑no‑no. Don’t even ask.
-8. I’m angry. Angry cats don’t walk.
+8. I’m angry. Angry cats don’t go anywhere.
 9. You hit me. I’m not going with you.
 10. Think about it. Thought about it. No.

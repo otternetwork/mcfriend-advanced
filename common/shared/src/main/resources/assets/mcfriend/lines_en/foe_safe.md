@@ -5,7 +5,7 @@
 3. That it? Quiet? [взгляд настороженный]
 4. Let's not do that again. [взгляд грусть]
 5. Heart's still racing. [взгляд испуг]
-6. I wasn't scared. Okay, maybe a little. [взгляд не испугался]
+6. I wasn't scared at all. Almost. [взгляд не испугался]
 7. Phew. Can breathe again. [взгляд радость]
 8. Told you we'd handle it! [взгляд не испугался] [тебе]
 9. Silence. Good. [взгляд радость]

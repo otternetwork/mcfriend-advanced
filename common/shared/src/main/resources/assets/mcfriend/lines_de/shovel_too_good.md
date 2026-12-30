@@ -8,7 +8,7 @@
 6. Stein? Ziemlich schwer. Nimm sie zurück. [взгляд удивление] [тебе] [каменная]
 7. Mit einer steinernen hau ich mir auf die Pfote. Hier. [взгляд испуг] [тебе] [каменная]
 8. Eisen? Das ist was für Profis. Hier. [взгляд обычный] [тебе] [железная]
-9. Schöne Schaufel. Schade, dass ich ein mieser Gräber bin. Hier. [взгляд грусть] [тебе] [железная]
+9. Schöne Schaufel. Aber als Buddler taug ich noch nichts. Hier. [взгляд грусть] [тебе] [железная]
 10. Gold? Damit in Erde zu graben fühlt sich falsch an. Hier. [взгляд прищур] [тебе] [золотая]
 11. Die glänzt so! Ich hab Angst, sie zu zerkratzen. Nimm sie zurück. [взгляд испуг] [тебе] [золотая]
 12. Diamant? Dafür ist es noch zu früh für mich. Hier. [взгляд удивление] [тебе] [алмазная]

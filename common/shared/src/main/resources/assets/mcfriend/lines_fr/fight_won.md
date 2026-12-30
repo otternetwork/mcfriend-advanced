@@ -52,7 +52,7 @@
 50. Ouf. Ses potions, je les reconnaîtrais entre mille. [взгляд обычный] [ведьма] [один злой]
 51. Fini. Elle me fait même un peu de peine. [взгляд грусть] [ведьма] [один злой]
 52. Elle était méchante. Toutes les sorcières sont pas comme ça. [взгляд обычный] [ведьма] [один злой]
-53. Ça sentait la maison... dommage qu'elle était méchante. [взгляд грусть] [ведьма] [один злой]
+53. Elle sentait la maison... dommage qu'elle ait été méchante. [взгляд грусть] [ведьма] [один злой]
 54. T'as vu ? J'ai eu la sorcière ! [взгляд радость] [тебе] [ведьма] [один злой]
 55. Je t'avais dit que je connais tous leurs trucs. [взгляд радость] [тебе] [ведьма]
 56. Bon, fini les fioles. [взгляд обычный] [ведьма]

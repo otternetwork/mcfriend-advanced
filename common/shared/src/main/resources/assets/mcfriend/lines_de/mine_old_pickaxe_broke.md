@@ -9,10 +9,10 @@
 6. Meinem alten Frauchen hat sie jahrelang gedient, und dann mach ich sie kaputt...
 7. Die Spitzhacke von meinem alten Frauchen... Sie ist weg.
 8. Tja, da geht sie hin, die Spitzhacke von meinem alten Frauchen.
-9. Seufz... Das war eine gute Spitzhacke.
+9. Ach... Das war eine gute Spitzhacke.
 10. Kaputt. Und ich hatte mich so an sie gewöhnt.
 11. Spitzhacke von meinem alten Frauchen... Danke für alles.
-12. Ruhe sanft, kleine Hacke. Du hast gute Arbeit geleistet.
+12. Ruh dich aus, kleine Spitzhacke. Hast gut gearbeitet.
 13. Gesprungen... Ganz zerfallen.
 14. Ich hab die Spitzhacke von meinem alten Frauchen nicht mehr...
 15. Diese Spitzhacke werd ich nicht vergessen.

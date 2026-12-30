@@ -6,7 +6,7 @@
 103. Ping. Ping. Ping. [пауза 1] Tô contando.
 104. Será que tá diminuindo? [пауза 1] Não.
 105. Sentado. Esperando. Secando.
-106. Escuta esse ritmo. Até bonito. Um pouquinho. [тебе]
+106. Escuta como batuca. Até que é bonito. Um pouquinho. [тебе]
 107. Que tédio... [пауза 1] Mas pelo menos tá seco.
 108. Será que os peixes tão se divertindo agora?
 109. Se durar até de manhã, eu durmo aqui mesmo.

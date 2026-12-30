@@ -16,8 +16,8 @@
 93. Wenigstens ein Brett über dem Kopf.
 94. Wo sind die ganzen Bäume, wenn man sie braucht?
 95. Stehe. Weiche ein. Denke übers Leben nach.
-96. Das Fell ist hin. Kein Fell mehr.
+96. Mein Fell ist hin. Das ist doch kein Fell mehr.
 97. Fühlt sich an, als würde ich ertrinken. Im Stehen.
-98. Nasser Kater = wütender Kater. Merk dir das. [тебе]
+98. Nasser Kater, wütender Kater. Merk dir das. [тебе]
 99. Das ist kein Regen. Das ist eine Prüfung.
 100. Gib mir wenigstens einen Poncho! [тебе]

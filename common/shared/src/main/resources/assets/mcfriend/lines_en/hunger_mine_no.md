@@ -10,7 +10,7 @@
 7. I caught it, you eat it. [тебе]
 8. Fine, eat it yourself then. [тебе]
 9. Didn't expect that from you. [тебе]
-10. Wow, just... wow. [тебе]
+10. Tsk. Shame on you. [тебе]
 11. Good. I'll remember this. [тебе] [взгляд злость] [голос злой]
 12. That's not fair. [тебе]
 13. Some friendship. [тебе]

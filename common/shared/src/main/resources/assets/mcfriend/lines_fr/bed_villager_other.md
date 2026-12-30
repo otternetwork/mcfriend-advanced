@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Pousse-toi ! Moi aussi, j'ai besoin de mon sommeil. [взгляд недовольный]
-2. Debout, voisin — cette nuit, cette place est à moi. [взгляд прищур]
+2. Debout, voisin, cette nuit c'est moi qui dors ici. [взгляд прищур]
 3. Debout là-dedans ! C'est mon tour de roupiller. [взгляд недовольный]
 4. Hé ! C'est pas ton lit. [взгляд злость]
 5. Dégage ! J'ai nulle part où dormir. [взгляд злость]

@@ -9,5 +9,5 @@
 6. Bones right in the rock... Been here ages. [впервые]
 7. Good thing this beast isn't alive anymore. [впервые] [взгляд настороженный]
 8. Now that's a skeleton! [впервые]
-9. Wonder if he was friendly? [впервые] [взгляд вопрос] [голос вопрос]
+9. I wonder if he was kind. [впервые] [взгляд вопрос] [голос вопрос]
 10. Never seen bones this big before! [впервые]

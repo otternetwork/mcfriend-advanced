@@ -3,7 +3,7 @@
 голос ворчит
 1. On a même pas de maison. Je suis censé dormir où ?
 2. Construisons une maison. Même toute petite. Même aujourd'hui.
-3. Sans maison, je suis juste un chat errant. Logique.
+3. Sans maison, je suis comme un chat sans abri. Logique.
 4. Toutes les bêtes vivent quelque part. Mais nous ? On est pas des animaux ! Enfin, moi non, en tout cas.
 5. Lessivé. Et nulle part où aller.
 6. Quatre murs et un toit. Je demande pas grand-chose.

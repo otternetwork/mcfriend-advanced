@@ -8,7 +8,7 @@
 5. Espera! Toma, pega. [тебе] [взгляд удивление] [голос радость]
 6. Come, senão você desmaia. [тебе] [взгляд настороженный] [голос спокойно]
 7. Toma, depois eu arrumo mais. [тебе]
-8. Toma, isso é seu. Só não diz que eu não divido. [тебе]
+8. Toma, é pra você. Só não vai dizer que eu nunca divido. [тебе]
 9. Você tá com uma cara abatida. Toma, come. [тебе] [взгляд настороженный] [голос спокойно]
 10. Toma, segura isso. Eu mesmo peguei. [тебе]
 11. Pode se servir. [тебе]

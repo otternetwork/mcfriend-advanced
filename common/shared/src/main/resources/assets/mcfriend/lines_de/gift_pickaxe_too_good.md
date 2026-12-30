@@ -4,7 +4,7 @@
 1. Danke, aber mit so einer Spitzhacke komm ich noch nicht klar. Hier. [взгляд обычный] [тебе]
 2. Mit der hab ich noch nicht graben gelernt. Nimm sie zurück. [взгляд грусть] [тебе]
 3. Die ist erst mal eine Nummer zu groß für mich. Hier. [взгляд обычный] [тебе]
-4. Schöne Spitzhacke. Schade, dass ich ein miserabler Bergmann bin. Hier. [взгляд грусть] [тебе]
+4. Schöne Spitzhacke. Aber als Bergmann taug ich noch nichts. Hier. [взгляд грусть] [тебе]
 5. Für so eine ist es bei mir noch zu früh. Hier. [взгляд обычный] [тебе]
 6. Stell dir vor, nicht mal mit einer Holzspitzhacke komm ich klar. Hier. [взгляд грусть] [деревянная] [тебе]
 7. Ich komm ja nicht mal mit der Spitzhacke von meinem alten Frauchen klar. Hier. [взгляд обычный] [деревянная] [тебе]

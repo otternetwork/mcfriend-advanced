@@ -16,7 +16,7 @@
 93. Au moins une planche au-dessus de ma tête.
 94. Ils sont où, les arbres, quand on en a besoin ?
 95. Debout. Trempé. Je médite sur la vie.
-96. Mon poil est fichu. Plus de poil.
+96. Mon poil est fichu. C'est même plus du poil.
 97. J'ai l'impression que je vais me noyer. Debout.
 98. Chat mouillé = chat fâché. Retiens-le. [тебе]
 99. C'est pas de la pluie. C'est une épreuve.

@@ -14,7 +14,7 @@
 11. Si je me tais, c'est que je dors.
 12. Je veux mon lit.
 13. Que quelqu'un me porte jusqu'au lit.
-14. Moins d'énergie, plus de corvées.
+14. Mes forces s'en vont, et le boulot s'entasse.
 15. Oreiller... tu me manques.
 16. Encore un peu et c'est fini. Dodo.
 17. Fatigué comme si j'avais porté des cailloux toute la journée.

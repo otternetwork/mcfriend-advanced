@@ -14,5 +14,5 @@
 11. Te ajudaria, mas não tem mais árvores aqui. [взгляд обычный] [тебе]
 12. Só tem a sua árvore, senão eu ajudava. [взгляд обычный] [тебе]
 13. Se tivesse outra árvore, eu ajudava. [взгляд обычный] [тебе]
-14. Ai, ajudaria, mas não tem outra árvore. [взгляд грусть] [тебе]
+14. Poxa, eu ajudaria, mas não tem outra árvore. [взгляд грусть] [тебе]
 15. Não tem outra árvore, senão eu ajudava. [взгляд обычный] [тебе]

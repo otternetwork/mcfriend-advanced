@@ -9,7 +9,7 @@
 6. Fine, sheep, live then.
 7. Ugh, mutton's getting away.
 8. Can't reach it. I'll find another.
-9. Baa-a-a. That was for her. Didn't work. [взгляд прищур] [голос спокойно]
+9. Baa-a-a. That was me, to her. Didn't help. [взгляд прищур] [голос спокойно]
 10. Got a stubborn sheep.
 11. Sheep, how'd you fall in there? [ниже]
 12. Get out of there, curly! [ниже]

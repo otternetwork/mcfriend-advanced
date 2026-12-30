@@ -37,7 +37,7 @@
 20. sag bloß nicht, dass du dich hier niederlassen willst... [взгляд прищур] [храм в джунглях] [смотрит на вещи]
 21. willst du dich hier echt niederlassen? [взгляд прищур] [храм в джунглях]
 22. wir wohnen in einem Tempel? [взгляд прищур] [храм в джунглях] [смотрит на вещи]
-23. Wir wohnen in einer Pyramide? Bin dabei. Die Pharaonen haben Katzen geliebt, weißt du. [пирамида в пустыне] [смотрит на вещи]
+23. Wir wohnen in einer Pyramide? Hab nichts dagegen. Die Pharaonen sollen ja Katzen geliebt haben. [пирамида в пустыне] [смотрит на вещи]
 24. Willst du hier wohnen? [пирамида в пустыне]
 25. Wir ziehen hier ein? Hol aber erst das TNT aus dem Keller. [пирамида в пустыне] [смотрит на вещи]
 26. nein... Sag bloß nicht, dass wir in einem Schneebiom wohnen... [взгляд прищур] [иглу] [смотрит на вещи]

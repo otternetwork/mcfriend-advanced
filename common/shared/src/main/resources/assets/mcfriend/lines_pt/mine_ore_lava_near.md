@@ -4,7 +4,7 @@
 1. Tem {ore} {where}, mas não dá pra minerar. Tem lava ali, não vou arriscar. [тебе]
 2. {ore} {where}... Mas a lava tá bem ali. Não vou. [тебе]
 3. Tô vendo {ore} {where}. Mas tem lava, não vou arriscar. [тебе]
-4. Ai, {ore} {where}! Só que tem lava bem do lado. Deixa pra lá. [тебе] [взгляд грусть]
+4. Poxa, {ore} {where}! Só que tem lava bem do lado. Deixa pra lá. [тебе] [взгляд грусть]
 5. Tem {ore} {where}, mas o caminho passa pela lava. Não. [тебе] [под] [взгляд недовольный] [голос ворчит]
 6. Não, tem lava ali. Não vou nem por minério. [тебе] [взгляд страх]
 7. {ore} {where}... Legal, mas a lava tá bem ali. Não vale a pena. [тебе]

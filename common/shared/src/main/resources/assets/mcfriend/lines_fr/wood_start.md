@@ -16,7 +16,7 @@
 13. Une patte ici, une patte là. [взгляд прищур] [тебе]
 14. Bon, attends les bûches. [взгляд обычный] [тебе]
 15. Je m'en charge. [взгляд прищур] [тебе]
-16. Un miaou-ment ! [взгляд прищур] [тебе]
+16. J'y vais dans un miaou-ment ! [взгляд прищур] [тебе]
 17. Pas de problème ! [взгляд обычный] [тебе]
 18. À vos ordres, je coupe ! [взгляд обычный] [тебе]
 19. J'y suis dans une seconde. [взгляд обычный] [тебе]

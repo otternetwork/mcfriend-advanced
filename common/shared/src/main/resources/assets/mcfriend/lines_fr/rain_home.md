@@ -6,7 +6,7 @@
 63. Heureusement qu'on a une maison. [тебе]
 64. Si seulement cette pluie pouvait s'arrêter
 65. Qu'il pleuve dehors. Nous, on est dedans.
-66. Petite maison
+66. Ma petite maison...
 68. Je vais sécher ici même. [мокрый]
 69. Le meilleur endroit du monde. Surtout maintenant.
 70. Le poil sèche, les pattes se réchauffent. La vie est belle.

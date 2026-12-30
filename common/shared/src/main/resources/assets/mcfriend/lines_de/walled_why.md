@@ -6,7 +6,7 @@
 3. Im Ernst? Lass mich raus! [взгляд недовольный] [тебе]
 4. Was hab ich dir denn getan?! Warum hast du mich eingemauert? [взгляд обида] [тебе]
 5. Mach das sofort auf! [взгляд злость] [тебе]
-6. Freunde machen so was nicht! Warum hast du mich eingemauert? [взгляд обида] [тебе]
+6. Freunde machen so was nicht! Warum hast du mich begraben? [взгляд обида] [тебе]
 7. Womit hab ich das verdient?! [взгляд обида] [тебе]
 8. Lass mich auf der Stelle raus! [взгляд злость] [тебе]
 9. Also, warum hast du das gemacht? Warum hast du mich eingemauert? [взгляд недовольный] [тебе]

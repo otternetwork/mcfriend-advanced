@@ -19,4 +19,4 @@
 16. Me espera!
 17. Sim senhor, capitão!
 18. Junto é mais divertido. Vamos.
-19. Tô indo. Se tiver água, tô fora.
+19. Tô indo. Se lá tiver água, eu volto.

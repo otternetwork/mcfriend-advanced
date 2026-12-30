@@ -1,5 +1,5 @@
 # Tatou
-1. Cuirassé. Il porte une armure.
+1. Un tatou. T'as tout, toi, même une armure.
 2. Il peut se transformer en boule.
 3. On peut faire une armure avec. Pour un chien.
 4. Quelle carapace.

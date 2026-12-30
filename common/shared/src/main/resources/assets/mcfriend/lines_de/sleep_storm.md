@@ -2,7 +2,7 @@
 взгляд обычный
 голос спокойно
 1. Gewitter. Tagsüber schlafen ist die beste Idee aller Zeiten.
-2. Du hast dich hingelegt? Ich mach mit. Unter der Decke ist Donner nicht schlimm. [тебе]
+2. Du liegst schon? Dann leg ich mich auch hin. Unter der Decke ist Donner nicht schlimm. [тебе]
 3. Soll's ruhig grollen. Wir schlafen.
 4. Tagsüber dösen ist komisch. Aber bei Gewitter? Erlaubt.
 5. Wir verschlafen das Gewitter. Solider Plan.
@@ -10,5 +10,5 @@
 7. Draußen Donner, drinnen Ruhe. Zzz.
 8. Was, hast du Angst vor Gewitter? Ich nicht. [тебе]
 9. Wir wachen auf, und das Gewitter ist vorbei. Wär das nicht schön.
-10. Schönen... Tag? Na, du weißt schon [тебе]
+10. Gute Na... Tag? Na, du weißt schon [тебе]
 11. Na gut, ich leg mich hin.

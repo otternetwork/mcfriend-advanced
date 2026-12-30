@@ -1,5 +1,5 @@
 # Tatu
-1. Blindado. Ele usa armadura.
+1. Tatu. Tatudo blindado.
 2. Ele vira uma bola.
 3. Dá pra fazer armadura com ele. Pra cachorro.
 4. Que carapaça.

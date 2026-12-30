@@ -10,6 +10,6 @@
 7. Ow, paws are stuck! [взгляд удивление]
 8. Sticky stuff! Barely got out.
 9. Ugh, webs in my whiskers!
-10. I'll get myself out, quit staring. [тебе] [взгляд обида]
+10. I'll get out by myself, don't look. [тебе] [взгляд обида]
 11. Great, now I'm all sticky. [взгляд грусть] [голос спокойно]
 12. Webs everywhere! How am I supposed to walk?

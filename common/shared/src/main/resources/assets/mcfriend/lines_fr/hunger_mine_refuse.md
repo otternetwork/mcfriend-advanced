@@ -1,7 +1,7 @@
 # Vexé pour le butin : il refuse « Suis-moi »
 взгляд злость
 голос злой
-1. j'y vais pas. tu m'as piqué mon butin. [тебе]
+1. j'y vais pas. t'as gardé ma prise pour toi. [тебе]
 2. je marche pas avec les radins. [тебе]
 3. vas-y tout seul. je suis vexé. [тебе]
 4. je vais nulle part. [тебе]

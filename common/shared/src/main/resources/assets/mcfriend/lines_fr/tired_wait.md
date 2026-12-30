@@ -4,9 +4,9 @@
 1. J'attends la nuit. Dépêche-toi un peu.
 2. Encore une journée. Et j'ai déjà envie de dormir.
 3. Je vais m'asseoir près du lit. Attendre.
-4. Le soleil, couche-toi déjà.
+4. Allez, soleil, va te coucher.
 5. Je dormirai pas le jour. J'attendrai. Par principe.
-6. Le lit est juste là. La nuit, non. Dommage.
+6. Le lit est juste là. La nuit, non. C'est pas juste.
 7. Encore combien de temps jusqu'au soir ?
 8. Je suis là, près du lit. Au cas où.
 9. J'attends la nuit comme une fête.

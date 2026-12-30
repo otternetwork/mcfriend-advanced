@@ -11,5 +11,5 @@
 8. Das war's. Ich schalt ab.
 9. Ich bin nicht faul. Ich bin nur sehr müde.
 10. Ich schlaf, bis ich wieder ich bin.
-11. Mittagsruhe. Bei mir.
+11. Mittagsschlaf. Für mich.
 12. Drüber schlafen hilft. Auch wenn grad Tag ist.

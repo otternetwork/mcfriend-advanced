@@ -1,5 +1,5 @@
 # Axolotl
-1. Un axolotl !
+1. Un axolotinou !
 2. Il est trop cool
 3. Petit et bizarre. Mais mignon.
 4. Qu'est-ce qu'ils mangent ? Ça m'intrigue.

@@ -2,7 +2,7 @@
 взгляд обычный
 1. Ich hab Hunger. Dabei hab ich grad gegessen. [взгляд вопрос]
 2. Wolken wie Schafe. Schafe wie Wolken. Ich komm durcheinander.
-3. Riecht nach Regen. Oder ich bin seit heute früh nicht trocken. [взгляд прищур]
+3. Riecht nach Regen. Oder das bin ich, noch nass von heute früh. [взгляд прищур]
 4. Ein Vogel. Sitzt da. Sitzt hoch... [взгляд прищур]
 5. Ob die Fische im Fluss grad schlafen? Ich würd sie wecken.
 6. Wind im Fell. Und in der Nase. [взгляд недовольный]

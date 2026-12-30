@@ -12,7 +12,7 @@
 9. Ça suffit pour aujourd'hui. Je vais m'allonger.
 10. Mes yeux se ferment tout seuls. J'y vais.
 11. C'est l'heure de dormir. Tu viens ? [тебе]
-12. À demain matin ! Enfin, presque.
+12. Je dors jusqu'au matin ! Enfin, presque.
 13. J'y vais avant de m'endormir ici même.
 14. La nuit, c'est fait pour dormir. Pas pour l'aventure.
 15. Je dors. Ne t'ennuie pas. [тебе]
@@ -20,4 +20,4 @@
 17. L'oreiller m'attend.
 18. Dodo, dodo, dodo.
 19. Encore une journée de finie. Au lit.
-20. Tôt au lit... bon, peu importe.
+20. Qui se couche tôt... bon, peu importe.

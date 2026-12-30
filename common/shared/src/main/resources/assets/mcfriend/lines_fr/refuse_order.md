@@ -9,7 +9,7 @@
 6. Vas-y. Je te rattrape. Demain.
 7. Non... je tiens à peine debout...
 8. Là, je marche seulement jusqu'au lit.
-9. Demande pas. Trop fatigué pour refuser.
+9. Me demande rien. J'ai même pas la force de dire non.
 10. Laisse-moi me reposer. S'il te plaît.
 11. Je veux juste arriver à mon oreiller, et toi : « suis-moi ».
 12. Plus tard. Promis. Mais plus tard.

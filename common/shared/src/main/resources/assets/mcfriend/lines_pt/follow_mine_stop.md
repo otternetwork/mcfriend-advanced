@@ -12,7 +12,7 @@
 9. Descer? De jeito nenhum. [взгляд недовольный] [голос ворчит] [тебе]
 10. Sem chance de eu descer aí. [взгляд недовольный] [голос ворчит] [тебе]
 11. Dá medo. Eu fico aqui em cima. [взгляд испуг] [голос спокойно] [тебе]
-12. Só não esquece de voltar! [взгляд грусть] [голос спокойно] [тебе]
+12. Mas volta, hein! [взгляд грусть] [голос спокойно] [тебе]
 13. Eu fico de vigia aqui em cima! [взгляд прищур] [голос спокойно] [тебе]
 14. Grita se precisar de mim. Eu não vou descer. [взгляд настороженный] [голос ворчит] [тебе]
 15. Ah, não. Tô bem aqui. [взгляд настороженный] [голос спокойно] [тебе]

@@ -9,10 +9,10 @@
 5. Apologize for the water first.
 6. Nope. I'm drying off.
 7. Follow you? After that bath? No way. [взгляд злость]
-8. I'm not talking to you. And I'm not going.
+8. I'm not talking to you. And I'm not coming.
 9. Not going. Fur's still wet.
 10. You throw me in water, expect me to follow? Yeah, right. [взгляд злость]
-11. You go on ahead. I'll stay here and dry.
+11. Go on, go. I'll dry off here.
 12. Don't wanna. What if there's water there too?
-13. No. Think about what you did first. [взгляд прищур]
+13. No. First, think about your behavior. [взгляд прищур]
 14. After the water? I'm not going anywhere.

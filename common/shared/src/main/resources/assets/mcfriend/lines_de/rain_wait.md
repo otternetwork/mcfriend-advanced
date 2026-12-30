@@ -6,7 +6,7 @@
 103. Tropf. Tropf. Tropf. [пауза 1] Ich zähle.
 104. Vielleicht lässt es nach? [пауза 1] Nö.
 105. Sitze. Warte. Trockne.
-106. Hör dir diesen Rhythmus an. Irgendwie hübsch. Ein kleines bisschen. [тебе]
+106. Hör mal, wie das trommelt. Eigentlich ganz schön. Ein kleines bisschen. [тебе]
 107. Langweilig... [пауза 1] Aber wenigstens trocken.
 108. Ob die Fische gerade Spaß haben?
 109. Wenn das bis morgen dauert, schlaf ich gleich hier ein.

@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Non, j'entre pas dans l'eau.
-2. Elle s'est sauvée à la nage. Bon, amuse-toi bien.
+2. Parti à la nage. Eh ben nage, va.
 3. Aller dans l'eau après toi ? Aucune chance.
 4. Bon, t'as gagné. Je vais pas me mouiller.
 5. De l'eau. Je déteste l'eau. [взгляд испуг] [голос ворчит]

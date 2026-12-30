@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Não, eu não entro na água.
-2. Saiu nadando. Bom, divirta-se nadando.
+2. Fugiu pela água. Que nade, então.
 3. Entrar na água atrás de você? Sem chance.
 4. Tá, é seu. Eu não vou me molhar.
 5. Água. Eu odeio água. [взгляд испуг] [голос ворчит]

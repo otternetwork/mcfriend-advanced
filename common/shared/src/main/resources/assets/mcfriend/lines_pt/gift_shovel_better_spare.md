@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. A sua ganha da minha reserva! Eu fico com ela, você fica com a velha. [взгляд радость] [тебе]
-2. Minha reserva já fez sua parte. Fica com ela, eu pego a sua. [взгляд радость] [тебе]
+2. Minha pá reserva já cavou o que tinha que cavar. Fica com ela, eu pego a sua. [взгляд радость] [тебе]
 3. A nova agora é a reserva, a velha é sua. Toma. [взгляд обычный] [тебе]
 4. Trocando minha reserva pela sua. Fica com a velha. [взгляд обычный] [тебе]
 5. Valeu! A sua é melhor, fica com minha reserva velha. [взгляд радость] [тебе]

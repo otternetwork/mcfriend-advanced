@@ -5,7 +5,7 @@
 1. Na schön, ich geh nach Hause! [взгляд злость] [тебе]
 2. Nach Hause? Mit Vergnügen. Weg von dir. [взгляд недовольный] [голос ворчит] [тебе]
 3. Ich geh nach Hause. Den Weg find ich allein! [взгляд обида] [голос ворчит] [тебе]
-4. Super. Zu Hause beleidigt mich wenigstens keiner. [взгляд обида] [голос ворчит] [тебе]
+4. Super. Zu Hause tut mir wenigstens keiner weh. [взгляд обида] [голос ворчит] [тебе]
 5. Na gut, nach Hause. Aber ich bin immer noch sauer. [взгляд злость] [тебе]
 6. Ich geh nach Hause. Musst mich nicht verabschieden. [взгляд недовольный] [голос ворчит] [тебе]
 7. Zu Hause ist immer noch besser als bei dir. [взгляд обида] [голос ворчит] [тебе]

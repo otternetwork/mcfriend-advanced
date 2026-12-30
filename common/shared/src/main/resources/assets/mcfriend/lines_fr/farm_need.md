@@ -10,6 +10,6 @@
 7. J'arrive pas à cette parcelle — y a pas de passage. Dégage-moi un chemin et je m'en occupe. [не дойти] [тебе]
 8. J'atteins pas les cultures — quelque chose bloque le passage. [взгляд прищур] [не дойти] [тебе]
 9. Tout est récolté et planté — laissons pousser. [нечего] [тебе]
-10. Y a du mûr plus loin aussi. Mets-toi là-bas et bon, je viendrai. [взгляд прищур] [спелое дальше] [тебе]
+10. Y a des récoltes mûres plus loin. Va là-bas, et je te ferai l'honneur de te suivre. [взгляд прищур] [спелое дальше] [тебе]
 11. Mes pattes vont pas jusqu'aux parcelles du fond. Approche-toi d'elles. [спелое дальше] [тебе]
 12. Y a encore du mûr là-bas. Tout seul, la flemme. Viens avec moi. [спелое дальше] [тебе]

@@ -17,7 +17,7 @@
 15. Reprends-la. Je vais juste l'émousser. [взгляд грусть] [тебе] [алмазный]
 16. Ça vient de l'enfer ! Je peux même pas la soulever. [взгляд удивление] [тебе] [незеритовый]
 17. Qu'est-ce que tu fais ! Je vais tous nous découper avec ça. [взгляд испуг] [тебе] [незеритовый]
-18. Épée bien trop chic. Reprends-la. [взгляд прищур] [тебе] [незеритовый]
+18. Cette épée est trop chic pour moi. Reprends-la. [взгляд прищур] [тебе] [незеритовый]
 19. Les chats ne portent pas de vêtements. On a du poil. [взгляд прищур] [тебе] [кожаная]
 20. Comment on enfile ça ? Reprends-la. [взгляд вопрос] [тебе] [кожаная]
 21. Pour quoi faire ? J'ai déjà mon propre poil. [взгляд вопрос] [тебе] [кожаная]

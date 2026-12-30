@@ -12,6 +12,6 @@
 10. O sol tá brilhando, mas ainda tá congelando [в снегу]
 11. Quem será que acende ele toda manhã?
 12. Queria que ficasse assim o dia todo
-13. Olhar pro sol faz mal. mas eu sou especial. provavelmente
+13. Olhar pro sol faz mal. mas eu posso. provavelmente
 14. Graças ao bacalhau que não tá chovendo
 15. [мурчит] [пауза 1] Eu não tava ronronando!

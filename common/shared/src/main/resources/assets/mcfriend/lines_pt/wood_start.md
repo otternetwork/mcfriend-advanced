@@ -16,7 +16,7 @@
 13. Uma pata aqui, uma pata ali. [взгляд прищур] [тебе]
 14. Tá, espera os troncos. [взгляд обычный] [тебе]
 15. Resolvendo. [взгляд прищур] [тебе]
-16. Miau-mentinho! [взгляд прищур] [тебе]
+16. Só um miaumento! [взгляд прищур] [тебе]
 17. Sem problema! [взгляд обычный] [тебе]
 18. Sim, senhor, cortando! [взгляд обычный] [тебе]
 19. Já tô lá. [взгляд обычный] [тебе]

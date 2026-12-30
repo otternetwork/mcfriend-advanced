@@ -10,6 +10,6 @@
 7. Não chego naquele canteiro — não tem passagem. Abre um caminho que eu cuido. [не дойти] [тебе]
 8. Não consigo chegar nos canteiros — tem alguma coisa no caminho. [взгляд прищур] [не дойти] [тебе]
 9. Tudo colhido e plantado — agora é deixar crescer. [нечего] [тебе]
-10. Mais pra lá também tem coisa madura. Fica lá que eu vou, tá bom. [взгляд прищур] [спелое дальше] [тебе]
+10. Mais pra lá também tem coisa madura. Vai na frente, que eu faço o favor de te seguir. [взгляд прищур] [спелое дальше] [тебе]
 11. Minhas patas não alcançam os canteiros de longe. Chega mais perto deles. [спелое дальше] [тебе]
 12. Ali ainda tem coisa madura. Sozinho dá preguiça. Vem comigo. [спелое дальше] [тебе]

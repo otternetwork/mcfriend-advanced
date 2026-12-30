@@ -6,7 +6,7 @@
 103. Plic. Plic. Plic. [пауза 1] Je compte.
 104. Ça se calme, peut-être ? [пауза 1] Non.
 105. Assis. J'attends. Je sèche.
-106. Écoute ce rythme. C'est assez joli. Un petit peu. [тебе]
+106. Écoute comme ça tambourine. C'est même joli. Un petit peu. [тебе]
 107. Ennuyeux... [пауза 1] Mais au moins, c'est sec.
 108. Je me demande si les poissons s'amusent bien en ce moment ?
 109. Si ça dure jusqu'au matin, je m'endors ici même.

@@ -1,5 +1,5 @@
 # Armadillo
-1. Armored. He wears armor.
+1. Armordillo. Because of the armor.
 2. He can turn into a ball.
 3. You can make armor from him. For a dog.
 4. What a shell.

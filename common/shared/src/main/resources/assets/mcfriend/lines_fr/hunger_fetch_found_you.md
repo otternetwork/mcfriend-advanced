@@ -14,5 +14,5 @@
 11. la nourriture a refroidi pendant que je cherchais. je rigole, c'est cru. tiens. [сырое] [тебе]
 12. tu te balades vraiment beaucoup. tiens. [тебе]
 13. je t'ai eu. prends. [тебе] [взгляд радость] [голос спокойно]
-14. tu t'attendais pas du tout à me voir ? tiens. [тебе]
+14. tu m'as même pas attendu, hein ? tiens. [тебе]
 15. je t'ai suivi à l'odeur. je rigole. tiens. [тебе]

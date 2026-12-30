@@ -69,7 +69,7 @@
 67. Bruxa! Ela vai jogar veneno, aguenta, tô aqui! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 68. Bruxa! De perto ela pode jogar fraqueza, eu ajudo. [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 69. Bruxa! Minha antiga humana fazia poções assim, eu sei o que vem aí. [взгляд настороженный] [тебе] [нейтральный] [ведьма]
-70. Bruxa em cima de você! Eu conheço os truques dela, eu ajudo! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
+70. Tem uma bruxa atrás de você! Conheço os truques dela, tô indo! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 71. Bruxa! Minha antiga humana nunca ia deixar ela te atacar. Eu ajudo! [взгляд прищур] [тебе] [уверенный] [ведьма]
 72. Bruxa! Se machucar ela, ela bebe uma poção de cura, então vou ser rápido! [взгляд прищур] [тебе] [уверенный] [ведьма]
 73. Bruxa! Os frascos dela não me assustam, deixa ela comigo! [взгляд прищур] [тебе] [уверенный] [ведьма]

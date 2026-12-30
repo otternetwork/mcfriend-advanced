@@ -5,7 +5,7 @@
 2. I'd go hunting, but you're right here. Got any food? [тебе]
 3. You got food? 'Cause I'm not walking far. [тебе]
 4. You feed me now, I'll feed you later. [тебе]
-5. Don't feel like hunting. Got anything to eat? [тебе]
+5. Don't feel like hunting. Except for leftovers. Got any? [тебе]
 6. Not a hunter today. Gonna treat me? [тебе]
 7. Mind if I skip the food run? You give me some. [тебе]
 8. Beasts are far, you're close. Food would be nice. [тебе]

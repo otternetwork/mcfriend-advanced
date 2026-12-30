@@ -16,8 +16,8 @@
 93. At least one plank over my head.
 94. Where are all the trees when you need them?
 95. Standing. Soaking. Contemplating life.
-96. Fur's done. No more fur.
+96. My fur's done for. This isn't fur anymore.
 97. Feels like I'll drown. Standing up.
-98. Wet cat = angry cat. Remember that. [тебе]
+98. A wet cat is an angry cat. Remember that. [тебе]
 99. This isn't rain. It's a trial.
 100. At least give me a poncho! [тебе]

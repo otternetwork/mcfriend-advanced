@@ -37,7 +37,7 @@
 20. só não me diz que você pretende se instalar aqui... [взгляд прищур] [храм в джунглях] [смотрит на вещи]
 21. você quer mesmo se instalar aqui? [взгляд прищур] [храм в джунглях]
 22. a gente vai morar num templo? [взгляд прищур] [храм в джунглях] [смотрит на вещи]
-23. A gente vai morar numa pirâmide? Topo. Os faraós amavam gatos, sabia. [пирамида в пустыне] [смотрит на вещи]
+23. A gente vai morar numa pirâmide? Por mim, tudo bem. Dizem que os faraós amavam gatos. [пирамида в пустыне] [смотрит на вещи]
 24. Você quer morar aqui? [пирамида в пустыне]
 25. Vai se instalar aqui? Só tira a dinamite do porão primeiro. [пирамида в пустыне] [смотрит на вещи]
 26. não... Não me diz que a gente vai morar num bioma de neve... [взгляд прищур] [иглу] [смотрит на вещи]

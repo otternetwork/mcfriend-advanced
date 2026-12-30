@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. La tienne est meilleure que ma pelle de rechange ! Je la prends, garde la vieille. [взгляд радость] [тебе]
-2. Celle de rechange a assez creusé comme ça. Garde-la, je prends la tienne. [взгляд радость] [тебе]
+2. Ma vieille pelle de rechange a assez creusé comme ça. Garde-la, je prends la tienne. [взгляд радость] [тебе]
 3. La neuve sera ma pelle de rechange, la vieille est pour toi. Tiens. [взгляд обычный] [тебе]
 4. J'échange celle de rechange contre la tienne. Garde la vieille. [взгляд обычный] [тебе]
 5. Merci ! La tienne est mieux, garde mon ancienne pelle de rechange. [взгляд радость] [тебе]

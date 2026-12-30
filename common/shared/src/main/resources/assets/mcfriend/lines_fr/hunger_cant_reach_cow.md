@@ -9,7 +9,7 @@
 6. Bon, reste là-haut alors, la vache.
 7. Le lait et la viande là-haut, et moi en bas.
 8. J'arrive pas à atteindre cette vache. J'en cherche une autre.
-9. Meuh-euh. C'était moi. Ça a pas marché. [взгляд прищур] [голос спокойно]
+9. Meuuuh. Ça, c'était moi qui parlais à la vache. Ça a pas aidé. [взгляд прищур] [голос спокойно]
 10. La vache, tu te moques de moi ? [взгляд удивление] [голос вопрос]
 11. Bon, la vache, t'as gagné.
 12. Aucun moyen de l'atteindre. Pff, le bœuf...

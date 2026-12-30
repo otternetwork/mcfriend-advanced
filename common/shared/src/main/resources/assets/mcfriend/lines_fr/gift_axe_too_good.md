@@ -9,7 +9,7 @@
 6. En pierre ? Un peu lourde pour moi. Tiens. [взгляд удивление] [каменный] [тебе]
 7. Je donnerais un coup avec une hache en pierre et je m'envolerais avec. Tiens. [взгляд испуг] [каменный] [тебе]
 8. En fer ? C'est pour les vrais bûcherons. Tiens. [взгляд обычный] [железный] [тебе]
-9. Belle hache. Mais pour l'instant, je fais un piètre bûcheron. Tiens. [взгляд грусть] [железный] [тебе]
+9. Belle hache. Mais comme bûcheron, je vaux encore rien. Tiens. [взгляд грусть] [железный] [тебе]
 10. En or ? Ça me gêne de couper des arbres avec ça. Tiens. [взгляд прищур] [золотой] [тебе]
 11. Une hache en or ? J'en ai vu que dans les contes. Tiens. [взгляд удивление] [золотой] [тебе]
 12. En diamant ? C'est trop tôt pour moi de me servir d'une hache pareille. Tiens. [взгляд удивление] [алмазный] [тебе]

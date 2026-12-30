@@ -5,4 +5,4 @@
 4. Fast, sure. But did anyone ask my stomach? [взгляд прищур]
 5. Stones lie about all day. This poor one has a job.
 6. People used to walk. And slept better afterwards.
-7. I'd nap on it. But what if I wake up somewhere else. [взгляд прищур]
+7. I'd love a nap on it. But what if I wake up far from home? [взгляд прищур]

@@ -14,5 +14,5 @@
 11. Je t'aiderais bien, mais il y a plus d'arbres ici. [взгляд обычный] [тебе]
 12. Il y a que ton arbre, sinon j'aiderais. [взгляд обычный] [тебе]
 13. S'il y avait un autre arbre, j'aiderais. [взгляд обычный] [тебе]
-14. Soupir, j'aiderais bien, mais il y a pas d'autre arbre. [взгляд грусть] [тебе]
+14. Ah, j'aiderais bien, mais il y a pas d'autre arbre. [взгляд грусть] [тебе]
 15. Pas d'autre arbre, sinon j'aiderais. [взгляд обычный] [тебе]

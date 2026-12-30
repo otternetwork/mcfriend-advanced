@@ -12,7 +12,7 @@
 9. Didn't get any stone. Fine, I'm coming. [взгляд недовольный] [тебе]
 10. Ditching me halfway again? Coming. [взгляд недовольный] [тебе]
 11. The hole can wait. I'm with you! [взгляд обычный] [тебе]
-12. Ugh, didn't finish. Running after you! [взгляд недовольный] [тебе]
+12. Aw, I wasn't done digging. Wait up! [взгляд недовольный] [тебе]
 13. Hold on, I'm not out yet! [взгляд недовольный] [тебе]
 14. Fine, going. I'll dig later. [взгляд недовольный] [тебе]
 15. Wait! I'll get stone later. [взгляд недовольный] [тебе]

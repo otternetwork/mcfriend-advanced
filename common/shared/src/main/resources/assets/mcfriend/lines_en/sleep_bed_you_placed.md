@@ -4,7 +4,7 @@
 1. Thanks! Gonna catch some Z's. [тебе]
 2. A bed! You're the best. I'm crashing. [тебе]
 3. Oh, thanks... My eyes are closing on their own. [тебе]
-4. Now that's service! Just a quick catnap. [тебе]
+4. Now that's what I call looking after me! Just a quick nap. [тебе]
 5. Thanks, I'll be quick! Just need a breather. [тебе]
 6. How'd you know? I'm beat... Thanks! [тебе] [взгляд удивление]
 7. Thanks. Wake me if anything happens. [тебе]

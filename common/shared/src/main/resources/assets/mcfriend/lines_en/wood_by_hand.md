@@ -1,7 +1,7 @@
 # Chopping with my hands
 взгляд недовольный
 голос ворчит
-1. Fine. Hands it is. [взгляд недовольный]
+1. Fine. Bare paws it is. [взгляд недовольный]
 2. Gonna take a while. But it'll get done. [взгляд недовольный]
 3. Ugh, my paws... [взгляд грусть]
 4. Hands? Fine. [взгляд удивление]

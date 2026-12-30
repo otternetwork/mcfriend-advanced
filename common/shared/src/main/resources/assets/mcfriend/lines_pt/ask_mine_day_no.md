@@ -10,7 +10,7 @@
 7. Que chato. Eu queria aprender a me virar na mina. [тебе] [взгляд обида] [голос ворчит]
 8. Entendi. Nada de mina pra mim agora. [тебе]
 9. Hum. A mina pode esperar. [тебе] [взгляд обычный]
-10. Ai. Quem sabe amanhã. [тебе]
+10. É... Quem sabe amanhã. [тебе]
 11. Tá bom. Vou achar outra coisa pra fazer. [тебе] [взгляд обычный]
 12. Pena. Hoje sem mina. [тебе]
 13. Pois é. E eu queria tanto. [тебе] [взгляд обида]

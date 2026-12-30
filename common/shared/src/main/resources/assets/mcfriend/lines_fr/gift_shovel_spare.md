@@ -13,6 +13,6 @@
 10. Je la glisse dans mon inventaire, au cas où. Merci ! [взгляд обычный] [тебе]
 11. Une deuxième pelle, ça tombe à pic. Merci ! [взгляд радость] [тебе]
 12. Tu m'as donné une autre pelle ? Merci, je la garde sous la patte. [взгляд вопрос] [тебе]
-13. Creusons ! Je la prends en réserve. Merci ! [взгляд радость] [тебе]
+13. On creuse, alors ! Celle-là, je la garde en réserve. Merci ! [взгляд радость] [тебе]
 14. Merci ! Quand la mienne cassera, je prendrai la tienne. [взгляд обычный] [тебе]
 15. Avec une pelle de secours, aucun trou me fait peur. Merci ! [взгляд радость] [тебе]

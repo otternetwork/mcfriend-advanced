@@ -13,6 +13,6 @@
 10. Ich würde mich in der Angel nur verheddern. Hier. [взгляд грусть] [тебе]
 11. Ich wär ein miserabler Angler. Hier. [взгляд грусть] [тебе]
 12. Sitzen und warten, bis einer anbeißt? Nicht mein Stil. Hier. [взгляд вопрос] [тебе]
-13. Seufz, wenn sie doch von allein Fische fangen würde. Hier. [взгляд обычный] [тебе]
+13. Ach, wenn sie doch von allein Fische fangen würde. Hier. [взгляд обычный] [тебе]
 14. Fang einen Fisch, dann hol mich. Hier. [взгляд радость] [тебе]
 15. Angeln ist nichts für mich. Aber Fisch? Fisch ist was für mich! Hier. [взгляд радость] [тебе]

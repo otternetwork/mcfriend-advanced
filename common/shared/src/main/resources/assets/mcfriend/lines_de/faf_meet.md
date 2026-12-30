@@ -7,7 +7,7 @@
 6. Eine Krabbe. Sieht lecker aus. Die Scheren eher nicht. [краб]
 7. Nur Zähne. Den streicheln wir nicht. [взгляд прищур] [прожора]
 8. Ein Maul auf Beinen. Und ich dachte, ich fresse viel. [прожора]
-9. Eine Kuh mit Blümchen. Die Milch riecht bestimmt nach Garten. [коровоцвет]
+9. Eine Kuh mit Blümchenmuster. Ihre Milch riecht bestimmt nach Blumenbeet. [коровоцвет]
 10. Ein ganzes Blumenbeet auf dem Rücken. Da würd ich gern schlafen. [коровоцвет]
 11. Klein, aus Kupfer und drückt jeden Knopf. Würd ich auch. [медный голем]
 12. Kupfer. Wird er grün, sagen wir, der war schon so. [медный голем]

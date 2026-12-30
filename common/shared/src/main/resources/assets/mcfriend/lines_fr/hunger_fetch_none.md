@@ -3,7 +3,7 @@
 голос спокойно
 1. désolé, j'ai rien trouvé. [тебе]
 2. j'ai cherché partout. vide. [тебе]
-3. je reviens sans nourriture. la honte. [тебе]
+3. je reviens les pattes vides. j'ai honte. [тебе]
 4. pas une seule bestiole. rien du tout. [тебе] [взгляд недовольный] [голос ворчит]
 5. pff, j'ai marché pour rien. [тебе]
 6. j'ai rien trouvé. nulle part. [тебе]

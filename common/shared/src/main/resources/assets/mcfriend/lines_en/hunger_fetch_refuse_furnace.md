@@ -11,7 +11,7 @@
 8. No food 'til you apologize. [взгляд обида] [тебе]
 9. Hunt it yourself. I'm not talking to you. [взгляд обида] [тебе]
 10. You took my stuff, and I'm supposed to feed you? Yeah, right. [взгляд злость] [голос злой] [тебе]
-11. Find it yourself. I'm busy: being mad. [взгляд прищур] [тебе]
+11. Find it yourself. I'm busy: being offended. [взгляд прищур] [тебе]
 12. Food can wait. I'm offended. [взгляд обида] [тебе]
 13. Don't wanna. My feelings are hurt. [взгляд обида] [тебе]
 14. No. Get it yourself. [взгляд обида] [тебе]

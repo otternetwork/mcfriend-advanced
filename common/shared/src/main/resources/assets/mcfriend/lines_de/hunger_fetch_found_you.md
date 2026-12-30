@@ -14,5 +14,5 @@
 11. das Essen ist kalt geworden, während ich gesucht hab. Spaß, ist eh roh. hier. [сырое] [тебе]
 12. du kommst ja ganz schön rum. hier. [тебе]
 13. hab dich. nimm. [тебе] [взгляд радость] [голос спокойно]
-14. hast du gar nicht mit mir gerechnet? hier. [тебе]
+14. hast gar nicht auf mich gewartet, was? hier. [тебе]
 15. dich am Geruch aufgespürt. Spaß. hier. [тебе]

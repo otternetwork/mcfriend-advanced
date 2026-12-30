@@ -16,7 +16,7 @@
 13. One paw here, one paw there. [взгляд прищур] [тебе]
 14. Fine, wait for the logs. [взгляд обычный] [тебе]
 15. Getting it done. [взгляд прищур] [тебе]
-16. Meow-mento! [взгляд прищур] [тебе]
+16. Just a meow-ment! [взгляд прищур] [тебе]
 17. No problem! [взгляд обычный] [тебе]
 18. Aye aye, chopping! [взгляд обычный] [тебе]
 19. Be there in a sec. [взгляд обычный] [тебе]

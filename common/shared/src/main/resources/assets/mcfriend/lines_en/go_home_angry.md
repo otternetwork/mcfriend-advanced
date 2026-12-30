@@ -5,7 +5,7 @@
 1. Fine, I'm going home! [взгляд злость] [тебе]
 2. Home? With pleasure. Away from you. [взгляд недовольный] [голос ворчит] [тебе]
 3. Going home. I'll find my own way! [взгляд обида] [голос ворчит] [тебе]
-4. Great. At least nobody insults me at home. [взгляд обида] [голос ворчит] [тебе]
+4. Great. At least nobody hurts me at home. [взгляд обида] [голос ворчит] [тебе]
 5. Fine, home. But I'm still mad. [взгляд злость] [тебе]
 6. Going home. No need to see me off. [взгляд недовольный] [голос ворчит] [тебе]
 7. Home's still better than being with you. [взгляд обида] [голос ворчит] [тебе]

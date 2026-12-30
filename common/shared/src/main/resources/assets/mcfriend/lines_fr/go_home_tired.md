@@ -15,7 +15,7 @@
 12. Lentement mais sûrement, je rentre. [взгляд обычный] [голос спокойно] [тебе]
 13. Je rentre... à la maison... tout doucement. [взгляд грусть] [тебе]
 14. Oui, à la maison. Je suis vraiment crevé. [взгляд грусть] [тебе]
-15. La maison ! Oh là... j'ai même pas la force de crier. [взгляд грусть] [тебе]
+15. À la maison ! Oh... j'ai même plus la force de crier hourra. [взгляд грусть] [тебе]
 16. Je rentre. Si je vois un lit en route, je m'écroule dedans. [взгляд грусть] [тебе]
 17. À la maison... Si je trouve un lit en chemin, je fais une sieste. [взгляд грусть] [тебе]
 18. Je rentre. Je vais repérer un coin pour faire la sieste en route. [взгляд обычный] [голос спокойно] [тебе]

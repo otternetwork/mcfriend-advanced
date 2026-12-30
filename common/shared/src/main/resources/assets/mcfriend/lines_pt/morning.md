@@ -4,7 +4,7 @@
 1. Bom dia!
 2. Bom dia! Tô descansado.
 3. Ai, já é de manhã...
-4. O sol nasceu. E eu também.
+4. O sol já levantou. E eu também.
 5. Bom dia. Qual é o plano de hoje? [тебе]
 6. Dia novo!
 7. Só mais cinco minutinhos...

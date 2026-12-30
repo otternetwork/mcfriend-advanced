@@ -10,7 +10,7 @@
 7. Ich hab's erbeutet, und du frisst es. [тебе]
 8. Dann friss es eben selbst. [тебе]
 9. Hätt ich nicht von dir gedacht. [тебе]
-10. Ach, du. [тебе]
+10. Ach, du... Schäm dich. [тебе]
 11. Gut. Das merk ich mir. [тебе] [взгляд злость] [голос злой]
 12. Unfair. [тебе]
 13. So viel zur Freundschaft. [тебе]

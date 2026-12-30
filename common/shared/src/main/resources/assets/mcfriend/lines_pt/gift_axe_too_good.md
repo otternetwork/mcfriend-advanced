@@ -9,7 +9,7 @@
 6. De pedra? Meio pesado pra mim. Toma. [взгляд удивление] [каменный] [тебе]
 7. Se eu girar um de pedra, saio voando junto. Toma. [взгляд испуг] [каменный] [тебе]
 8. De ferro? Isso é pra lenhador de verdade. Toma. [взгляд обычный] [железный] [тебе]
-9. Belo machado. Mas por enquanto eu sou um lenhador bem ruim. Toma. [взгляд грусть] [железный] [тебе]
+9. Belo machado. Só que de lenhador eu ainda não tenho nada. Toma. [взгляд грусть] [железный] [тебе]
 10. De ouro? Parece errado cortar árvore com isso. Toma. [взгляд прищур] [золотой] [тебе]
 11. Um machado de ouro? Só vi desses em conto de fadas. Toma. [взгляд удивление] [золотой] [тебе]
 12. De diamante? Cedo demais pra eu usar um desses. Toma. [взгляд удивление] [алмазный] [тебе]

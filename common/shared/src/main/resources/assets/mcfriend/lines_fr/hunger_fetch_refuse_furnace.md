@@ -11,7 +11,7 @@
 8. Pas de nourriture tant que tu t'es pas excusé. [взгляд обида] [тебе]
 9. Chasse toi-même. Je te parle pas. [взгляд обида] [тебе]
 10. T'as pris mes affaires, et je devrais te nourrir ? Mais oui, bien sûr. [взгляд злость] [голос злой] [тебе]
-11. Trouve-le toi-même. Je suis occupé : je boude. [взгляд прищур] [тебе]
+11. Cherche toi-même. Je suis occupé : je boude. [взгляд прищур] [тебе]
 12. La nourriture peut attendre. Je suis vexé. [взгляд обида] [тебе]
 13. J'ai pas envie. Je suis blessé. [взгляд обида] [тебе]
 14. Non. Va le chercher toi-même. [взгляд обида] [тебе]

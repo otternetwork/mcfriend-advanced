@@ -15,4 +15,4 @@
 12. A barriga de alguém tá roncando. A minha. [тебе]
 13. Quero comida. [тебе]
 14. A gente não vai esquecer do almoço, né? [тебе] [взгляд вопрос] [голос вопрос]
-15. Ai... [тебе]
+15. Ai, ai... [тебе]

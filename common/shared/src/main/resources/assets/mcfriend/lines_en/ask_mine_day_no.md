@@ -10,7 +10,7 @@
 7. Bummer. I wanted to learn to navigate the mine. [тебе] [взгляд обида] [голос ворчит]
 8. Got it. No mine for me right now. [тебе]
 9. Meh. The mine can wait. [тебе] [взгляд обычный]
-10. Sigh. Maybe tomorrow. [тебе]
+10. Oh well. Maybe tomorrow. [тебе]
 11. Alright. I’ll find something else to do. [тебе] [взгляд обычный]
 12. Shame. No mine today. [тебе]
 13. There you go. I really wanted to. [тебе] [взгляд обида]

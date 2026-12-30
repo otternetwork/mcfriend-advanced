@@ -11,7 +11,7 @@
 8. Wie du willst. Ich geh nach Hause. [взгляд обычный] [голос спокойно] [тебе]
 9. Nach Hause! Endlich. [взгляд радость] [тебе]
 10. Ich geh nach Hause. Pass da draußen auf dich auf! [взгляд обычный] [голос спокойно] [тебе]
-11. Ich geh nach Hause. Langweil dich nicht zu sehr ohne mich! [взгляд радость] [тебе]
+11. Ich geh nach Hause. Vermiss mich nicht zu sehr! [взгляд радость] [тебе]
 12. Verstanden, ab nach Hause! [взгляд радость] [тебе]
 13. Nach Hause? Na gut, wenn du so drauf bestehst. [взгляд вопрос] [голос вопрос] [тебе]
 14. Gut, ich bin weg. Ich kenn den Weg! [взгляд радость] [тебе]

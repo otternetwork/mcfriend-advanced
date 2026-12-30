@@ -10,7 +10,7 @@
 7. J'en prends assez pour deux. [тебе]
 8. D'accord, je nous nourris tous les deux. [тебе]
 9. J'y vais. Ne t'ennuie pas. [тебе]
-10. Faut trouver à manger ! [тебе] [взгляд радость] [голос радость]
+10. À vos ordres, je vais chercher à manger ! [тебе] [взгляд радость] [голос радость]
 11. Je l'apporte tout de suite. [тебе]
 12. Bien. Moi aussi, je mangerais bien. [тебе]
 13. Attends, je reviens vite avec à manger. [тебе]

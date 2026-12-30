@@ -9,7 +9,7 @@
 6. Aus Stein? Ein bisschen zu schwer für mich. Hier. [взгляд удивление] [каменная] [тебе]
 7. Wenn ich eine Steinhacke schwinge, fall ich selbst um. Hier. [взгляд испуг] [каменная] [тебе]
 8. Eisen? Das ist was für echte Gärtner. Hier. [взгляд обычный] [железная] [тебе]
-9. Schöne Hacke. Schade, dass der Gärtner, der sie hält, ich bin. Hier. [взгляд грусть] [железная] [тебе]
+9. Schöne Hacke. Aber als Gärtner taug ich noch nichts. Hier. [взгляд грусть] [железная] [тебе]
 10. Gold? Zu wertvoll, um damit Erde umzugraben. Hier. [взгляд прищур] [золотая] [тебе]
 11. Eine goldene Hacke? Nicht mal mein altes Frauchen hatte so eine. Hier. [взгляд удивление] [золотая] [тебе]
 12. Diamant? Für so eine ist es bei mir noch zu früh. Hier. [взгляд удивление] [алмазная] [тебе]

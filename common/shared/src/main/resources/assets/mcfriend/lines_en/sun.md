@@ -12,6 +12,6 @@
 10. Sun's shining but it's still freezing [в снегу]
 11. Wonder who lights it up every morning?
 12. Wish it stayed like this all day
-13. Staring at the sun's bad for you. but I'm special. probably
+13. Staring at the sun's bad for you. but I'm allowed to. probably
 14. Thank cod it's not raining
 15. [мурчит] [пауза 1] I wasn't purring!

@@ -5,7 +5,7 @@
 2. J'irais bien chasser, mais t'es juste là. T'as à manger ? [тебе]
 3. T'as à manger ? Parce que je vais pas marcher loin. [тебе]
 4. Tu me nourris maintenant, je te nourrirai plus tard. [тебе]
-5. J'ai pas envie de chasser. T'as quelque chose à manger ? [тебе]
+5. J'ai pas envie de chasser. Sauf si c'est des restes. T'en as ? [тебе]
 6. Pas chasseur aujourd'hui. Tu me régales ? [тебе]
 7. Ça te dérange si je saute la chasse ? Tu me donnes un peu. [тебе]
 8. Les bêtes sont loin, toi t'es près. À manger, ce serait bien. [тебе]

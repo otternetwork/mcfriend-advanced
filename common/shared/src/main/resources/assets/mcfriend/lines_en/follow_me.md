@@ -19,4 +19,4 @@
 16. Wait for me!
 17. Aye aye, captain!
 18. Together's more fun. Let's go.
-19. Coming. If there's water, I'm out.
+19. Coming. If there's water, I'm going back.

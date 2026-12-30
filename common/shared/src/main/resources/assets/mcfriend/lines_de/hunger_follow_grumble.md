@@ -15,4 +15,4 @@
 12. Da knurrt jemandem der Magen. Mir. [тебе]
 13. Will Essen. [тебе]
 14. Wir vergessen das Mittagessen doch nicht, oder? [тебе] [взгляд вопрос] [голос вопрос]
-15. Seufz... [тебе]
+15. Ach, Mann... [тебе]

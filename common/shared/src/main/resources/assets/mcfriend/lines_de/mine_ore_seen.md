@@ -107,7 +107,7 @@
 104. {where} ist ein Smaragd! Damit kann man mit Dorfbewohnern handeln. [тебе] [изумруд] [взгляд удивление]
 105. Hey, {where} ist ein Smaragd! [тебе] [изумруд] [взгляд удивление]
 106. {where} ist was Grünes. Smaragd! [тебе] [изумруд] [взгляд удивление]
-107. Smaragd {where}! Glück, Glück, Glück. [тебе] [изумруд] [взгляд удивление]
+107. Smaragd {where}! Das nenn ich Glück. [тебе] [изумруд] [взгляд удивление]
 108. Halt! {where} ist ein Smaragd! [тебе] [изумруд] [взгляд удивление]
 109. {where} ist ein Smaragd! Sieht man selten. [тебе] [изумруд] [взгляд удивление]
 110. Guck, {where} ist ein Smaragd! [тебе] [изумруд] [взгляд удивление]

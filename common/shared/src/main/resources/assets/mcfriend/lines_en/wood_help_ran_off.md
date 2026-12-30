@@ -7,5 +7,5 @@
 4. Caught up! Here, take the logs. [взгляд радость] [тебе]
 5. Phew, you went way out there. Here, hold these. [взгляд обычный] [тебе]
 6. Could've waited, you know. Here's the logs. [взгляд обида] [тебе]
-7. You're gonna lose me like that. Here, take the wood. [взгляд недовольный] [тебе]
+7. Keep that up and you'll lose me. Here's your wood. [взгляд недовольный] [тебе]
 8. Next time wait for me. Here's your logs. [взгляд недовольный] [тебе]

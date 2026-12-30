@@ -14,5 +14,5 @@
 11. Esse último golpe foi demais.
 12. A picareta já era. E agora, cavo com o quê? [взгляд вопрос] [голос вопрос]
 13. Fiquei sem picareta de novo.
-14. A picareta acabou. [взгляд обычный] [голос спокойно]
-15. Bom, trabalhou bastante, já chega. [взгляд обычный] [голос спокойно]
+14. Lá se foi a picareta. [взгляд обычный] [голос спокойно]
+15. Bom, ela já trabalhou bastante. Que descanse. [взгляд обычный] [голос спокойно]

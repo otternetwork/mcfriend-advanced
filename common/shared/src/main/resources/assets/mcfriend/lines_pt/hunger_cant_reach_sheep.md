@@ -9,7 +9,7 @@
 6. Tá, ovelha, vive então.
 7. Ah, o carneiro tá fugindo.
 8. Não alcanço. Vou achar outra.
-9. Mée-é-é. Isso foi pra ela. Não funcionou. [взгляд прищур] [голос спокойно]
+9. Méééé. Fui eu, falando com a ovelha. Não adiantou. [взгляд прищур] [голос спокойно]
 10. Peguei uma ovelha teimosa.
 11. Ovelha, como você caiu aí? [ниже]
 12. Sai daí, cacheada! [ниже]

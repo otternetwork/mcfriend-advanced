@@ -14,5 +14,5 @@
 11. Ce dernier coup était de trop.
 12. La pioche est fichue. Je creuse avec quoi maintenant ? [взгляд вопрос] [голос вопрос]
 13. De nouveau sans pioche.
-14. La pioche est finie. [взгляд обычный] [голос спокойно]
-15. Bon, elle a fait son travail et elle a démissionné. [взгляд обычный] [голос спокойно]
+14. Y a plus de pioche. [взгляд обычный] [голос спокойно]
+15. Bon, elle a assez travaillé. Qu'elle se repose. [взгляд обычный] [голос спокойно]

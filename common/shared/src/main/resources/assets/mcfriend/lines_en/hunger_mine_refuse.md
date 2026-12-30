@@ -1,8 +1,8 @@
 # Offended over loot: won't follow "Follow Me"
 взгляд злость
 голос злой
-1. not going. you swiped my loot. [тебе]
-2. don't walk with cheapskates. [тебе]
+1. not coming. you hogged my catch. [тебе]
+2. I don't walk with cheapskates. [тебе]
 3. go yourself. i'm offended. [тебе]
 4. not going anywhere. [тебе]
 5. follow you? after that? [тебе]

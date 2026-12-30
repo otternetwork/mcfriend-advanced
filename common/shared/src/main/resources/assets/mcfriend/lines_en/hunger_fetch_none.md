@@ -3,7 +3,7 @@
 голос спокойно
 1. sorry, found nothing. [тебе]
 2. checked everywhere. empty. [тебе]
-3. returned without food. embarrassing. [тебе]
+3. came back without food. i'm ashamed. [тебе]
 4. not a single critter. at all. [тебе] [взгляд недовольный] [голос ворчит]
 5. ugh, walked for nothing. [тебе]
 6. didn't find anything. nowhere at all. [тебе]

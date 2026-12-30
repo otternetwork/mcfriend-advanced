@@ -24,7 +24,7 @@
 21. J'ai pas tapé pour rien, {item}. [взгляд радость] [тебе]
 22. Regarde ce que ça donne, {item}. [взгляд радость] [тебе]
 23. Une beauté, {item}. [взгляд радость] [тебе]
-24. Fait maison, content de moi, {item}. [взгляд радость] [тебе]
+24. Fabriqué par moi, approuvé par moi : {item}. [взгляд радость] [тебе]
 25. Moins des planches, plus {item}. [взгляд прищур] [тебе]
 26. Et juste à temps, {item}. [взгляд обычный] [тебе]
 27. Pas touche, {item} est à moi. [взгляд прищур] [тебе]
