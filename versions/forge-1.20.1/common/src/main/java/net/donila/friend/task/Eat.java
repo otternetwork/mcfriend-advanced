@@ -1174,7 +1174,8 @@ public final class Eat implements Task {
                 if (world3.isLoaded(p)
                     && Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)
-                    && !cannotReach2.containsKey(p.asLong())) {
+                    && !cannotReach2.containsKey(p.asLong())
+                    && Colonies.mayTake(who, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     int tier = StockOrder.notHis(world3, p, marksInHome);
                     if (!(d > (double)far * far) && (tier < bestTier || tier == bestTier && !(d > nearest))) {
