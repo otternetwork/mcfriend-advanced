@@ -117,7 +117,7 @@
   "mcfriend.settings.group.integrations": "連携",
   "mcfriend.report.button": "バグを報告",
   "mcfriend.report.hint": "サーバーでは /borya report を使うと、ボリャが何をしているかも書き込まれます。",
-  "mcfriend.report.message": "ブラウザでGitHubの記入済みフォームが開き、その内容はGitHubに送られます。Submitを押すまで公開はされません。",
+  "mcfriend.report.message": "ブラウザでGitHubの記入済みフォームが開き、その内容はGitHubに送られます。Submitを押すまで公開はされません。GitHubのアカウントが必要です。ログインしていない場合は先にログインを求められますが、文章は保持されます。",
   "mcfriend.settings.onboarding": "案内をもう一度",
   "mcfriend.settings.onboarding.title": "はじめに",
   "mcfriend.settings.onboarding.welcome": "ボリャがあなたと初めて世界に入ります。次のページは彼の設定です。",

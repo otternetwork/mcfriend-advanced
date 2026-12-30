@@ -1079,6 +1079,7 @@
   "[Открыть на GitHub]": "[Auf GitHub öffnen]",
   "[Скопировать адрес]": "[Adresse kopieren]",
   "GitHub увидит заполненную форму, как только ты её откроешь. Опубликуется она, только когда ты нажмёшь Submit.": "GitHub sieht das vorausgefüllte Formular, sobald du es öffnest. Veröffentlicht wird erst etwas, wenn du auf Submit klickst.",
+  "Нужен аккаунт GitHub: если вход не выполнен, GitHub сначала попросит войти, а текст сохранится.": "Du brauchst ein GitHub-Konto. Falls du nicht angemeldet bist, bittet GitHub dich zuerst um die Anmeldung; der Text bleibt erhalten.",
   "Подожди немного перед следующим отчётом": "Warte kurz vor dem nächsten Bericht",
   "Сообщить об ошибке так может только игрок в игре": "So kann nur ein Spieler im Spiel einen Fehler melden"
 }
