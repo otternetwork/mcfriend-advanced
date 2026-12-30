@@ -198,7 +198,8 @@ public final class Box {
             return 0;
         }
 
-        return Math.max(0, Math.min(stack.getMaxStackSize(), into.getMaxStackSize()) - there.getCount());
+        // Предел именно для этой вещи: у хранилища мода он бывает ещё меньше, и setItem обрежет лишнее.
+        return Math.max(0, Math.min(stack.getMaxStackSize(), into.getMaxStackSize(stack)) - there.getCount());
     }
 
     // Сколько из stack положит fit, ничего не меняя: те же слоты, те же пределы (SlotStore берёт из хранилища мода
