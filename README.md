@@ -98,13 +98,14 @@ marked *(1.20.1 only)*.
   campfire at home when a player is near (while it rains only if he is already dry indoors), dozes with half-closed
   eyes for a few minutes and sometimes says something about it. A call, an order or an enemy gets him up at once. He
   lights no fire and burns no fuel for this.
-- **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
-  agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
-  and says so at the end, and he stops to eat when hungry; from the home chests he takes only as many blocks as the
-  repair needs; cauldrons and composters come back empty), filling a pit you point at, repairing trampled garden
-  plots and holes in beds (he needs a hoe for it, and he no longer hoes lawns and paths next to a field), no trampling
-  of farmland by himself and paths around crop beds when there is a way around, bringing loot home from never-opened
-  loot chests. On a bed he replants what grew there; if he doesn't know that, the crop most common around it; if that
+- **Home:** repairs after explosions (needs the Building skill; without it the chat names the skill. The destroyed
+  blocks, with dirt where grass or a path was, after a player agrees: "Repair" or "No thanks" in his wheel, or a
+  right-click with an empty hand; the crater first, then the floor and the walls from the bottom up; he skips what he
+  can't reach or place and says so at the end, and he stops to eat when hungry; from the home chests he takes only as
+  many blocks as the repair needs; cauldrons and composters come back empty), filling a pit you point at (also the
+  Building skill), repairing trampled garden plots and holes in beds (he needs a hoe for it,
+  and he no longer hoes lawns and paths next to a field), no trampling of farmland by himself
+  and paths around crop beds when there is a way around, bringing loot home from never-opened loot chests. On a bed he replants what grew there; if he doesn't know that, the crop most common around it; if that
   is unknown too or he has no such seeds, any seeds he has. He harvests ripe torchflowers as well. When you
   ask him from the wheel to work the beds or feed the animals and there is nothing he can do, he says why (no seeds,
   no hoe, no feed, no shears, he can't get there, or nothing to do).
