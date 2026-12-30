@@ -13,6 +13,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wood.Request;
@@ -84,6 +85,12 @@ public final class MakesThings implements Task, Crafts {
     static final long SET_LATER = 6000L;
     private long setLaterTo = -1L;
     private SetWood setLaterWood;
+    // Инструмент за верстаком не вышел (мешок полон, доскам или палкам нет места): до какого тика не пилить на вещи,
+    // какая не вышла (null - сам верстак) и что тогда было в мешке и сундуках. Раньше он пробовал снова каждые 2 с.
+    static final long TOOLS_LATER = 6000L;
+    private long toolsLaterTo = -1L;
+    private ToolsWood toolsLaterWood;
+    private WoodenThings.Product toolsLaterWhat;
     // Верстак или печку поставить некуда (у дома нет места): до какого тика не пробовать снова. Раньше он брался за это
     // каждые 2 с (t134mine: «FURNACE []» - «некуда поставить» - «кончилось само»). Игрок рядом снимает паузу: тогда он
     // спрашивает, куда поставить.
@@ -239,8 +246,14 @@ public final class MakesThings implements Task, Crafts {
             MakesThings.Step iron = jr == null ? null : this.iron(who, world3, jr, home);
             if (iron != null) {
                 return iron;
-            } else if (jr != null && !madeFits(who, jr.armorPieceNow).isEmpty()) {
+            }
+
+            if (jr != null) {
                 this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
+                this.leaveWithoutSawing(who, world3, home, inSack);
+            }
+
+            if (!this.empty()) {
                 return this.tree(who, world3, z2, home, inSack);
             } else if (!WoodenThings.setFull(who) && setFits(who) && this.setMayTry(who, world3)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
@@ -312,6 +325,7 @@ public final class MakesThings implements Task, Crafts {
                 this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
             }
 
+            this.leaveWithoutSawing(who, world3, home, inSack);
             if (!this.empty()) {
                 return this.tree(who, world3, z2, home, inSack);
             }
@@ -365,6 +379,10 @@ public final class MakesThings implements Task, Crafts {
                 return craftingTableFits(who) && this.placeMayTry(who, world3) ? MakesThings.Step.CRAFTING_TABLE : null;
             }
         } else if (!z2.treeNo(world3)) {
+            if (!tripFits(who.bag(), BoryaSkills.bagSlots())) {
+                return null;
+            }
+
             if (!BlockStock.day(world3) || Wood.rain(world3, who) || Sleep.youLayDown(world3, who) || who.meters().value("энергия") < 5.0) {
                 return null;
             } else {
@@ -743,6 +761,95 @@ public final class MakesThings implements Task, Crafts {
         return false;
     }
 
+    // Вещь what за верстаком не вышла (null - не вышел сам верстак): 5 минут на вещи не пилить.
+    private void toolsLater(BoryaEntity who, ServerLevel world3, WoodenThings.Product what) {
+        this.toolsLaterTo = world3.getGameTime() + TOOLS_LATER;
+        this.toolsLaterWood = ToolsWood.now(who, world3);
+        this.toolsLaterWhat = what;
+        McFriend.LOGGER.info("Боря: добыча — 5 минут на вещи не пилю, пока место в мешке или дерево не изменится");
+    }
+
+    // Можно ли снова пилить на вещи: пауза после неудачи прошла, или дерева либо свободных клеток стало другое число.
+    private boolean toolsMayTry(BoryaEntity who, ServerLevel world3) {
+        if (this.toolsLaterWood == null) {
+            return true;
+        }
+        if (world3.getGameTime() >= this.toolsLaterTo || !ToolsWood.now(who, world3).equals(this.toolsLaterWood)) {
+            this.toolsLaterWood = null;
+            this.toolsLaterWhat = null;
+            return true;
+        }
+        return false;
+    }
+
+    // Пока идёт пауза, из выбранных вещей остаются те, на которые доски и палки уже лежат в мешке.
+    private void leaveWithoutSawing(
+        BoryaEntity who, ServerLevel world3, HomeMemory.Home home, WoodenThings.Tree inSack
+    ) {
+        if (this.empty() || this.toolsMayTry(who, world3)) {
+            return;
+        }
+        boolean craftingTableExists = WoodenThings.craftingTableInSack(who)
+            || this.reachableTableHome(who, world3, home) != null;
+        int planks = inSack.plank2() - (craftingTableExists ? 0 : 4);
+        List<WoodenThings.Product> now = withoutSawing(this.queue(), this.toolsLaterWhat, planks, inSack.stick());
+        this.does.retainAll(now);
+        this.armorPiece.retainAll(now);
+    }
+
+    // Вещи по порядку, на которые хватает готовых досок и палок, кроме той, что уже не вышла (failed).
+    static List<WoodenThings.Product> withoutSawing(
+        List<WoodenThings.Product> what, WoodenThings.Product failed, int planks, int sticks
+    ) {
+        List<WoodenThings.Product> now = new ArrayList<>();
+        int planksLeft = planks;
+        int sticksLeft = sticks;
+        for (WoodenThings.Product in : what) {
+            int needPlanks = in instanceof WoodenThings.Order order ? order.plank2() : in.plankWithTop();
+            int needSticks = in instanceof WoodenThings.Order order ? order.stick() : 0;
+            boolean enough = (needPlanks == 0 || needPlanks <= planksLeft) && needSticks <= sticksLeft;
+            if (enough && planksLeft >= 0 && !in.equals(failed)) {
+                planksLeft -= needPlanks;
+                sticksLeft -= needSticks;
+                now.add(in);
+            }
+        }
+
+        return now;
+    }
+
+    // Идти рубить себе дерево, только если мешок его примет и доскам из него будет место: есть свободная клетка,
+    // либо начатая стопка брёвен и стопка досок, куда влезут ещё 4.
+    static boolean tripFits(Container sack, int openSlots) {
+        boolean logs = false;
+        boolean planks = false;
+        for (int i = 0; i < openSlots; i++) {
+            ItemStack s = sack.getItem(i);
+            if (s.isEmpty()) {
+                return true;
+            }
+            int room = Box.roomInSlot(sack, i, s);
+            logs |= WoodenThings.log(s) && room > 0;
+            planks |= WoodenThings.plank(s) && room >= 4;
+        }
+
+        return logs && planks;
+    }
+
+    // Дерево и свободные клетки мешка, когда вещь за верстаком не вышла.
+    private record ToolsWood(SetWood wood, int freeSlots) {
+        static ToolsWood now(BoryaEntity who, ServerLevel world3) {
+            int freeSlots = 0;
+            for (int i = 0; i < BoryaSkills.bagSlots(); i++) {
+                if (who.bag().getItem(i).isEmpty()) {
+                    freeSlots++;
+                }
+            }
+
+            return new ToolsWood(SetWood.now(who, world3), freeSlots);
+        }
+    }
+
     // Можно ли снова браться ставить верстак или печку: пауза после «некуда поставить» прошла, или рядом игрок (его он
     // спросит, куда поставить).
     private boolean placeMayTry(BoryaEntity who, ServerLevel world3) {
@@ -797,6 +904,10 @@ public final class MakesThings implements Task, Crafts {
                     ? !Furnace.inSack(who) && !Furnace.withDoes(who, world3)
                     : !WoodenThings.craftingTableInSack(who) && !WoodenThings.withDoesCraftingTable(who, world3)) {
                     McFriend.LOGGER.info("Боря: добыча — {}", this.placesFurnace ? "на печку не хватило булыжника" : "на верстак не хватило досок");
+                    if (!this.placesFurnace) {
+                        this.toolsLater(who, world3, null);
+                    }
+
                     this.ended = true;
                     return;
                 }
@@ -1477,6 +1588,11 @@ public final class MakesThings implements Task, Crafts {
             if (this.temporary && this.craftingTable != null) {
                 WoodenThings.tookAwayCraftingTable(who, world3, this.craftingTable);
                 this.temporary = false;
+            }
+
+            // После снятого верстака: он вернулся в мешок и занял клетку.
+            if (this.workshop.notEnough && this.workshop.made.isEmpty()) {
+                this.toolsLater(who, world3, this.workshop.now2());
             }
 
             this.workshop = null;
