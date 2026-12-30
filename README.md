@@ -137,8 +137,8 @@ marked *(1.20.1 only)*.
   in the world for everyone. He doesn't get into an empty boat nobody steers, and gets out of one he was left in:
   onto the shore, or in open water into the water to swim after you.
 - **AI chat replies:** with a language model set up in his settings, he answers chat messages that start with his name
-  ("Borya, ..."), in the language of your Minecraft. The model gets your message (player names the server knows are
-  replaced with "…"), your language, his character and how he is right now: what he is doing, health, hunger, energy,
+  ("Borya, ..."), in the language of your Minecraft. The model gets your message (names of players
+  seen since the server started or on the whitelist are replaced with "…"), your language, his character and how he is right now: what he is doing, health, hunger, energy,
   mood, how he feels about the players, whether he has a home, what is in his paw and his bag, the place, time of day
   and weather, and which creatures and how many players he sees. For ten minutes he remembers your last four questions
   and his answers (until you leave the world, never on disk) and sends them along with the new one; what other players

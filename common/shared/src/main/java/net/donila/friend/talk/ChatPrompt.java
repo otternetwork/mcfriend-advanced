@@ -36,6 +36,8 @@ public final class ChatPrompt {
     private static final int LONGEST_LINE = 120;
     private static final double SEES = 12.0;
     private static final Pattern LATIN_NAME = Pattern.compile("[A-Za-z0-9_]+");
+    private static final Pattern PUNCTUATION_IN_FRONT = Pattern.compile("^[^\\p{L}\\p{N}_]+");
+    private static final Pattern BORYA = Pattern.compile("Borya|Боря", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final String CHARACTER = """
         You are Borya, a talking tomcat. You live in a Minecraft world with the players and share one home with them.
@@ -172,16 +174,24 @@ public final class ChatPrompt {
 
     /**
      * Player names in the line "Doing", in a player's message and in remembered messages become "…". A Latin name is
-     * also found with letters of another script attached: a Russian ending, or Japanese, which has no spaces.
+     * also found with letters of another script attached (a Russian ending, or Japanese, which has no spaces) and
+     * with a genitive s. Punctuation in front, as in ".Steve" from a Bedrock proxy, can be missing. Borya's own name
+     * always stays, also when a player has it.
      */
     static String withoutNames(String text, Collection<String> names) {
         String clean = text;
         String lowerCase = text.toLowerCase(Locale.ROOT);
         for (String name : names) {
+            if (name == null) continue;
+            String bareName = PUNCTUATION_IN_FRONT.matcher(name).replaceFirst("");
             // A server can know thousands of names: the pattern only for one that is there
-            if (name == null || name.isBlank() || !lowerCase.contains(name.toLowerCase(Locale.ROOT))) continue;
-            String nameLetter = LATIN_NAME.matcher(name).matches() ? "[A-Za-z0-9_]" : "[\\p{L}\\p{N}_]";
-            clean = Pattern.compile("(?<!" + nameLetter + ")" + Pattern.quote(name) + "(?!" + nameLetter + ")",
+            if (bareName.isEmpty() || BORYA.matcher(bareName).matches()
+                || !lowerCase.contains(bareName.toLowerCase(Locale.ROOT))) continue;
+            String inFront = name.substring(0, name.length() - bareName.length());
+            boolean latin = LATIN_NAME.matcher(bareName).matches();
+            String nameLetter = latin ? "[A-Za-z0-9_]" : "[\\p{L}\\p{N}_]";
+            clean = Pattern.compile("(?:" + Pattern.quote(inFront) + ")?(?<!" + nameLetter + ")"
+                    + Pattern.quote(bareName) + (latin ? "s?" : "") + "(?!" + nameLetter + ")",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(clean).replaceAll("…");
         }
         return clean;

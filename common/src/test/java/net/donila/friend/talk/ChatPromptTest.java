@@ -91,6 +91,26 @@ class ChatPromptTest {
     }
 
     @Test
+    void aGenitiveSGoesWithTheName() {
+        List<String> names = List.of("Steve");
+        assertEquals("… Haus, … base, …'s bed", ChatPrompt.withoutNames("Steves Haus, STEVES base, Steve's bed", names));
+        assertEquals("Steven, Stevesson", ChatPrompt.withoutNames("Steven, Stevesson", names));
+    }
+
+    @Test
+    void aBedrockNameIsFoundWithoutItsDot() {
+        List<String> names = List.of(".Steve");
+        assertEquals("… or …? Go to ….", ChatPrompt.withoutNames("Steve or .Steve? Go to steves.", names));
+        assertEquals("Steven", ChatPrompt.withoutNames("Steven", names));
+    }
+
+    @Test
+    void boryaKeepsHisNameButOtherWordsDoNot() {
+        List<String> names = List.of("Borya", ".borya", "БОРЯ", "Fish");
+        assertEquals("Borya, are you BORYA or боря? … …", ChatPrompt.withoutNames("Borya, are you BORYA or боря? Fish fish", names));
+    }
+
+    @Test
     void aFullBagStaysShort() {
         Map<String, Integer> bag = new LinkedHashMap<>();
         for (int item = 1; item <= 40; item++) bag.put("Thing " + item + " x".repeat(200), item);
