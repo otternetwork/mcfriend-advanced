@@ -169,7 +169,7 @@ public final class HomeRepair implements Task {
         // bed outside or with the player far off, it used to be forgotten before anyone could answer.
         Player nearby = HouseholdChests.playerNearby(who, 12);
         boolean together = nearHome(home, who.position()) && nearby instanceof ServerPlayer near && eligible(who, near);
-        if (!together && skill) pendingUntil += 10;
+        if (!together) pendingUntil += 10;
         if (now < nextOffer) return;
         if (!ci && now >= pendingUntil) {
             McFriend.LOGGER.info("Боря: ремонт — никто не пришёл, забыл повреждение, блоков {}", remaining());
