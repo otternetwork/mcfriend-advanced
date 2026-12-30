@@ -899,7 +899,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         boolean fromDanger = this.runsAway && !(this.tasks.current() instanceof Hide);
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger() && !this.isOnFire()
             && !this.fleeing() && !fromDanger && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
-            && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
+            && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesToBedInRain();
     }
 
     // Голод сильнее сухости: в деле «Поесть» при сытости меньше половины он идёт за едой (сундук, охота) и под дождь.
@@ -923,9 +923,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return Weather.falls(this.level(), feet) != none || Weather.falls(this.level(), head) != none;
     }
 
-    // К своей кровати под дождём он идёт и мокрым: дойдя, переносит её под навес.
-    private boolean goesForWetOwnBed() {
-        return this.tasks.current() instanceof Sleep sleep && sleep.goesForWetOwnBed(this);
+    // К кровати он идёт и под дождём; свою, на которую льёт, дойдя, переносит под навес.
+    private boolean goesToBedInRain() {
+        return this.tasks.current() instanceof Sleep sleep && sleep.goesToBedInRain(this);
     }
 
     // Из своей шахты он выбирается в любую погоду: дождь кончится нескоро, а поход уже окончен.
