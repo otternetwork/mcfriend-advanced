@@ -3293,13 +3293,17 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
         }
-        if (Colonies.closed(world3, torchWhere) || !this.takeTorch(who)) {
+        if (Colonies.closed(world3, torchWhere)) {
+            return;
+        }
+        // Пауза и после неудачи: готовый факел из мешка берётся сразу, а мастерить каждый тик незачем.
+        this.torchAt = who.tickCount;
+        if (!this.takeTorch(who)) {
             return;
         }
         world3.setBlock(torchWhere, torch, 3);
         world3.playSound(null, torchWhere, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         who.swing(InteractionHand.MAIN_HAND);
-        this.torchAt = who.tickCount;
         McFriend.LOGGER
             .info(
                 "Боря: своя шахта — поставил факел в {} {} (свет был 0)",
@@ -3370,7 +3374,7 @@ public final class HimselfIntoMine implements Task {
             if (planksSlot < 0) {
                 for (int i = 0; i < 27; i++) {
                     ItemStack s = who.bag().getItem(i);
-                    if (s.is(ItemTags.LOGS)) {
+                    if (s.is(ItemTags.LOGS) && OwnMine.roomForCrafted(who.bag(), new ItemStack(Items.OAK_PLANKS, 4), i, 1)) {
                         s.shrink(1);
                         if (s.isEmpty()) {
                             who.bag().setItem(i, ItemStack.EMPTY);
@@ -3389,6 +3393,9 @@ public final class HimselfIntoMine implements Task {
                 }
             }
             if (planksSlot >= 0) {
+                if (!OwnMine.roomForCrafted(who.bag(), new ItemStack(Items.STICK, 4), planksSlot, 2)) {
+                    return false;
+                }
                 ItemStack d3 = who.bag().getItem(planksSlot);
                 d3.shrink(2);
                 if (d3.isEmpty()) {
@@ -3405,6 +3412,12 @@ public final class HimselfIntoMine implements Task {
             return false;
         }
 
+        // Из четырёх факелов один сразу идёт на стену, остальным нужно место.
+        ItemStack torches = new ItemStack(Items.TORCH, 3);
+        if (!OwnMine.roomForCrafted(who.bag(), torches, coalSlot, 1) && !OwnMine.roomForCrafted(who.bag(), torches, stickSlot, 1)) {
+            return false;
+        }
+
         ItemStack coal = who.bag().getItem(coalSlot);
         coal.shrink(1);
         if (coal.isEmpty()) {
@@ -3416,7 +3429,7 @@ public final class HimselfIntoMine implements Task {
             who.bag().setItem(stickSlot, ItemStack.EMPTY);
         }
         if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-            OwnMine.storeCrafted(who, m, new ItemStack(Items.TORCH, 3));
+            OwnMine.storeCrafted(who, m, torches);
         }
         who.bag().setChanged();
         return true;
