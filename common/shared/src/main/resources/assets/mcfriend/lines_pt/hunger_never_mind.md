@@ -6,7 +6,7 @@
 3. Ah. Tá, eu me viro. [тебе]
 4. Pena. Acho que vou procurar sozinho. [тебе] [взгляд обычный] [голос спокойно]
 5. Bom, não deu, não deu. [тебе]
-6. Tá, nem queria tanto assim. Enfim. [тебе] [взгляд прищур] [голос ворчит]
+6. Tá, nem queria tanto assim. Queria, sim. [тебе] [взгляд прищур] [голос ворчит]
 7. Tá bom, eu sobrevivo. [тебе]
 8. Certo. Barriga, aguenta. [тебе]
 9. Então eu mesmo pego. [тебе] [взгляд обычный] [голос спокойно]

@@ -11,7 +11,7 @@
 10. Ein ganzes Blumenbeet auf dem Rücken. Da würd ich gern schlafen. [коровоцвет]
 11. Klein, aus Kupfer und drückt jeden Knopf. Würd ich auch. [медный голем]
 12. Kupfer. Wird er grün, sagen wir, der war schon so. [медный голем]
-13. Aus Stein. Steht da und hält was fest. So einen bräucht ich für Fisch. [туфовый голем]
+13. Aus Stein. Steht da und hält was fest. So einen bräucht ich für meinen Fisch. [туфовый голем]
 14. Ein Golem als Regal. Dem würd ich einen Fisch anvertrauen. Kurz. [туфовый голем]
 15. Ach, da bist du. Ich hätt mich in einer Kiste versteckt. [негодник]
 16. Versteckt sich und kichert. Kann ich auch, nur leise. [негодник]

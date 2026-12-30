@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Can't get to the sheep.
-2. Sheep, what are you doing up there?
+2. Sheep, what on earth are you doing over there?
 3. Curly, how'd you get up there? [выше]
 4. Get down, woolly! [выше]
 5. Sheep climbing mountains now? [выше] [взгляд прищур] [голос спокойно]

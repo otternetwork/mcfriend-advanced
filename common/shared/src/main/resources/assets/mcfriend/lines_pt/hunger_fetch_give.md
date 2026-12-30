@@ -12,7 +12,7 @@
 9. Toma. A caçada foi boa. [охота] [тебе]
 10. Toma, manda ver. [тебе]
 11. Toma, tem bastante pra nós dois. [тебе]
-12. Toma, eu sou um bom menino? Bom menino. [тебе]
+12. Toma. Mandei bem? Mandei bem. [тебе]
 13. Trouxe comida. Pega. [тебе]
 14. Toma. Agora a gente não passa fome. [тебе]
 15. Toma, é crua, mas é comida. [сырое] [тебе] [взгляд обычный] [голос спокойно]

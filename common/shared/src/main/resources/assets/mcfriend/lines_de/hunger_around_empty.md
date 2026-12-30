@@ -8,7 +8,7 @@
 5. Niemanden gefunden. Rette mich. [тебе]
 6. Hier gibt's nicht mal ein Huhn. Gib mir was zu essen, ja? [тебе]
 7. Ich hab gesucht, ehrlich. Was zu essen? [тебе]
-8. Kein einziger Mob. Du bist meine letzte Hoffnung. [тебе]
+8. Kein einziges Tier. Du bist meine letzte Hoffnung. [тебе]
 9. Alles abgesucht. Leer. Teilst du? [тебе]
 10. Die Mobs sind weg. Wär nur das Essen nicht auch weg. [тебе]
 11. Toller Ort. Keine Menschenseele. Teilst du? [тебе]

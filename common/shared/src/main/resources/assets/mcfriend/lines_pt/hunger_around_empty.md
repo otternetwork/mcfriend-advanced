@@ -8,7 +8,7 @@
 5. Não achei ninguém. Me salva. [тебе]
 6. Nem uma galinha aqui. Me dá comida, vai? [тебе]
 7. Eu procurei, sério. Tem comida? [тебе]
-8. Nem um mob. Você é minha última esperança. [тебе]
+8. Nem um bicho. Você é minha última esperança. [тебе]
 9. Olhei tudo. Vazio. Vai dividir? [тебе]
 10. Os mobs sumiram. Queria que a comida não tivesse sumido. [тебе]
 11. Lugar ótimo. Nem uma alma. Vai dividir? [тебе]

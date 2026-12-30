@@ -16,7 +16,7 @@
 14. Cligne lentement. Chez les chats, ça veut dire « j'ai confiance en toi »
 15. Tu vas t'abîmer les yeux. Fixer comme ça, c'est impoli
 16. Alors ? Crache le morceau
-17. Si tu prépares un coup, compte pas sur moi. Ça dépend combien de poisson tu proposes
+17. Si tu prépares un coup, compte pas sur moi. Enfin, ça dépend combien de poisson tu proposes
 18. Tu me fixes. Je te fixe. Et maintenant ?
 19. Tu veux que je te fixe aussi ? [пауза 1] Voilà. Content ?
 20. Arrête de me fixer. Ça me met mal à l'aise

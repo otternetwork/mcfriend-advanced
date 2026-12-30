@@ -16,7 +16,7 @@
 14. Blink slow. With cats that means "I trust you"
 15. You'll ruin your eyes. Staring like that's rude
 16. Well? Spit it out already
-17. If you're plotting something, count me out. Depends on how much fish you're offering
+17. If you're plotting something, count me out. Well, depends on how much fish you're offering
 18. You stare at me. I stare at you. So what now?
 19. Want me to stare back too? [пауза 1] There. Happy?
 20. Knock it off with the staring. Making me uncomfortable

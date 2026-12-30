@@ -14,5 +14,5 @@
 11. Hungry as a wolf. Well, a cat. [тебе]
 12. Can I get something to eat? [тебе]
 13. Nothing edible in your pockets? [тебе]
-14. Few more minutes and I'm eating grass. Throw me a bone, will ya? [тебе]
+14. A little longer and I'll start grazing. Give me something to eat, huh? [тебе]
 15. Food. Me. Now. [тебе]

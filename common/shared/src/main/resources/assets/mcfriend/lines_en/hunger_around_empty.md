@@ -8,7 +8,7 @@
 5. Found nobody. Bail me out. [тебе]
 6. Not even a chicken here. Gimme food, yeah? [тебе]
 7. I looked, honest. Any food? [тебе]
-8. Not a single mob. You're my last hope. [тебе]
+8. Not a single animal. You're my last hope. [тебе]
 9. Checked it all. Empty. Gonna share? [тебе]
 10. Mobs are gone. Wish food wasn't. [тебе]
 11. Great place. No souls. You sharing? [тебе]

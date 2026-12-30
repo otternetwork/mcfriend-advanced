@@ -12,7 +12,7 @@
 9. stop ! pff...
 10. bon, j'en trouverai un autre. [взгляд прищур] [голос спокойно]
 11. bah tant pis.
-12. un dîner bien vif, celui-là.
+12. il court vite, ce dîner.
 13. raté.
 14. ah, mince alors.
 15. bon, t'as gagné.

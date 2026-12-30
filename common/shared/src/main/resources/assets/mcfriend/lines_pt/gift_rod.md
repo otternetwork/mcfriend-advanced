@@ -8,7 +8,7 @@
 5. Que tal você pescar uns peixes pra mim? Toma. [взгляд радость] [тебе]
 6. Eu como peixe, não pesco. Toma. [взгляд прищур] [тебе]
 7. Uma vara de pesca? Como é que usa isso? Toma, pega de volta. [взгляд вопрос] [тебе]
-8. Prefiro só o peixe, sem vara. Toma. [взгляд прищур] [тебе]
+8. Prefiro o peixe já pescado. Toma. [взгляд прищур] [тебе]
 9. Eu fico só olhando você pescar. Toma. [взгляд радость] [тебе]
 10. Eu ia me enroscar todo numa vara. Toma. [взгляд грусть] [тебе]
 11. Eu seria um pescador horrível. Toma. [взгляд грусть] [тебе]

@@ -10,7 +10,7 @@
 7. Ich such mir was zu essen.
 8. Ich fang mir gleich jemanden. [взгляд прищур] [голос радость]
 9. Die große Jagd! Na ja, fast groß. [взгляд прищур] [голос радость]
-10. So, wer ist hier lecker? [взгляд прищур] [голос радость]
+10. So, wer von euch schmeckt hier am besten? [взгляд прищур] [голос радость]
 11. Ich mach schnell. Hin und zurück.
 12. Mich füttert ja keiner. Na ja... dann mach ich's eben selbst.
 13. Ich geh jagen.

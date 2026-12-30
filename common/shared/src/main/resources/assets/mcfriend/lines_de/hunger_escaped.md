@@ -12,7 +12,7 @@
 9. Halt! Ach...
 10. Na gut, ich find einen anderen. [взгляд прищур] [голос спокойно]
 11. Na bitte.
-12. Flinkes Abendessen, das.
+12. Ganz schön flink, dieses Abendessen.
 13. Verpasst.
 14. So ein Mist.
 15. Na gut, du hast gewonnen.

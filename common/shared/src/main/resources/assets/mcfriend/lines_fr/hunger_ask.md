@@ -14,5 +14,5 @@
 11. J'ai une faim de loup. Enfin, de chat. [тебе]
 12. Je peux avoir quelque chose à manger ? [тебе]
 13. Rien de mangeable dans tes poches ? [тебе]
-14. Encore quelques minutes et je mange de l'herbe. Lance-moi un os, tu veux ? [тебе]
+14. Encore un peu et je me mets à brouter. Donne-moi à manger, hein ? [тебе]
 15. À manger. Pour moi. Vite. [тебе]

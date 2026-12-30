@@ -12,7 +12,7 @@
 9. Here. Hunt went well. [охота] [тебе]
 10. Here, dig in. [тебе]
 11. Here, plenty for both of us. [тебе]
-12. Here, am I a good boy? Good boy. [тебе]
+12. Here. Did I do great? I did great. [тебе]
 13. Brought food. Take it. [тебе]
 14. Here. Now we won't starve. [тебе]
 15. Here, it's raw, but it's food. [сырое] [тебе] [взгляд обычный] [голос спокойно]

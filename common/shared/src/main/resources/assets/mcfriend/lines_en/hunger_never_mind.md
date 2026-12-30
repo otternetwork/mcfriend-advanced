@@ -6,7 +6,7 @@
 3. Ugh. Fine, I'll manage. [тебе]
 4. Shame. Guess I'll go look myself. [тебе] [взгляд обычный] [голос спокойно]
 5. Well, if it's no, it's no. [тебе]
-6. Fine, didn't want it that badly anyway. Anyway. [тебе] [взгляд прищур] [голос ворчит]
+6. Fine, I didn't want any anyway. Okay, I did. [тебе] [взгляд прищур] [голос ворчит]
 7. Alright, I'll live. [тебе]
 8. Right. Stomach, hold on. [тебе]
 9. Then I'll get it myself. [тебе] [взгляд обычный] [голос спокойно]

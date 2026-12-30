@@ -16,7 +16,7 @@
 14. Blinzel langsam. Bei Katzen heißt das „ich vertrau dir“
 15. Du machst dir noch die Augen kaputt. So zu starren ist unhöflich
 16. Na? Sag schon
-17. Wenn du was vorhast, bin ich nicht dabei. Kommt drauf an, wie viel Fisch du gibst
+17. Wenn du was vorhast, bin ich nicht dabei. Na ja, kommt drauf an, wie viel Fisch du gibst
 18. Du guckst mich an. Ich guck dich an. Und jetzt?
 19. Soll ich dich auch anstarren? [пауза 1] So. Zufrieden?
 20. Hör auf zu starren. Ist mir unangenehm

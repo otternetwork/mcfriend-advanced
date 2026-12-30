@@ -12,7 +12,7 @@
 9. Hier. Die Jagd lief gut. [охота] [тебе]
 10. Hier, hau rein. [тебе]
 11. Hier, genug für uns beide. [тебе]
-12. Hier, bin ich ein braver Junge? Braver Junge. [тебе]
+12. Hier. Hab ich das gut gemacht? Hab ich. [тебе]
 13. Essen mitgebracht. Nimm. [тебе]
 14. Hier. Jetzt verhungern wir nicht. [тебе]
 15. Hier, ist roh, aber es ist Essen. [сырое] [тебе] [взгляд обычный] [голос спокойно]

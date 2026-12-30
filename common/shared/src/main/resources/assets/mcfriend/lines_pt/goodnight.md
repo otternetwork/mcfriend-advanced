@@ -6,7 +6,7 @@
 3. Certo, fui. Boa noite. [тебе]
 4. Dorme. Eu também vou tirar um soninho. [тебе]
 5. Boa noite. Amanhã vai ser um bom dia. [тебе]
-6. Bons sonhos. Os meus vão ser sobre peixe. [тебе]
+6. Bons sonhos. Eu vou sonhar com peixe. [тебе]
 7. Boa noite. Me acorda se precisar. Na verdade, não. [тебе]
 8. Boa noite. Amanhã eu sou o último a levantar, já falei. [тебе]
 9. Os olhos tão fechando sozinhos... boa noite. [тебе]

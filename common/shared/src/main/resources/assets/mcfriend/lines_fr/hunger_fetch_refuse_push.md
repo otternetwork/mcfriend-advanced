@@ -11,7 +11,7 @@
 8. excuse-toi d'abord pour l'eau. [тебе]
 9. trouve-le toi-même. je vais me sécher. [тебе]
 10. j'y vais pas. tu risques de me repousser dedans. [тебе]
-11. à manger ? j'ai de l'eau dans les oreilles. [тебе] [взгляд прищур]
+11. manger quoi ? j'ai de l'eau dans les oreilles. [тебе] [взгляд прищур]
 12. trouve-le toi-même. il faut d'abord que je sèche. [тебе]
 13. non. je te parle pas. [тебе]
 14. tu me pousses dans l'eau, et tu crois que je vais te nourrir ? [тебе] [взгляд злость] [голос злой]

@@ -10,4 +10,4 @@
 156. Wie ein kleiner Sonnenschein! Danke! [взгляд радость] [тебе]
 157. Die ist so fröhlich! [взгляд радость] [тебе]
 158. Jetzt hab ich eine Sonnenblume! [взгляд радость] [тебе] [первый такой]
-159. Sind da Kerne drin? [взгляд прищур] [голос спокойно] [тебе]
+159. Gibt's da auch Kerne zum Knabbern? [взгляд прищур] [голос спокойно] [тебе]

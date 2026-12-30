@@ -5,7 +5,7 @@
 2. Wow, golden! Den bunker ich. Aber hast du was zum richtigen Essen? [тебе]
 3. Den versteck ich wohl für Notfälle. Aber gibt's irgendwo normales Futter? [тебе]
 4. Danke, aber das ist kein Mittagessen. Hast du was Einfacheres? [тебе]
-5. Ich hüte ihn wie einen Schatz. Aber was ist mit mir, hast du was? [тебе]
+5. Ich hüte ihn wie einen Schatz. Aber was ess ich denn jetzt? [тебе]
 6. Gold isst man nicht einfach so. Hast du was Normales? [тебе]
 7. Der ist für eine Katastrophe, aber ich hab nur Hunger. Hast du was Einfacheres? [тебе]
 8. Danke! Ich versteck ihn. Aber hast du Fleisch oder Brot? [тебе]

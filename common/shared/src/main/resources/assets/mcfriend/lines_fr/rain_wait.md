@@ -8,7 +8,7 @@
 105. Assis. J'attends. Je sèche.
 106. Écoute comme ça tambourine. C'est même joli. Un petit peu. [тебе]
 107. Ennuyeux... [пауза 1] Mais au moins, c'est sec.
-108. Je me demande si les poissons s'amusent bien en ce moment ?
+108. Je me demande si les poissons s'amusent bien en ce moment.
 109. Si ça dure jusqu'au matin, je m'endors ici même.
 110. Mon poil est presque sec. Presque.
 111. Quelque part là-bas, le soleil brille...

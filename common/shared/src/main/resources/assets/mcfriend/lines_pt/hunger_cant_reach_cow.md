@@ -7,10 +7,10 @@
 4. A vaca tá no alto, vendo longe. [выше]
 5. Como ela subiu aí? Vaca não escala. [выше] [взгляд удивление] [голос вопрос]
 6. Tá, fica aí em cima então, vaca.
-7. Leite e carne lá em cima, eu aqui embaixo.
+7. O leite e a carne tão lá, e eu aqui.
 8. Não alcanço essa vaca. Procurando outra.
 9. Muuuu. Fui eu, falando com a vaca. Não adiantou. [взгляд прищур] [голос спокойно]
-10. Vaca, tá de brincadeira comigo? [взгляд удивление] [голос вопрос]
+10. Ô, vaquinha, tá de brincadeira comigo? [взгляд удивление] [голос вопрос]
 11. Tá bom, vaca, você venceu.
 12. Não tem como chegar nela. Ah, bife...
 13. Vaca, desce, eu não vou te machucar. Bom, quase nada. [выше] [взгляд прищур] [голос спокойно]

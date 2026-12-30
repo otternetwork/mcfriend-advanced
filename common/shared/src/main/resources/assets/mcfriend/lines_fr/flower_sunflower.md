@@ -10,4 +10,4 @@
 156. Comme un petit soleil ! Merci ! [взгляд радость] [тебе]
 157. Il est tellement joyeux ! [взгляд радость] [тебе]
 158. Maintenant, j'ai un tournesol ! [взгляд радость] [тебе] [первый такой]
-159. Il y a des graines dedans ? [взгляд прищур] [голос спокойно] [тебе]
+159. Y aura des graines à grignoter ? [взгляд прищур] [голос спокойно] [тебе]

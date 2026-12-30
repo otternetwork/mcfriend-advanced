@@ -12,7 +12,7 @@
 9. Stay! Ugh...
 10. Whatever, I'll find another. [взгляд прищур] [голос спокойно]
 11. Fine, suit yourself.
-12. Speedy dinner got away.
+12. That was one speedy dinner.
 13. Missed it.
 14. Well, damn.
 15. Fine, your loss.

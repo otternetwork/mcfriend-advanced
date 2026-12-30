@@ -5,7 +5,7 @@
 2. Whoa, golden! Stashing it away. But anything to actually eat? [тебе]
 3. Guess I'll hide this for emergencies. But any regular chow around? [тебе]
 4. Thanks, but this ain't lunch. Got anything simpler? [тебе]
-5. Guarding it like treasure. But what about me, got anything? [тебе]
+5. Guarding it like treasure. But what am I supposed to eat? [тебе]
 6. You don't just eat gold. Got anything normal? [тебе]
 7. This is for a disaster, but I'm just hungry. Got anything simpler? [тебе]
 8. Thanks! Hiding it. But got any meat or bread? [тебе]

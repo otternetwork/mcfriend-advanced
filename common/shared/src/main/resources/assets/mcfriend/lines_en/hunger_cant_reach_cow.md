@@ -7,7 +7,7 @@
 4. Cow sits high, looks far. [выше]
 5. How'd she climb up there? Cows don't climb. [выше] [взгляд удивление] [голос вопрос]
 6. Fine, stay up there then, cow.
-7. Milk and meat up there, me down here.
+7. Milk and meat over there, me over here.
 8. Can't reach this cow. Looking for another.
 9. Moo-oo. That was me, to her. Didn't help. [взгляд прищур] [голос спокойно]
 10. Cow, you kiddin' me? [взгляд удивление] [голос вопрос]

@@ -8,7 +8,7 @@
 5. Ela brilha! Valeu, parceiro. [тебе]
 6. Só vou comer isso se a coisa ficar feia de verdade. [тебе]
 7. Isso sim é presente! [тебе]
-8. Isso é ouro, não maçã. [тебе]
+8. Isso não é maçã, é ouro puro. [тебе]
 9. Tem certeza que tá me dando isso? Valeu! [тебе] [взгляд удивление] [голос радость]
 10. Vou guardar como um tesouro. [тебе]
 11. Hmm, mas não vou comer. Ainda não. [тебе]

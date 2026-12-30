@@ -2,7 +2,7 @@
 1. Un louveteau ! Regarde comme il est mignon ! [дикий]
 2. Bon chien. Sûrement. [дикий]
 3. Sauvage, mais il a pas l'air agressif. [дикий]
-4. Ce sera quoi ? Un os ou du poisson ? Faux ! Du poisson ! [дикий]
+4. Tu choisis quoi ? Un os ou du poisson ? Un os ? Faux ! Du poisson ! [дикий]
 5. Grogne pas, je suis des vôtres. Enfin, presque. [дикий]
 6. Un loup. Je suis peut-être un chat, mais tu me manges pas ! [дикий]
 7. Ouaf ? T'as du poisson ? [дикий]

@@ -16,7 +16,7 @@
 14. Pisca devagar. Pra gato, isso quer dizer “confio em você”
 15. Vai estragar os olhos. Encarar assim é falta de educação
 16. E aí? Desembucha logo
-17. Se tá tramando alguma coisa, tô fora. Depende de quanto peixe você oferecer
+17. Se tá tramando alguma coisa, tô fora. Bom, depende de quanto peixe você oferecer
 18. Você me encara. Eu te encaro. E agora?
 19. Quer que eu te encare também? [пауза 1] Pronto. Feliz?
 20. Para de encarar. Tá me deixando sem graça

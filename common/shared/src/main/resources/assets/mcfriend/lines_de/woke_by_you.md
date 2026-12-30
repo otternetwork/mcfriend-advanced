@@ -15,7 +15,7 @@
 12. Ich bin wach. Nicht ausgeschlafen. Ich bin sauer. Ein bisschen. [вена] [энергия 3-5]
 13. Bist du ein Wecker? Hab ich nicht bestellt. [вена] [энергия 3-5]
 14. Na gut, ich bin wach. Aber nur, weil du gefragt hast. [вена] [энергия 3-5]
-15. Ich hab von Fisch geträumt. Riesig. Du hast ihn verscheucht. [вена] [энергия 3-5]
+15. Ich hab von einem Fisch geträumt. Einem riesigen. Du hast ihn verscheucht. [вена] [энергия 3-5]
 16. Fünf Minuten! Ich brauchte noch fünf Minuten! [вена] [энергия 3-5]
 17. Was, schon Morgen? Als ob mich das kümmert! Ich will schlafen. [вена] [энергия 3-5]
 18. Aufgestanden. Steh hier. Keine Ahnung, wozu. [вена] [энергия 3-5]

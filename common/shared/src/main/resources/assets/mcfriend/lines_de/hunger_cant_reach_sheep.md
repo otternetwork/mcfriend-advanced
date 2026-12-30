@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Ich komm nicht ans Schaf.
-2. Schaf, was machst du da oben?
+2. Schaf, was hast du denn da verloren?
 3. Lockenkopf, wie bist du da hochgekommen? [выше]
 4. Komm runter, Wollknäuel! [выше]
 5. Schafe klettern jetzt auf Berge? [выше] [взгляд прищур] [голос спокойно]

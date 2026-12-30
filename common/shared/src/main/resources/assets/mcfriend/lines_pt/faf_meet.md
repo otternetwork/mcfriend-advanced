@@ -2,7 +2,7 @@
 1. Fica flutuando e resmungando com o escuro. Com licença, o resmungão aqui sou eu. [остроликий]
 2. Um arbusto voador. Mal-humorado. A gente vai se dar bem. [остроликий]
 3. Um pássaro. Não voa, mas tem cheiro de peixe. Respeito. [пингвин]
-4. O dia todo na água e cheio de peixe. Que vida boa. [пингвин]
+4. O dia todo na beira d'água, cercado de peixe. Que vida boa. [пингвин]
 5. Anda de lado e fica olhando pro meu rabo. Não gostei. [взгляд прищур] [краб]
 6. Um caranguejo. Parece gostoso. As garras, nem tanto. [краб]
 7. Só dente. Nesse aí a gente não faz carinho. [взгляд прищур] [прожора]
