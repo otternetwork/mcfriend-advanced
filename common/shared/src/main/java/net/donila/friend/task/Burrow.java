@@ -653,7 +653,7 @@ public final class Burrow {
                 move2.where = where;
                 move2.made = 0.0;
                 move2.swing = 0;
-                who.toolFor(s);
+                Pickaxe.toolFor(who, s);
             }
 
             Vec3 middle = Vec3.atCenterOf(where);

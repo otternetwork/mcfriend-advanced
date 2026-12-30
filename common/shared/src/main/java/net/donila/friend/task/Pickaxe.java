@@ -331,6 +331,14 @@ public final class Pickaxe {
         return howWiggle() && can() && existsMasterN(who) && !FormerOwnerPickaxe.newName().isCorrectToolForDrops(s);
     }
 
+    /** Инструмент под блок. Пока у него кирка хозяйки, свою получше он не берёт - кроме блоков, которые той не добыть. */
+    static void toolFor(BoryaEntity who, BlockState s) {
+        Pickaxe toward = who.pickaxe();
+        toward.otherPickaxe = s.requiresCorrectToolForDrops() && masterNNotTake(who, s);
+        who.toolFor(s);
+        toward.otherPickaxe = false;
+    }
+
     static ItemStack reference() {
         if (MineProgress.take("к5")) {
             return new ItemStack(Items.NETHERITE_PICKAXE);

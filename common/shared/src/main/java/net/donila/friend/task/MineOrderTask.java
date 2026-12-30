@@ -229,7 +229,7 @@ public final class MineOrderTask implements Task {
 
             this.trip = -1;
             if (!b.equals(this.beating)) {
-                who.toolFor(s);
+                Pickaxe.toolFor(who, s);
                 ItemStack tool = who.getMainHandItem();
                 if (!Breaking.withMines(s, ItemStack.EMPTY) && !(usable(tool) && Breaking.withMines(s, tool))) {
                     this.waitTool(who, order);
@@ -532,9 +532,11 @@ public final class MineOrderTask implements Task {
         return false;
     }
 
+    // Тот же отбор, что в WalkerEntity.takeBestFor: иначе «есть чем копать» и «нечем копать» сменяют друг друга без конца.
     private static boolean usable(ItemStack s) {
         return !s.isEmpty()
             && !ToolKind.broken(s)
+            && !ToolKind.gavel(s)
             && !FormerOwnerPickaxe.hid(s)
             && !BoryaSack.shovelNotAlongStrength(s)
             && (!ToolKind.pickaxe(s) || Pickaxe.can() && BoryaSack.alongStrength(s));
