@@ -2659,8 +2659,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return;
         }
 
-        if (!this.isAlive() || this.isSleeping() || this.inFaint() || this.fightHim || this.bubble.say()
-            || Foe.nearbyDangerous(this)) {
+        if (!this.isAlive() || this.isSleeping() || this.sitsByFire() || this.inFaint() || this.fightHim
+            || this.bubble.say() || Foe.nearbyDangerous(this)) {
             return;
         }
 
