@@ -9,11 +9,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wheel.Wheel;
@@ -872,7 +874,25 @@ public final class OwnMine {
         return moved;
     }
 
-    private static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
+    /** Есть ли в мешке место под всё сделанное, если на него уйдёт spent штук из клетки ingredient. */
+    static boolean roomForCrafted(Container sack, ItemStack output, int ingredient, int spent) {
+        return roomForCrafted(sack, BoryaSkills.bagSlots(), output, ingredient, spent);
+    }
+
+    // openSlots - сколько первых клеток ему открыто: в закрытую вещь не ляжет, даже если она освободится.
+    static boolean roomForCrafted(Container sack, int openSlots, ItemStack output, int ingredient, int spent) {
+        if (ingredient < openSlots && sack.getItem(ingredient).getCount() <= spent) {
+            return true;
+        }
+        int room = 0;
+        for (int i = 0; i < openSlots; i++) {
+            room += Box.roomInSlot(sack, i, output);
+        }
+        return room >= output.getCount();
+    }
+
+    /** Сделанное - в мешок, что не влезло - ему под ноги. Влезло ли всё. */
+    static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
         ItemStack remainder = sack.addItem(output);
         if (remainder.isEmpty()) {
             return true;
@@ -916,7 +936,7 @@ public final class OwnMine {
                 if (planksSlot < 0) {
                     for (int i = 0; i < 27; i++) {
                         ItemStack s = sack.getItem(i);
-                        if (s.is(ItemTags.LOGS)) {
+                        if (s.is(ItemTags.LOGS) && roomForCrafted(sack, new ItemStack(Items.OAK_PLANKS, 4), i, 1)) {
                             s.shrink(1);
                             if (s.isEmpty()) {
                                 sack.setItem(i, ItemStack.EMPTY);
@@ -933,6 +953,7 @@ public final class OwnMine {
                     }
                 }
                 if (planksSlot >= 0) {
+                    if (!roomForCrafted(sack, new ItemStack(Items.STICK, 4), planksSlot, 2)) return;
                     ItemStack d3 = sack.getItem(planksSlot);
                     d3.shrink(2);
                     if (d3.isEmpty()) {
@@ -950,6 +971,10 @@ public final class OwnMine {
             if (stickSlot < 0) {
                 return;
             }
+            ItemStack torches = new ItemStack(Items.TORCH, 4);
+            if (!roomForCrafted(sack, torches, coalSlot, 1) && !roomForCrafted(sack, torches, stickSlot, 1)) {
+                return;
+            }
             ItemStack by = sack.getItem(coalSlot);
             by.shrink(1);
             if (by.isEmpty()) {
@@ -960,7 +985,7 @@ public final class OwnMine {
             if (p.isEmpty()) {
                 sack.setItem(stickSlot, ItemStack.EMPTY);
             }
-            if (!storeCrafted(who, sack, new ItemStack(Items.TORCH, 4))) return;
+            if (!storeCrafted(who, sack, torches)) return;
         }
     }
 

@@ -48,6 +48,9 @@ public final class IronStock {
     private int wasOre = -1;
     private int wasIngot;
     private int wasFuel;
+    // Сколько ещё горел огонь и когда это прочитано. Чтение дорогое (вся печка в NBT): только когда топливо изменилось.
+    private int wasBurns;
+    private long wasBurnsIn;
     private Item wasFuel2 = Items.AIR;
     private boolean willSayFurnace;
     private int debt;
@@ -293,7 +296,20 @@ public final class IronStock {
             this.wasIngot = Furnace.ingot(furnace2);
             this.wasFuel = furnace2.getItem(1).getCount();
             this.wasFuel2 = furnace2.getItem(1).getItem();
+            this.wasBurns = Furnace.burns(world3, furnace2);
+            this.wasBurnsIn = world3.getGameTime();
         }
+    }
+
+    /**
+     * Сколько топлива забрали. elapsed тиков назад огня было wasBurns, и прежний огонь к этому времени догорел до
+     * остатка; горит дольше - печка сама зажгла одну штуку. Сколько штука горит, не важно: у печек модов она горит не
+     * столько, сколько в ванильной. fireUnknown - печка горит, а сколько ещё, не говорит: одну штуку считаем сгоревшей.
+     */
+    static int fuelTaken(int wasFuel, int fuel, int wasBurns, long elapsed, int burns, boolean fireUnknown) {
+        long oldFire = Math.max(0L, wasBurns - elapsed);
+        int lit = fireUnknown || burns > oldFire + 2 ? 1 : 0;
+        return Math.max(0, wasFuel - fuel - lit);
     }
 
     public int debt() {
@@ -451,21 +467,40 @@ public final class IronStock {
         }
     }
 
+    /**
+     * Сколько слитков он получает: только за железо, которое на деле взял из печки и у игрока. За весь долг нельзя:
+     * убранное игроком в сундук осталось бы и там, и у него.
+     */
+    static int compensation(IronStock.What debtWhat, int fromFurnace, int tookAway) {
+        return fromFurnace + (debtWhat == IronStock.What.FUEL ? 0 : tookAway);
+    }
+
+    /** Отнятые вещи, которые он оставляет себе: только топливо, за железо он получает слитки (compensation). */
+    static List<ItemStack> keeps(IronStock.What debtWhat, List<ItemStack> took) {
+        return debtWhat == IronStock.What.FUEL ? took : List.of();
+    }
+
     void punish(BoryaEntity who, ServerLevel world3, ServerPlayer who2) {
-        int tookAway = who2 == null ? 0 : Furnace.tookFrom(who2, this.debtWhat, this.debtThing, this.debt);
+        List<ItemStack> took = who2 == null ? List.of() : Furnace.tookFrom(who2, this.debtWhat, this.debtThing, this.debt);
+        int tookAway = took.stream().mapToInt(ItemStack::getCount).sum();
         // Из запертой печки взять нельзя: своё в ней он помнит дальше, а слитков за него не получает.
         boolean waits = Furnace.waits(who, world3);
         int my2 = waits ? 0 : this.myInFurnace();
-        int ingot = my2 + (this.debtWhat == IronStock.What.FUEL ? 0 : this.debt);
-        if (this.smelter2 != null && my2 > 0) {
-            Furnace.byTakeMy(world3, this.smelter2, my2);
-        }
+        int fromFurnace = this.smelter2 != null && my2 > 0 ? Furnace.byTakeMy(world3, this.smelter2, my2) : 0;
+        int ingot = compensation(this.debtWhat, fromFurnace, tookAway);
 
         McFriend.LOGGER
             .info(
                 "Боря: железо — не вернул: долг {} {}, отнял у тебя {}, беру всё сплавленное: {} слитков",
                 new Object[]{this.debt, this.debtWhat, tookAway, ingot}
             );
+        for (ItemStack own : keeps(this.debtWhat, took)) {
+            ItemStack remainder = who.stow(own);
+            if (!remainder.isEmpty()) {
+                who.spawnAtLocation(remainder);
+            }
+        }
+
         int remained = ingot;
 
         while (remained > 0) {
@@ -702,15 +737,20 @@ public final class IronStock {
                     }
                 }
 
+                // Другая вещь при том же числе - ведро на месте сгоревшей лавы: огонь тоже новый.
+                boolean fuelChanged = inFirebox.getCount() != this.wasFuel
+                    || !inFirebox.isEmpty() && inFirebox.getItem() != this.wasFuel2;
+                int burns = fuelChanged ? Furnace.burns(world3, furnace2) : 0;
+                long now2 = world3.getGameTime();
                 if (inFirebox.getCount() < this.wasFuel) {
-                    int went = this.wasFuel - inFirebox.getCount();
-                    int full = AbstractFurnaceBlockEntity.getFuel().getOrDefault(this.wasFuel2, 0);
-                    int burns = Furnace.burns(world3, furnace2);
-                    if (full > 0 && burns >= full - 2) {
-                        went--;
-                    }
+                    boolean fireUnknown = burns <= 0 && AnyFurnace.lit(world3, this.smelter2, furnace2);
+                    int went = fuelTaken(
+                        this.wasFuel, inFirebox.getCount(), this.wasBurns, now2 - this.wasBurnsIn, burns, fireUnknown
+                    );
 
-                    ServerPlayer who2 = went > 0 ? Furnace.whoFurnace(world3, this.smelter2) : null;
+                    // Пустое ведро из-под лавы - не топливо: кто его убрал, ничего у него не забрал.
+                    boolean wasBurnable = AbstractFurnaceBlockEntity.isFuel(new ItemStack(this.wasFuel2));
+                    ServerPlayer who2 = went > 0 && wasBurnable ? Furnace.whoFurnace(world3, this.smelter2) : null;
                     if (who2 != null) {
                         this.fuelTookAway += went;
                         this.fuelWho = who2.getUUID();
@@ -724,6 +764,11 @@ public final class IronStock {
                 this.wasOre = ore;
                 this.wasIngot = ingot;
                 this.wasFuel = inFirebox.getCount();
+                if (fuelChanged) {
+                    this.wasBurns = burns;
+                    this.wasBurnsIn = now2;
+                }
+
                 if (!inFirebox.isEmpty()) {
                     this.wasFuel2 = inFirebox.getItem();
                 }

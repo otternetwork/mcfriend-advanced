@@ -1,6 +1,8 @@
 package net.donila.friend.task;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -420,24 +422,30 @@ public final class Furnace {
         }
     }
 
-    static void byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
+    /** Берёт из печки его железо и отвечает, сколько взято на деле. */
+    static int byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
         Container furnace2 = there(world3, where);
-        if (furnace2 != null) {
-            int remained = howMany;
-            ItemStack exit = furnace2.getItem(2);
-            if (IronThings.ingot(exit)) {
-                int n = Math.min(remained, exit.getCount());
-                exit.shrink(n);
-                remained -= n;
-            }
-
-            ItemStack entrance = furnace2.getItem(0);
-            if (remained > 0 && IronThings.raw(entrance)) {
-                entrance.shrink(Math.min(remained, entrance.getCount()));
-            }
-
-            furnace2.setChanged();
+        if (furnace2 == null) {
+            return 0;
         }
+
+        int remained = howMany;
+        ItemStack exit = furnace2.getItem(2);
+        if (IronThings.ingot(exit)) {
+            int n = Math.min(remained, exit.getCount());
+            exit.shrink(n);
+            remained -= n;
+        }
+
+        ItemStack entrance = furnace2.getItem(0);
+        if (remained > 0 && IronThings.raw(entrance)) {
+            int n = Math.min(remained, entrance.getCount());
+            entrance.shrink(n);
+            remained -= n;
+        }
+
+        furnace2.setChanged();
+        return howMany - remained;
     }
 
     static ServerPlayer whoFurnace(ServerLevel world3, BlockPos p) {
@@ -465,12 +473,14 @@ public final class Furnace {
         return withMenu != null ? withMenu : nearest2;
     }
 
-    static int tookFrom(ServerPlayer player, IronStock.What what, Item thing2, int howMany) {
+    /** Отнимает у игрока долг и отдаёт взятое как есть. */
+    static List<ItemStack> tookFrom(ServerPlayer player, IronStock.What what, Item thing2, int howMany) {
+        List<ItemStack> took = new ArrayList<>();
         int remained = howMany;
         ItemStack inHand = player.containerMenu.getCarried();
-        if (approach2(inHand, what, thing2)) {
+        if (remained > 0 && approach2(inHand, what, thing2)) {
             int n = Math.min(remained, inHand.getCount());
-            inHand.shrink(n);
+            took.add(inHand.split(n));
             remained -= n;
         }
 
@@ -482,7 +492,7 @@ public final class Furnace {
                 boolean fit = circle == 0 ? approach2(s, what, thing2) : what != IronStock.What.FUEL && IronThings.iron(s);
                 if (!s.isEmpty() && fit) {
                     int n = Math.min(remained, s.getCount());
-                    s.shrink(n);
+                    took.add(s.split(n));
                     remained -= n;
                 }
             }
@@ -491,7 +501,7 @@ public final class Furnace {
         inventory.setChanged();
         player.containerMenu.broadcastChanges();
         player.inventoryMenu.broadcastChanges();
-        return howMany - remained;
+        return took;
     }
 
     private static boolean approach2(ItemStack s, IronStock.What what, Item thing2) {

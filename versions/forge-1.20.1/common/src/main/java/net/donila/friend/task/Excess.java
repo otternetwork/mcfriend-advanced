@@ -336,6 +336,8 @@ public final class Excess {
             int n = Math.min(Box.roomInSlot(boxN, i, s), s.getCount());
             if (!there2.isEmpty() && n > 0 && mayPut.test(i)) {
                 there2.grow(n);
+                // Хранилище мода может отдать из getItem копию: без записи назад вещи пропали бы.
+                boxN.setItem(i, there2);
                 s.shrink(n);
             }
         }

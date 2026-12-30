@@ -25,13 +25,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.item.BedItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -262,18 +265,21 @@ public final class BoryaBed {
     }
 
     private void lost(BoryaEntity who, String event, String whySo) {
-        McFriend.LOGGER.info("Боря: кровать {} больше не моя — {}", this.where.toShortString(), whySo);
+        sayLost(who, event, whySo, this.where);
+        this.where = null;
+        this.assigned = false;
+        this.newSay = false;
+    }
+
+    private static void sayLost(BoryaEntity who, String event, String whySo, BlockPos was) {
+        McFriend.LOGGER.info("Боря: кровать {} больше не моя — {}", was.toShortString(), whySo);
         if (event != null) {
             written2(who, event, whySo);
         }
 
         if ("сломали мою кровать".equals(event) && !who.isSleeping() && Remark.say2(who, Lines.BED_BROKE, WHERE_WAS)) {
-            who.lookForNowSay(new Vec3(this.where.getX() + 0.5, this.where.getY() + 0.3, this.where.getZ() + 0.5), WHERE_WAS);
+            who.lookForNowSay(new Vec3(was.getX() + 0.5, was.getY() + 0.3, was.getZ() + 0.5), WHERE_WAS);
         }
-
-        this.where = null;
-        this.assigned = false;
-        this.newSay = false;
     }
 
     public void sayAboutItNew(BoryaEntity who) {
@@ -457,10 +463,6 @@ public final class BoryaBed {
         return this.carry != null;
     }
 
-    public Block carry() {
-        return this.carry;
-    }
-
     public BlockPos takeFromHere() {
         return this.takeFromHere;
     }
@@ -507,8 +509,10 @@ public final class BoryaBed {
             this.transfer++;
             who.swing(InteractionHand.MAIN_HAND);
             // Сначала снять, потом брать в руку: блок под защитой (never_break, закрытая колония) остаётся на месте, и
-            // кровать в руке была бы второй.
-            if (!world3.destroyBlock(head, false, who) || world3.getBlockState(head).getBlock() instanceof BedBlock) {
+            // кровать в руке была бы второй. Кровать без предмета (бывает у модов) нести нечем.
+            if (s.getBlock().asItem() == Items.AIR
+                || !world3.destroyBlock(head, false, who)
+                || world3.getBlockState(head).getBlock() instanceof BedBlock) {
                 McFriend.LOGGER.info("Боря: кровать {} не снимается, оставляю", head.toShortString());
                 this.leaveWet(world3, head);
                 return;
@@ -527,8 +531,10 @@ public final class BoryaBed {
             this.where = null;
             this.assigned = false;
             // Левая рука (обычно щит) - в мешок, а не затирается кроватью: несёт её долго, и ноша переживает сохранение мира.
+            // Копия напоказ - не вещь, в мешок ей нельзя.
+            who.hidesCopy();
             ItemStack wasLeft = who.getOffhandItem();
-            if (!wasLeft.isEmpty() && !(wasLeft.getItem() instanceof BedItem)) {
+            if (!wasLeft.isEmpty()) {
                 ItemStack rest = who.stow(wasLeft);
                 if (!rest.isEmpty()) {
                     who.spawnAtLocation(rest);
@@ -541,14 +547,69 @@ public final class BoryaBed {
         }
     }
 
-    public void setDown(BoryaEntity who, BlockPos head, String how) {
-        this.where = head.immutable();
-        this.assigned = true;
+    /**
+     * Places the bed he carries, using up the real item. False: not placed, and he no longer carries it - the item went
+     * back into the bag (or to his feet), or there was none and the bed is lost.
+     */
+    public boolean placeCarried(BoryaEntity who, ServerLevel world3, BlockPos head, Direction look3, String how, String whyNot) {
+        ItemStack bed = this.takeCarried(who);
+        if (bed.isEmpty()) {
+            return false;
+        }
+
+        if (!setDown2(world3, who, this.carry, head, look3)) {
+            this.stowCarried(who, bed, whyNot);
+            return false;
+        }
+
+        this.setDown(who, head, how);
+        return true;
+    }
+
+    // The bed item he really has: a fight may have moved it from the hand into the bag, the player may have taken it.
+    private ItemStack takeCarried(BoryaEntity who) {
+        who.hidesCopy();
+        ItemStack inHand = who.getOffhandItem();
+        ItemStack bed = takeOne(this.carry.asItem(), inHand, who.bag());
+        if (inHand.isEmpty()) {
+            who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        }
+
+        if (bed.isEmpty()) {
+            BlockPos was = this.takeFromHere == null ? who.blockPosition() : this.takeFromHere;
+            this.carriesNothing();
+            sayLost(who, "сломали мою кровать", "нёс, а её нет ни в руке, ни в мешке", was);
+        }
+
+        return bed;
+    }
+
+    /** Takes one such bed out of the hand, else out of the bag. Empty when there is none. */
+    static ItemStack takeOne(Item bed, ItemStack inHand, Container bag) {
+        if (inHand.is(bed)) {
+            return inHand.split(1);
+        }
+
+        for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+            if (bag.getItem(slot).is(bed)) {
+                return bag.removeItem(slot, 1);
+            }
+        }
+
+        return ItemStack.EMPTY;
+    }
+
+    private void carriesNothing() {
         this.carry = null;
         this.takeFromHere = null;
         this.carryIn = null;
         this.carryLook = null;
-        fromHand(who);
+    }
+
+    private void setDown(BoryaEntity who, BlockPos head, String how) {
+        this.where = head.immutable();
+        this.assigned = true;
+        this.carriesNothing();
         McFriend.LOGGER.info("Боря: поставил кровать {} — {}", head.toShortString(), how);
         written2(who, "перенёс кровать", how);
     }
@@ -560,7 +621,7 @@ public final class BoryaBed {
 
     // Returns false when the world refused either half (a protection mod, a block that appeared meanwhile). Then
     // nothing of the bed is left standing and the caller keeps the bed item.
-    public static boolean setDown2(ServerLevel world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
+    private static boolean setDown2(ServerLevel world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
         BlockState s = (BlockState)bed.defaultBlockState().setValue(BedBlock.FACING, look3);
         BlockPos feet = head.relative(look3.getOpposite());
         if (Colonies.closed(world3, head) || Colonies.closed(world3, feet)) {
@@ -600,25 +661,22 @@ public final class BoryaBed {
             BoryaBed.Place place3 = placeNearby(who, world3);
             if (place3 != null) {
                 who.swing(InteractionHand.OFF_HAND);
-                if (setDown2(world3, who, this.carry, place3.head(), place3.look3())) {
-                    this.setDown(who, place3.head(), "рядом с собой — " + whySo);
-                } else {
-                    this.notSetDown(who, "не удалось поставить кровать рядом с собой (" + whySo + ")");
-                }
+                this.placeCarried(
+                    who, world3, place3.head(), place3.look3(), "рядом с собой — " + whySo,
+                    "не удалось поставить кровать рядом с собой (" + whySo + ")"
+                );
             } else {
-                this.notSetDown(who, "кровать поставить негде (" + whySo + ")");
+                ItemStack bed = this.takeCarried(who);
+                if (!bed.isEmpty()) {
+                    this.stowCarried(who, bed, "кровать поставить негде (" + whySo + ")");
+                }
             }
         }
     }
 
     // The carried bed couldn't be placed: back into the bag, or at his feet when the bag is full.
-    public void notSetDown(BoryaEntity who, String whySo) {
-        if (this.carry == null) {
-            return;
-        }
-
-        fromHand(who);
-        ItemStack remained = who.stow(new ItemStack(this.carry));
+    private void stowCarried(BoryaEntity who, ItemStack bed, String whySo) {
+        ItemStack remained = who.stow(bed);
         if (remained.isEmpty()) {
             McFriend.LOGGER.info("Боря: {} — убрал в мешок, поставлю, как найду место", whySo);
         } else {
@@ -626,10 +684,7 @@ public final class BoryaBed {
             McFriend.LOGGER.info("Боря: {}, мешок полон — бросил под ноги", whySo);
         }
 
-        this.carry = null;
-        this.takeFromHere = null;
-        this.carryIn = null;
-        this.carryLook = null;
+        this.carriesNothing();
     }
 
     public boolean fromSack(BoryaEntity who, ServerLevel world3) {
@@ -697,12 +752,6 @@ public final class BoryaBed {
         }
 
         return best == null ? null : new BoryaBed.Place(best.immutable(), bestLook3);
-    }
-
-    private static void fromHand(BoryaEntity who) {
-        if (who.getOffhandItem().getItem() instanceof BedItem) {
-            who.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-        }
     }
 
     private static boolean fits(ServerLevel world3, BlockPos toward) {

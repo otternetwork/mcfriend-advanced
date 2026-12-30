@@ -41,8 +41,10 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
@@ -575,7 +577,8 @@ public final class HomeRepair implements Task {
             cell.done = true;
             return;
         }
-        BlockState state = readState(world, cell.state);
+        // A job from an older save still remembers ripe plants.
+        BlockState state = justPlanted(readState(world, cell.state));
         Block block = state.getBlock();
         if (block == null || block == Blocks.AIR) {
             giveUp(cell, "неизвестный блок");
@@ -1183,6 +1186,16 @@ public final class HomeRepair implements Task {
         // Water, lava and powder snow cauldrons are blocks of their own with the item of the empty one.
         if (block.asItem() == Items.CAULDRON) return Blocks.CAULDRON.defaultBlockState();
         if (block == Blocks.COMPOSTER) return Blocks.COMPOSTER.defaultBlockState();
+        return justPlanted(state);
+    }
+
+    /**
+     * A plant he pays one seed for goes back just planted: a ripe one would be a harvest out of nothing. The other
+     * crops never get here ({@link #allowed}: crop blocks, or nothing to bump into).
+     */
+    static BlockState justPlanted(BlockState state) {
+        if (state.is(Blocks.COCOA)) return state.setValue(CocoaBlock.AGE, 0);
+        if (state.is(Blocks.PITCHER_CROP)) return state.setValue(PitcherCropBlock.AGE, 0);
         return state;
     }
 
@@ -1300,6 +1313,8 @@ public final class HomeRepair implements Task {
     }
 
     static BlockPos otherPart(BlockPos pos, BlockState state) {
+        // Just planted it is one block high, the upper half grows later.
+        if (state.is(Blocks.PITCHER_CROP)) return null;
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) return pos.above();
         if (state.getBlock() instanceof BedBlock) return pos.relative(state.getValue(BedBlock.FACING));
         return null;
