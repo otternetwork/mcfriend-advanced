@@ -48,7 +48,9 @@ public final class IronStock {
     private int wasOre = -1;
     private int wasIngot;
     private int wasFuel;
+    // Сколько ещё горел огонь и когда это прочитано. Чтение дорогое (вся печка в NBT): только когда топливо изменилось.
     private int wasBurns;
+    private long wasBurnsIn;
     private Item wasFuel2 = Items.AIR;
     private boolean willSayFurnace;
     private int debt;
@@ -295,15 +297,18 @@ public final class IronStock {
             this.wasFuel = furnace2.getItem(1).getCount();
             this.wasFuel2 = furnace2.getItem(1).getItem();
             this.wasBurns = Furnace.burns(world3, furnace2);
+            this.wasBurnsIn = world3.getGameTime();
         }
     }
 
     /**
-     * Сколько топлива забрали с прошлого взгляда. Огня стало больше - печка сама зажгла одну штуку. Сколько штука горит,
-     * не важно: у печек модов она горит не столько, сколько в ванильной.
+     * Сколько топлива забрали. elapsed тиков назад огня было wasBurns, и прежний огонь к этому времени догорел до
+     * остатка; горит дольше - печка сама зажгла одну штуку. Сколько штука горит, не важно: у печек модов она горит не
+     * столько, сколько в ванильной. fireUnknown - печка горит, а сколько ещё, не говорит: одну штуку считаем сгоревшей.
      */
-    static int fuelTaken(int wasFuel, int fuel, int wasBurns, int burns) {
-        int lit = burns > wasBurns ? 1 : 0;
+    static int fuelTaken(int wasFuel, int fuel, int wasBurns, long elapsed, int burns, boolean fireUnknown) {
+        long oldFire = Math.max(0L, wasBurns - elapsed);
+        int lit = fireUnknown || burns > oldFire + 2 ? 1 : 0;
         return Math.max(0, wasFuel - fuel - lit);
     }
 
@@ -732,9 +737,16 @@ public final class IronStock {
                     }
                 }
 
-                int burns = Furnace.burns(world3, furnace2);
+                // Другая вещь при том же числе - ведро на месте сгоревшей лавы: огонь тоже новый.
+                boolean fuelChanged = inFirebox.getCount() != this.wasFuel
+                    || !inFirebox.isEmpty() && inFirebox.getItem() != this.wasFuel2;
+                int burns = fuelChanged ? Furnace.burns(world3, furnace2) : 0;
+                long now2 = world3.getGameTime();
                 if (inFirebox.getCount() < this.wasFuel) {
-                    int went = fuelTaken(this.wasFuel, inFirebox.getCount(), this.wasBurns, burns);
+                    boolean fireUnknown = burns <= 0 && AnyFurnace.lit(world3, this.smelter2, furnace2);
+                    int went = fuelTaken(
+                        this.wasFuel, inFirebox.getCount(), this.wasBurns, now2 - this.wasBurnsIn, burns, fireUnknown
+                    );
 
                     // Пустое ведро из-под лавы - не топливо: кто его убрал, ничего у него не забрал.
                     boolean wasBurnable = AbstractFurnaceBlockEntity.isFuel(new ItemStack(this.wasFuel2));
@@ -752,7 +764,11 @@ public final class IronStock {
                 this.wasOre = ore;
                 this.wasIngot = ingot;
                 this.wasFuel = inFirebox.getCount();
-                this.wasBurns = burns;
+                if (fuelChanged) {
+                    this.wasBurns = burns;
+                    this.wasBurnsIn = now2;
+                }
+
                 if (!inFirebox.isEmpty()) {
                     this.wasFuel2 = inFirebox.getItem();
                 }
