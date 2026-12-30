@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
@@ -39,6 +40,12 @@ public final class OreForYou implements Task {
     @Override
     public int rank() {
         return 12;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        Player to = who.tasks().current() == this && this.you != null ? this.you : who.pickaxe().oreYouDat(who);
+        return to == null ? null : to.getUUID();
     }
 
     @Override

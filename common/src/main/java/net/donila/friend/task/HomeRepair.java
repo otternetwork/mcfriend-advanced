@@ -355,6 +355,7 @@ public final class HomeRepair implements Task {
 
     @Override public String name() { return "чинит дом"; }
     @Override public int rank() { return 14; }
+    @Override public UUID doneFor(BoryaEntity who) { return requester; }
     @Override public boolean claims(BoryaEntity who) { return accepted && !paused && remaining() > 0 && !hungry(who); }
 
     @Override

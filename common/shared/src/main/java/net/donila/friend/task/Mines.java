@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.BooleanSupplier;
 import net.donila.friend.McFriend;
@@ -134,6 +135,13 @@ public final class Mines implements Task {
     @Override
     public int rank() {
         return 11;
+    }
+
+    /** Идя за игроком, копает с его правами. Внутри похода в свою шахту дело - поход, и права его. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        Player followed = who.switched("ходить за мной") ? who.followed(-1.0) : null;
+        return followed == null ? null : followed.getUUID();
     }
 
     @Override

@@ -288,6 +288,11 @@ public final class SleepGuard implements Task {
     }
 
     @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.bed == null ? null : this.sleeper;
+    }
+
+    @Override
     public boolean claims(BoryaEntity who) {
         if (this.bed == null && BoryaSkills.sleepGuard() && who.tickCount % SCAN_EVERY == 0) {
             this.scan(who);
