@@ -12,6 +12,6 @@
 10. Hé ! Je suis là, en fait ! [взгляд недовольный] [тебе]
 11. Bon, t'es parti... [взгляд грусть] [тебе]
 12. Je le savais... [взгляд обида] [тебе]
-13. Passé juste à côté. Merci. [взгляд обида] [тебе]
+13. T'es passé juste à côté. Merci. [взгляд обида] [тебе]
 14. Bon. Je sortirai tout seul. Plus tard. [взгляд обида] [тебе]
 15. Y a quelqu'un... ? [взгляд грусть] [тебе]

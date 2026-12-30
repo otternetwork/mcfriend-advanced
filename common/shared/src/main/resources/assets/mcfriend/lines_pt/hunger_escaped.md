@@ -11,7 +11,7 @@
 8. Ai, as patas já não são as mesmas.
 9. Para! Ah...
 10. Tá, acho outro. [взгляд прищур] [голос спокойно]
-11. Pois então tá.
+11. Tá bom, também nem queria!
 12. Jantar esperto, esse.
 13. Deixei escapar.
 14. Ah, que droga.

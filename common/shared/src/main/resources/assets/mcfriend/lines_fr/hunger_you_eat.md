@@ -8,7 +8,7 @@
 5. Mmm, ça sent bon... tu m'en donnes un peu ? [тебе]
 6. Un tout petit morceau, hein ? [тебе]
 7. J'en veux aussi. [тебе]
-8. Tu mâches de façon tellement appétissante. [тебе]
+8. Rien qu'à te voir mâcher, j'ai faim. [тебе]
 9. Et moi ? [тебе]
 10. Je goûterais bien aussi. [тебе]
 11. Sois pas radin, donne un morceau. [тебе]

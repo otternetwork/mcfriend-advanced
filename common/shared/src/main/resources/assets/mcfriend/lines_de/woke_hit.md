@@ -35,7 +35,7 @@
 31. Au! Ich hab mich doch zu dir gelegt! [лёг с тобой]
 32. Au! Ich schlaf doch direkt neben dir! [лёг с тобой]
 33. Was soll das? Wir wollten doch schlafen! [лёг с тобой]
-34. Au! Erst rufst du mich zum Schlafen, dann haust du! [лёг с тобой]
+34. Au! Erst soll ich schlafen, dann haust du mich! [лёг с тобой]
 35. Au! Ist das statt „Gute Nacht“? [лёг с тобой]
 36. Au! Ich dachte, wir sind Freunde! [лёг с тобой]
 37. Zu dir gelegt, eine kassiert. Verstanden. [лёг с тобой]

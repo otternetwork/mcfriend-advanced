@@ -15,4 +15,4 @@
 12. Would hunt, but battery's dead. [тебе]
 13. Hunter? Right now I'm a potato. [охота] [тебе]
 14. Gimme a breather, then I'll prowl. [охота] [тебе] [взгляд обычный]
-15. Zero juice, couldn't catch a chicken. [охота] [тебе] [взгляд прищур]
+15. I'm so worn out, I couldn't catch a chicken. [охота] [тебе] [взгляд прищур]

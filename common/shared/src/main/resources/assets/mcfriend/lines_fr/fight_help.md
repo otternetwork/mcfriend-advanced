@@ -3,7 +3,7 @@
 1. Une araignée vient vers toi, je... je suis avec toi ! [взгляд испуг] [тебе] [неуверенный] [паук]
 2. Oh, une araignée vient vers toi, j'arrive ! [взгляд испуг] [тебе] [неуверенный] [паук]
 3. Une araignée rampe vers toi, je vais essayer d'aider ! [взгляд испуг] [тебе] [неуверенный] [паук]
-4. Une araignée te fonce dessus, j'arrive, je crois ! [взгляд испуг] [тебе] [неуверенный] [паук]
+4. Une araignée te fonce dessus ! J'arrive, enfin, je crois ! [взгляд испуг] [тебе] [неуверенный] [паук]
 5. Une araignée vient vers toi, j'ai peur, mais j'arrive ! [взгляд испуг] [тебе] [неуверенный] [паук]
 6. Une araignée vient vers toi, j'arrive tout de suite ! [взгляд настороженный] [тебе] [нейтральный] [паук]
 7. Une araignée vient vers toi, je t'aide ! [взгляд настороженный] [тебе] [нейтральный] [паук]

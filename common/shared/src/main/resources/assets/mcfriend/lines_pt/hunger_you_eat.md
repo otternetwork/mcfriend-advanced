@@ -8,7 +8,7 @@
 5. Hmm, que cheiro bom... me dá um pouquinho? [тебе]
 6. Um pedacinho só, vai? [тебе]
 7. Eu também quero. [тебе]
-8. Você mastiga de um jeito tão gostoso. [тебе]
+8. Você mastiga que dá até fome. [тебе]
 9. E eu? [тебе]
 10. Eu também provaria isso. [тебе]
 11. Não seja pão-duro, me dá um pedaço. [тебе]

@@ -7,7 +7,7 @@
 4. Regen! Ich lieb ihn, verdammt.
 5. Fell, halt durch. [пауза 1] Das wird hart. [голос злой]
 6. Da oben hat jemand Wasser verschüttet. Und sich nicht mal entschuldigt.
-7. Regen. [пауза 1] War ja klar. Wie sollte es auch ohne gehen.
+7. Regen. [пауза 1] War ja klar. Ohne geht's ja nicht.
 8. Warum so plötzlich?! [пауза 1] Nass.
 9. Können wir den Regen woanders hinschicken? [тебе]
 10. Mein schönes Fell! Jetzt geht das Trocknen wieder von vorn los...

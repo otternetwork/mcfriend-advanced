@@ -15,7 +15,7 @@
 112. Ich könnte ein Nickerchen machen. Bei Regen schläft sich's gut.
 113. Wirst du da drüben nicht nass? [тебе]
 114. Die Pfützen werden größer. [пауза 1] Da tret ich nicht rein.
-115. Sitze hübsch.
+115. Gemütlich hier, was?
 116. Regen ist zum Nachdenken da. Über Fisch zum Beispiel.
 117. Kann mal jemand da oben den Hahn zudrehen?
 118. Ich wart noch ein bisschen... und noch ein bisschen...

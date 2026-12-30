@@ -2,7 +2,7 @@
 взгляд прищур
 голос ворчит
 1. Galinha.
-2. Não gosto muito de galinhas. Uma vez um galo começou a me bicar. [тебе]
+2. Não gosto muito de galinhas. Uma vez um galo me encheu de bicada. [тебе]
 3. Tem ovos? E se eu achar algum?
 4. Pequenininha...
 5. Tá olhando o quê? Saiu do ovo agora?

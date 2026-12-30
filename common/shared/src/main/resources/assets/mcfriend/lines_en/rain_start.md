@@ -7,7 +7,7 @@
 4. Rain! Love it, dammit.
 5. Fur, hold on. [пауза 1] Gonna get rough. [голос злой]
 6. Someone upstairs spilled water. And didn't even apologize.
-7. Rain. [пауза 1] Figures. How could it be without it.
+7. Rain. [пауза 1] Of course. Can't have a day without it.
 8. Why so sudden?! [пауза 1] Wet.
 9. Can we get the rain somewhere else? [тебе]
 10. My beautiful fur! Now I have to dry off all over again...

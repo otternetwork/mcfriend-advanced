@@ -7,7 +7,7 @@
 4. De la pluie ! J'adore, bon sang.
 5. Mon poil, tiens bon. [пауза 1] Ça va être rude. [голос злой]
 6. Quelqu'un là-haut a renversé de l'eau. Et il s'est même pas excusé.
-7. La pluie. [пауза 1] Évidemment. Comment ça pourrait être sans.
+7. La pluie. [пауза 1] Évidemment. Ça faisait longtemps.
 8. Pourquoi si soudainement ?! [пауза 1] Mouillé.
 9. On peut avoir la pluie ailleurs ? [тебе]
 10. Mon beau poil ! Et il va encore falloir que je sèche...

@@ -8,7 +8,7 @@
 5. Mmm, smells good... gimme a little? [тебе]
 6. One tiny piece, huh? [тебе]
 7. I want some too. [тебе]
-8. You chew so deliciously. [тебе]
+8. You're making that look so tasty. [тебе]
 9. And me? [тебе]
 10. I'd try that too. [тебе]
 11. Don't be stingy, give a piece. [тебе]

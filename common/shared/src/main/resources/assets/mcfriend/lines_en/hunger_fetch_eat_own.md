@@ -8,7 +8,7 @@
 5. won't make it to you without food. eating one. [тебе]
 6. honest. just one. [тебе] [взгляд прищур] [голос спокойно]
 7. chef's gotta taste. [тебе]
-8. checking if it's tasty. [тебе]
+8. just checking if it's any good. [тебе]
 9. earned it. [тебе]
 10. I need some too. I'm a hunter. [охота] [тебе]
 11. just a lil' bit, or I'll keel over. [тебе]

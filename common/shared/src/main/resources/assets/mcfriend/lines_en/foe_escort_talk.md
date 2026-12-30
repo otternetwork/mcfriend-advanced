@@ -9,7 +9,7 @@
 7. Not scary here at all by day. [взгляд грусть]
 8. You not scared at night? [взгляд вопрос] [тебе]
 9. I'm not scared. Just cautious. [взгляд не испугался]
-10. Stars are pretty. But daylight'd be better. [взгляд грусть] [ясно] [не под крышей]
+10. Stars are pretty. But I'd rather it was morning. [взгляд грусть] [ясно] [не под крышей]
 11. Come on, morning. [взгляд грусть]
 12. I'm calmer with you. [взгляд радость] [тебе]
 13. What's that rustling? [взгляд настороженный]

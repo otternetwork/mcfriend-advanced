@@ -7,7 +7,7 @@
 3. You got the wrong one. Your bed's another.
 4. Fine. I'll go to another one.
 5. I made it up without you, by the way.
-6. What, a bed takeover?
+6. What's this, a hostile takeover of my bed?
 7. No, no, stay. I'm not too proud. I'll just remember this.
 8. That's my pillow, the one with the paw print! And the bed's mine too, actually.
 9. Fine, it's yours today. But only today!

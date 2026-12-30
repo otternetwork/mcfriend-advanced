@@ -15,7 +15,7 @@
 112. I could nap. Sleep's good when it's raining.
 113. You're not getting wet out there, are you? [тебе]
 114. Puddles are growing. [пауза 1] Not stepping in those.
-115. Sitting pretty.
+115. Cozy in here, huh?
 116. Rain's for thinking. About fish, for example.
 117. Someone turn off the tap upstairs.
 118. I'll wait a bit more... and a bit more...

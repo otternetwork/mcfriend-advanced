@@ -11,4 +11,4 @@
 8. Agora não. Tô bravo com você. [взгляд злость]
 9. Corta você mesmo. Você tem mãos. [взгляд злость]
 10. Nem pede. [взгляд злость]
-11. Tem mão pra me bater. Então pode cortar sua própria madeira. [взгляд злость]
+11. Pra me bater você tem mão. Então corta a madeira você mesmo. [взгляд злость]

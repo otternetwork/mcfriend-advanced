@@ -1,5 +1,5 @@
 # Cavalo
-1. Cavalo. Sensação estranha. Dói [взгляд прищур] [голос ворчит] [тебе]
+1. Cavalo. Um desses já me deu um coice. Doeu [взгляд прищур] [голос ворчит] [тебе]
 2. Eu daria uma volta. Não sei como. Nem quero. Ah, deixa pra lá.
 3. Forte. Forte mesmo.
 4. Nisso aí eu não monto. [взгляд прищур] [голос ворчит]

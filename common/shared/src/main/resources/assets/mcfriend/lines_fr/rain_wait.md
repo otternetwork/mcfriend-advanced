@@ -15,7 +15,7 @@
 112. Je ferais bien une sieste. On dort bien quand il pleut.
 113. Tu te mouilles pas là-bas ? [тебе]
 114. Les flaques grandissent. [пауза 1] Je marche pas dedans.
-115. Bien installé.
+115. On est bien, là, non ?
 116. La pluie, c'est pour réfléchir. Au poisson, par exemple.
 117. Que quelqu'un ferme le robinet là-haut.
 118. J'attends encore un peu... et encore un peu...

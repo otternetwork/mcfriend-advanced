@@ -9,7 +9,7 @@
 7. Le jour, ça fait pas peur du tout ici. [взгляд грусть]
 8. T'as pas peur la nuit, toi ? [взгляд вопрос] [тебе]
 9. J'ai pas peur. Je suis juste prudent. [взгляд не испугался]
-10. Les étoiles sont jolies. Mais la lumière du jour, ce serait mieux. [взгляд грусть] [ясно] [не под крышей]
+10. Les étoiles sont jolies. Mais vivement qu'il fasse jour. [взгляд грусть] [ясно] [не под крышей]
 11. Allez, le matin. [взгляд грусть]
 12. Je suis plus calme avec toi. [взгляд радость] [тебе]
 13. C'est quoi ce bruissement ? [взгляд настороженный]

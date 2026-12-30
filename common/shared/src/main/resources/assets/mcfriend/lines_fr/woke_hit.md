@@ -35,7 +35,7 @@
 31. Aïe ! Et moi qui m'étais couché tout près de toi ! [лёг с тобой]
 32. Aïe ! Je dors juste à côté de toi, quand même ! [лёг с тобой]
 33. Qu'est-ce qui te prend ? On s'était couchés ! [лёг с тобой]
-34. Aïe ! C'est toi qui m'as appelé dormir, et c'est toi qui tapes ! [лёг с тобой]
+34. Aïe ! Tu me dis de dormir, et après tu me tapes ! [лёг с тобой]
 35. Aïe ! C'est à la place de « bonne nuit » ? [лёг с тобой]
 36. Aïe ! Je croyais qu'on était amis ! [лёг с тобой]
 37. Je me couche à côté de toi, je m'en prends une. Compris. [лёг с тобой]

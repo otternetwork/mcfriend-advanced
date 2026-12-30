@@ -8,7 +8,7 @@
 5. Ich bin doch kein Schoßhündchen. Mich muss keiner baden. [взгляд прищур] [тебе]
 6. Das ist kalt! Warum?! [взгляд злость] [тебе]
 7. Ich red nicht mit dir. Du hast mich ins Wasser geschubst. [тебе]
-8. Sehr witzig. Direkt ins Nass. [взгляд прищур] [тебе]
+8. Sehr witzig. Direkt ins Wasser. [взгляд прищур] [тебе]
 9. Jetzt werd ich stinken. Alles deinetwegen! [взгляд недовольный] [тебе]
 10. Das werd ich dir nachtragen. [взгляд прищур] [тебе]
 11. Ich?! Ins Wasser?! Na gut, ich bin beleidigt. [тебе]

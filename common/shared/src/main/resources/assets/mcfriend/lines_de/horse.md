@@ -1,5 +1,5 @@
 # Horse
-1. Pferd. Komisches Gefühl. Tut weh [взгляд прищур] [голос ворчит] [тебе]
+1. Ein Pferd. So eins hat mich mal getreten. Tat weh [взгляд прищур] [голос ворчит] [тебе]
 2. Würde gern reiten. Weiß nicht, wie. Will auch nicht. Ach, egal.
 3. Stark. Richtig stark.
 4. Auf dem Ding reite ich nicht. [взгляд прищур] [голос ворчит]

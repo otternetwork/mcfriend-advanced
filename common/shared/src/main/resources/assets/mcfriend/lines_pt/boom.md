@@ -9,7 +9,7 @@
 6. [пауза 1] Quase gastei as sete vidas de uma vez.
 7. [пауза 1] Alguma coisa explodiu ali! Foi obra sua? [тебе]
 8. Eu não fiquei com medo. Só... só achei que era um creeper. [взгляд не испугался] [храбрится]
-9. [пауза 1] Menos um pedaço de terreno. [взгляд злость] [голос злой] Quem vai limpar isso?
+9. [пауза 1] Lá se foi um pedaço do terreno. [взгляд злость] [голос злой] Quem vai limpar isso?
 11. [пауза 1] Essa explosão foi tão grande que os peixes do rio devem ter boiado. Hmm... [пауза 1] [взгляд радость] taí uma ideia. [у реки]
 12. Aquelas coisas verdes que chiam de novo?..
 13. Miau... quer dizer... AAAH!

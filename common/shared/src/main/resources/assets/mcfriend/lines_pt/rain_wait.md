@@ -15,7 +15,7 @@
 112. Dava pra tirar um cochilo. Na chuva o sono é bom.
 113. Você não tá se molhando aí? [тебе]
 114. As poças tão crescendo. [пауза 1] Nelas eu não piso.
-115. Sentadinho.
+115. Aconchegante aqui, né?
 116. Chuva é pra pensar. Em peixe, por exemplo.
 117. Alguém fecha a torneira lá em cima.
 118. Espero mais um pouco... e mais um pouco...

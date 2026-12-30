@@ -2,7 +2,7 @@
 взгляд радость
 1. Valeu! Agora tenho com o que bater. [взгляд радость] [тебе] [деревянный]
 2. De madeira? Bom... valeu. [взгляд прищур] [тебе] [деревянный] [умеет алмазный]
-3. De madeira. Pelo menos sem farpas. [взгляд прищур] [тебе] [деревянный]
+3. De madeira. Contanto que não solte farpa... [взгляд прищур] [тебе] [деревянный]
 4. Uma espada de verdade. Quase. [взгляд радость] [тебе] [деревянный]
 5. De pedra! Valeu, agora é sério. [взгляд радость] [тебе] [каменный]
 6. De pedra? Tá, serve, acho. [взгляд вопрос] [тебе] [каменный] [умеет алмазный]

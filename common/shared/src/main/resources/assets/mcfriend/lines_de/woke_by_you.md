@@ -41,7 +41,7 @@
 38. Das war ein schöner Traum. Erzähl ich dir später. [вена] [энергия 7-9]
 39. Ich bin praktisch selbst aufgewacht. Du warst nur schneller. [вена] [энергия 7-9]
 40. Bereit. Na ja, fast bereit. [вена] [энергия 7-9]
-41. Ich bin gut ausgeruht. Aber jemanden zu wecken ist trotzdem unhöflich. [энергия 9-10]
+41. Ausgeschlafen bin ich ja. Aber Wecken ist trotzdem unhöflich. [энергия 9-10]
 42. Hätte auch selbst aufwachen können. Na gut, egal. [энергия 9-10]
 43. Hellwach. Putzmunter. Leicht sauer. [энергия 9-10]
 44. Guten Morgen! Auch wenn's nicht Morgen ist. [энергия 9-10]
