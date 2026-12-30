@@ -5,7 +5,7 @@
 2. Klatschnass. Egal. Ich geh schlafen.
 3. Regen, du hast gewonnen. Ich schlafe.
 4. Ich trockne im Schlaf. Wahrscheinlich.
-5. Zu müde, um den Regen auch nur anzufauchen. Na gut, ein bisschen.
+5. Nicht mal zum Meckern über den Regen hab ich Kraft. Na gut, ein bisschen geht noch.
 6. Nasses Fell ist ein mieses Kissen. Aber in der Not frisst der Teufel Fliegen.
 7. Hab nie versucht, im Regen zu schlafen. Wollte ich auch nie.
 8. Schlafen-schlafen-schlafen.

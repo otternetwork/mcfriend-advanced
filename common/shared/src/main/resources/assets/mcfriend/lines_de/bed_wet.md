@@ -5,7 +5,7 @@
 2. Wer stellt denn ein Bett unter freien Himmel?
 3. Schlafen wie ein Fisch. Im Wasser.
 4. Ein Dach überm Bett wär was. Auch ein ganz kleines.
-5. Nasses Kissen. Mein liebster nächtlicher Albtraum.
+5. Pitschnasses Kissen. Mein liebster Albtraum.
 6. Na gut. Dann schlafe ich in einer Pfütze. Mit Stolz.
 7. Morgen früh rieche ich wie ein Sumpf.
 8. Ein Vordach wär was. Ein einfaches Vordach. Verlange ich zu viel?

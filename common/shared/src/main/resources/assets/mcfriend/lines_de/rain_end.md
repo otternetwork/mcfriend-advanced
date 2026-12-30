@@ -11,7 +11,7 @@
 128. Siehst du? Du hattest Angst. [пауза 1] Ich auch. [тебе]
 129. Wenn ich jetzt nur noch ganz trocken würde.
 130. Nach dem Regen riecht's gut. [пауза 1] Das muss ich zugeben.
-132. Schluss mit dem Wasser. Fürs Erste.
+132. So, das Wasser ist alle. Fürs Erste.
 133. Freiheit!
 134. Der Regen ist weg, der Kater bleibt. Sieg des Katers.
 136. Plötzlich ist es still.

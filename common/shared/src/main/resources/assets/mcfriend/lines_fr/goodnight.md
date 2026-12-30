@@ -8,7 +8,7 @@
 5. Bonne nuit. Demain sera une belle journée. [тебе]
 6. Fais de beaux rêves. Les miens parleront de poisson. [тебе]
 7. Bonne nuit. Réveille-moi si t'as besoin. En fait, non. [тебе]
-8. Bonne nuit. Demain, c'est pas moi qui me lève le premier. [тебе]
+8. Bonne nuit. Demain, prem's pour me lever dernier. [тебе]
 9. Mes yeux se ferment tout seuls... bonne nuit. [тебе]
 10. Bonne nuit, dors bien. [тебе]
 11. Le premier qui s'endort a gagné. [тебе]

@@ -5,7 +5,7 @@
 2. Warum hast du mich ins Wasser geschubst?! [тебе]
 3. Hey! Ich hab nicht um ein Bad gebeten! [взгляд недовольный] [тебе]
 4. Toll, danke. Jetzt braucht mein Fell eine Woche zum Trocknen. [взгляд недовольный] [тебе]
-5. Ich bin keine Hauskatze, weißt du. Ich brauch keine Bäder. [взгляд прищур] [тебе]
+5. Ich bin doch kein Schoßhündchen. Mich muss keiner baden. [взгляд прищур] [тебе]
 6. Das ist kalt! Warum?! [взгляд злость] [тебе]
 7. Ich red nicht mit dir. Du hast mich ins Wasser geschubst. [тебе]
 8. Sehr witzig. Direkt ins Nass. [взгляд прищур] [тебе]

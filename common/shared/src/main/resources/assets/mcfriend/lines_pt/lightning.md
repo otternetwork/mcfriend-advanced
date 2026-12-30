@@ -6,7 +6,7 @@
 3. [пауза 1] O trovão foi tão alto que meu rabo arrepiou.
 4. [пауза 1] Vamos esperar passar debaixo de um telhado. [тебе] [не под крышей]
 5. [пауза 1] Um pouquinho mais perto e eu virava gato grelhado. [рядом]
-6. [пауза 1] Odeio tempestade. Molhada e barulhenta. [голос ворчит]
+6. [пауза 1] Odeio tempestade. Molha e faz barulho. [голос ворчит]
 8. [пауза 1] Dizem que raio não cai duas vezes no mesmo lugar. Não vou testar.
 9. [пауза 1] Meu pelo tá todo eletrizado. Não encosta, vai levar choque. [тебе]
 12. Miau! [прячется] [есть укрытие]

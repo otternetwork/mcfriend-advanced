@@ -13,5 +13,5 @@
 10. Talk about bad luck.
 11. Whatever, I'll find something else.
 12. Aw. I tried so hard.
-13. I don't dive for food. Principle. [взгляд испуг] [голос ворчит]
+13. I don't go in the water for food. It's a principle. [взгляд испуг] [голос ворчит]
 14. Bye-bye, meat.

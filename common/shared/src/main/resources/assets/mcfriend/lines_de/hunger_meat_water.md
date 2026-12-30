@@ -13,5 +13,5 @@
 10. So ein Pech aber auch.
 11. Egal, ich find was anderes.
 12. Ach. Ich hab mir so viel Mühe gegeben.
-13. Nach Essen tauche ich nicht. Aus Prinzip. [взгляд испуг] [голос ворчит]
+13. Für Essen geh ich nicht ins Wasser. Aus Prinzip. [взгляд испуг] [голос ворчит]
 14. Tschüss, Fleisch.

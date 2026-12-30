@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Move over! I need my beauty sleep too. [взгляд недовольный]
-2. Up you get, neighbor — tonight this spot's mine. [взгляд прищур]
+2. Up you get, neighbor, I'm the one sleeping here tonight. [взгляд прищур]
 3. Rise and shine! It's my turn to snooze. [взгляд недовольный]
 4. Hey! That's not your bed. [взгляд злость]
 5. Scram! I've got nowhere to sleep. [взгляд злость]

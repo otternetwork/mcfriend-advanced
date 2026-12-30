@@ -15,7 +15,7 @@
 12. Langsam, aber stetig nach Hause. [взгляд обычный] [голос спокойно] [тебе]
 13. Ich geh... nach Hause... leise. [взгляд грусть] [тебе]
 14. Ja, nach Hause. Ich bin echt fertig. [взгляд грусть] [тебе]
-15. Nach Hause! Ach... hab nicht mal Kraft zum Rufen. [взгляд грусть] [тебе]
+15. Nach Hause! Ach... nicht mal zum Jubeln reicht die Kraft. [взгляд грусть] [тебе]
 16. Ich geh nach Hause. Wenn ich unterwegs ein Bett seh, schlaf ich ein. [взгляд грусть] [тебе]
 17. Nach Hause... Wenn ich unterwegs ein Bett finde, mach ich ein Nickerchen. [взгляд грусть] [тебе]
 18. Ich geh nach Hause. Unterwegs such ich mir ein Plätzchen für ein Nickerchen. [взгляд обычный] [голос спокойно] [тебе]

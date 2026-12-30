@@ -5,7 +5,7 @@
 2. Tô encharcado. Vou dormir assim mesmo.
 3. Chuva, você venceu. Tô dormindo.
 4. Eu seco dormindo. Provavelmente.
-5. Cansado demais até pra chiar pra chuva. Tá, só um pouquinho.
+5. Não tenho força nem pra reclamar da chuva. Tá, um restinho eu tenho.
 6. Pelo molhado é um péssimo travesseiro. Mas quem não tem cão caça com gato.
 7. Nunca tentei dormir na chuva. Nunca quis.
 8. Dormir-dormir-dormir.

@@ -11,9 +11,9 @@
 8. Wär doch schon Nacht.
 9. Oh, meine Pfoten summen.
 10. Ich glaub, ich schlaf gleich im Stehen ein.
-11. Wenn ich still werde, bin ich weg.
+11. Wenn ich nichts mehr sag, bin ich eingeschlafen.
 12. Will in mein Bett.
-13. Trag mich mal jemand ins Bett.
+13. Kann mich mal jemand ins Bett tragen?
 14. Immer weniger Kraft, immer mehr zu tun.
 15. Kissen... ich vermiss dich.
 16. Noch ein bisschen, und das war's. Schlafen.

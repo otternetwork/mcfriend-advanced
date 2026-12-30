@@ -12,12 +12,12 @@
 9. On peut avoir la pluie ailleurs ? [тебе]
 10. Mon beau poil ! Et il va encore falloir que je sèche...
 11. Pourquoi l'eau me trouve toujours ?
-12. C'est parti... [пауза 1] [взгляд прищур] Bain de boue.
+12. Ça recommence... [пауза 1] [взгляд прищур] Un vrai scandale, toute cette flotte.
 13. Zut. Pourquoi encore la pluie ?
 14. Oh noon. Mais pourquoi...
 15. Il était une fois un chat sec. Bientôt, un chat mouillé.
 16. Bon. Où est le toit le plus proche ?
 17. OH NON !
-18. Voilà. Adieu, le duvet.
+18. Et voilà. Adieu, mon poil tout doux.
 19. La pluie a commencé, et personne m'a acheté de parapluie. [тебе]
 20. Mince. [пауза 1] Mouillé.

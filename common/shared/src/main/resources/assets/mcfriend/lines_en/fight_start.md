@@ -82,7 +82,7 @@
 80. I'm not going in the water. Come out yourself. [взгляд недовольный] [утопленник] [в воде]
 81. Don't splash me! [взгляд недовольный] [утопленник] [в воде]
 82. Good thing I'm on the shore. [взгляд обычный] [утопленник] [в воде]
-83. So wet. Ugh. [взгляд недовольный] [утопленник] [на суше]
+83. You're dripping all over the place. Ugh. [взгляд недовольный] [утопленник] [на суше]
 84. Came out of the water? Bad move. [взгляд прищур] [утопленник] [на суше]
 85. Smells like pond scum. Brr. [взгляд недовольный] [утопленник] [на суше]
 86. You're covered in seaweed! [взгляд удивление] [утопленник] [на суше]

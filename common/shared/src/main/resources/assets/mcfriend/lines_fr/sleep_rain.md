@@ -5,7 +5,7 @@
 2. Trempé pour trempé, je dors.
 3. La pluie, t'as gagné. Je dors.
 4. Je sécherai en dormant. Sûrement.
-5. Trop fatigué pour même cracher sur la pluie. Bon, juste un peu.
+5. Même plus la force de râler contre la pluie. Bon, si, encore un petit peu.
 6. Un poil mouillé, ça fait un piètre oreiller. Mais faut faire avec.
 7. J'ai jamais essayé de dormir sous la pluie. J'en ai jamais eu envie.
 8. Dodo-dodo-dodo.

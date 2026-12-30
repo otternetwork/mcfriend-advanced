@@ -27,7 +27,7 @@
 23. [пауза 1] Non... j'ai déjà plus de forces... [без сил]
 24. Aïe... je vais tomber en morceaux... [без сил]
 25. Aïe... pourquoi... j'suis déjà une loque... [без сил]
-26. ...aïe. Plus fort, j'ai pas la force. [без сил]
+26. ...aïe. Un tout petit aïe. J'ai plus de force. [без сил]
 27. Touche pas... j'suis complètement fini... [без сил]
 28. Aïe... t'as décidé de m'achever ? [без сил]
 29. Ouille... pas maintenant... s'il te plaît... [без сил]

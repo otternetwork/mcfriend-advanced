@@ -8,7 +8,7 @@
 5. Night. Tomorrow's gonna be a good day. [тебе]
 6. Sweet dreams. Mine'll be about fish. [тебе]
 7. Night. Wake me if you need to. Actually, don't. [тебе]
-8. Night. Bagsy not getting up first tomorrow. [тебе]
+8. Good night. Dibs on getting up last tomorrow. [тебе]
 9. Eyes are closing on their own... night. [тебе]
 10. Nighty night. [тебе]
 11. First one to fall asleep wins. [тебе]

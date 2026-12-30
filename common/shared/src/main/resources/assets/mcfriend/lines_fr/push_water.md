@@ -5,7 +5,7 @@
 2. Pourquoi tu m'as poussé dans l'eau ?! [тебе]
 3. Hé ! J'ai pas demandé de bain ! [взгляд недовольный] [тебе]
 4. Génial, merci. Maintenant, mon poil va mettre une semaine à sécher. [взгляд недовольный] [тебе]
-5. Je suis pas un chat d'appartement, tu sais. J'ai pas besoin de bains. [взгляд прищур] [тебе]
+5. Je suis pas un chat de concours, moi. Pas besoin de me donner le bain. [взгляд прищур] [тебе]
 6. C'est froid ! Pourquoi ?! [взгляд злость] [тебе]
 7. Je te parle pas. Tu m'as poussé dans l'eau. [тебе]
 8. Très drôle. En plein dans la flotte. [взгляд прищур] [тебе]

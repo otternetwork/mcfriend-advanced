@@ -12,12 +12,12 @@
 9. Dá pra mandar a chuva pra outro lugar? [тебе]
 10. Meu pelo lindo! Vou ter que secar... de novo...
 11. Por que a água sempre me acha?
-12. Lá vamos nós... [пауза 1] [взгляд прищур] Bagunça molhada.
+12. Já começou... [пауза 1] [взгляд прищур] Que desaforo, essa água toda.
 13. Droga. Por que chuva de novo?
 14. Ah nããão. Por quê...
 15. Era uma vez um gato seco. Já, já vai ser um gato molhado.
 16. Certo. Cadê o telhado mais perto?
 17. AH NÃO!
-18. Pronto. Adeus, fofura.
+18. Pronto. Adeus, meu pelo fofinho.
 19. Começou a chover, e ninguém me comprou um guarda-chuva. [тебе]
 20. Droga. [пауза 1] Molhado.

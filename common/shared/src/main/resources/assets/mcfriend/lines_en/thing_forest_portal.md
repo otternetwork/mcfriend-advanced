@@ -3,6 +3,6 @@
 2. Flowers outside, water inside. Who catches cats like that? [новое] [взгляд прищур]
 3. A pretty puddle. But it's a puddle. [взгляд прищур]
 4. You jump in, I'll guard the flowers.
-5. They say there's a forest in there. I take the dry way to forests.
+5. They say there's a forest in there. I like my forests dry.
 6. Water that makes noise all by itself. We won't be friends. [взгляд недовольный]
 7. Is it deep? No, don't show me. I believe you. [взгляд прищур]

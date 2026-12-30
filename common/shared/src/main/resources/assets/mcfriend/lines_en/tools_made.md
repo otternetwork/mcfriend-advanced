@@ -27,7 +27,7 @@
 24. Made by me, approved by me: {item}. [взгляд радость] [тебе]
 25. Minus planks, plus {item}. [взгляд прищур] [тебе]
 26. Just in time: {item}. [взгляд обычный] [тебе]
-27. Dibs, it's mine: {item}. [взгляд прищур] [тебе]
+27. Dibs, this one's mine: {item}. [взгляд прищур] [тебе]
 28. Now I've got {item}. Handy. [взгляд обычный] [тебе]
 29. Turned out alright: {item}. [взгляд обычный] [тебе]
 30. Still got powder: {item}! [взгляд прищур] [тебе]

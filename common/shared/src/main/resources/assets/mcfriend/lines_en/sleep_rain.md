@@ -5,7 +5,7 @@
 2. I'm soaked. Don't care. I'm going to sleep.
 3. Rain, you win. I'm sleeping.
 4. I'll dry off in my sleep. Probably.
-5. Too tired to even hiss at the rain. Fine, just a little.
+5. Too tired even to grumble at the rain. Okay, I've got a little grumble left.
 6. Wet fur makes a lousy pillow. But beggars can't be choosers.
 7. Never tried sleeping in the rain. Never wanted to.
 8. Sleep-sleep-sleep.

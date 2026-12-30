@@ -12,7 +12,7 @@
 9. Können wir den Regen woanders hinschicken? [тебе]
 10. Mein schönes Fell! Jetzt geht das Trocknen wieder von vorn los...
 11. Warum findet mich Wasser immer?
-12. Jetzt geht's los... [пауза 1] [взгляд прищур] Nasse Sauerei.
+12. Jetzt geht das wieder los... [пауза 1] [взгляд прищур] So eine nasse Unverschämtheit.
 13. Mist. Warum schon wieder Regen?
 14. Oh neeein. Warum denn...
 15. Eben noch ein trockener Kater. Gleich ein nasser Kater.

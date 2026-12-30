@@ -16,7 +16,7 @@
 13. Tu as posé un lit. Je le prends. [тебе] [сам]
 14. Deux lits - un pour toi, un pour moi. C'est juste. [тебе] [сам]
 15. Celui-là est à moi, hein ? Oui. J'ai décidé. [сам]
-16. Un nouveau lit ! Je le réserve, il est à moi ! [сам]
+16. Un nouveau lit ! Prem's ! Il est à moi ! [сам]
 17. Je savais que tu ne m'oublierais pas. [тебе] [сам]
 18. Bel endroit. Je vais dormir ici. [сам]
 19. Merci pour le lit. Je l'oublierai pas. [тебе] [сам]

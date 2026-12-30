@@ -4,7 +4,7 @@
 1. J'aurais bien besoin d'un lit. N'importe lequel. [кровати нет]
 2. Je dors où, moi ? Par terre ? [кровати нет]
 3. Fais-moi un lit, tu veux ? J'suis fatigué. [кровати нет]
-4. Sans lit, je tiendrai pas longtemps. Enfin, « longtemps ». Jusqu'à la nuit. [кровати нет]
+4. Sans lit, je tiendrai pas longtemps. Combien de temps ? Ben... jusqu'à ce soir. [кровати нет]
 5. Trois laines, trois planches, et je suis heureux. [кровати нет]
 6. Mes yeux se ferment. Et pas de lit. [кровати нет]
 7. Tu sais faire des lits, hein ? Fais-m'en un. [кровати нет]

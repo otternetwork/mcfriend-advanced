@@ -5,7 +5,7 @@
 2. Quem coloca cama a céu aberto?
 3. Vou dormir como uma pedra. No fundo do rio.
 4. Um telhado em cima da cama ia bem. Nem que fosse pequeno.
-5. Travesseiro molhado. Meu pesadelo noturno favorito.
+5. Travesseiro molhado. Meu pesadelo favorito.
 6. Tá. Vou dormir numa poça. Com orgulho.
 7. De manhã vou estar com cheiro de pântano.
 8. Um telhadinho ia bem. Um simples telhadinho. Tô pedindo demais?

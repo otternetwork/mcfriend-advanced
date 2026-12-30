@@ -9,7 +9,7 @@
 6. Geh schon. Ich hol dich ein. Morgen.
 7. Nee... steh kaum noch aufrecht...
 8. Ich lauf gerade nur noch zum Bett.
-9. Frag nicht. Zu müde, um Nein zu sagen.
+9. Bitte mich um nichts. Ich bin sogar zum Neinsagen zu müde.
 10. Lass mich ausruhen. Bitte.
 11. Ich will nur zu meinem Kissen, und du: „folge mir“.
 12. Später. Versprochen. Aber später.

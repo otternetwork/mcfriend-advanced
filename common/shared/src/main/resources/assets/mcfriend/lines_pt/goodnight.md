@@ -8,7 +8,7 @@
 5. Boa noite. Amanhã vai ser um bom dia. [тебе]
 6. Bons sonhos. Os meus vão ser sobre peixe. [тебе]
 7. Boa noite. Me acorda se precisar. Na verdade, não. [тебе]
-8. Boa noite. Amanhã não sou eu que levanto primeiro. [тебе]
+8. Boa noite. Amanhã eu sou o último a levantar, já falei. [тебе]
 9. Os olhos tão fechando sozinhos... boa noite. [тебе]
 10. Boa noitinha. [тебе]
 11. Quem dormir primeiro ganha. [тебе]

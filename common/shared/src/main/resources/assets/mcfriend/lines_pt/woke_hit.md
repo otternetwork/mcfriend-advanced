@@ -22,7 +22,7 @@
 18. Por quê?! Eu só tava dormindo... [уставший]
 19. Ai! Cadê a consciência? [уставший]
 20. Ai... dói, e eu tô com sono. [уставший]
-21. Ai... não tenho força nem pra gemer... [без сил]
+21. Ai... não tenho força nem pra dizer ai... [без сил]
 22. Ai... por quê... mal tô vivo... [без сил]
 23. [пауза 1] Não... já tô sem força... [без сил]
 24. Ai... vou cair aos pedaços... [без сил]

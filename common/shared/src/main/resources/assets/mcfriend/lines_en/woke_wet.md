@@ -5,7 +5,7 @@
 2. Woke up in a puddle. Good morning.
 3. Why am I wet? Oh, rain.
 4. Slept like the dead. Wet dead.
-5. Someone water me with a bucket last night?
+5. Did somebody tip a bucket of water over me last night?
 6. Could use a roof over the bed.
 7. Fur's wet. Morning sucks.
 8. Heard nothing. Figured it all out.

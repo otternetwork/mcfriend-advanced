@@ -2,7 +2,7 @@
 взгляд обычный
 1. I'm hungry. Though I just ate. [взгляд вопрос]
 2. Clouds look like sheep. Sheep look like clouds. I'm confused.
-3. Smells like rain. Or I never dried off this morning. [взгляд прищур]
+3. Smells like rain. Or that's me, still damp from this morning. [взгляд прищур]
 4. A bird. Sitting there. Sitting high up... [взгляд прищур]
 5. Wonder if the fish in the river are asleep. I'd wake them.
 6. Wind in my fur. And up my nose. [взгляд недовольный]

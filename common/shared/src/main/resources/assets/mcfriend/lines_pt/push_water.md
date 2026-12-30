@@ -5,7 +5,7 @@
 2. Por que você me empurrou na água?! [тебе]
 3. Ei! Eu não pedi banho! [взгляд недовольный] [тебе]
 4. Ótimo, valeu. Agora meu pelo vai levar uma semana pra secar. [взгляд недовольный] [тебе]
-5. Não sou gato de apartamento, sabia? Não preciso de banho. [взгляд прищур] [тебе]
+5. Eu não sou gatinho de madame. Não precisa me dar banho. [взгляд прищур] [тебе]
 6. Tá gelado! Por quê?! [взгляд злость] [тебе]
 7. Não tô falando com você. Você me empurrou na água. [тебе]
 8. Muito engraçado. Direto na água. [взгляд прищур] [тебе]

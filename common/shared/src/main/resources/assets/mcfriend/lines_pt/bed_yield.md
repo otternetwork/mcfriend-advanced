@@ -12,7 +12,7 @@
 8. Tô cedendo. Mas vou lembrar. [своя]
 9. Quentinha. Esquentei pra você. Vê se dá valor. [своя]
 10. Ah. É sua? Eu não sabia. Bom, quase não. [твоя]
-11. Tá bom, tá bom, tô saindo. É que aqui é mais confortável. [твоя]
+11. Tá bom, tá bom, tô saindo. É que a sua é mais confortável. [твоя]
 12. Só queria tirar um cochilo. [твоя]
 13. Sua, sua. Pode pegar. [твоя]
 14. Peguei no sono aqui sem querer. Totalmente sem querer. [твоя]

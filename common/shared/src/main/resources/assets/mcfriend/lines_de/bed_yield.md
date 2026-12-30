@@ -12,7 +12,7 @@
 8. Ich geb's ab. Aber ich merk's mir. [своя]
 9. Schön warm. Hab ich dir vorgewärmt. Kannst ruhig dankbar sein. [своя]
 10. Oh. Deins? Wusste ich nicht. Na ja, fast nicht. [твоя]
-11. Schon gut, schon gut, ich geh ja. Hier ist es nur gemütlicher. [твоя]
+11. Schon gut, schon gut, ich geh ja. Deins ist halt gemütlicher. [твоя]
 12. Wollte nur kurz ein Nickerchen machen. [твоя]
 13. Deins, deins. Nimm es. [твоя]
 14. Ich bin hier aus Versehen eingeschlafen. Völlig aus Versehen. [твоя]

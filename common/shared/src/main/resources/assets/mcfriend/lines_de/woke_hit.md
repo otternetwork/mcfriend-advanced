@@ -43,7 +43,7 @@
 39. Au! Wir lagen doch ganz normal! [лёг с тобой]
 40. Au! Ich leg mich nie wieder zu dir. [лёг с тобой]
 41. Au... ich bin eh kaum am Leben... [в обмороке]
-42. Au... ich bin übrigens ohnmächtig... [в обмороке]
+42. Au... ich bin eigentlich gerade ohnmächtig... [в обмороке]
 43. Wer liegt, den schlägt man nicht... [в обмороке]
 44. Au... wenigstens jetzt nicht... [в обмороке]
 45. Au... ich bin doch schon umgefallen... [в обмороке]

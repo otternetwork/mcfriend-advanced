@@ -12,7 +12,7 @@
 9. Can we get the rain somewhere else? [тебе]
 10. My beautiful fur! Now I have to dry off all over again...
 11. Why does water always find me?
-12. Here we go... [пауза 1] [взгляд прищур] Wet mess.
+12. Here we go... [пауза 1] [взгляд прищур] Rain again. What a disgrace.
 13. Crap. Why rain again?
 14. Oh noo. Why though...
 15. There was a dry cat. Soon there'll be a wet cat.

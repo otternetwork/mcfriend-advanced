@@ -9,7 +9,7 @@
 166. Cold... [пауза 1] but fur saves the day. Maybe you should grow some too? [тебе]
 168. Everything's white. And in the middle, one black cat: me. Beautiful, right? [тебе]
 169. Brrr.
-170. Snow beats rain. At least it doesn't leak.
+170. Snow beats rain. At least it doesn't drip.
 172. Wonder if my ancestors lived in snow? [пауза 1] [взгляд вопрос] Whoever they were.
 174. Snow falls quiet. Unlike rain.
 175. Nose frozen. [пауза 1] And ears. And tail.

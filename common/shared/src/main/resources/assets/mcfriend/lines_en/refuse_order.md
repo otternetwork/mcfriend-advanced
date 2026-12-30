@@ -9,7 +9,7 @@
 6. Go on. I'll catch up. Tomorrow.
 7. Nah... barely vertical...
 8. Only walking to bed right now.
-9. Don't ask. Too tired to refuse.
+9. Don't ask me to. I don't even have the strength to refuse.
 10. Lemme rest. Please.
 11. Just wanna reach my pillow, you: "follow me".
 12. Later. Promise. But later.

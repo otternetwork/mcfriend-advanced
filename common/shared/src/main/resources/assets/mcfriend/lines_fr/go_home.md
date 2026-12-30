@@ -11,7 +11,7 @@
 8. Comme tu veux. Je rentre. [взгляд обычный] [голос спокойно] [тебе]
 9. La maison ! Enfin. [взгляд радость] [тебе]
 10. Je rentre. Fais attention à toi dehors ! [взгляд обычный] [голос спокойно] [тебе]
-11. Je rentre. Ne t'ennuie pas trop sans moi ! [взгляд радость] [тебе]
+11. Je rentre. J'espère que je vais pas trop te manquer ! [взгляд радость] [тебе]
 12. Bien reçu, je rentre ! [взгляд радость] [тебе]
 13. À la maison ? Bon, puisque t'y tiens. [взгляд вопрос] [голос вопрос] [тебе]
 14. Bon, j'y vais. Je connais le chemin ! [взгляд радость] [тебе]

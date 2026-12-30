@@ -5,7 +5,7 @@
 2. Why'd you shove me in the water?! [тебе]
 3. Hey! I didn't ask for a bath! [взгляд недовольный] [тебе]
 4. Great, thanks. Now my fur's gonna take a week to dry. [взгляд недовольный] [тебе]
-5. I'm not a house cat, you know. I don't need baths. [взгляд прищур] [тебе]
+5. I'm not some pampered pet, you know. I don't need a bath. [взгляд прищур] [тебе]
 6. That's cold! Why?! [взгляд злость] [тебе]
 7. I'm not talking to you. You pushed me in the water. [тебе]
 8. Real funny. Right in the drink. [взгляд прищур] [тебе]

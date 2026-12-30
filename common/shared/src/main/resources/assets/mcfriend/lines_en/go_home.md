@@ -11,7 +11,7 @@
 8. As you wish. I'm off home. [взгляд обычный] [голос спокойно] [тебе]
 9. Home! Finally. [взгляд радость] [тебе]
 10. Heading home. You be careful out there! [взгляд обычный] [голос спокойно] [тебе]
-11. Going home. Don't get too bored without me! [взгляд радость] [тебе]
+11. I'm going home. Don't miss me too much! [взгляд радость] [тебе]
 12. Roger that, heading home! [взгляд радость] [тебе]
 13. Home? Fine, since you're so keen. [взгляд вопрос] [голос вопрос] [тебе]
 14. Alright, I'm off. I know the way! [взгляд радость] [тебе]

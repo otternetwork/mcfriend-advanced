@@ -82,7 +82,7 @@
 80. Ich geh nicht ins Wasser. Komm selber raus. [взгляд недовольный] [утопленник] [в воде]
 81. Spritz mich nicht nass! [взгляд недовольный] [утопленник] [в воде]
 82. Gut, dass ich am Ufer bin. [взгляд обычный] [утопленник] [в воде]
-83. So nass. Igitt. [взгляд недовольный] [утопленник] [на суше]
+83. Tropfnass, der Kerl. Igitt. [взгляд недовольный] [утопленник] [на суше]
 84. Aus dem Wasser gekommen? Schlechte Idee. [взгляд прищур] [утопленник] [на суше]
 85. Riecht nach Tümpel. Brr. [взгляд недовольный] [утопленник] [на суше]
 86. Du bist voller Seetang! [взгляд удивление] [утопленник] [на суше]

@@ -6,7 +6,7 @@
 3. [пауза 1] Le tonnerre est si fort que ma queue s'est hérissée.
 4. [пауза 1] Attendons que ça passe sous un toit. [тебе] [не под крышей]
 5. [пауза 1] Un peu plus près et j'étais un chat grillé. [рядом]
-6. [пауза 1] Je déteste les orages. Mouillé et bruyant. [голос ворчит]
+6. [пауза 1] Je déteste les orages. C'est mouillé et ça fait du bruit. [голос ворчит]
 8. [пауза 1] On dit que la foudre tombe jamais deux fois au même endroit. Je vais pas vérifier.
 9. [пауза 1] Mon poil est plein d'électricité statique. Touche pas, tu vas prendre une décharge. [тебе]
 12. Miaou ! [прячется] [есть укрытие]

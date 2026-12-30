@@ -10,7 +10,7 @@
 127. On a survécu.
 128. Tu vois ? T'avais peur. [пауза 1] Moi aussi. [тебе]
 129. Maintenant, si seulement je pouvais sécher complètement.
-130. Ça sent bon après la pluie. [пауза 1] Je te l'accorde.
+130. Ça sent bon après la pluie. [пауза 1] Ça, je l'admets.
 132. Fini, l'eau. Pour l'instant.
 133. Liberté !
 134. La pluie est partie, le chat est resté. Victoire du chat.
