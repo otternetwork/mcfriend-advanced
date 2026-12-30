@@ -6,7 +6,7 @@
 3. Danke fürs Bett. [взгляд недовольный] [голос ворчит] Aber mach das ja nie wieder! [тебе]
 4. Fühl mich super! [взгляд недовольный] [голос ворчит] Wo warst du? Hier ist dein Bett. [тебе]
 5. [взгляд недовольный] [голос ворчит] Ich wach auf, und du bist weg! [взгляд радость] [голос радость] Wenigstens hab ich geschlafen... [тебе]
-6. Voll aufgeladen! [взгляд недовольный] [голос ворчит] Aber kein Kumpel in der Nähe. Nimm das Bett. [тебе]
+6. Wieder bei Kräften! [взгляд недовольный] [голос ворчит] Aber beim Aufwachen warst du nicht da. Hier, dein Bett, mein Freund. [тебе]
 7. Richtig ausgeruht. [взгляд недовольный] [голос ворчит] Aber allein in einer dunklen Höhle? Gruselig! [тебе]
 8. Hab dich gefunden! [взгляд недовольный] [голос ворчит] Hab dein Bett mitgebracht. Lauf nicht wieder weg. [тебе]
 9. Gutes Nickerchen. [взгляд недовольный] [голос ворчит] Schlechtes Aufwachen. [тебе]

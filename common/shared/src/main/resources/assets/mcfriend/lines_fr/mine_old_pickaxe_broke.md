@@ -9,10 +9,10 @@
 6. Elle a servi mon ancienne humaine pendant des années, et moi je la casse...
 7. La pioche de mon ancienne humaine... Cassée pour de bon.
 8. Et voilà. Elle est partie, la pioche de mon ancienne humaine.
-9. Soupir... C'était une bonne pioche.
+9. Ah... C'était une bonne pioche.
 10. Cassée. Et je m'y étais habitué.
 11. La pioche de mon ancienne humaine... Merci pour tout.
-12. Repose en paix, petite pioche. T'as fait du bon travail.
+12. Repose-toi, petite pioche. T'as fait du bon travail.
 13. Fendue... Complètement tombée en morceaux.
 14. J'ai plus la pioche de mon ancienne humaine...
 15. Je me souviendrai de cette pioche.

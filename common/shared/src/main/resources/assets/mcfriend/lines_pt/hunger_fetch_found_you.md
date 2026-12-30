@@ -14,5 +14,5 @@
 11. a comida esfriou enquanto eu procurava. brincadeira, é crua. toma. [сырое] [тебе]
 12. você anda bastante, hein. toma. [тебе]
 13. te peguei. pega. [тебе] [взгляд радость] [голос спокойно]
-14. nem tava me esperando? toma. [тебе]
+14. nem me esperou, né? toma. [тебе]
 15. te achei pelo cheiro. brincadeira. toma. [тебе]

@@ -19,5 +19,5 @@
 16. Right. Where's the nearest roof?
 17. OH NO!
 18. That's it. Bye, fluffiness.
-19. Rain started, and no one bought me an umbrella. [тебе]
+19. It's raining, and nobody bought me an umbrella. [тебе]
 20. Damn. [пауза 1] Wet.

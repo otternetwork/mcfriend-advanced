@@ -6,7 +6,7 @@
 3. Thanks for the bed. [взгляд недовольный] [голос ворчит] But don't you ever pull that again! [тебе]
 4. Feeling great! [взгляд недовольный] [голос ворчит] Where were you? Here's your bed. [тебе]
 5. [взгляд недовольный] [голос ворчит] Wake up and you're gone! [взгляд радость] [голос радость] At least I got some sleep... [тебе]
-6. Fully charged! [взгляд недовольный] [голос ворчит] But no buddy nearby. Take the bed. [тебе]
+6. I'm all rested! [взгляд недовольный] [голос ворчит] But you weren't there when I woke up. Here's your bed, friend. [тебе]
 7. Properly rested. [взгляд недовольный] [голос ворчит] But alone in a dark cave? Scary! [тебе]
 8. Found you! [взгляд недовольный] [голос ворчит] Brought your bed. Don't run off again. [тебе]
 9. Good nap. [взгляд недовольный] [голос ворчит] Bad wake-up. [тебе]

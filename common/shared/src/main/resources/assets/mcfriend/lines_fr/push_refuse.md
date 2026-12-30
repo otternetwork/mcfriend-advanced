@@ -12,7 +12,7 @@
 8. Je te parle pas. Et j'y vais pas.
 9. J'y vais pas. Mon poil est encore mouillé.
 10. Tu me jettes à l'eau, et tu crois que je vais te suivre ? Mais oui, bien sûr. [взгляд злость]
-11. Vas-y devant. Moi, je reste ici à sécher.
+11. Vas-y, va. Moi, je reste ici à sécher.
 12. J'ai pas envie. Et s'il y a de l'eau là-bas aussi ?
 13. Non. Réfléchis d'abord à ce que t'as fait. [взгляд прищур]
 14. Après l'eau ? Je vais nulle part.

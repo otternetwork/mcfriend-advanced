@@ -32,7 +32,7 @@
 28. Ai... resolveu acabar comigo? [без сил]
 29. Ai... agora não... por favor... [без сил]
 30. Ai... nem tenho força pra ficar ofendido. [без сил]
-31. Ai! Eu deitei com você! [лёг с тобой]
+31. Ai! E eu que deitei do seu lado! [лёг с тобой]
 32. Ai! A gente tá dormindo junto! [лёг с тобой]
 33. Que isso? A gente deitou pra dormir! [лёг с тобой]
 34. Ai! Me chamou pra dormir e agora bate! [лёг с тобой]

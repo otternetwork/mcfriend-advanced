@@ -8,7 +8,7 @@
 4. Well, the nerve... [своя]
 5. Getting up, getting up. Can't even get into my own bed. [своя]
 6. Fine, sleep. I'll sleep somewhere else. Maybe. [своя]
-7. You know it's mine. You know. And still. [своя]
+7. You know it's mine. You know. And you take it anyway. [своя]
 8. Giving it up. But I'll remember. [своя]
 9. Warm. Warmed it up for you. Appreciate it. [своя]
 10. Oh. Yours? I didn't know. Almost. [твоя]

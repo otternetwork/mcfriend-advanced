@@ -9,8 +9,8 @@
 6. It served my old human for years, then I go and break it...
 7. My old human's pickaxe... It's gone.
 8. Well, there goes my old human's pickaxe.
-9. Sigh... Was a good pickaxe.
-10. Broke. Got used to it, too.
+9. Ah... It was a good pickaxe.
+10. It broke. And I was so used to it.
 11. My old human's pickaxe... Thanks for everything.
 12. Rest easy, little pick. You did good work.
 13. Cracked... Completely fell apart.

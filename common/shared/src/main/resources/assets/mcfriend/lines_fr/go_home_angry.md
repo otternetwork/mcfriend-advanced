@@ -5,7 +5,7 @@
 1. Bon, je rentre ! [взгляд злость] [тебе]
 2. À la maison ? Avec plaisir. Loin de toi. [взгляд недовольный] [голос ворчит] [тебе]
 3. Je rentre. Je trouverai mon chemin tout seul ! [взгляд обида] [голос ворчит] [тебе]
-4. Génial. Au moins, à la maison, personne m'insulte. [взгляд обида] [голос ворчит] [тебе]
+4. Génial. Au moins, à la maison, personne me fait de mal. [взгляд обида] [голос ворчит] [тебе]
 5. Bon, à la maison. Mais je suis toujours fâché. [взгляд злость] [тебе]
 6. Je rentre. Pas besoin de me raccompagner. [взгляд недовольный] [голос ворчит] [тебе]
 7. La maison, c'est toujours mieux que d'être avec toi. [взгляд обида] [голос ворчит] [тебе]

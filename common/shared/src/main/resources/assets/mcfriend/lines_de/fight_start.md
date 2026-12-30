@@ -54,7 +54,7 @@
 52. Mein altes Frauchen war netter. [взгляд недовольный] [ведьма]
 53. Ich kenne all deine Hexentricks. [взгляд прищур] [ведьма]
 54. Mein altes Frauchen hat immer gesagt: Pfoten weg von Hexen mit Tränken. [взгляд настороженный] [ведьма]
-55. Du riechst wie mein altes Zuhause. Aber das ist keine Ausrede. [взгляд грусть] [ведьма]
+55. Du riechst wie mein altes Zuhause. Aber das rettet dich nicht. [взгляд грусть] [ведьма]
 56. Bloß kein Schwächetrank! An den erinnere ich mich. [взгляд испуг] [ведьма]
 57. Sorry, Oma, nichts Persönliches. [взгляд обычный] [ведьма]
 58. Weißt du überhaupt, bei wem ich aufgewachsen bin? [взгляд прищур] [ведьма]

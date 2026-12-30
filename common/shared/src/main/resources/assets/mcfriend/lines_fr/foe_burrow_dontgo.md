@@ -14,4 +14,4 @@
 12. Je le savais... [взгляд обида] [тебе]
 13. Passé juste à côté. Merci. [взгляд обида] [тебе]
 14. Bon. Je sortirai tout seul. Plus tard. [взгляд обида] [тебе]
-15. Il y a quelqu'un ?.. [взгляд грусть] [тебе]
+15. Y a quelqu'un... ? [взгляд грусть] [тебе]

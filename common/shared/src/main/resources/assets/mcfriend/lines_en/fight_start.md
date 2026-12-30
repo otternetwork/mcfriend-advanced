@@ -55,7 +55,7 @@
 53. I know all your witchy tricks. [взгляд прищур] [ведьма]
 54. My old human taught me: stay away from a witch with a potion. [взгляд настороженный] [ведьма]
 55. You smell like my old home. But that's no excuse. [взгляд грусть] [ведьма]
-56. Just not a weakness potion! I remember that one. [взгляд испуг] [ведьма]
+56. Anything but a weakness potion! I remember that one. [взгляд испуг] [ведьма]
 57. Sorry, granny, nothing personal. [взгляд обычный] [ведьма]
 58. Do you even know who I grew up with? [взгляд прищур] [ведьма]
 59. You can't surprise me with potions. [взгляд прищур] [ведьма]

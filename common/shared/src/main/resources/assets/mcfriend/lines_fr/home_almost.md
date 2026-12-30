@@ -30,7 +30,7 @@
 28. Un igloo, c'est presque une maison. Froide, mais une maison. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] On gèle toujours ! [взгляд обычный] [голос спокойно] Mais c'est vivable. [иглу] [смотрит на вещи]
 30. Presque comme chez mon ancienne humaine. Ça sent juste pas les potions. [хижина ведьмы] [смотрит на вещи]
-31. Tu sais, tu lui aurais plu. Sûrement. [хижина ведьмы]
+31. Tu sais, tu lui aurais plu. Enfin, je crois. [хижина ведьмы]
 32. Je suis chez moi ici. Quoique... c'est vraiment presque une maison. [взгляд радость] [хижина ведьмы] [смотрит на вещи]
 33. [взгляд прищур] On est toujours là ? [взгляд обычный] Bon... ça fait plus si peur. [крепость] [смотрит на вещи]
 34. Puisqu'on s'est installés... va pour une forteresse. [крепость] [смотрит на вещи]

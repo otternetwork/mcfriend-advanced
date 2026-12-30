@@ -4,7 +4,7 @@
 1. And where am I supposed to sleep? There's no bed. [тебе] [взгляд вопрос] [голос вопрос]
 2. You're tucked in, and I've got nowhere... [тебе]
 3. I'd like a bed too. Will you put one next to yours? [тебе] [взгляд вопрос] [голос вопрос]
-4. You're sleeping, and I'm just standing here... No bed. [тебе]
+4. You're sleeping, and I'm just standing here... without a bed. [тебе]
 5. Hey, what about a bed for me? [тебе] [взгляд вопрос] [голос вопрос]
 6. I'd sleep too. Just nowhere to do it. [тебе]
 7. One bed for two doesn't cut it. [тебе] [взгляд недовольный] [голос ворчит]

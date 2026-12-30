@@ -15,4 +15,4 @@
 12. Roger that, heading home! [взгляд радость] [тебе]
 13. Home? Fine, since you're so keen. [взгляд вопрос] [голос вопрос] [тебе]
 14. Alright, I'm off. I know the way! [взгляд радость] [тебе]
-15. Heading home. Solo, right? [взгляд грусть] [голос спокойно] [тебе]
+15. Heading home. On my own, huh? [взгляд грусть] [голос спокойно] [тебе]

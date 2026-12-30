@@ -10,7 +10,7 @@
 7. Je te parle pas. Tu m'as poussé dans l'eau. [тебе]
 8. Très drôle. En plein dans la flotte. [взгляд прищур] [тебе]
 9. Maintenant, je vais puer. Tout ça grâce à toi ! [взгляд недовольный] [тебе]
-10. Je vais t'en vouloir pour ça. [взгляд прищур] [тебе]
+10. Ça, tu me le paieras. [взгляд прищур] [тебе]
 11. Moi ?! Dans l'eau ?! Très bien, je suis vexé. [тебе]
 12. Pousser, c'est pas juste ! [взгляд злость] [тебе]
 13. J'ai failli me noyer ! Pourquoi t'as fait ça ? [тебе]

@@ -6,7 +6,7 @@
 3. Valeu pela cama. [взгляд недовольный] [голос ворчит] Mas nunca mais faz isso! [тебе]
 4. Tô ótimo! [взгляд недовольный] [голос ворчит] Onde você tava? Toma sua cama. [тебе]
 5. [взгляд недовольный] [голос ворчит] Acordo e você sumiu! [взгляд радость] [голос радость] Pelo menos eu dormi... [тебе]
-6. Carregado! [взгляд недовольный] [голос ворчит] Mas nenhum parceiro por perto. Pega a cama. [тебе]
+6. Tô novo em folha! [взгляд недовольный] [голос ворчит] Mas acordei e você não tava lá. Toma sua cama, amigo. [тебе]
 7. Descansei direitinho. [взгляд недовольный] [голос ворчит] Mas sozinho numa caverna escura? Que medo! [тебе]
 8. Te achei! [взгляд недовольный] [голос ворчит] Trouxe sua cama. Não foge de novo. [тебе]
 9. Cochilo bom. [взгляд недовольный] [голос ворчит] Despertar ruim. [тебе]

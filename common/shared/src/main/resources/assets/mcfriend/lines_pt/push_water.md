@@ -10,7 +10,7 @@
 7. Não tô falando com você. Você me empurrou na água. [тебе]
 8. Muito engraçado. Direto na água. [взгляд прищур] [тебе]
 9. Agora vou ficar fedendo. Tudo graças a você! [взгляд недовольный] [тебе]
-10. Vou guardar essa. [взгляд прищур] [тебе]
+10. Essa vai ter volta. [взгляд прищур] [тебе]
 11. Eu?! Na água?! Tá, fiquei ofendido. [тебе]
 12. Empurrar não vale! [взгляд злость] [тебе]
 13. Quase me afoguei! Por que você fez isso? [тебе]

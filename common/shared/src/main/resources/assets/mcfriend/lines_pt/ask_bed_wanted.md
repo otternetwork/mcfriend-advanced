@@ -15,4 +15,4 @@
 12. Vamos treinar luta amanhã. Eu quero muito. [тебе] [взгляд обычный]
 13. Ai. Parece que hoje não vou aprender a lutar. [тебе]
 14. As garras ficaram sem uso. E eu queria lutar. [тебе] [взгляд обида]
-15. Os mobs passeando lá fora sem mim. E eu queria uma briga. [тебе] [взгляд обида]
+15. Os mobs passeando lá fora sem mim. E eu aqui, doido por uma briga. [тебе] [взгляд обида]

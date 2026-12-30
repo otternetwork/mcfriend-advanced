@@ -30,7 +30,7 @@
 28. Snow house... [пауза 1] [взгляд обычный] Fine, I'm used to it. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] Still freezing. [взгляд радость] [голос спокойно] But it's our home. [иглу] [смотрит на вещи]
 30. [взгляд вопрос] Just don't leave me here alone, alright? [иглу]
-31. Feels like it really is my old home. [пауза 1] [взгляд радость] Miss it. [хижина ведьмы] [смотрит на вещи]
+31. Feels just like my old home. [пауза 1] [взгляд радость] I miss it. [хижина ведьмы] [смотрит на вещи]
 32. My old human would be happy. Her cat has a home again. [взгляд радость] [хижина ведьмы]
 33. [взгляд прищур] Just don't touch the cauldron. No telling what was brewed in it. [хижина ведьмы] [смотрит на вещи]
 34. Right, we live here now. [пауза 1] [взгляд обычный] Fortress is ours. [крепость] [смотрит на вещи]

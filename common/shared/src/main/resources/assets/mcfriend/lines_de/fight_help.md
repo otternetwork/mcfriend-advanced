@@ -69,7 +69,7 @@
 67. Hexe! Die wirft gleich Gift, halt durch, ich bin hier! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 68. Hexe! Aus der Nähe wirft sie Schwäche, ich helfe. [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 69. Hexe! Mein altes Frauchen hat solche Tränke gebraut, ich weiß, was kommt. [взгляд настороженный] [тебе] [нейтральный] [ведьма]
-70. Eine Hexe bei dir! Ich kenne ihre Tricks, ich helfe! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
+70. Eine Hexe ist hinter dir her! Ich kenn ihre Tricks, ich helf dir! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 71. Hexe! So eine Gemeinheit hätte mein altes Frauchen nie geduldet. Ich helf dir! [взгляд прищур] [тебе] [уверенный] [ведьма]
 72. Hexe! Wenn man sie verletzt, trinkt sie einen Heiltrank, also mach ich schnell! [взгляд прищур] [тебе] [уверенный] [ведьма]
 73. Hexe! Ihre Fläschchen machen mir keine Angst, überlass sie mir! [взгляд прищур] [тебе] [уверенный] [ведьма]

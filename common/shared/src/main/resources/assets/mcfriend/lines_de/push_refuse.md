@@ -12,7 +12,7 @@
 8. Ich red nicht mit dir. Und ich geh nicht.
 9. Ich geh nicht. Mein Fell ist noch nass.
 10. Du wirfst mich ins Wasser und erwartest, dass ich dir folge? Na klar. [взгляд злость]
-11. Geh du schon vor. Ich bleib hier und trockne.
+11. Geh nur, geh. Ich bleib hier und trockne.
 12. Will nicht. Was, wenn da auch Wasser ist?
 13. Nein. Denk erst mal darüber nach, was du getan hast. [взгляд прищур]
 14. Nach dem Wasser? Ich geh nirgendwohin.

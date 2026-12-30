@@ -14,4 +14,4 @@
 12. Wusste ich's doch... [взгляд обида] [тебе]
 13. Einfach vorbeigelaufen. Danke auch. [взгляд обида] [тебе]
 14. Na gut. Ich komm selbst raus. Später. [взгляд обида] [тебе]
-15. Ist hier jemand?.. [взгляд грусть] [тебе]
+15. Ist da jemand...? [взгляд грусть] [тебе]

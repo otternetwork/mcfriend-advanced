@@ -69,7 +69,7 @@
 67. Witch! She'll throw poison, hang on, I'm right here! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 68. Witch! Up close she can throw weakness, I'll help. [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 69. Witch! My old human brewed potions like these, I know what's coming. [взгляд настороженный] [тебе] [нейтральный] [ведьма]
-70. Witch on you! I know her tricks, I'll help! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
+70. A witch is after you! I know her tricks, I'll help! [взгляд настороженный] [тебе] [нейтральный] [ведьма]
 71. Witch! My old human never stood for bullying. I'll help! [взгляд прищур] [тебе] [уверенный] [ведьма]
 72. Witch! Hurt her and she'll drink a healing potion, so I'm moving fast! [взгляд прищур] [тебе] [уверенный] [ведьма]
 73. Witch! Her bottles don't scare me, leave her to me! [взгляд прищур] [тебе] [уверенный] [ведьма]

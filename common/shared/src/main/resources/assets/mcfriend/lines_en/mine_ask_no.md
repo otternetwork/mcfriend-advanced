@@ -4,7 +4,7 @@
 1. Fine... Another time. [тебе]
 2. Sigh. I'll wait for you at the entrance. [тебе]
 3. Got it. Then I'm heading up. [тебе] [взгляд обычный]
-4. Whatever. Go wander the mine without me. [тебе] [взгляд обида] [голос ворчит]
+4. Fine then. Go wander the mine without me. [тебе] [взгляд обида] [голос ворчит]
 5. Shame. I really wanted to go in the mine. [тебе]
 6. Fine, go on. I'll wait up top. [тебе] [взгляд обычный]
 7. Ugh, and I was all psyched for the mine. [тебе]

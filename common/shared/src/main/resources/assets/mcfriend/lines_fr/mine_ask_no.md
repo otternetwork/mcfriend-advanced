@@ -4,7 +4,7 @@
 1. Bon, d'accord... Une autre fois. [тебе]
 2. Soupir. Je t'attendrai à l'entrée. [тебе]
 3. Compris. Alors je remonte. [тебе] [взгляд обычный]
-4. Peu importe. Va te balader dans la mine sans moi. [тебе] [взгляд обида] [голос ворчит]
+4. D'accord. Va donc te balader dans la mine sans moi. [тебе] [взгляд обида] [голос ворчит]
 5. Dommage. J'avais vraiment envie d'aller à la mine. [тебе]
 6. Bon, vas-y. Je t'attends en haut. [тебе] [взгляд обычный]
 7. Pff, et moi qui étais tout excité pour la mine. [тебе]

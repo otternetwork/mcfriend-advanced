@@ -7,5 +7,5 @@
 4. Te alcancei! Toma, pega os troncos. [взгляд радость] [тебе]
 5. Ufa, você foi longe. Toma, segura. [взгляд обычный] [тебе]
 6. Podia ter esperado, sabia. Toma os troncos. [взгляд обида] [тебе]
-7. Assim você vai me perder. Toma, pega a madeira. [взгляд недовольный] [тебе]
+7. Desse jeito você ainda me perde por aí. Toma a madeira. [взгляд недовольный] [тебе]
 8. Da próxima vez me espera. Toma seus troncos. [взгляд недовольный] [тебе]

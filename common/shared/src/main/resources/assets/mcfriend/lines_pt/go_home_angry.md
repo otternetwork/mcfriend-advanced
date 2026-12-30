@@ -5,7 +5,7 @@
 1. Tá, tô indo pra casa! [взгляд злость] [тебе]
 2. Pra casa? Com prazer. Longe de você. [взгляд недовольный] [голос ворчит] [тебе]
 3. Indo pra casa. Eu acho o caminho sozinho! [взгляд обида] [голос ворчит] [тебе]
-4. Ótimo. Pelo menos em casa ninguém me ofende. [взгляд обида] [голос ворчит] [тебе]
+4. Ótimo. Pelo menos em casa ninguém me maltrata. [взгляд обида] [голос ворчит] [тебе]
 5. Tá, casa. Mas ainda tô bravo. [взгляд злость] [тебе]
 6. Indo pra casa. Não precisa me acompanhar. [взгляд недовольный] [голос ворчит] [тебе]
 7. Casa ainda é melhor que ficar com você. [взгляд обида] [голос ворчит] [тебе]

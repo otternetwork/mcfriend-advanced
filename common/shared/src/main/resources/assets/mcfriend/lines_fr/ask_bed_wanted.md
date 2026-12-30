@@ -15,4 +15,4 @@
 12. Entraînons-nous au combat demain. J'en ai vraiment envie. [тебе] [взгляд обычный]
 13. Pff. J'imagine que je n'apprendrai pas à me battre aujourd'hui. [тебе]
 14. Mes griffes n'auront servi à rien. Et moi qui voulais me battre. [тебе] [взгляд обида]
-15. Les monstres se baladent dehors sans moi. Et moi qui voulais une bagarre. [тебе] [взгляд обида]
+15. Les monstres se baladent dehors sans moi. Et moi qui voulais me battre. [тебе] [взгляд обида]

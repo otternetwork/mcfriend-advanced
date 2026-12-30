@@ -9,7 +9,7 @@
 6. Serviu minha antiga humana por anos, e aí eu vou e quebro...
 7. A picareta da minha antiga humana... Já era.
 8. Bom, lá se foi a picareta da minha antiga humana.
-9. Ai... Era uma boa picareta.
+9. Ah... Era uma boa picareta.
 10. Quebrou. E eu já tinha me acostumado.
 11. Picareta da minha antiga humana... Obrigado por tudo.
 12. Descansa, picaretinha. Você trabalhou bem.

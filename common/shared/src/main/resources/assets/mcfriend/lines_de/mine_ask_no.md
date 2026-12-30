@@ -4,7 +4,7 @@
 1. Na gut... Ein andermal. [тебе]
 2. Seufz. Ich wart am Eingang auf dich. [тебе]
 3. Verstanden. Dann geh ich nach oben. [тебе] [взгляд обычный]
-4. Na schön. Dann lauf ohne mich durch die Mine. [тебе] [взгляд обида] [голос ворчит]
+4. Schön. Dann lauf ohne mich durch die Mine. [тебе] [взгляд обида] [голос ворчит]
 5. Schade. Ich wollte so gern in die Mine. [тебе]
 6. Na gut, geh nur. Ich warte oben. [тебе] [взгляд обычный]
 7. Mann, und ich hatte mich so auf die Mine gefreut. [тебе]

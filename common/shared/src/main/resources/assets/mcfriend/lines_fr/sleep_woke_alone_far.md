@@ -6,7 +6,7 @@
 3. Merci pour le lit. [взгляд недовольный] [голос ворчит] Mais refais jamais ça ! [тебе]
 4. Je me sens super bien ! [взгляд недовольный] [голос ворчит] T'étais où ? Voilà ton lit. [тебе]
 5. [взгляд недовольный] [голос ворчит] Je me réveille et t'es parti ! [взгляд радость] [голос радость] Au moins, j'ai dormi... [тебе]
-6. Rechargé à fond ! [взгляд недовольный] [голос ворчит] Mais pas de copain à côté. Prends le lit. [тебе]
+6. En pleine forme ! [взгляд недовольный] [голос ворчит] Mais au réveil, t'étais pas là. Tiens, ton lit, l'ami. [тебе]
 7. Bien reposé. [взгляд недовольный] [голос ворчит] Mais seul dans une grotte sombre ? Ça fait peur ! [тебе]
 8. Je t'ai trouvé ! [взгляд недовольный] [голос ворчит] Je t'ai rapporté ton lit. Te sauve plus. [тебе]
 9. Bonne sieste. [взгляд недовольный] [голос ворчит] Mauvais réveil. [тебе]

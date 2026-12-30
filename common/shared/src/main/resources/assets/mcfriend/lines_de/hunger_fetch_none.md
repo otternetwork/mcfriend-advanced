@@ -3,7 +3,7 @@
 голос спокойно
 1. sorry, nichts gefunden. [тебе]
 2. überall nachgesehen. leer. [тебе]
-3. ohne Essen zurück. peinlich. [тебе]
+3. bin ohne Essen zurück. ich schäm mich. [тебе]
 4. kein einziges Viech. gar keins. [тебе] [взгляд недовольный] [голос ворчит]
 5. Mann, umsonst gelaufen. [тебе]
 6. nichts gefunden. nirgends. [тебе]

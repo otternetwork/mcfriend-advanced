@@ -15,4 +15,4 @@
 12. Lass uns morgen kämpfen üben. Ich will das wirklich. [тебе] [взгляд обычный]
 13. Seufz. Heute lerne ich wohl nicht kämpfen. [тебе]
 14. Die Krallen umsonst gewetzt. Und ich wollte kämpfen. [тебе] [взгляд обида]
-15. Die Mobs spazieren da draußen ohne mich rum. Und ich wollte eine Rauferei. [тебе] [взгляд обида]
+15. Die Mobs spazieren da draußen ohne mich rum. Und ich hätt mich so gern geprügelt. [тебе] [взгляд обида]

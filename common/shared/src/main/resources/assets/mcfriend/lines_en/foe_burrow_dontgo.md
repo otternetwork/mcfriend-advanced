@@ -14,4 +14,4 @@
 12. Knew it... [взгляд обида] [тебе]
 13. Walked right past. Thanks. [взгляд обида] [тебе]
 14. Fine. I'll get out myself. Later. [взгляд обида] [тебе]
-15. Anyone here?.. [взгляд грусть] [тебе]
+15. Anybody there...? [взгляд грусть] [тебе]

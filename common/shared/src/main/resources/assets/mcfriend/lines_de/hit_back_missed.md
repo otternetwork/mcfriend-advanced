@@ -11,4 +11,4 @@
 7. Mir entkommst du nicht. Na ja, schon. Aber nicht lange.
 8. Nächstes Mal krieg ich dich.
 9. Aha. Da bist du ja. Und ich bin immer noch sauer auf dich.
-10. Gekniffen und abgehauen. Schreiben wir so auf.
+10. Der hat Schiss gekriegt und ist abgehauen. Kommt so ins Protokoll.

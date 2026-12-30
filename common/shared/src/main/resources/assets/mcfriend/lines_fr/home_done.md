@@ -32,7 +32,7 @@
 30. [взгляд вопрос] Mais me laisse pas tout seul ici, d'accord ? [иглу]
 31. On dirait vraiment mon ancienne maison. [пауза 1] [взгляд радость] Elle me manque. [хижина ведьмы] [смотрит на вещи]
 32. Mon ancienne humaine serait contente. Son chat a de nouveau une maison. [взгляд радость] [хижина ведьмы]
-33. [взгляд прищур] Mais touche pas au chaudron. Qui sait ce qu'on a fait mijoter dedans. [хижина ведьмы] [смотрит на вещи]
+33. [взгляд прищур] Touche pas au chaudron, par contre. Va savoir ce qui a mijoté dedans. [хижина ведьмы] [смотрит на вещи]
 34. Bon, on vit ici maintenant. [пауза 1] [взгляд обычный] La forteresse est à nous. [крепость] [смотрит на вещи]
 35. La maison la plus sûre du monde. [взгляд прищур] Un peu sinistre, cela dit. [крепость] [смотрит на вещи]
 36. J'ai vérifié partout. Pas une seule écaille. [пауза 1] [взгляд прищур] Presque. [крепость]

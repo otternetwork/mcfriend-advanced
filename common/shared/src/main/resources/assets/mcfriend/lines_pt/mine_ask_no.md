@@ -4,7 +4,7 @@
 1. Tá... Outra hora. [тебе]
 2. Ai. Te espero na entrada. [тебе]
 3. Entendi. Então vou subir. [тебе] [взгляд обычный]
-4. Tanto faz. Vai passear na mina sem mim. [тебе] [взгляд обида] [голос ворчит]
+4. Então tá. Vai passear na mina sem mim. [тебе] [взгляд обида] [голос ворчит]
 5. Pena. Eu queria muito entrar na mina. [тебе]
 6. Tá, vai. Eu espero lá em cima. [тебе] [взгляд обычный]
 7. Ah, e eu tava todo animado pra mina. [тебе]
