@@ -150,7 +150,7 @@
   "mcfriend.settings.group.integrations": "Интеграции",
   "mcfriend.report.button": "Сообщить об ошибке",
   "mcfriend.report.hint": "На сервере /borya report добавит, что делает Боря",
-  "mcfriend.report.message": "В браузере откроется заполненная форма на GitHub, и GitHub сразу её увидит. Опубликуется она, только когда ты нажмёшь Submit.",
+  "mcfriend.report.message": "В браузере откроется заполненная форма на GitHub, и GitHub сразу её увидит. Опубликуется она, только когда ты нажмёшь Submit. Нужен аккаунт GitHub: если вход не выполнен, GitHub сначала попросит войти, а текст сохранится.",
   "mcfriend.settings.onboarding": "Пройти знакомство",
   "mcfriend.settings.onboarding.title": "Знакомство",
   "mcfriend.settings.onboarding.welcome": "Боря впервые заходит в мир вместе с тобой. Дальше — его настройки.",

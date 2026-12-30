@@ -55,6 +55,8 @@ public final class ReportCommand {
         player.sendSystemMessage(Component.literal(tr(player,
             "GitHub увидит заполненную форму, как только ты её откроешь. "
                 + "Опубликуется она, только когда ты нажмёшь Submit."))
+            .append(" ")
+            .append(tr(player, "Нужен аккаунт GitHub: если вход не выполнен, GitHub сначала попросит войти, а текст сохранится."))
             .withStyle(ChatFormatting.GRAY));
         return 1;
     }

@@ -117,7 +117,7 @@
   "mcfriend.settings.group.integrations": "Integrações",
   "mcfriend.report.button": "Relatar um erro",
   "mcfriend.report.hint": "Em um servidor, /borya report acrescenta o que o Borya está fazendo.",
-  "mcfriend.report.message": "O navegador abre um formulário já preenchido no GitHub, que vê o conteúdo na hora. Nada é publicado até você clicar em Submit.",
+  "mcfriend.report.message": "O navegador abre um formulário já preenchido no GitHub, que vê o conteúdo na hora. Nada é publicado até você clicar em Submit. Você precisa de uma conta no GitHub. Se não tiver feito login, o GitHub pede isso primeiro e mantém o texto.",
   "mcfriend.settings.onboarding": "Ver a introdução",
   "mcfriend.settings.onboarding.title": "Apresentação",
   "mcfriend.settings.onboarding.welcome": "O Borya entra num mundo com você pela primeira vez. As próximas páginas são as configurações dele.",
