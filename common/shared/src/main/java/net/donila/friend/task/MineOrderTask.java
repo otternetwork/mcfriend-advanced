@@ -66,7 +66,8 @@ public final class MineOrderTask implements Task {
     private long scanNext;
     private final ArrayDeque<BlockPos> vein = new ArrayDeque<>();
     private final LongOpenHashSet cannot = new LongOpenHashSet();
-    private String cannotFor = "";
+    /** Номер заказа ({@link MineOrder#number}), к которому относится cannot. */
+    private int cannotFor;
 
     private BlockPos target;
     // Последний выбранный блок, а до первого - середина заказа: между двумя блоками цели нет, а дело всё ещё там.
@@ -137,9 +138,9 @@ public final class MineOrderTask implements Task {
     @Override
     public void begin(BoryaEntity who) {
         MineOrder order = who.mineOrder();
-        String orderKey = order.blockId() + "@" + order.center().asLong() + "/" + order.want();
-        if (!orderKey.equals(this.cannotFor)) {
-            this.cannotFor = orderKey;
+        // Тот же заказ после перерыва помнит, до чего не дошёл; новый, пусть и точно такой же, пробует всё заново.
+        if (order.number() != this.cannotFor) {
+            this.cannotFor = order.number();
             this.cannot.clear();
             this.unloadTrips = 0;
         }
@@ -383,7 +384,12 @@ public final class MineOrderTask implements Task {
     /** Берёт блок в работу, если есть, где встать рядом, и он не часть чужой постройки. */
     private boolean choose(BoryaEntity who, ServerLevel world3, BlockPos p, long now2) {
         BlockPos place3 = standFor(who, world3, p);
-        if (place3 == null || Structures.existsParts(world3, p)) {
+        if (place3 == null) {
+            // Не запоминаем: выкопает соседний блок - и встать, может быть, будет где; проверит на следующем проходе.
+            return false;
+        }
+
+        if (Structures.existsParts(world3, p)) {
             this.cannot.add(p.asLong());
             return false;
         }
