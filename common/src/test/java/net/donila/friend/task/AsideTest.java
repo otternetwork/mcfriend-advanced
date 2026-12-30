@@ -1,6 +1,7 @@
 package net.donila.friend.task;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -35,6 +36,32 @@ class AsideTest {
     @Test
     void aRefusedRouteIsNotWaitedFor() {
         assertEquals(Aside.Choice.STEP, Aside.choice(false, false, 0, 1.0, 0));
+    }
+
+    @Test
+    void aRouteLostOnTheWayIsWaitedForFromThatMoment() {
+        // Ordered at tick 0, on the way until tick 100, then he misses a jump and the walker searches again by itself.
+        long justLost = Aside.waited(101, 0, -1000, 100);
+        assertEquals(1, justLost);
+        assertEquals(Aside.Choice.NOTHING, Aside.choice(false, true, justLost, 1.0, 0));
+        long lostLongAgo = Aside.waited(100 + Aside.WAIT, 0, -1000, 100);
+        assertEquals(Aside.Choice.STEP, Aside.choice(false, true, lostLongAgo, 1.0, 0));
+        assertEquals(3, Aside.waited(103, 100, 50, 20));
+        assertEquals(3, Aside.waited(103, 50, 100, 20));
+    }
+
+    @Test
+    void besideYouWithoutARouteHeHasArrived() {
+        assertTrue(Aside.arrived(2.5, false, true));
+        assertTrue(Aside.arrived(1.6, true, false));
+        assertFalse(Aside.arrived(2.5, true, true), "still on the way");
+        assertFalse(Aside.arrived(2.5, false, false));
+    }
+
+    @Test
+    void aLongWayWithARouteStartsTheCountAnew() {
+        assertEquals(3, Aside.timesAfter(3, Aside.ROAD_AGAIN - 1));
+        assertEquals(0, Aside.timesAfter(3, Aside.ROAD_AGAIN));
     }
 
     @Test

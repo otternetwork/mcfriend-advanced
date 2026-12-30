@@ -4,6 +4,7 @@ import java.util.function.Predicate;
 import net.donila.friend.move.Danger;
 import net.donila.friend.move.Escape;
 import net.donila.friend.move.Hazard;
+import net.donila.friend.move.Heat;
 import net.donila.friend.move.Moves;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Terrain;
@@ -22,6 +23,8 @@ final class Aside {
     static final int TICKS = 30;
     /** Столько раз отбегает за один приказ, потом берётся за следующее: домой, в нору, в коробку. */
     static final int TIMES = 3;
+    /** Столько тиков подряд с дорогой - и счёт отбегов начинается заново. */
+    static final int ROAD_AGAIN = 40;
     private static final int ENOUGH = 6;
     private static final int RADIUS = 8;
     private static final int CELLS = 200;
@@ -36,7 +39,25 @@ final class Aside {
         GIVE_UP
     }
 
-    /** searching - дорога ещё считается; waited - тиков с последнего приказа идти или последней попытки отбежать. */
+    /**
+     * Сколько тиков он уже без дороги: с приказа идти, с прошлой попытки отбежать или с тика, когда дорога ещё была.
+     * Последнее - потому, что ходок пересчитывает дорогу и сам, без нового приказа.
+     */
+    static long waited(long now, long sentIn, long asideIn, long roadIn) {
+        return now - Math.max(sentIn, Math.max(asideIn, roadIn));
+    }
+
+    /** Дошёл: стоит у цели или (в саму клетку цели не встать) никуда не идёт, но уже рядом с игроком. */
+    static boolean arrived(double toGoal, boolean going, boolean besideYou) {
+        return toGoal <= 1.6 || !going && besideYou;
+    }
+
+    /** Сколько отбегов считать: после долгого пути по дороге прежние не в счёт. */
+    static int timesAfter(int times, int roadTicks) {
+        return roadTicks >= ROAD_AGAIN ? 0 : times;
+    }
+
+    /** searching - дорога ещё считается; waited - тиков без дороги. */
     static Choice choice(boolean hasRoad, boolean searching, long waited, double far, int times) {
         if (hasRoad || far > NEAR || searching && waited < WAIT) {
             return Choice.NOTHING;
@@ -56,16 +77,18 @@ final class Aside {
         return leftGood ? left : rightGood ? right : null;
     }
 
-    /** Куда отбежать; null - дальше от злых встать негде. */
-    static BlockPos cell(BlockGetter level, BlockPos start, Moves.Body body, Danger angry) {
-        Hazard hazard = hazard(angry, cell -> Terrain.wet(level, cell) || Terrain.byThorns(level, cell));
-        Route away = Escape.find(level, start, body, hazard, ENOUGH, RADIUS, CELLS);
-        if (away.isEmpty()) {
-            return null;
+    /** Дорога, чтобы отбежать; Route.NONE - дальше от злых встать негде. */
+    static Route road(BlockGetter level, BlockPos start, Moves.Body body, Danger angry) {
+        Heat heat = Heat.of(level);
+        Predicate<BlockPos> bad = cell ->
+            Terrain.wet(level, cell) || Terrain.byThorns(level, cell) || heat.body(cell) < Heat.REACH;
+        Route away = Escape.find(level, start, body, hazard(angry, bad), ENOUGH, RADIUS, CELLS);
+        if (away.isEmpty() || away.moves().stream().anyMatch(move -> bad.test(move.to()))) {
+            return Route.NONE;
         }
 
         BlockPos end = away.target(away.size() - 1);
-        return angry.far(end) >= angry.far(start) + 1.0 ? end : null;
+        return angry.far(end) >= angry.far(start) + 1.0 ? away : Route.NONE;
     }
 
     /** Чем дальше от ближайшего злого, тем лучше; вода и то, что ранит, - не место. */

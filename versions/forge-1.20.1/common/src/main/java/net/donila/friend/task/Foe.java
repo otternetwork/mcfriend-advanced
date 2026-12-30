@@ -17,6 +17,7 @@ import net.donila.friend.face.Aim;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.move.Danger;
+import net.donila.friend.move.Route;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.perception.Ears;
 import net.donila.friend.talk.Lines;
@@ -163,6 +164,9 @@ public final class Foe implements Task {
     private BlockPos asideBack;
     private long asideIn = -4611686018427387904L;
     private int asideTimes;
+    // Последний тик, когда дорога была, и сколько тиков подряд она есть.
+    private long roadIn = -4611686018427387904L;
+    private int roadTicks;
     private long lookedAroundIn = -1L;
     private long lookedAroundIn2;
     private Mob look;
@@ -1215,7 +1219,11 @@ public final class Foe implements Task {
     private boolean stepsAside(BoryaEntity who, ServerLevel world3) {
         long now2 = world3.getGameTime();
         boolean hasRoad = this.go2(who) && !who.getRoute().isEmpty();
-        if (this.aside != null) {
+        if (this.aside == null) {
+            this.roadTicks = hasRoad ? this.roadTicks + 1 : 0;
+            this.roadIn = hasRoad ? now2 : this.roadIn;
+            this.asideTimes = Aside.timesAfter(this.asideTimes, this.roadTicks);
+        } else {
             boolean there = who.position().distanceTo(Vec3.atBottomCenterOf(this.aside)) <= 1.0;
             long run = now2 - this.sentOffIn;
             if (!there && (hasRoad && run < Aside.TICKS || this.go2(who) && run < Aside.WAIT)) {
@@ -1231,33 +1239,37 @@ public final class Foe implements Task {
             angry = hit;
         }
 
-        boolean cameTo = this.whereTo == null || who.position().distanceTo(Vec3.atBottomCenterOf(this.whereTo)) <= 1.6;
-        if (angry == null || cameTo || !who.onGround() || this.home.contains(who.blockPosition())
+        // Встав у берега рядом с игроком в воде, он дошёл: дальше byYouDat ставит его за спину, отбегать не от чего.
+        Player you = this.step2 == Foe.Step.TOWARD_YOU_DAT ? player(who, 64.0) : null;
+        boolean besideYou = you != null && ranTo(who, you);
+        double toGoal = this.whereTo == null ? 0.0 : who.position().distanceTo(Vec3.atBottomCenterOf(this.whereTo));
+        if (angry == null || Aside.arrived(toGoal, this.go2(who), besideYou) || !who.onGround()
+            || who.fleeing() || who.getsOut() || this.home.contains(who.blockPosition())
             || who.inPathHome() || AngryInMine.own(who) || who.enemy().arrow2(who) != null) {
             return false;
         }
 
-        long waited = now2 - Math.max(this.sentOffIn, this.asideIn);
+        long waited = Aside.waited(now2, this.sentOffIn, this.asideIn, this.roadIn);
         Aside.Choice choice = Aside.choice(hasRoad, this.go2(who), waited, angry.distanceTo(who), this.asideTimes);
         if (choice == Aside.Choice.STEP) {
             this.asideTimes++;
             this.asideIn = now2;
-            BlockPos back = this.whereTo;
-            BlockPos cell = Aside.cell(world3, who.whereStands(), who.body(), angryAround(who, angry));
-            if (cell == null) {
-                return false;
-            }
-
-            McFriend.LOGGER.info("Боря: дороги ещё нет, а злой рядом — отбегаю в {}", cell.toShortString());
-            this.asideBack = back;
-            if (this.sentOff2(who, cell)) {
-                this.aside = cell;
+            Route road = Aside.road(world3, who.whereStands(), who.body(), angryAround(who, angry));
+            // Дорога уже есть: через поиск она ждала бы его занятый поток, и он снова стоял бы под ударами.
+            if (who.goBy(road)) {
+                this.asideBack = this.whereTo;
+                this.aside = road.target(road.size() - 1);
+                this.whereTo = this.aside;
+                this.trip = who.trip();
+                this.sentOffIn = now2;
+                McFriend.LOGGER.info("Боря: дороги ещё нет, а злой рядом — отбегаю в {}", this.aside.toShortString());
                 return true;
             }
-
-            this.whereTo = back;
         } else if (choice == Aside.Choice.GIVE_UP) {
             McFriend.LOGGER.info("Боря: дороги всё нет, а злой рядом — дальше по порядку");
+            this.mob = angry;
+            // Чтобы byYouDat в этот же тик не заказал ту же дорогу (maySend): следующий приказ сразу сменил бы её.
+            this.sentOffIn = now2;
             if (this.go2(who)) {
                 who.stop();
             }
@@ -2858,6 +2870,8 @@ public final class Foe implements Task {
 
         this.home = place2;
         this.selfHome = true;
+        this.aside = null;
+        this.asideTimes = 0;
         this.mob = null;
         this.onPrepStep(Foe.Step.HOME2);
         this.tick2 = 0;
