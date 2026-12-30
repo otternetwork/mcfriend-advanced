@@ -1,7 +1,8 @@
 package net.donila.friend.skills;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public final class BuildingProgress {
     public static final String BRANCH = "building";
@@ -55,7 +56,8 @@ public final class BuildingProgress {
     }
 
     static void migrate(WorldSkills skills) {
-        List<String> unlocked = new ArrayList<>(skills.opens2);
+        // Старые и новые имена бывают в одном мире (открывали старой версией): навык всё равно один и стоит одно очко.
+        Set<String> unlocked = new LinkedHashSet<>(skills.opens2);
         boolean fence = unlocked.remove(OpenSkills.BORYA + "." + BoryaSkills.BUILD_I);
         boolean wall = unlocked.remove(OpenSkills.BORYA + "." + BoryaSkills.BUILD_II);
         if (!fence && !wall) {
@@ -67,7 +69,7 @@ public final class BuildingProgress {
             unlocked.add(BRANCH + "." + BoryaSkills.BUILD_II);
         }
         skills.opens2 = List.copyOf(unlocked);
-        skills.buildingPointsEarned = wall ? 2 : 1;
+        skills.buildingPointsEarned = Math.max(skills.buildingPointsEarned, wall ? 2 : 1);
         if (fence && wall) {
             skills.pointsBoryaTake = Math.max(0, skills.pointsBoryaTake - 1);
         }

@@ -156,6 +156,21 @@ class WorldSkillsTest {
         assertEquals(moved, SkillSaves.save(SkillSaves.load(moved.copy())));
     }
 
+    /** A world that went back to an old version, learned the skill there again and came forward. */
+    @Test
+    void oldAndNewBuildingSkillsTogetherAreOneSkillAndLoseNoPoint() {
+        CompoundTag mixed = new CompoundTag();
+        mixed.put("открытые", strings(
+            "borya." + BoryaSkills.BUILD_UNLOCK, "building." + BoryaSkills.BUILD_I, "borya." + BoryaSkills.BUILD_I));
+        mixed.putInt("buildingPointsEarned", 2);
+        mixed.putInt("очкиБориВзято", 2);
+        WorldSkills skills = SkillSaves.load(mixed);
+        assertEquals(
+            List.of("borya." + BoryaSkills.BUILD_UNLOCK, "building." + BoryaSkills.BUILD_I), skills.opens2);
+        assertEquals(2, skills.buildingPointsEarned);
+        assertEquals(2, skills.pointsBoryaTake);
+    }
+
     @Test
     void buildingPointsAreCappedOnLoad() {
         CompoundTag saved = new CompoundTag();
