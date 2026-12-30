@@ -1513,9 +1513,10 @@ public class NothingToDo implements Task {
 
     private BlockPos wanderSpot(BoryaEntity who, Vec3 anchor, double least, double most) {
         BlockPos bed = who.waitNightsBy();
-        if (bed == null) {
+        if (bed == null || who.weather().inSheltered()) {
             if (who.weather().inSheltered()) {
-                BlockPos place3 = who.sheltered2().hid2();
+                // Ждёт ночи, а от дождя укрылся: бродит тут, под крышей. К кровати под другой крышей дождь не пустил бы.
+                BlockPos place3 = bed == null ? who.sheltered2().hid2() : null;
                 Vec3 around = place3 == null ? who.position() : Vec3.atBottomCenterOf(place3);
 
                 for (int attempt = 0; attempt < 6; attempt++) {

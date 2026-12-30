@@ -119,4 +119,14 @@ public final class Sprites {
     public static void blitImage(GuiGraphics g, ResourceLocation id, int tw, int th, int x, int y, int u, int v, int w, int h) {
         g.blit(texture2(id), x, y, w, h, (float) u, (float) v, w, h, tw <= 0 ? w : tw, th <= 0 ? h : th);
     }
+
+    /**
+     * Draw a 200 × 20 button picture {@code w} wide (up to 200) without stretching: both side borders keep
+     * their 3 pixels and the middle is cut to length, as the nine-slice scaling of 1.21 does.
+     */
+    public static void blitButton(GuiGraphics g, ResourceLocation id, int x, int y, int w) {
+        int border = 3;
+        blitImage(g, id, 200, 20, x, y, 0, 0, w - border, 20);
+        blitImage(g, id, 200, 20, x + w - border, y, 200 - border, 0, border, 20);
+    }
 }

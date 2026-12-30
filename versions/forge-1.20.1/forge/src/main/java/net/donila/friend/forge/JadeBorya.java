@@ -71,7 +71,7 @@ final class JadeBorya {
             jade("snownee.jade.api.IWailaCommonRegistration")
                 .getMethod("registerEntityDataProvider", serverDataProvider, Class.class)
                 .invoke(registration, provider(serverDataProvider, "appendServerData", JadeBorya::serverData), BoryaEntity.class);
-        } catch (ReflectiveOperationException | RuntimeException failure) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             LOGGER.warn("Jade without the expected API: no Borya data for Jade tooltips", failure);
         }
     }
@@ -85,7 +85,7 @@ final class JadeBorya {
             jade("snownee.jade.api.IWailaClientRegistration")
                 .getMethod("registerEntityComponent", componentProvider, Class.class)
                 .invoke(registration, provider(componentProvider, "appendTooltip", JadeBorya::tooltip), BoryaEntity.class);
-        } catch (ReflectiveOperationException | RuntimeException failure) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             LOGGER.warn("Jade without the expected API: no Borya lines in Jade tooltips", failure);
         }
     }

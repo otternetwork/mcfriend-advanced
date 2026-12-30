@@ -1,7 +1,7 @@
 # Chopping with my hands
 взгляд недовольный
 голос ворчит
-1. Na gut. Dann mit den Händen. [взгляд недовольный]
+1. Na gut. Dann eben mit bloßen Pfoten. [взгляд недовольный]
 2. Das wird dauern. Aber es wird. [взгляд недовольный]
 3. Mann, meine Pfoten... [взгляд грусть]
 4. Mit den Händen? Na gut. [взгляд удивление]

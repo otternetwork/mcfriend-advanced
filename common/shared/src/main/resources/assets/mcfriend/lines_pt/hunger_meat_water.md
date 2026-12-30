@@ -12,6 +12,6 @@
 9. Brr. Deixa ela aí. [взгляд испуг] [голос ворчит]
 10. Que azar.
 11. Tanto faz, vou achar outra coisa.
-12. Ai. Eu me esforcei tanto.
-13. Eu não mergulho por comida. Princípio. [взгляд испуг] [голос ворчит]
+12. Poxa. Eu me esforcei tanto.
+13. Eu não entro na água por comida. É princípio. [взгляд испуг] [голос ворчит]
 14. Tchau, carne.

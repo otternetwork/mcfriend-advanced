@@ -6,4 +6,4 @@
 5. Un golem. Vaut mieux pas l'énerver.
 6. Si je mange une tonne de poisson, je deviendrai aussi grand ?
 7. Regarde comme il a l'air important.
-8. Un des nôtres. Enfin, presque.
+8. Il est avec nous. Je crois.

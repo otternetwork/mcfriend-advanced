@@ -9,7 +9,7 @@
 7. War nur Spaß! [взгляд испуг]
 8. Hoppla. Du hast mich bemerkt. [взгляд удивление]
 9. Hoppla. Ab jetzt machst du das allein, ja? [взгляд испуг] [тебе]
-10. Nimm ihn zurück! [взгляд испуг] [тебе]
+10. Nimm ihn zurück, ich will ihn nicht! [взгляд испуг] [тебе]
 11. Der gehört dir! Der gehört dir! [взгляд испуг] [тебе]
 12. Sorry, ich bin raus! [взгляд испуг] [тебе]
 13. Der ist hinter mir her! Hilfe! [взгляд испуг] [тебе]

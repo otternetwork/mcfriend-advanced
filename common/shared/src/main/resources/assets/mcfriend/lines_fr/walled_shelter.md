@@ -12,7 +12,7 @@
 9. Et moi qui allais casser le mur. C'est un abri ! [взгляд удивление] [тебе]
 10. Tu m'as sauvé ? Alors je casse pas le mur. [взгляд радость] [тебе]
 11. Tous les deux dans un abri ? Ça me va. [взгляд радость] [тебе]
-12. Pardon d'avoir crié. Tu me cachais. [взгляд грусть] [тебе]
+12. Pardon d'avoir crié. Tu voulais juste me cacher. [взгляд грусть] [тебе]
 13. Alors c'était pour ça, les murs. Merci de m'avoir caché. [взгляд радость] [тебе]
 14. On se cache ensemble ? Alors ça va. [взгляд обычный] [тебе]
 15. Compris, compris, c'est un abri. Je suis pas fâché. [взгляд обычный] [тебе]

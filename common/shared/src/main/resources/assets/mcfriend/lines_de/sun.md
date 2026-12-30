@@ -12,6 +12,6 @@
 10. Die Sonne scheint, aber es ist trotzdem eiskalt [в снегу]
 11. Wer die wohl jeden Morgen anzündet?
 12. Wenn's doch den ganzen Tag so bliebe
-13. In die Sonne starren ist schlecht für dich. aber ich bin was Besonderes. wahrscheinlich
+13. In die Sonne starren ist schlecht für dich. aber ich darf das. wahrscheinlich
 14. Kabeljau sei Dank, es regnet nicht
 15. [мурчит] [пауза 1] Ich hab nicht geschnurrt!

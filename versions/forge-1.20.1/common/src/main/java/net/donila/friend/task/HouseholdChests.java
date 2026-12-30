@@ -110,7 +110,7 @@ final class HouseholdChests {
             return;
         }
         ItemStack stack = bag.getItem(slot);
-        stack.hurtAndBreak(1, who, e -> {});
+        HeldWear.wearInBag(stack, who);
         if (stack.isEmpty()) {
             bag.setItem(slot, ItemStack.EMPTY);
         }
@@ -143,7 +143,7 @@ final class HouseholdChests {
             if (!Storage.is(world3, p)) {
                 continue;
             }
-            if (home != null && !BoryaBed.inHome(home, p)) {
+            if (home != null && !BoryaBed.inHome(home, p) || !Colonies.mayTake(who, p)) {
                 continue;
             }
             double d = who.distanceToSqr(Vec3.atCenterOf(p));

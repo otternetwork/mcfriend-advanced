@@ -14,5 +14,5 @@
 11. Tu me donnes une pioche ? J'en prendrai bien soin ! [тебе]
 12. Fais une pioche et je me remets à creuser ! [тебе] [взгляд радость] [голос радость]
 13. Il me faut une pioche... Tu en fabriques une ? [тебе]
-14. Sans pioche, je sers à rien. Une nouvelle ? [тебе]
+14. Sans pioche, c'est comme si j'avais plus de pattes. T'en as une neuve ? [тебе]
 15. N'importe quelle vieille pioche fera l'affaire, hein ? [тебе]

@@ -4,7 +4,7 @@
 2. Tu vas y arriver ! [взгляд испуг] [тебе]
 3. Il est toujours là... [взгляд настороженный]
 4. Surtout, le laisse pas m'approcher ! [взгляд испуг] [тебе]
-5. Je couvre tes arrières. [взгляд не испугался] [тебе]
+5. Derrière toi, c'est comme derrière un mur. J'y reste. [взгляд не испугался] [тебе]
 6. Montre-lui qui est le chef ! [взгляд злость] [тебе]
 7. Il me fixe ! [взгляд испуг] [на меня]
 8. Je vais rester là, tout tranquille. [взгляд настороженный]

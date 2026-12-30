@@ -6,4 +6,4 @@
 3. Encore du bois ? Il est juste là, dans le coffre ! Oh, bon. [взгляд удивление] [тебе]
 4. Encore ? Et celles du coffre ? Bon, je coupe. [взгляд вопрос] [тебе]
 5. Ça te suffit pas ? Il y en a dans le coffre. Mais bon. [взгляд прищур] [тебе]
-6. Encore ? Elles sont dans le coffre. Tu construis un palais ou quoi ? [взгляд прищур] [тебе]
+6. Encore ? Y a plein de bûches dans le coffre. Tu construis un palais ou quoi ? [взгляд прищур] [тебе]

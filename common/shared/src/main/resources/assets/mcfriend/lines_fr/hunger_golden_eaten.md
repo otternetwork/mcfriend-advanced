@@ -14,5 +14,5 @@
 11. Merci à celui qui me l'a donnée. C'est-à-dire toi.
 12. Pfiou. C'était moins une. [взгляд испуг] [голос спокойно]
 13. Je me sens en or.
-14. Bon, maintenant, on se bat.
+14. Là, je peux repartir au combat.
 15. Pomme mangée, chat intact.

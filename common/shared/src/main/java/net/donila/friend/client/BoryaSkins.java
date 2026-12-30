@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <p>Файл {@code config/mcfriend-client.properties}, ключ {@code borya.skin}. Значение — одно из
  * {@code black}, {@code ginger}, {@code silver}, {@code calico}, {@code siamese}, {@code tuxedo};
- * нет ключа или неизвестная строка — {@code black}. Так же пишет порт 1.16.5. На сервер выбор
+ * нет ключа или неизвестная строка — {@code black}. На сервер выбор
  * не уходит: каждый игрок видит своего Борю в выбранном окрасе. Экран настроек и первое
  * знакомство этот класс только вызывают, сами экраны здесь не собираются.
  *

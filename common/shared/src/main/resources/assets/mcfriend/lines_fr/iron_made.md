@@ -13,6 +13,6 @@
 10. C'est lourd, ce truc ! C'est {item}. [взгляд обычный]
 11. Je suis paré maintenant ! J'ai {item}. [взгляд радость]
 12. Fait maison, de mes propres pattes. C'est {item} ! [взгляд радость]
-13. Je suis un chat sérieux maintenant. J'ai {item} ! [взгляд прищур]
+13. Maintenant, je suis un chat qu'on prend au sérieux. J'ai {item} ! [взгляд прищур]
 14. C'est qui le forgeron ici ? Moi ! Voilà {item}. [взгляд прищур]
 15. Regarde ce que j'ai en fer ! C'est {item}. [взгляд радость]

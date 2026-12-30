@@ -12,6 +12,6 @@
 9. bon, le déjeuner est là.
 10. je suis un sacré chasseur.
 11. ouf. attrapé.
-12. ça y est, on va vivre.
+12. ça y est, là c'est la belle vie.
 13. pardon. mais faut bien manger. [взгляд грусть] [голос спокойно]
 14. la prise est à moi !

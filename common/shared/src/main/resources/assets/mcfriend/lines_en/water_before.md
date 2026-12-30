@@ -1,7 +1,7 @@
 # Water ahead — road goes right through it
 взгляд грусть
 голос ворчит
-1. Was it there? Was it not?
+1. Here goes nothing.
 2. Maybe we should just go around?
 3. Any other way?
 4. Damn...
@@ -10,7 +10,7 @@
 7. Может на лодке? (когда научим его пользоваться лодкой)
 8. Why water, though?
 9. Water...
-10. Water. Da— damn
+10. Water. Oh, shi... shoot.
 11. Getting wet again...
 12. I can wash without water...
 13. To hell with it...

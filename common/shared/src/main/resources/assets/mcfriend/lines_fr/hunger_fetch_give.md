@@ -12,7 +12,7 @@
 9. Tiens. La chasse a été bonne. [охота] [тебе]
 10. Tiens, sers-toi. [тебе]
 11. Tiens, il y en a plein pour nous deux. [тебе]
-12. Tiens, je suis un bon garçon ? Bon garçon. [тебе]
+12. Tiens. Je suis un champion ? Un champion. [тебе]
 13. J'ai apporté à manger. Prends. [тебе]
 14. Tiens. Maintenant, on mourra pas de faim. [тебе]
 15. Tiens, c'est cru, mais ça se mange. [сырое] [тебе] [взгляд обычный] [голос спокойно]

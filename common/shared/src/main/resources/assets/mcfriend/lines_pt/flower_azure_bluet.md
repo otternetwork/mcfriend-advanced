@@ -1,7 +1,7 @@
 # Flor: houstônia
 взгляд радость
 голос радость
-41. Housto... Houstônia! Acertei! [взгляд радость] [тебе]
+41. Hous... housto... houstônia! Consegui falar! [взгляд радость] [тебе]
 42. Que fofo! Valeu! [взгляд радость] [тебе]
 43. Um buquê inteiro! Pra mim? [взгляд удивление] [тебе]
 44. Que beleza! Valeu! [взгляд радость] [тебе]

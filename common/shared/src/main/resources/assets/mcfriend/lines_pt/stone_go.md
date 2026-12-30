@@ -11,4 +11,4 @@
 8. Se precisar de mim, tô pegando pedra. [взгляд обычный] [тебе]
 9. Vou pegar pedra enquanto tá claro. [взгляд обычный] [тебе]
 10. Uma pedra ia bem. Já volto. [взгляд обычный] [тебе]
-11. Fui buscar pedra. Ferramenta não se fabrica sozinha. [взгляд прищур] [тебе]
+11. Vou atrás de pedregulho. Ferramenta não se faz sozinha. [взгляд прищур] [тебе]

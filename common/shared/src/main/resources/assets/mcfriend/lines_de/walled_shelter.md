@@ -12,7 +12,7 @@
 9. Und ich wollte gerade die Wand einreißen. Das ist ein Unterschlupf! [взгляд удивление] [тебе]
 10. Du hast mich gerettet? Dann reiß ich die Wand nicht ein. [взгляд радость] [тебе]
 11. Wir zwei in einem Unterschlupf? Passt mir. [взгляд радость] [тебе]
-12. Sorry fürs Rumschreien. Du hast mich versteckt. [взгляд грусть] [тебе]
+12. Sorry fürs Rumschreien. Du wolltest mich ja nur verstecken. [взгляд грусть] [тебе]
 13. Dafür waren also die Wände. Danke fürs Verstecken. [взгляд радость] [тебе]
 14. Zusammen verstecken? Dann ist's cool. [взгляд обычный] [тебе]
 15. Verstanden, verstanden, das ist ein Unterschlupf. Bin nicht sauer. [взгляд обычный] [тебе]

@@ -11,8 +11,8 @@
 8. Mmm, strength returning.
 9. Now that's an apple!
 10. Just a little more and I'd be done for. [взгляд испуг] [голос спокойно]
-11. Thanks to whoever gave it. Meaning you.
+11. Thanks to whoever gave me that apple. That is, you.
 12. Whew. That was close. [взгляд испуг] [голос спокойно]
 13. Feeling golden.
-14. Right, now let's fight.
+14. Right, now I'm ready for a fight.
 15. Apple eaten, cat intact.

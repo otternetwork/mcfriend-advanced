@@ -2,7 +2,7 @@
 взгляд грусть
 голос спокойно
 1. Pronto, não consigo mais cavar. Esgotado. [тебе]
-2. As patas não seguram a picareta... [тебе]
+2. As patas não aguentam mais a picareta... [тебе]
 3. Ufa... O resto é com você. Tô sem energia. [тебе]
 4. Acabado. Você termina esse veio sozinho? [тебе] [взгляд вопрос] [голос вопрос]
 5. A picareta ficou pesada de repente... [тебе]

@@ -12,6 +12,6 @@
 10. Le soleil brille mais il gèle quand même [в снегу]
 11. Je me demande qui l'allume chaque matin ?
 12. Si seulement ça restait comme ça toute la journée
-13. Fixer le soleil, c'est mauvais pour la santé. mais moi je suis spécial. sûrement
+13. Fixer le soleil, c'est mauvais pour la santé. mais moi j'ai le droit. sûrement
 14. Dieu merci, il pleut pas
 15. [мурчит] [пауза 1] Je ronronnais pas !

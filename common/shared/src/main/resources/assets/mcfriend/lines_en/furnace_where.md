@@ -11,7 +11,7 @@
 8. Mind if I place a furnace? Best spot? [взгляд вопрос] [тебе]
 9. Your house, your call. Where's the furnace go? [взгляд обычный] [тебе]
 10. Gonna pick a spot for the furnace? [взгляд вопрос] [тебе]
-11. Where to squeeze in the furnace? [взгляд вопрос] [тебе]
+11. Where shall we find a home for the furnace? [взгляд вопрос] [тебе]
 12. Need a corner for the furnace. Where? [взгляд вопрос] [тебе]
 13. Got a furnace. Where's its spot? [взгляд вопрос] [тебе]
 14. Gonna smelt some iron. Where to put the furnace? [взгляд вопрос] [тебе]

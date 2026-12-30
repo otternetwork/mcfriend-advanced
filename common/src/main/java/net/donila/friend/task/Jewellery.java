@@ -165,7 +165,7 @@ public final class Jewellery {
         }
 
         who.eyes().lookedAround2(from.getEyePosition(), 30);
-        Toss.underFeet(who, back, from.position());
+        HandOver.underFeet(who, back, from);
         who.bubble().say2(lines[who.getRandom().nextInt(lines.length)]);
         McFriend.LOGGER.info(
             "Боря: украшение {} от {} — {}, отдал обратно", back.getHoverName().getString(), from.getName().getString(), why
@@ -202,7 +202,7 @@ public final class Jewellery {
             if (!slot.stack().isEmpty()) {
                 ItemStack thing = slot.stack().copy();
                 Platform.get().setCurio(who, slot, ItemStack.EMPTY);
-                Toss.underFeet(who, thing, to.position());
+                HandOver.underFeet(who, thing, to);
                 off++;
             }
         }

@@ -711,11 +711,18 @@ public final class Underground {
     }
 
     public boolean timeToFromGive(BoryaEntity who) {
-        return !this.your2.isEmpty() && this.youUpWith >= 0L && who.level().getGameTime() - this.youUpWith >= 40L && youForOre(who) != null;
+        if (this.your2.isEmpty() || this.youUpWith < 0L || who.level().getGameTime() - this.youUpWith < 40L) {
+            return false;
+        }
+
+        Player you = youForOre(who);
+        return you != null && !this.your2.keySet().stream().allMatch(ore -> HandOver.full(who, you, new ItemStack(ore)));
     }
 
     int fromGive(BoryaEntity who, Player you) {
         int throwName = 0;
+        // Не влезло в инвентарь (HandOver): отдаст, когда будет место.
+        Map<Item, Integer> kept = new LinkedHashMap<>();
 
         for (Entry<Item, Integer> e : this.your2.entrySet()) {
             int remained = e.getValue();
@@ -726,13 +733,18 @@ public final class Underground {
                     break;
                 }
 
-                remained -= take.getCount();
-                throwName += take.getCount();
-                Toss.toss(who, take, you.position());
+                int given = HandOver.toss(who, take, you, you.position());
+                remained -= given;
+                throwName += given;
+                if (given < take.getCount()) {
+                    kept.put(e.getKey(), remained);
+                    break;
+                }
             }
         }
 
         this.your2.clear();
+        this.your2.putAll(kept);
         this.youUpWith = -1L;
         if (throwName > 0) {
             Remark.say2(who, Lines.MINE_GIVING, this);

@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. Deine ist besser als meine Ersatzaxt! Ich nehm sie, du behältst die alte. [взгляд радость] [тебе]
-2. Meine Ersatzaxt ist hinüber. Behalt du sie, ich nehm deine. [взгляд радость] [тебе]
+2. Meine alte Ersatzaxt hat genug gehackt. Nimm du sie, ich behalt die neue. [взгляд радость] [тебе]
 3. Die neue ist jetzt Ersatz, die alte gehört dir. Hier. [взгляд обычный] [тебе]
 4. Ich tausch meine Ersatzaxt gegen deine. Behalt die alte. [взгляд обычный] [тебе]
 5. Danke! Deine ist besser, behalt meine alte Ersatzaxt. [взгляд радость] [тебе]

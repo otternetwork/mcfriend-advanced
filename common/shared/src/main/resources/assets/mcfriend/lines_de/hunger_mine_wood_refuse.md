@@ -7,7 +7,7 @@
 4. Ich geh nicht hacken. Bin beleidigt. [тебе] [взгляд обида] [голос ворчит]
 5. Hast du eine Axt? Dann hack's selbst. [тебе]
 6. Nö. Ich bin beleidigt. [тебе] [взгляд обида] [голос ворчит]
-7. Der Baum kann warten. Ich bin eingeschnappt. [тебе]
+7. Der Baum kann warten. Mein Groll nicht. [тебе]
 8. Mach's selbst, ganz allein. [тебе]
 9. Vielleicht später. Nicht jetzt. [тебе] [взгляд обида] [голос ворчит]
 10. Ich will gar nichts hacken. [тебе]

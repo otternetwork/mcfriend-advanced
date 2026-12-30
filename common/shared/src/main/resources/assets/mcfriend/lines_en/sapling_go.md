@@ -9,7 +9,7 @@
 6. Chopped the tree, now gotta replant. Going for saplings. [тебе] [роща есть]
 7. Saplings are under the tree. Going to scoop them up. [тебе] [роща есть]
 8. Dashing for saplings. I'll be a flash. [тебе] [роща есть]
-9. The witch taught me: chop a tree, plant a new one. Off for saplings. [тебе] [роща есть]
+9. My old human taught me: chop a tree, plant a new one. Off for saplings. [тебе] [роща есть]
 10. Going for saplings. Gonna have my own grove. [взгляд радость] [тебе] [рощи нет]
 11. Off to get saplings. Gotta protect the forest. [тебе] [роща есть]
 12. Saplings have already despawned. Going to collect them quick. [тебе] [роща есть]

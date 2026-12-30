@@ -8,7 +8,7 @@
 5. This much right away? Thanks! [взгляд удивление] [тебе]
 6. Look at that generosity! Thanks! [взгляд радость] [тебе]
 7. Holy cow, so much! Thanks! [взгляд радость] [тебе]
-8. Thanks! My eyes are going everywhere. [взгляд радость] [тебе]
+8. Thanks! I don't know where to look first. [взгляд радость] [тебе]
 9. Did you just give me a whole chest? Thanks! [взгляд удивление] [тебе]
 10. Thanks! Let me sort through this. [взгляд обычный] [тебе]
 11. Thanks! It's like a holiday. [взгляд радость] [тебе]

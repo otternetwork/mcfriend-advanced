@@ -6,10 +6,10 @@
 3. I'll sit by the bed. Wait it out.
 4. Sun, just set already.
 5. Won't sleep during the day. I'll wait. On principle.
-6. Bed's right here. Night — nope. Bummer.
+6. The bed's right here. The night isn't. Not fair.
 7. How much longer till evening?
 8. I'm here, by the bed. Just in case.
-9. Waiting for night like it's a holiday.
+9. Waiting for night like it's Christmas.
 10. Time drags. Especially when you wanna sleep.
 11. Gonna guard this bed. Till nightfall.
 12. Getting dark soon? Soon?

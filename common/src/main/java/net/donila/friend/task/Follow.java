@@ -4,6 +4,7 @@ import net.donila.friend.module.AdAstraConditions;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
@@ -342,6 +343,13 @@ final class Follow implements Task {
         } else {
             return false;
         }
+    }
+
+    /** Копает и мостит по дороге с правами того, за кем идёт. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        Player followed = who.followed(-1.0);
+        return followed == null ? null : followed.getUUID();
     }
 
     @Override

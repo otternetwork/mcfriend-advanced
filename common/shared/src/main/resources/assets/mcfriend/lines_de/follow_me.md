@@ -19,4 +19,4 @@
 16. Warte auf mich!
 17. Aye aye, Käpt'n!
 18. Zusammen macht's mehr Spaß. Los geht's.
-19. Komme. Wenn's Wasser gibt, bin ich raus.
+19. Bin dabei. Wenn da Wasser ist, kehr ich um.

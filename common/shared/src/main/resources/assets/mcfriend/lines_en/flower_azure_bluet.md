@@ -1,7 +1,7 @@
 # Flower: gray haustonia
 взгляд радость
 голос радость
-41. Hausto... Haustonia! Nailed it! [взгляд радость] [тебе]
+41. Azure blu... bloo... bluet! Nailed it! [взгляд радость] [тебе]
 42. How sweet! Thanks! [взгляд радость] [тебе]
 43. A whole bouquet! For me? [взгляд удивление] [тебе]
 44. What a beauty! Thanks! [взгляд радость] [тебе]

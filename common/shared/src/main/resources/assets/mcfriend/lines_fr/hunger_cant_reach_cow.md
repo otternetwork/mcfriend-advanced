@@ -4,12 +4,12 @@
 1. La vache, comment t'es montée là-haut ? [выше]
 2. J'arrive pas à atteindre la vache. Dommage.
 3. Hé, la vache ! Descends ! [выше]
-4. La vache est perchée haut, elle voit loin. [выше]
+4. Elle est là-haut, la vache, elle admire la vue. Mon dîner. [выше]
 5. Comment elle a grimpé là-haut ? Les vaches grimpent pas. [выше] [взгляд удивление] [голос вопрос]
 6. Bon, reste là-haut alors, la vache.
-7. Le lait et la viande là-haut, et moi en bas.
+7. Le lait et la viande sont là-bas, et moi ici.
 8. J'arrive pas à atteindre cette vache. J'en cherche une autre.
-9. Meuh-euh. C'était moi. Ça a pas marché. [взгляд прищур] [голос спокойно]
+9. Meuuuh. Ça, c'était moi qui parlais à la vache. Ça a pas aidé. [взгляд прищур] [голос спокойно]
 10. La vache, tu te moques de moi ? [взгляд удивление] [голос вопрос]
 11. Bon, la vache, t'as gagné.
 12. Aucun moyen de l'atteindre. Pff, le bœuf...

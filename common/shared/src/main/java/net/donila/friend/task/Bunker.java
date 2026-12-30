@@ -54,6 +54,10 @@ final class Bunker {
 
             if (!empty(world3, lower.below()) && (lower.equals(who.blockPosition()) || world3.getFluidState(lower).isEmpty())) {
                 Bunker box = new Bunker(lower);
+                if (!box.fits(who, world3)) {
+                    return null;
+                }
+
                 return box.calculation(who, world3, offFrom) && !box.must.isEmpty() && Burrow.block(who) >= box.must.size() ? box : null;
             } else {
                 return null;
@@ -61,6 +65,14 @@ final class Bunker {
         } else {
             return null;
         }
+    }
+
+    // hold() ставит его в середину клетки. Если там столб забора, он застревал в нём под ударами злого, выбирался
+    // и снова вставал в столб.
+    private boolean fits(BoryaEntity who, ServerLevel world3) {
+        double dx = this.lower.getX() + 0.5 - who.getX();
+        double dz = this.lower.getZ() + 0.5 - who.getZ();
+        return world3.noCollision(who, who.getBoundingBox().move(dx, 0.0, dz).deflate(0.01));
     }
 
     private static boolean empty(ServerLevel world3, BlockPos where) {
@@ -98,7 +110,7 @@ final class Bunker {
             return true;
         }
 
-        if (!s.isAir() && !s.canBeReplaced()) {
+        if (!s.isAir() && !s.canBeReplaced() || Colonies.closed(world3, where)) {
             return false;
         }
 

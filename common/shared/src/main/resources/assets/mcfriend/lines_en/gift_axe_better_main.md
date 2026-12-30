@@ -8,7 +8,7 @@
 5. Beats mine! Taking it for a spin. [взгляд радость] [тебе]
 6. With an axe like this, any tree's toast. Thanks! [взгляд радость] [тебе]
 7. New one's better. Old one's the backup now. [взгляд обычный] [тебе]
-8. Sheesh, I was so proud of mine. Thanks! [взгляд радость] [тебе]
+8. Aw, and I was so proud of mine. Thanks! [взгляд радость] [тебе]
 9. Sweet axe, better than mine! [взгляд радость] [тебе]
 10. Thanks! Chopping with this is a dream. [взгляд радость] [тебе]
 11. You gave me an axe better than mine? Thanks! [взгляд вопрос] [тебе]

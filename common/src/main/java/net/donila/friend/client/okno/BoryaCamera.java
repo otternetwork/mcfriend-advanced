@@ -29,7 +29,9 @@ import net.donila.friend.client.LowGraphics;
 import net.donila.friend.okno.BoryaWindowState;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
+import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -72,6 +74,8 @@ import org.lwjgl.opengl.GL11;
 @ClientOnly
 public final class BoryaCamera {
     static ShaderInstance shader;
+    /** Stays true when drawing Borya himself threw: his figure would throw the same way, so the window shows none. */
+    static boolean boryaFailed;
     static final float HALF_TURN = 40.0F;
     static final float TILT = 15.0F;
     static final float TILT_MIN = -10.0F;
@@ -179,6 +183,48 @@ public final class BoryaCamera {
             if (vb != null) {
                 vb.close();
             }
+        }
+    }
+
+    /** The drawing state before the live picture; put back only when the picture fails halfway. */
+    record StateBefore(GraphicsStatus graphics, float fogStart, float fogEnd, float[] fogColor, FogShape fogShape) {
+        static StateBefore now() {
+            return new StateBefore(
+                Minecraft.getInstance().options.graphicsMode().get(),
+                RenderSystem.getShaderFogStart(),
+                RenderSystem.getShaderFogEnd(),
+                (float[])RenderSystem.getShaderFogColor().clone(),
+                RenderSystem.getShaderFogShape()
+            );
+        }
+
+        void restore() {
+            restoreGraphics(this.graphics);
+            VertexBuffer.unbind();
+            RenderSystem.setShaderFogStart(this.fogStart);
+            RenderSystem.setShaderFogEnd(this.fogEnd);
+            RenderSystem.setShaderFogColor(this.fogColor[0], this.fogColor[1], this.fogColor[2], this.fogColor[3]);
+            RenderSystem.setShaderFogShape(this.fogShape);
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(515);
+            RenderSystem.depthMask(true);
+            RenderSystem.enableCull();
+            GL11.glCullFace(1029);
+            // Vertices of an abandoned mesh stay in the shared buffer and would land in front of the next one.
+            // Tesselator.clear() keeps them, so they go out with a throwaway mesh of one vertex.
+            BufferBuilder rest = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION);
+            rest.addVertex(0.0F, 0.0F, 0.0F);
+            rest.buildOrThrow().close();
+        }
+    }
+
+    /** RenderSystem.runAsFancy switches "Fabulous!" to Fancy and doesn't switch it back after a failure. */
+    private static void restoreGraphics(GraphicsStatus before) {
+        OptionInstance<GraphicsStatus> graphicsMode = Minecraft.getInstance().options.graphicsMode();
+        if (graphicsMode.get() != before) {
+            graphicsMode.set(before);
         }
     }
 
@@ -688,6 +734,31 @@ public final class BoryaCamera {
         stack.set(kind);
         RenderSystem.applyModelViewMatrix();
         Lighting.setupLevel();
+
+        // Also after a failure: the window then shows the figure, and the world must not keep this camera.
+        try {
+            drawThingAndBorya(game, whomGen, camera, middle, he, share2, turns, tilt, background);
+        } finally {
+            game.getEntityRenderDispatcher().setRenderShadow(true);
+            Lighting.setupFor3DItems();
+            stack.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
+        }
+    }
+
+    private static void drawThingAndBorya(
+        Minecraft game,
+        LivingEntity whomGen,
+        Vec3 camera,
+        Vec3 middle,
+        Vec3 he,
+        float share2,
+        float turns,
+        float tilt,
+        float[] background
+    ) {
+        GraphicsStatus graphics = game.options.graphicsMode().get();
         BufferSource buffer = game.renderBuffers().bufferSource();
         PoseStack pose = new PoseStack();
         WorldCopy world3 = WorldCopy.HE;
@@ -750,6 +821,7 @@ public final class BoryaCamera {
                                 )
                             );
                         } catch (RuntimeException var9) {
+                            restoreGraphics(graphics);
                         }
                     }
                 );
@@ -757,18 +829,16 @@ public final class BoryaCamera {
         }
 
         int lightN = lightN(world3, BlockPos.containing(he.x, he.y + whomGen.getEyeHeight(), he.z), 11);
+        boryaFailed = true;
         RenderSystem.runAsFancy(
             () -> drawsEntity.render(
                 whomGen, he.x - camera.x, he.y - camera.y, he.z - camera.z, Mth.rotLerp(share2, whomGen.yRotO, whomGen.getYRot()), share2, pose, buffer, lightN
             )
         );
         buffer.endBatch();
+        boryaFailed = false;
         drawsEntity.setRenderShadow(true);
         precipitation(game, world3, camera, share2);
-        Lighting.setupFor3DItems();
-        stack.popMatrix();
-        RenderSystem.applyModelViewMatrix();
-        RenderSystem.setProjectionMatrix(previousProjection, previousSorting);
     }
 
     private static void precipitation(Minecraft game, WorldCopy world3, Vec3 camera, float share2) {

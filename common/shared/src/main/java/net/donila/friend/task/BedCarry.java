@@ -168,13 +168,11 @@ public final class BedCarry implements Task {
             Gaze.release2(who, this.gaze);
             this.gaze = null;
             who.swing(InteractionHand.OFF_HAND);
-            if (!BoryaBed.setDown2(world3, who, who.bed().carry(), m.head(), m.look3())) {
-                who.bed().notSetDown(who, "не удалось поставить кровать под навес");
+            if (!who.bed().placeCarried(who, world3, m.head(), m.look3(), "под навес", "не удалось поставить кровать под навес")) {
                 this.ended = true;
                 return;
             }
 
-            who.bed().setDown(who, m.head(), "под навес");
             if (who.getBoundingBox().intersects(new AABB(m.head()).minmax(new AABB(m.feet())))) {
                 who.setPos(m.head().getX() + 0.5, m.head().getY() + 0.5625, m.head().getZ() + 0.5);
             }

@@ -8,6 +8,6 @@
 5. Hier ist dein Brennholz. [взгляд обычный] [тебе]
 6. Fang! [взгляд радость] [тебе]
 7. Hab's gebracht, wie du wolltest. [взгляд обычный] [тебе]
-8. Hier. Bis zum letzten Stamm. [взгляд прищур] [тебе]
+8. Hier. Alles, bis zum letzten Stämmchen. [взгляд прищур] [тебе]
 9. Bitte! [взгляд прищур] [тебе]
 10. Lieferung aus der Truhe! [взгляд радость] [тебе]

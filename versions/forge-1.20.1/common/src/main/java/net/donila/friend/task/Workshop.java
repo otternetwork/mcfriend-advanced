@@ -46,6 +46,8 @@ final class Workshop {
     private long willReachTo = -1L;
     private int notLeftPlace;
     String whySo = "";
+    // Дошёл и постучал, но вещь не вышла (now2() - какая): MakesThings какое-то время за неё не берётся.
+    boolean notEnough;
     // Не дошёл до верстака (не просто не хватило досок): MakesThings какое-то время этот верстак не берёт.
     boolean notReached;
     private Object phrase;
@@ -136,6 +138,7 @@ final class Workshop {
                             ? WoodenThings.withDoes(who, world3, order)
                             : IronThings.withDoes(who, world3, (IronThings.ArmorPiece)in);
                         if (thing2.isEmpty()) {
+                            this.notEnough = true;
                             return this.notLeftPlace(
                                 who,
                                 (

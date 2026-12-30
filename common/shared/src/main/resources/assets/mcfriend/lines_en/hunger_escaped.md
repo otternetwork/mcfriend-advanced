@@ -8,11 +8,11 @@
 5. Gone, you pest.
 6. Too slow.
 7. Next time I'll catch it. [взгляд прищур] [голос спокойно]
-8. Oof, wrong paws.
+8. Oof, these paws aren't what they used to be.
 9. Stay! Ugh...
 10. Whatever, I'll find another. [взгляд прищур] [голос спокойно]
 11. Fine, suit yourself.
-12. Speedy dinner got away.
+12. That was one speedy dinner.
 13. Missed it.
 14. Well, damn.
 15. Fine, your loss.

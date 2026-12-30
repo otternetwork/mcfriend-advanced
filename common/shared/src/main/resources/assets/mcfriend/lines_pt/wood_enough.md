@@ -9,5 +9,5 @@
 6. Eu tava só começando. [взгляд грусть] [тебе]
 7. Tá. O resto pode esperar. [взгляд обычный] [тебе]
 8. Tá bom. O quanto eu cortei — é tudo seu. [взгляд радость] [тебе]
-9. Parar é parar. [взгляд прищур] [тебе]
+9. Mandou parar, parei. [взгляд прищур] [тебе]
 10. Tá. A árvore pode esperar. [взгляд обычный] [тебе]

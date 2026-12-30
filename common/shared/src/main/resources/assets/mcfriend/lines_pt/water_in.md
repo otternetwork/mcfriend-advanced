@@ -8,7 +8,7 @@
 5. Ah!
 6. [пауза 2] Que raiva.
 7. [пауза 2] Por quê! Por que eu tô molhado DE NOVO!
-8. [пауза 2] Aguenta! Só aguenta! [нарочно]
+8. [пауза 2] Aguenta, Borya! Aguenta firme! [нарочно]
 9. [пауза 2] Quem sabe pelo menos pego um peixe?
 10. [пауза 2] Meu pelo lindo...
 11. [пауза 2] Por quê... o que foi que eu fiz?!

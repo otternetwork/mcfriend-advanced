@@ -9,7 +9,7 @@
 6. [пауза 1] I almost used up all nine lives at once.
 7. [пауза 1] Something went boom over there! Your handiwork? [тебе]
 8. I wasn't scared. I just... just thought it was a creeper. [взгляд не испугался] [храбрится]
-9. [пауза 1] Minus a chunk of land. [взгляд злость] [голос злой] Who's going to clean that up?
+9. [пауза 1] There goes a chunk of land. [взгляд злость] [голос злой] Who's going to clean this up?
 11. [пауза 1] That blast was so big the fish in the river probably floated up. Hmm... [пауза 1] [взгляд радость] now there's an idea. [у реки]
 12. Those green hissing things again?..
 13. Meow... I mean... AAAH!

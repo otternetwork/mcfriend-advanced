@@ -7,7 +7,7 @@
 6. Lobo. Posso ser gato, mas você não me come! [дикий]
 7. Au? Tem peixe? [дикий]
 8. Acha que a gente devia domar ele? [дикий] [тебе]
-9. Bela coleira. Dá a pata? É, imaginei. Eu também não dou. [ручной]
+9. Bela coleira. Me dá a patinha? É, imaginei. Nem eu. [ручной]
 10. Qual é a dos ossos? Peixe é mais gostoso. [ручной]
 11. Você também segue ele por aí? Então somos colegas. [ручной] [не сидит]
 12. Bom garoto! Bom! Tá, não tão bom. Eu sou melhor. [ручной]

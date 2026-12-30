@@ -7,9 +7,9 @@
 4. Komm runter, Federhirn! [выше]
 5. Hühner fliegen nicht. Warum fliegt dann dieses? [выше] [взгляд прищур] [голос спокойно]
 6. Na gut, Huhn, dann leb eben.
-7. Mann, da fliegen die Flügel weg.
+7. Ach, da gehen sie hin, meine Chicken Wings.
 8. Komm nicht ran. Ich such mir ein anderes.
-9. Gack-gack-gack. Das war ich, ich hab mit ihr geredet. Hat nicht geholfen. [взгляд прищур] [голос спокойно]
+9. Gack-gack-gack. Das war ich, zum Huhn. Hat nichts genützt. [взгляд прищур] [голос спокойно]
 10. Ein ganz schön freches Huhn.
 11. Huhn, wie bist du denn da reingeraten? [ниже]
 12. Komm raus, Federhirn! [ниже]

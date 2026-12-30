@@ -436,7 +436,6 @@
   "Подбирает руду": "Ramasse du minerai",
   "Подбирает своё у печки": "Ramasse ses affaires près du four",
   "Подбирает, что ты бросил": "Ramasse ce que tu as laissé tomber",
-  "Подойди ближе к Боре": "Approche-toi de Borya",
   "Подойди к нему": "Approche-toi de lui",
   "Сними украшения": "Enlève les bijoux",
   "Залутай сундук и отнеси домой": "Pille le coffre et rapporte tout à la maison",
@@ -686,7 +685,6 @@
   "Боря долго целится и почти не промахивается. Стрелы прилетают чуть больнее.": "Borya vise longtemps et ne rate presque jamais. Ses flèches font un peu plus mal.",
   "Стрелы Бори из лука и арбалета бьют чуть сильнее.": "Les flèches de Borya, à l'arc comme à l'arbalète, frappent un peu plus fort.",
   "Скоро": "Bientôt",
-  "Слишком мало здоровья, чтобы поднять Борю": "Pas assez de santé pour relever Borya",
   "Смотрит издали": "Observe de loin",
   "Сначала вернитесь к дому": "Rentre d'abord à la maison",
   "Сначала выйдите из шахты": "Sors d'abord de la mine",
@@ -1075,5 +1073,11 @@
   "Строительство I": "Construction I",
   "Строительство II": "Construction II",
   "Предлагает заполнить разрывы в заборах дома, до 4 блоков.": "Propose de combler les trous dans les clôtures de la maison, jusqu'à 4 blocs.",
-  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Répare les trous jusqu'à 8 blocs et propose de prolonger le mur de 3 blocs."
+  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Répare les trous jusqu'à 8 blocs et propose de prolonger le mur de 3 blocs.",
+  "Отчёт об ошибке готов:": "Rapport de bug prêt :",
+  "[Открыть на GitHub]": "[Ouvrir sur GitHub]",
+  "[Скопировать адрес]": "[Copier l'adresse]",
+  "GitHub увидит заполненную форму, как только ты её откроешь. Опубликуется она, только когда ты нажмёшь Submit.": "GitHub voit le formulaire prérempli dès que tu l'ouvres. Rien n'est publié tant que tu n'as pas cliqué sur Submit.",
+  "Подожди немного перед следующим отчётом": "Attends un peu avant le prochain rapport",
+  "Сообщить об ошибке так может только игрок в игре": "Seul un joueur en jeu peut signaler un bug de cette façon"
 }

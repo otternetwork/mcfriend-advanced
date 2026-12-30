@@ -40,6 +40,7 @@ import net.donila.friend.move.Terrain;
 import net.donila.friend.move.Thinker;
 import net.donila.friend.move.Tools;
 import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.HeldWear;
 import net.donila.friend.task.Pickaxe;
 import net.donila.friend.task.ToolKind;
 
@@ -627,6 +628,11 @@ public class WalkerEntity extends PathfinderMob {
         return this.mode;
     }
 
+    /** Кто послал его туда, куда он идёт; null - идёт сам. */
+    public UUID orderedBy() {
+        return this.orderedBy;
+    }
+
     public boolean sendTo(BlockPos destination) {
         return this.sendTo(destination, null);
     }
@@ -652,6 +658,30 @@ public class WalkerEntity extends PathfinderMob {
         this.sinceSearch = 10;
         this.orderedBy = owner == null ? null : owner.getUUID();
         return this.replan();
+    }
+
+    /**
+     * Идёт по готовой дороге (её посчитал Escape), не спрашивая поиск: его поток может быть занят секундами.
+     * false - дороги нет или он сейчас сам отходит от огня либо выбирается; прежний приказ тогда не тронут.
+     */
+    public boolean goBy(Route ready) {
+        if (ready.isEmpty() || this.fleeing || this.getsOut()) {
+            return false;
+        }
+
+        this.stop();
+        this.goal = ready.target(ready.size() - 1);
+        this.route = ready;
+        this.stuck = 0;
+        this.traced = 0;
+        this.closest = Double.MAX_VALUE;
+        this.fruitless = 0;
+        this.nearestTick = this.level().getGameTime();
+        this.usuallyEmpty = false;
+        this.orderedBy = null;
+        this.running = this.runsNow();
+        this.applyDefaultSpeed();
+        return true;
     }
 
     public boolean choiceUp() {
@@ -2638,6 +2668,10 @@ public class WalkerEntity extends PathfinderMob {
                     this.diggingOut(cell, state);
                     return true;
                 }
+
+                if (cell.equals(this.digging)) {
+                    this.stopDigging();
+                }
             }
 
             if (this.level().getGameTime() - this.nowhereWhen >= 100L) {
@@ -2707,7 +2741,7 @@ public class WalkerEntity extends PathfinderMob {
         this.level().destroyBlockProgress(this.getId(), cell, Math.min(9, (int)(this.digProgress * 10.0)));
         if (this.digProgress >= 1.0) {
             if (state.getDestroySpeed(this.level(), cell) > 0.0F) {
-                this.getMainHandItem().hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+                HeldWear.wear(this.getMainHandItem(), this);
             }
 
             this.level().destroyBlock(cell, true, this);
@@ -2914,6 +2948,13 @@ public class WalkerEntity extends PathfinderMob {
         if (!this.level().getBlockState(cell).canBeReplaced()) {
             this.laying = false;
             return false;
+        }
+
+        if (net.donila.friend.task.Colonies.closed(this.level(), cell)) {
+            // Земля закрылась, пока он шёл: ставить тут больше нельзя, ищет другую дорогу.
+            this.laying = false;
+            this.carryOn("земля колонии закрыта");
+            return true;
         }
 
         if (this.layRest > 0) {
@@ -3143,7 +3184,7 @@ public class WalkerEntity extends PathfinderMob {
         if (this.digProgress >= 1.0) {
             boolean armed = !this.getMainHandItem().isEmpty();
             if (state.getDestroySpeed(this.level(), cell) > 0.0F) {
-                this.getMainHandItem().hurtAndBreak(1, this, EquipmentSlot.MAINHAND);
+                HeldWear.wear(this.getMainHandItem(), this);
             }
 
             this.level().destroyBlock(cell, true, this);
@@ -4851,7 +4892,8 @@ public class WalkerEntity extends PathfinderMob {
     private boolean doorBecame(BlockPos at) {
         Level level = this.level();
         BlockPos below = at.below();
-        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)
+        return !net.donila.friend.task.Colonies.closed(level, at)
+            && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)
             && (level.getBlockState(at).canBeReplaced() || !level.getFluidState(at).isEmpty())
             && (level.getBlockState(at.above()).canBeReplaced() || !level.getFluidState(at.above()).isEmpty());
     }
@@ -4967,6 +5009,10 @@ public class WalkerEntity extends PathfinderMob {
         }
     }
 
+    private boolean closedAmong(List<BlockPos> cells) {
+        return cells.stream().anyMatch(cell -> net.donila.friend.task.Colonies.closed(this.level(), cell));
+    }
+
     private boolean dryShaft(Move move) {
         BlockPos at = move.from();
         Level level = this.level();
@@ -4985,6 +5031,10 @@ public class WalkerEntity extends PathfinderMob {
                 if (!this.doorBecame(at)) {
                     McFriend.LOGGER.info(this.label() + "Ходок: сухая шахта в {} — двери не на что встать, пересчитываю", at.toShortString());
                     this.carryOn("сухая шахта: двери не на что встать");
+                    return true;
+                } else if (this.closedAmong(Moves.shaftWalls(level, at))) {
+                    this.blame(move, "земля колонии закрыта");
+                    this.carryOn("сухая шахта: земля колонии закрыта");
                     return true;
                 } else if (!this.door(at)) {
                     this.getMoveControl().setWantedPosition(middle.x, this.getY(), middle.z, 0.5);
@@ -5005,7 +5055,8 @@ public class WalkerEntity extends PathfinderMob {
 
             this.minePause = 0;
             List<BlockPos> wall2 = Moves.shaftWalls(level, at);
-            if (!wall2.isEmpty()) {
+            boolean closed = this.closedAmong(wall2);
+            if (!wall2.isEmpty() && !closed) {
                 BlockPos wall = wall2.get(0);
                 BlockState ground = Blocks.DIRT.defaultBlockState();
                 level.setBlock(wall, ground, 3);
@@ -5020,6 +5071,14 @@ public class WalkerEntity extends PathfinderMob {
                 level.removeBlock(at, false);
                 if (level.getBlockState(at.above()).getBlock() instanceof DoorBlock) {
                     level.removeBlock(at.above(), false);
+                }
+
+                if (closed) {
+                    // Земля закрылась, пока он обкладывал: дверь снял, шахты тут не будет.
+                    this.mineStep = 0;
+                    this.blame(move, "земля колонии закрыта");
+                    this.carryOn("сухая шахта: земля колонии закрыта");
+                    return true;
                 }
 
                 this.mineStep = 2;

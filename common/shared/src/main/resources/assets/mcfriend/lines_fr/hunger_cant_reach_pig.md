@@ -9,7 +9,7 @@
 6. Bon, le cochon, vis encore un peu.
 7. Pff, ça aurait pu être du bacon.
 8. J'arrive pas à l'atteindre. J'en trouverai un autre.
-9. Groin. C'était pour lui. Ça a pas marché. [взгляд прищур] [голос спокойно]
+9. Groin. Ça, c'était moi qui parlais au cochon. Ça a pas aidé. [взгляд прищур] [голос спокойно]
 10. Je suis tombé sur un cochon malin.
 11. Le cochon, comment t'as atterri là-dedans ? [ниже]
 12. Sors de là, le cochon ! [ниже]

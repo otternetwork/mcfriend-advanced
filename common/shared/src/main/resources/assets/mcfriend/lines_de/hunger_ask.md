@@ -14,5 +14,5 @@
 11. Hungrig wie ein Wolf. Na ja, wie ein Kater. [тебе]
 12. Krieg ich was zu essen? [тебе]
 13. Nichts Essbares in deinen Taschen? [тебе]
-14. Noch ein paar Minuten, und ich fress Gras. Wirf mir was rüber, ja? [тебе]
-15. Essen. Ich. Jetzt. [тебе]
+14. Noch ein bisschen, und ich fang an zu grasen. Gib mir was zu essen, ja? [тебе]
+15. Essen. Für mich. Sofort. [тебе]

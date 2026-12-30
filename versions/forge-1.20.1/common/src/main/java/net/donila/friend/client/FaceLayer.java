@@ -265,10 +265,10 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float y0 = (-6.4F - h) / 16.0F;
         float y1 = (-6.4F + h) / 16.0F;
         int light = 15728880;
-        buffer.vertex(spot.pose(), x0, y0, z).color(-1).uv(0.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0.0F, 0.0F, -1.0F).endVertex();
-        buffer.vertex(spot.pose(), x0, y1, z).color(-1).uv(0.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0.0F, 0.0F, -1.0F).endVertex();
-        buffer.vertex(spot.pose(), x1, y1, z).color(-1).uv(1.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0.0F, 0.0F, -1.0F).endVertex();
-        buffer.vertex(spot.pose(), x1, y0, z).color(-1).uv(1.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(0.0F, 0.0F, -1.0F).endVertex();
+        buffer.vertex(spot.pose(), x0, y0, z).color(-1).uv(0.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(spot.normal(), 0.0F, 0.0F, -1.0F).endVertex();
+        buffer.vertex(spot.pose(), x0, y1, z).color(-1).uv(0.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(spot.normal(), 0.0F, 0.0F, -1.0F).endVertex();
+        buffer.vertex(spot.pose(), x1, y1, z).color(-1).uv(1.0F, 1.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(spot.normal(), 0.0F, 0.0F, -1.0F).endVertex();
+        buffer.vertex(spot.pose(), x1, y0, z).color(-1).uv(1.0F, 0.0F).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(spot.normal(), 0.0F, 0.0F, -1.0F).endVertex();
     }
 
     private static List<Clip.Point> forPupil(List<Clip.Point> strict, List<Clip.Point> free, double stock) {
@@ -393,8 +393,8 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         VertexConsumer lines = buffers.getBuffer(RenderType.lines());
         int r = left ? 255 : 64;
         int g = left ? 64 : 255;
-        lines.vertex(spot.pose(), x0 / 16.0F, y0 / 16.0F, z / 16.0F).color(r, g, 64, 255).normal(dx, dy, dz).endVertex();
-        lines.vertex(spot.pose(), (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).color(r, g, 64, 255).normal(dx, dy, dz).endVertex();
+        lines.vertex(spot.pose(), x0 / 16.0F, y0 / 16.0F, z / 16.0F).color(r, g, 64, 255).normal(spot.normal(), dx, dy, dz).endVertex();
+        lines.vertex(spot.pose(), (x0 + dx * 640.0F) / 16.0F, (y0 + dy * 640.0F) / 16.0F, (z + dz * 640.0F) / 16.0F).color(r, g, 64, 255).normal(spot.normal(), dx, dy, dz).endVertex();
     }
 
     private void lifts(
@@ -622,7 +622,7 @@ public class FaceLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         double uy = bend(fromWhere.y(), from.y(), from.bottom());
         float u = (u0 + (float)((ux - from.x()) / from.w()) * uw) / 256.0F;
         float v = (v0 + (float)((uy - from.y()) / from.h()) * vh) / 256.0F;
-        buffer.vertex(spot.pose(), x / 16.0F, y / 16.0F, z / 16.0F).color(-1).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nx, ny, nz).endVertex();
+        buffer.vertex(spot.pose(), x / 16.0F, y / 16.0F, z / 16.0F).color(-1).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(spot.normal(), nx, ny, nz).endVertex();
     }
 
     @ClientOnly

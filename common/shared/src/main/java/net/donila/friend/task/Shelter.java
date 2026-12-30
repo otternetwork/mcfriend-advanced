@@ -605,6 +605,9 @@ public final class Shelter {
                 this.failure2.add(this.tryName2.where());
                 if (this.step2 == Shelter.Step.HOME) {
                     if (dryThere(who)) {
+                        // Он уже в сухом: дом, до которого не дойти, минуту не ищет заново. Иначе весь дождь, даже во сне,
+                        // он каждые 10 с гонял бы тот же безнадёжный поиск на 10000 клеток.
+                        this.bad.put(this.tryName2.where(), who.level().getGameTime() + BAD);
                         this.found2(who, new Shelter.Place(who.blockPosition(), Shelter.Kind.THERE, 0.0, 0));
                     } else {
                         this.step2 = Shelter.Step.RING_SHAPE;

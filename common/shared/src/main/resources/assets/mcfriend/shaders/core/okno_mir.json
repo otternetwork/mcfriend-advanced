@@ -1,6 +1,7 @@
 {
     "vertex": "mcfriend:okno_mir",
     "fragment": "mcfriend:okno_mir",
+    "attributes": [ "Position", "Color", "UV0", "UV2", "Normal" ],
     "samplers": [
         { "name": "Sampler0" },
         { "name": "MaskSampler" }

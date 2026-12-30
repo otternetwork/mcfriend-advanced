@@ -13,6 +13,6 @@
 10. Vou guardar no inventário, por via das dúvidas. Valeu! [взгляд обычный] [тебе]
 11. Uma segunda pá salva a pátria. Valeu! [взгляд радость] [тебе]
 12. Você me deu outra pá? Valeu, vou deixar à mão. [взгляд вопрос] [тебе]
-13. Bora cavar! Vou guardar de reserva. Valeu! [взгляд радость] [тебе]
+13. Cavar? Então bora cavar! Essa fica de reserva. Valeu! [взгляд радость] [тебе]
 14. Valeu! Quando a minha quebrar, pego a sua. [взгляд обычный] [тебе]
 15. Com uma pá reserva, nenhum buraco me assusta. Valeu! [взгляд радость] [тебе]

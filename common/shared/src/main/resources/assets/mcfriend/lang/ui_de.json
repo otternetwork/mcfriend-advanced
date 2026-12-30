@@ -436,7 +436,6 @@
   "Подбирает руду": "Sammelt Erz auf",
   "Подбирает своё у печки": "Sammelt seine Sachen am Ofen auf",
   "Подбирает, что ты бросил": "Hebt auf, was du fallen gelassen hast",
-  "Подойди ближе к Боре": "Geh näher zu Borja",
   "Подойди к нему": "Geh näher zu ihm",
   "Сними украшения": "Nimm den Schmuck ab",
   "Залутай сундук и отнеси домой": "Plündere die Truhe und bring es nach Hause",
@@ -686,7 +685,6 @@
   "Боря долго целится и почти не промахивается. Стрелы прилетают чуть больнее.": "Borja zielt lange und verfehlt fast nie. Seine Pfeile treffen etwas härter.",
   "Стрелы Бори из лука и арбалета бьют чуть сильнее.": "Borjas Pfeile aus Bogen und Armbrust treffen etwas härter.",
   "Скоро": "Bald",
-  "Слишком мало здоровья, чтобы поднять Борю": "Nicht genug Gesundheit, um Borja hochzuheben",
   "Смотрит издали": "Beobachtet aus der Ferne",
   "Сначала вернитесь к дому": "Kehr erst nach Hause zurück",
   "Сначала выйдите из шахты": "Verlass erst die Mine",
@@ -1075,5 +1073,11 @@
   "Строительство I": "Bauen I",
   "Строительство II": "Bauen II",
   "Предлагает заполнить разрывы в заборах дома, до 4 блоков.": "Bietet an, Lücken in den Zäunen zu Hause zu schließen, bis 4 Blöcke.",
-  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Flickt Lücken bis 8 Blöcke und bietet an, die Mauer um 3 Blöcke zu verlängern."
+  "Чинит разрывы до 8 блоков и предлагает продолжение стены на 3 блока.": "Flickt Lücken bis 8 Blöcke und bietet an, die Mauer um 3 Blöcke zu verlängern.",
+  "Отчёт об ошибке готов:": "Fehlerbericht ist fertig:",
+  "[Открыть на GitHub]": "[Auf GitHub öffnen]",
+  "[Скопировать адрес]": "[Adresse kopieren]",
+  "GitHub увидит заполненную форму, как только ты её откроешь. Опубликуется она, только когда ты нажмёшь Submit.": "GitHub sieht das vorausgefüllte Formular, sobald du es öffnest. Veröffentlicht wird erst etwas, wenn du auf Submit klickst.",
+  "Подожди немного перед следующим отчётом": "Warte kurz vor dem nächsten Bericht",
+  "Сообщить об ошибке так может только игрок в игре": "So kann nur ein Spieler im Spiel einen Fehler melden"
 }

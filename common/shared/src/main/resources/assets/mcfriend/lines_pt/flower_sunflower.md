@@ -10,4 +10,4 @@
 156. Que nem um solzinho! Valeu! [взгляд радость] [тебе]
 157. Ele é tão alegre! [взгляд радость] [тебе]
 158. Agora eu tenho um girassol! [взгляд радость] [тебе] [первый такой]
-159. Tem semente aí dentro? [взгляд прищур] [голос спокойно] [тебе]
+159. Vai ter semente pra beliscar? [взгляд прищур] [голос спокойно] [тебе]

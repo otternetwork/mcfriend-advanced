@@ -15,4 +15,4 @@
 12. Stranger's house has food, I'm hungry. Simple math.
 13. In and out: grab villager food and back home.
 14. Quiet now... villagers won't notice if I nick a little food.
-15. Sheesh, look at me: stealing food from villagers.
+15. Sheesh, look what I've come to: stealing food from villagers.

@@ -2,10 +2,12 @@ package net.donila.friend.module;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import net.donila.friend.McFriend;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.module.boats.BoatModule;
@@ -124,6 +126,13 @@ public final class FriendModules {
         if (!requiredMods.containsKey(id)) return false;
         String requiredMod = requiredMods.get(id);
         return requiredMod == null || Platform.get().isModLoaded(requiredMod);
+    }
+
+    /** Ids of the other mods that the registered modules need, loaded or not. */
+    public static Set<String> requiredMods() {
+        Set<String> ids = new HashSet<>(requiredMods.values());
+        ids.remove(null);
+        return ids;
     }
 
     public static void define(String key, String fallback) {

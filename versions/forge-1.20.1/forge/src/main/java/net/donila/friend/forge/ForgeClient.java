@@ -19,7 +19,6 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.donila.friend.client.Blur;
 import net.donila.friend.client.BoryaModel;
 import net.donila.friend.client.Sprites;
 import net.minecraft.resources.ResourceLocation;
@@ -93,11 +92,7 @@ public final class ForgeClient implements Client {
             event.registerLayerDefinition(BoryaModel.LAYER, BoryaModel::createBodyLayer));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> RENDERERS.forEach(registration -> registration.register(event)));
         modBus.addListener((RegisterShadersEvent event) -> SHADERS.forEach(shader -> shader.register(event)));
-        // The listener is called on the render thread, so the blur chain may free its GL objects there.
-        ResourceManagerReloadListener dropCachedPictures = resources -> {
-            Sprites.reset();
-            Blur.reset();
-        };
+        ResourceManagerReloadListener dropCachedPictures = resources -> Sprites.reset();
         modBus.addListener((RegisterClientReloadListenersEvent event) -> event.registerReloadListener(dropCachedPictures));
         // 1.20.1 draws the HUD as a list of overlays; the name is resolved in the mod's own
         // namespace, and "above all" is where 1.21 appended the layer.
@@ -234,6 +229,8 @@ public final class ForgeClient implements Client {
             // A copy of the current stack: the level renderer's own stack is not ours to keep.
             PoseStack stack = new PoseStack();
             stack.mulPoseMatrix(event.getPoseStack().last().pose());
+            // mulPoseMatrix leaves the normal matrix alone: without this, lines and shading ignore the camera's turn.
+            stack.last().normal().mul(event.getPoseStack().last().normal());
             return stack;
         }
 

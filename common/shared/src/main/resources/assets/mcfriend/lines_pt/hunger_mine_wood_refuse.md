@@ -7,7 +7,7 @@
 4. Não vou cortar. Ofendido. [тебе] [взгляд обида] [голос ворчит]
 5. Tem machado? Então corta você mesmo. [тебе]
 6. Não. Tô ofendido. [тебе] [взгляд обида] [голос ворчит]
-7. A árvore pode esperar. Tô de mal. [тебе]
+7. A árvore pode esperar. A minha mágoa, não. [тебе]
 8. Faz você mesmo, sozinho. [тебе]
 9. Quem sabe depois. Agora não. [тебе] [взгляд обида] [голос ворчит]
 10. Não quero cortar nada. [тебе]

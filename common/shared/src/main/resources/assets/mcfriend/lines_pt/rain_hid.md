@@ -9,7 +9,7 @@
 46. Vem pra cá, aqui não pinga! [тебе] [ты под дождём]
 47. Daqui eu não saio.
 48. Bom telhado. Respeito. [не под деревом]
-49. Folhas, valeu, pessoal. [под деревом]
+49. Valeu, folhinhas. [под деревом]
 50. Seco debaixo da árvore. Árvore é amiga. [под деревом]
 51. Agora tá frio.
 52. Vou ficar aqui até parar. Até de noite, se precisar.

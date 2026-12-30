@@ -9,7 +9,7 @@
 6. Cortei a árvore, agora tem que replantar. Vou buscar mudas. [тебе] [роща есть]
 7. As mudas tão debaixo da árvore. Vou recolher. [тебе] [роща есть]
 8. Correndo buscar mudas. Num piscar de olhos. [тебе] [роща есть]
-9. A bruxa me ensinou: cortou uma árvore, planta outra. Fui buscar mudas. [тебе] [роща есть]
+9. Minha antiga humana me ensinou: cortou uma árvore, planta outra. Fui buscar mudas. [тебе] [роща есть]
 10. Vou buscar mudas. Vou ter meu próprio bosque. [взгляд радость] [тебе] [рощи нет]
 11. Vou pegar mudas. Tem que proteger a floresta. [тебе] [роща есть]
 12. As mudas vão sumir. Vou recolher rapidinho. [тебе] [роща есть]

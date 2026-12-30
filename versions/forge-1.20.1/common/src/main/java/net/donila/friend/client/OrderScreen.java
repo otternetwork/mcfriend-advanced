@@ -364,7 +364,7 @@ public final class OrderScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics);
+        graphics.fill(0, 0, this.width, this.height, 0x80000000);
         graphics.fill(this.left, this.top, this.left + WIDTH, this.top + HEIGHT, 0xE0101010);
         graphics.renderOutline(this.left, this.top, WIDTH, HEIGHT, 0xFF808080);
         graphics.drawString(this.font, this.title, this.left + 8, this.top + 7, 0xFFFFFF);

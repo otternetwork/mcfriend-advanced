@@ -4,7 +4,7 @@
 1. Pronto. Zero energia. Vou dormir.
 2. Largando tudo. Preciso deitar.
 3. Não dá mais. Dormir.
-4. Acabei. Indo pra cama.
+4. Acabou o Borya. Indo pra cama.
 5. As pernas cederam. Dormir.
 6. Tá, chega por hoje.
 7. Acho que vou desligar.
@@ -13,6 +13,6 @@
 10. Energia — zero. Bom, quase zero.
 11. Não consigo mais. Sério.
 12. Tudo depois. Agora, cama.
-13. Os olhos tão fechando sozinhos. Vou enquanto ainda consigo.
+13. Os olhos tão fechando sozinhos. Ainda tô andando. Por enquanto.
 14. Não encosta em mim. Vou dormir.
 15. Fim. Dormir. Urgente.

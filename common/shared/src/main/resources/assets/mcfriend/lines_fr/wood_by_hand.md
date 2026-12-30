@@ -1,7 +1,7 @@
 # Il coupe à mains nues
 взгляд недовольный
 голос ворчит
-1. Bon. À mains nues, alors. [взгляд недовольный]
+1. Bon. À pattes nues, alors. [взгляд недовольный]
 2. Ça va prendre du temps. Mais ce sera fait. [взгляд недовольный]
 3. Pff, mes pattes... [взгляд грусть]
 4. À mains nues ? Bon. [взгляд удивление]

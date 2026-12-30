@@ -9,10 +9,10 @@
 6. Mon ventre m'appelle. J'y vais.
 7. Je vais chercher de quoi manger.
 8. Je vais attraper quelqu'un tout de suite. [взгляд прищур] [голос радость]
-9. À la chasse ! Enfin, presque. [взгляд прищур] [голос радость]
-10. Alors, qui est appétissant ici ? [взгляд прищур] [голос радость]
+9. La grande chasse ! Enfin, presque grande. [взгляд прищур] [голос радость]
+10. Alors, qui ferait un bon dîner, ici ? [взгляд прищур] [голос радость]
 11. Je fais vite. Aller-retour.
-12. Faut bien se nourrir. Enfin... je vais le faire.
+12. Personne va me nourrir. Enfin... si, moi.
 13. Je pars à la chasse.
 14. La viande viendra pas toute seule.
 15. Bon, j'irai le chercher moi-même.

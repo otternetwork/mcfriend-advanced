@@ -10,4 +10,4 @@
 7. J'en peux plus. Mes yeux se ferment. [взгляд грусть] [тебе]
 8. Prends. Il me faut une sieste. [взгляд обычный] [тебе]
 9. Tout ce que j'ai pu couper est ici. [взгляд обычный] [тебе]
-10. Crevé comme un chien. Hé, t'as compris ? Chat ? Chien ? Jeu de mots ? [взгляд прищур] [тебе]
+10. Je me suis donné un mal de chien. Hé hé, pas mal pour un chat, non ? [взгляд прищур] [тебе]

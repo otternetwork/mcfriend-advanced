@@ -32,6 +32,11 @@ final class DeliverCarcass implements Task {
     }
 
     @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.companion;
+    }
+
+    @Override
     public boolean claims(BoryaEntity who) {
         if (!Butchercraft.option("carcasses") || who.tickCount < retryAt
             || !HouseholdChests.mayWork(who) || !who.tasks().behindByYou()

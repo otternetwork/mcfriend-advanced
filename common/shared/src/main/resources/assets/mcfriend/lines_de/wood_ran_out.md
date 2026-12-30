@@ -7,5 +7,5 @@
 4. Weniger, als ich wollte. Die Bäume sind ausgegangen. [взгляд грусть] [тебе]
 5. Alles gehackt, was ich gefunden hab. [взгляд обычный] [тебе]
 6. Hier wächst nichts mehr. Nimm, was da ist. [взгляд обычный] [тебе]
-7. Der Wald ist fertig. Hier. [взгляд грусть] [тебе]
+7. Der Wald ist alle. Hier. [взгляд грусть] [тебе]
 8. Alles aus der Nähe ist genau hier. [взгляд обычный] [тебе]

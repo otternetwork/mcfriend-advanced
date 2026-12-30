@@ -4,6 +4,8 @@ import static net.donila.friend.SavedTags.checkFlags;
 import static net.donila.friend.SavedTags.checkRoundTrip;
 import static net.donila.friend.SavedTags.checkStored;
 import static net.donila.friend.SavedTags.sorted;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -242,6 +244,7 @@ class BoryaSavesTest {
 
         sample.putBoolean("forOrder", true);
         sample.putUUID("who", new UUID(12L, 34L));
+        sample.putUUID("orderedBy", new UUID(56L, 78L));
         sample.putLong("from", new BlockPos(1, 2, 3).asLong());
         sample.putInt("want", 11);
         sample.putInt("have", 12);
@@ -270,6 +273,17 @@ class BoryaSavesTest {
         sample.putInt("areaR", 20);
         checkRoundTrip("wood_request", sample, saved -> Request.load(saved).save());
         checkFlags(sample, saved -> Request.load(saved).save(), flags);
+    }
+
+    /** A save from before v1.3.7: the wood for a craft order without its giver. */
+    @Test
+    void woodRequestWithoutTheGiverOfTheCraftOrder() {
+        Request request = new Request(new UUID(12L, 34L), new BlockPos(1, 2, 3));
+        request.oneself = true;
+        request.forOrder = true;
+        CompoundTag saved = request.save();
+        assertFalse(saved.contains("orderedBy"));
+        assertNull(Request.load(saved).orderedBy);
     }
 
     // ---- notes and speech ----

@@ -7,7 +7,7 @@
 4. apologize first. [тебе]
 5. no. still hurts. [тебе]
 6. don't work for food with people who hit. [тебе]
-7. get it yourself. you've got a heavy hand. [тебе]
+7. get it yourself. you hit too hard. [тебе]
 8. my feelings are hurt. not going. [тебе]
 9. you offended me. no food for you. [тебе]
 10. hit me first, now you're hungry? [тебе] [взгляд злость] [голос злой]

@@ -42,7 +42,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
@@ -178,7 +177,8 @@ public final class HimselfIntoMine implements Task {
         "уже смотрел",
         "рядом с местом, куда не дошёл",
         "мир не загружен",
-        "оттуда пешком назад не дойти"
+        "оттуда пешком назад не дойти",
+        "земля колонии закрыта"
     };
     private static final int[] BACK_STEP = new int[]{0, -1, 1, 2, 3};
     private BlockPos towardStep;
@@ -228,6 +228,13 @@ public final class HimselfIntoMine implements Task {
     private BlockPos upFromWhere;
     private int upFromSince;
     private static final int UP_STUCK_TICKS = 300;
+    // Наверх через закрытую ему землю колонии: столько не поднялся и не дошёл до нового места - поход кончается тут.
+    private static final int CLOSED_STUCK_TICKS = 1200;
+    private int closedSince = -1;
+    private double closedTop;
+    /** Где он за это время уже был: топтание между старыми местами - не дорога. */
+    private final List<BlockPos> closedSeen = new ArrayList<>();
+    private static final int CLOSED_NEW_PLACE = 4;
     private boolean pitWillSay;
     private boolean pickaxeWaitLogged;
     private boolean pickaxeAsked;
@@ -254,6 +261,22 @@ public final class HimselfIntoMine implements Task {
     @Override
     public String doing() {
         return this.what;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        OwnMine.Expedition p = who.ownMine().trip();
+        if (p == null) {
+            return null;
+        }
+
+        if (p.orderedBy != null) {
+            return p.orderedBy;
+        }
+
+        // Старое сохранение: за рудой для заказа на вещь он идёт без адресата, а кто дал заказ, в походе не записано.
+        boolean forOrder = p.whose == null && CraftOrder.SUB_TRIP.equals(who.craftOrder().sub());
+        return forOrder ? who.craftOrder().askedBy() : p.whose;
     }
 
     @Override
@@ -305,6 +328,7 @@ public final class HimselfIntoMine implements Task {
         this.straightFrom = null;
         this.straightCalledAt = -1;
 
+        this.closedSince = -1;
         this.withoutRoute = 0;
         this.candidate = null;
         this.mines2 = null;
@@ -853,6 +877,12 @@ public final class HimselfIntoMine implements Task {
         return false;
     }
 
+    /** Копать больше не будет: поднимается, отдаёт или ждёт, кому отдать. */
+    static boolean onlyEnds(BoryaEntity who) {
+        OwnMine.Expedition p = who.ownMine().trip();
+        return p != null && p.step2 != OwnMine.Step.PLACE && p.step2 != OwnMine.Step.DOWN;
+    }
+
     // «Закончить вылазку» в походе: путь «хватит» - наверх с тем, что набрал. Идёт поход сейчас - сразу, через
     // home2 (жила и трещина бросаются); прерван другим делом - шаг меняется здесь, поход продолжится уже домой.
     // По мотивам Sollarix-Software/mcfriend-advanced #290 (MrHelenberg), HimselfIntoMine.finish.
@@ -1371,6 +1401,10 @@ public final class HimselfIntoMine implements Task {
     }
 
     private static int entrance(ServerLevel world3, BoryaEntity who, BlockPos feet, boolean strictly) {
+        if (Colonies.closed(who, feet)) {
+            return 11;
+        }
+
         BlockPos floor2 = feet.below();
         BlockState ground = world3.getBlockState(floor2);
         boolean natural = Terrain.natural(ground) || ground.is(BlockTags.TERRACOTTA) || ground.is(Blocks.SANDSTONE) || ground.is(Blocks.RED_SANDSTONE);
@@ -2447,7 +2481,7 @@ public final class HimselfIntoMine implements Task {
             who.underBack(b);
             MiningFinds.picked(who, find);
             if (pickaxe.isDamageableItem()) {
-                pickaxe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+                HeldWear.wear(pickaxe, who);
             }
 
             for (Entry<Item, Integer> e : Pickaxe.oreByHim(who).entrySet()) {
@@ -2517,7 +2551,7 @@ public final class HimselfIntoMine implements Task {
 
             ItemStack than = who.getMainHandItem();
             if (hardness > 0.0F && than.isDamageableItem() && ++this.stone % 4 == 0) {
-                than.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+                HeldWear.wear(than, who);
             }
         }
     }
@@ -2566,8 +2600,39 @@ public final class HimselfIntoMine implements Task {
         return true;
     }
 
+    // Копать и ставить тут нельзя, своя лестница не доводит. Дальше - обычный конец похода, и заказы снова идут.
+    private boolean shutIn(BoryaEntity who) {
+        if (!Colonies.closedAround(who)) {
+            this.closedSince = -1;
+            return false;
+        }
+
+        BlockPos there = who.blockPosition();
+        if (this.closedSince < 0 || who.getY() > this.closedTop + 0.5) {
+            this.closedSince = who.tickCount;
+            this.closedTop = who.getY();
+            this.closedSeen.clear();
+            this.closedSeen.add(there);
+        } else if (this.closedSeen.stream().allMatch(
+            seen -> Math.hypot(seen.getX() - there.getX(), seen.getZ() - there.getZ()) >= CLOSED_NEW_PLACE)) {
+            this.closedSince = who.tickCount;
+            this.closedSeen.add(there);
+        }
+
+        return who.tickCount - this.closedSince >= CLOSED_STUCK_TICKS;
+    }
+
     private void up(BoryaEntity who, ServerLevel world3, OwnMine sh, OwnMine.Expedition p) {
-        if (this.outing != null) {
+        if (this.shutIn(who)) {
+            McFriend.LOGGER.info("Боря: своя шахта — земля колонии закрыта, наверх не выбраться: поход кончаю тут, в {}", who.blockPosition().toShortString());
+            who.said().forgets(Lines.COLONY_CLOSED);
+            Remark.say2(who, Lines.COLONY_CLOSED, null);
+            this.stands2(who);
+            this.outing = null;
+            this.getsOut2 = false;
+            this.closedSince = -1;
+            p.step2 = OwnMine.Step.FROM_GIVE;
+        } else if (this.outing != null) {
             this.outing.back = true;
             this.outing(who, world3, sh, p);
         } else {
@@ -3229,13 +3294,17 @@ public final class HimselfIntoMine implements Task {
                 return;
             }
         }
-        if (Colonies.closed(world3, torchWhere) || !this.takeTorch(who)) {
+        if (Colonies.closed(world3, torchWhere)) {
+            return;
+        }
+        // Пауза и после неудачи: готовый факел из мешка берётся сразу, а мастерить каждый тик незачем.
+        this.torchAt = who.tickCount;
+        if (!this.takeTorch(who)) {
             return;
         }
         world3.setBlock(torchWhere, torch, 3);
         world3.playSound(null, torchWhere, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
         who.swing(InteractionHand.MAIN_HAND);
-        this.torchAt = who.tickCount;
         McFriend.LOGGER
             .info(
                 "Боря: своя шахта — поставил факел в {} {} (свет был 0)",
@@ -3306,13 +3375,13 @@ public final class HimselfIntoMine implements Task {
             if (planksSlot < 0) {
                 for (int i = 0; i < 27; i++) {
                     ItemStack s = who.bag().getItem(i);
-                    if (s.is(ItemTags.LOGS)) {
+                    if (s.is(ItemTags.LOGS) && OwnMine.roomForCrafted(who.bag(), new ItemStack(Items.OAK_PLANKS, 4), i, 1)) {
                         s.shrink(1);
                         if (s.isEmpty()) {
                             who.bag().setItem(i, ItemStack.EMPTY);
                         }
                         if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                            m.addItem(new ItemStack(Items.OAK_PLANKS, 4));
+                            OwnMine.storeCrafted(who, m, new ItemStack(Items.OAK_PLANKS, 4));
                         }
                         for (int j = 0; j < 27; j++) {
                             if (who.bag().getItem(j).is(ItemTags.PLANKS) && who.bag().getItem(j).getCount() >= 2) {
@@ -3325,19 +3394,28 @@ public final class HimselfIntoMine implements Task {
                 }
             }
             if (planksSlot >= 0) {
+                if (!OwnMine.roomForCrafted(who.bag(), new ItemStack(Items.STICK, 4), planksSlot, 2)) {
+                    return false;
+                }
                 ItemStack d3 = who.bag().getItem(planksSlot);
                 d3.shrink(2);
                 if (d3.isEmpty()) {
                     who.bag().setItem(planksSlot, ItemStack.EMPTY);
                 }
                 if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                    m.addItem(new ItemStack(Items.STICK, 4));
+                    OwnMine.storeCrafted(who, m, new ItemStack(Items.STICK, 4));
                 }
                 stickSlot = findStick(who);
             }
         }
 
         if (stickSlot < 0) {
+            return false;
+        }
+
+        // Из четырёх факелов один сразу идёт на стену, остальным нужно место.
+        ItemStack torches = new ItemStack(Items.TORCH, 3);
+        if (!OwnMine.roomForCrafted(who.bag(), torches, coalSlot, 1) && !OwnMine.roomForCrafted(who.bag(), torches, stickSlot, 1)) {
             return false;
         }
 
@@ -3352,7 +3430,7 @@ public final class HimselfIntoMine implements Task {
             who.bag().setItem(stickSlot, ItemStack.EMPTY);
         }
         if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-            m.addItem(new ItemStack(Items.TORCH, 3));
+            OwnMine.storeCrafted(who, m, torches);
         }
         who.bag().setChanged();
         return true;

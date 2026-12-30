@@ -13,6 +13,6 @@
 10. Ich steck sie ins Inventar, nur für den Fall. Danke! [взгляд обычный] [тебе]
 11. Eine zweite Schaufel kommt wie gerufen. Danke! [взгляд радость] [тебе]
 12. Du schenkst mir noch eine Schaufel? Danke, die halt ich griffbereit. [взгляд вопрос] [тебе]
-13. Grab nur zu! Die nehm ich als Ersatz. Danke! [взгляд радость] [тебе]
+13. Na, dann wird gegraben! Die heb ich als Ersatz auf. Danke! [взгляд радость] [тебе]
 14. Danke! Wenn meine kaputtgeht, nehm ich deine. [взгляд обычный] [тебе]
 15. Mit einer Ersatzschaufel macht mir kein Loch Angst. Danke! [взгляд радость] [тебе]

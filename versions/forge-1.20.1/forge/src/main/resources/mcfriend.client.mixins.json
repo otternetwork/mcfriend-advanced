@@ -8,6 +8,7 @@
 		"BoryaOptions",
 		"ExampleClientMixin",
 		"ExposureViewfinderSpeech",
+		"FallenBoryaPick",
 		"GuiTexts",
 		"LegacyExposureViewfinderSpeech",
 		"ModelHeads",

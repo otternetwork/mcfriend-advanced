@@ -73,6 +73,8 @@ import net.donila.friend.task.Fear;
 import net.donila.friend.task.Fight;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Gaze;
+import net.donila.friend.task.HeldWear;
+import net.donila.friend.task.Hide;
 import net.donila.friend.task.HomeIdle;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.RainTalk;
@@ -890,10 +892,13 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     // Горящему дождь нужен: под крышей он иначе отказывался бы идти под него и горел дальше (GoesOut).
+    // fleeing() - только от жара. Удирая от врага (runsAway), он тоже бежит под дождь: иначе край навеса держал его,
+    // как стена, и зомби забивал его на месте. Прячась от самого дождя (Hide), он тоже runsAway, но сухим и остаётся.
     private boolean keepsDry() {
+        boolean fromDanger = this.runsAway && !(this.tasks.current() instanceof Hide);
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger() && !this.isOnFire()
-            && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
-            && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
+            && !this.fleeing() && !fromDanger && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
+            && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesToBedInRain();
     }
 
     // Голод сильнее сухости: в деле «Поесть» при сытости меньше половины он идёт за едой (сундук, охота) и под дождь.
@@ -917,9 +922,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return Weather.falls(this.level(), feet) != none || Weather.falls(this.level(), head) != none;
     }
 
-    // К своей кровати под дождём он идёт и мокрым: дойдя, переносит её под навес.
-    private boolean goesForWetOwnBed() {
-        return this.tasks.current() instanceof Sleep sleep && sleep.goesForWetOwnBed(this);
+    // К кровати он идёт и под дождём; свою, на которую льёт, дойдя, переносит под навес.
+    private boolean goesToBedInRain() {
+        return this.tasks.current() instanceof Sleep sleep && sleep.goesToBedInRain(this);
     }
 
     // Из своей шахты он выбирается в любую погоду: дождь кончится нескоро, а поход уже окончен.
@@ -1144,10 +1149,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     public void hurtCurrentlyUsedShield(float amount) {
         if (this.useItem.is(Items.SHIELD) && !(amount < 3.0F)) {
             InteractionHand hand = this.getUsedItemHand();
-            this.useItem.hurtAndBreak(1 + Mth.floor(amount), this, e -> {});
+            EquipmentSlot shieldSlot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
+            HeldWear.wear(this.useItem, 1 + Mth.floor(amount), this, shieldSlot);
             if (this.useItem.isEmpty()) {
                 this.shieldWhere = "щит сломался";
-                this.setItemSlot(hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+                this.setItemSlot(shieldSlot, ItemStack.EMPTY);
                 this.useItem = ItemStack.EMPTY;
                 this.playSound(SoundEvents.SHIELD_BREAK, 0.8F, 0.8F + this.level().random.nextFloat() * 0.4F);
                 Remark.say2(this, Lines.FIGHT_BROKE, null, Set.of("щит"));
@@ -2155,14 +2161,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    // Без кровати ванильный ответ - null, а у Forge и NeoForge - UP: из-за него он на них всегда лежал головой на запад
+    // и на полтора блока дальше места, где для него искали свободное место.
     public Direction getBedOrientation() {
-        Direction bed = super.getBedOrientation();
-        if (bed == null && this.hasPose(Pose.SLEEPING) && !this.getSleepingPos().isPresent()) {
+        if (this.hasPose(Pose.SLEEPING) && this.getSleepingPos().isEmpty()) {
             int whereTo = (Integer)this.entityData.get(LIE);
             return whereTo >= 0 ? Direction.from2DDataValue(whereTo) : null;
-        } else {
-            return bed;
         }
+
+        return super.getBedOrientation();
     }
 
     private Direction lieDownWhereTo() {
@@ -2495,8 +2502,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     /**
      * Reaction to a piece of equipment that just broke.
      *
-     * <p>1.21 tells the entity about a broken equipped item; 1.20.1 has no such hook, so the
-     * break is noticed by comparing the equipment between two ticks (see {@link #noticeBreakage}).
+     * <p>1.21 tells the entity about a broken equipped item; 1.20.1 has no such hook. What he wears out by his own
+     * work is told by HeldWear at once ({@link #brokeNow}); the rest (armour, wear by other mods) is noticed by
+     * comparing the equipment between two ticks (see {@link #noticeBreakage}).
      */
     public void broken(Item item, EquipmentSlot slot) {
         if (!this.level().isClientSide && slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) {
@@ -2519,6 +2527,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private Item[] wasItem = null;
     private int[] wasDamage = null;
     private boolean[] wasBroken = null;
+
+    /** The item in this slot broke just now: he reacts at once, and noticeBreakage doesn't report the break again. */
+    public void brokeNow(Item item, EquipmentSlot slot) {
+        for (int i = 0; this.was != null && i < TRACKING.length; i++) {
+            if (TRACKING[i] == slot) {
+                this.wasItem[i] = null;
+                this.wasBroken[i] = true;
+            }
+        }
+
+        this.broken(item, slot);
+    }
 
     // hurtAndBreak ломает предмет на месте: тот же стек в слоте становится пустым, а его износ сбрасывается в 0.
     // Так поломка отличается от предмета, который просто убрали из руки в сумку (тот стек не пустеет).
@@ -2628,7 +2648,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return;
         }
 
-        if (!this.isAlive() || this.isSleeping() || this.inFaint() || this.fightHim || this.bubble.say()) {
+        if (!this.isAlive() || this.isSleeping() || this.inFaint() || this.fightHim || this.bubble.say()
+            || Foe.nearbyDangerous(this)) {
             return;
         }
 
@@ -3251,9 +3272,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private long requestWordBedTo;
     private long requestWordBeastTo;
+    // Кто нажал в колесе. Как и сама просьба, не сохраняется: она живёт минуту.
+    private UUID requestWordBedBy;
+    private UUID requestWordBeastBy;
 
-    public void askedBed(int tick2) {
+    public void askedBed(int tick2, UUID by) {
         this.requestWordBedTo = this.level().getGameTime() + tick2;
+        this.requestWordBedBy = by;
+    }
+
+    /** Кто просил поработать на грядках; просьбы нет или она прошла - null. */
+    public UUID askedBedBy() {
+        return this.askedBed2() ? this.requestWordBedBy : null;
     }
 
     public boolean askedBed2() {
@@ -3282,8 +3312,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.gardenFocus != null && this.level().getGameTime() < this.gardenFocusTo ? this.gardenFocus : null;
     }
 
-    public void askedBeast(int tick2) {
+    public void askedBeast(int tick2, UUID by) {
         this.requestWordBeastTo = this.level().getGameTime() + tick2;
+        this.requestWordBeastBy = by;
+    }
+
+    /** Кто просил покормить зверей; просьбы нет или она прошла - null. */
+    public UUID askedBeastBy() {
+        return this.askedBeast2() ? this.requestWordBeastBy : null;
     }
 
     public boolean askedBeast2() {
@@ -4040,6 +4076,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.upWaitWith = -1L;
             this.trip++;
             this.crouch = false;
+            if (owner != null) {
+                net.donila.friend.task.Colonies.judgeForOrder(this, owner);
+            }
             return super.sendTo(destination, owner);
         } else {
             McFriend.LOGGER.info("Боря: приказ не беру — сил нет");

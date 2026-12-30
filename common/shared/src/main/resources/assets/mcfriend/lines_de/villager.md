@@ -6,4 +6,4 @@
 5. Dorfbewohner. Willst du handeln? Gegen Fisch!
 6. [взгляд прищур] Du denkst, ich kauf diesen Stock für 3 Smaragde? Ich bin doch nicht verrückt! Runter auf zwei!
 7. [взгляд прищур] Du bist irgendwie verdächtig. [взгляд удивление] aber das gefällt mir!
-8. [взгляд прищур] Wichtige Typen laufen hier rum. Papiertypen.
+8. [взгляд прищур] Laufen hier rum. Ach so wichtig. Ach so nichtig.

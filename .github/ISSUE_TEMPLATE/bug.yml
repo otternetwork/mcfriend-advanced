@@ -47,6 +47,11 @@ body:
     validations:
       required: true
   - type: textarea
+    id: borya
+    attributes:
+      label: Borya's state / Состояние Бори
+      description: The game fills this in if you open the form with `/borya report` or from Borya's settings. Otherwise leave it empty. / Игра заполнит это сама, если открыть форму командой `/borya report` или из настроек Бори. Иначе оставьте пустым.
+  - type: textarea
     id: steps
     attributes:
       label: How to repeat it / Как повторить
@@ -55,7 +60,7 @@ body:
     id: log
     attributes:
       label: Log or crash report / Лог или краш-репорт
-      description: "`logs/latest.log` or the file from `crash-reports/`: attach it here or paste a link from https://mclo.gs. For a server, the server's log too. / `logs/latest.log` или файл из `crash-reports/`: приложите сюда или дайте ссылку с https://mclo.gs. Если играете на сервере, то и лог сервера."
+      description: "`logs/latest.log` or the file from `crash-reports/`: attach it here or paste a link from https://mclo.gs. For a server, the server's log too. Only if you want to: a log can hold player names and chat, and this page is public. / `logs/latest.log` или файл из `crash-reports/`: приложите сюда или дайте ссылку с https://mclo.gs. Если играете на сервере, то и лог сервера. Только по желанию: в логе могут быть имена игроков и чат, а эта страница публичная."
   - type: textarea
     id: mods
     attributes:

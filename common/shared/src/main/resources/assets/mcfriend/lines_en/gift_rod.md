@@ -13,6 +13,6 @@
 10. I'd just get tangled up in a rod. Here. [взгляд грусть] [тебе]
 11. I'd make a terrible fisherman. Here. [взгляд грусть] [тебе]
 12. Sit and wait for a bite? Not my style. Here. [взгляд вопрос] [тебе]
-13. Sigh, if only it caught fish on its own. Here. [взгляд обычный] [тебе]
+13. Ah, if only it caught fish on its own. Here. [взгляд обычный] [тебе]
 14. Catch a fish, then come get me. Here. [взгляд радость] [тебе]
 15. Fishing's not for me. But fish? Fish is for me! Here. [взгляд радость] [тебе]

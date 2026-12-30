@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. Eisen! Echtes!
-2. Wow, schwer. Das ist keine Kohle. [взгляд удивление]
+2. Wow, schwer. Das ist was anderes als Kohle. [взгляд удивление]
 3. Mein erstes Eisen. Diesen Tag merk ich mir.
 4. Guck, Eisen! Alles ich! [тебе]
 5. Die Steinspitzhacke tut's!

@@ -3,7 +3,7 @@
 голос злой
 1. Why'd you do that?! [тебе]
 2. Warn a guy before you light stuff! [тебе]
-3. I nearly became a grilled cat. Thanks. [тебе]
+3. I nearly became a roast cat. Thanks. [тебе]
 4. Don't do that again. Please. [тебе]
 5. You play weird games. [тебе]
 6. If you wanna get rid of me, just say so. [тебе]

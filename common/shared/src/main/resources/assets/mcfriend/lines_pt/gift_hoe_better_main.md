@@ -14,5 +14,5 @@
 11. Você me deu uma enxada melhor que a minha? Valeu! [взгляд вопрос] [тебе]
 12. A minha é boazinha, mas essa é melhor. Valeu! [взгляд обычный] [тебе]
 13. Isso sim é presente! Essa vai pro trabalho, a minha pra reserva. [взгляд радость] [тебе]
-14. Melhor que a minha! A dona da casa ia ficar com inveja. [взгляд радость] [тебе]
+14. Melhor que a minha! Minha antiga humana ia ficar com inveja. [взгляд радость] [тебе]
 15. Valeu! Agora tenho uma enxada que funciona de verdade. [взгляд радость] [тебе]

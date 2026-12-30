@@ -12,4 +12,4 @@
 9. Seltener Stein. Und ich hab ihn gefunden!
 10. Den geb ich keinem Dorfbewohner. Der gehört mir.
 11. Grün und glänzend. Wunderschön.
-12. Muss ich der Besitzerin zeigen.
+12. Könnt ich den bloß meinem alten Frauchen zeigen.

@@ -3,7 +3,7 @@
 голос спокойно
 1. Tant de livres !
 2. Oh, toute une bibliothèque ! [тебе]
-3. Ma maîtresse a jamais eu autant de livres !
+3. Mon ancienne humaine a jamais eu autant de livres !
 4. Regarde ces étagères, du sol au plafond !
 5. Je me demande ce qu'il y a dans ces livres ? [взгляд вопрос] [голос вопрос]
 6. Quelqu'un a beaucoup lu ici ! [взгляд радость] [голос радость]

@@ -13,5 +13,5 @@
 10. Vou guardar no inventário, por via das dúvidas. Valeu! [взгляд обычный] [тебе]
 11. Um segundo machado sempre ajuda. Valeu! [взгляд радость] [тебе]
 12. Você me deu outro machado? Valeu, vou guardar pra emergências. [взгляд вопрос] [тебе]
-13. Um machado reserva, olha só! Valeu. [взгляд радость] [тебе]
+13. Um machado reserva, isso que é casa bem equipada! Valeu. [взгляд радость] [тебе]
 14. Valeu! Quando o meu quebrar, pego o seu. [взгляд обычный] [тебе]

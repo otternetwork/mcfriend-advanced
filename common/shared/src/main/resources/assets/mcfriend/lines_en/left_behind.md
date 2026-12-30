@@ -3,7 +3,7 @@
 голос ворчит
 1. You ran off... and I can't keep up - no strength left.
 2. There you are. I fell behind.
-3. You ran off, and I stayed. Alone. Tired.
+3. You ran off, and I got left behind. Alone. Tired.
 4. I tried to keep up. Honestly. Didn't make it.
 5. You ditched me, huh?
 6. Could've waited, you know.

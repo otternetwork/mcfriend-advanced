@@ -78,7 +78,8 @@ final class FurnaceWork {
     /** Свободна: сырья и готового нет, воронок рядом нет, никто ею сейчас не пользуется. Топливо в ней может быть. */
     static boolean free(ServerLevel world3, BlockPos p) {
         Container furnace2 = at(world3, p);
-        if (furnace2 == null || !furnace2.getItem(ENTRANCE).isEmpty() || !furnace2.getItem(EXIT).isEmpty()) {
+        if (furnace2 == null || !furnace2.getItem(ENTRANCE).isEmpty() || !furnace2.getItem(EXIT).isEmpty()
+            || !Furnace.takesFuel(furnace2)) {
             return false;
         }
 
@@ -218,7 +219,7 @@ final class FurnaceWork {
             return 0;
         }
 
-        int room = firebox.isEmpty() ? new ItemStack(what).getMaxStackSize() : firebox.getMaxStackSize() - firebox.getCount();
+        int room = Furnace.room(furnace2, FUEL, what);
         ItemStack take = Toss.take(who.bag(), new ItemStack(what), Math.min(howMany, room));
         if (take.isEmpty()) {
             return 0;
@@ -241,7 +242,7 @@ final class FurnaceWork {
             return 0;
         }
 
-        int room = entrance.isEmpty() ? new ItemStack(kind).getMaxStackSize() : entrance.getMaxStackSize() - entrance.getCount();
+        int room = Furnace.room(furnace2, ENTRANCE, kind);
         ItemStack take = Toss.take(who.bag(), new ItemStack(kind), Math.min(howMany, room));
         if (take.isEmpty()) {
             return 0;

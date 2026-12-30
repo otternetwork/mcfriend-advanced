@@ -307,14 +307,26 @@ public final class Grove {
         return net.donila.friend.box.Box.count(who.bag(), Grove::sapling);
     }
 
-    static boolean placeExists(Container boxN) {
+    static boolean placeExists(Container sack, Container boxN) {
         if (boxN == null) {
             return false;
         }
 
+        if (net.donila.friend.box.Box.has(sack, Grove::sapling)) {
+            for (int i = 0; i < sack.getContainerSize(); i++) {
+                ItemStack s = sack.getItem(i);
+                if (sapling(s) && net.donila.friend.box.Box.room(boxN, s) > 0) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Ещё только собирается за саженцами (ForSaplings), какие будут - неизвестно: годится место под любой.
         for (int i = 0; i < boxN.getContainerSize(); i++) {
             ItemStack s = boxN.getItem(i);
-            if (s.isEmpty() || sapling(s) && s.getCount() < s.getMaxStackSize()) {
+            if (s.isEmpty() || sapling(s) && net.donila.friend.box.Box.roomInSlot(boxN, i, s) > 0) {
                 return true;
             }
         }
@@ -346,7 +358,7 @@ public final class Grove {
         for (BlockPos p : chest2(world3, home)) {
             double d = who.distanceToSqr(Vec3.atCenterOf(p));
             if (d < far
-                && (placeExists(net.donila.friend.box.Box.at(world3, p))
+                && (placeExists(who.bag(), net.donila.friend.box.Box.at(world3, p))
                     || placeExists(who, net.donila.friend.box.Storage.handler(world3, p)))) {
                 nearest = p;
                 far = d;
@@ -780,7 +792,7 @@ public final class Grove {
         if (s.isAir()) return false;
 
         for (BlockPos p : l.where()) {
-            if (!fit(world3, p, s)) {
+            if (Colonies.closed(world3, p) || !fit(world3, p, s)) {
                 return false;
             }
         }

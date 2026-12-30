@@ -1,5 +1,5 @@
 # Wandering Trader Llama
-1. Ein Lama! Nur mit Job.
+1. Ein Lama! Aber eins mit Job.
 2. Wozu braucht ein Händler ein Lama? Um Waren zu schleppen? Ergibt wohl Sinn.
 3. Ich hab noch nie Lama gegessen. Werd ich auch nie. Die spucken.
 4. Wie schaffst du's, ständig aufzutauchen und zu verschwinden?

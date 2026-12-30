@@ -9,9 +9,9 @@
 6. Hmm... bom, quase gostoso. [взгляд радость] [голос спокойно]
 7. Da próxima vez eu frito. Talvez.
 8. Demora uma eternidade pra mastigar.
-9. Eu sou gato ou não sou? Vou comer cru. [взгляд обычный] [голос спокойно]
+9. Eu sou gato ou não sou? Como até cru. [взгляд обычный] [голос спокойно]
 10. Melhor que nada. [взгляд обычный] [голос спокойно]
 11. Eca. Mas gostoso. Mas eca.
-12. Ai, queria uma fogueira aqui.
+12. Ah, queria uma fogueira aqui.
 13. Serve.
 14. O principal é que é comida. [взгляд обычный] [голос спокойно]

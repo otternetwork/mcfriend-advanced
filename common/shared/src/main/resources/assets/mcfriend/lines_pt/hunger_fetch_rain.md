@@ -9,7 +9,7 @@
 6. Tá chovendo! Quem caça num tempo desses? [охота] [тебе]
 7. Não. A gente espera passar, aí você pede. [тебе]
 8. Não com esse tempo. [тебе]
-9. Eu sou gato, gato não gosta de chuva. [тебе]
+9. Eu sou gato, e gato não sai na chuva. [тебе]
 10. Só não na chuva. [тебе]
 11. Brr, chuva. Não vou. [тебе]
 12. Tá caindo um toró. Não vou. [тебе]

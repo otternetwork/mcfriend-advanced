@@ -5,10 +5,10 @@
 22. Unters Dach! Schnell!
 23. Wart nicht auf mich! [пауза 1] Oder doch. [тебе]
 24. Da ist es trocken! Ich seh's!
-25. Pfoten, an die Arbeit!
+25. Auf geht's, Pfoten!
 26. Wer als Letzter unterm Dach ist, ist ein nasser Kater!
 27. Wie du willst, ich geh dahin. [тебе]
-28. Jede Katze für sich!
+28. Rette sich, wer kann!
 29. Lasst den nassen Kater durch!
 30. Da! Da ist's trocken! Mir nach! [тебе]
 31. Nur damit du's weißt: Ich renn nicht weg. Ich ziehe mich zurück.
@@ -19,4 +19,4 @@
 36. Hol mich ein! [тебе]
 37. Unterschlupf! Da drüben!
 38. Nur noch ein bisschen!
-40. Nass geb ich nicht auf!
+40. Lebend kriegt mich der Regen nie!

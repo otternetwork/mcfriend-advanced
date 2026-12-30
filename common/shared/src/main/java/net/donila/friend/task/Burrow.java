@@ -360,9 +360,10 @@ public final class Burrow {
         return angry2.isEmpty() ? null : angry2.get(0);
     }
 
+    // Пустая клетка, которую можно потом заложить: на закрытой земле колонии закрыться нечем.
     private static boolean empty(ServerLevel world3, BlockPos p) {
         BlockState s = world3.getBlockState(p);
-        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced());
+        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced()) && !Colonies.closed(world3, p);
     }
 
     private static boolean hard(ServerLevel world3, List<BlockPos> where) {
@@ -641,6 +642,13 @@ public final class Burrow {
         BlockState s = world3.getBlockState(where);
         if (!s.isAir() && !(s.getDestroySpeed(world3, where) < 0.0F)) {
             Burrow.Move move2 = move22(whose);
+            if (Colonies.closed(who, where)) {
+                // Земля закрылась, пока он бил: блок цел, трещины нет. Выбрать другое - дело того, кто звал.
+                world3.destroyBlockProgress(who.getId(), where, -1);
+                move2.where = null;
+                return false;
+            }
+
             if (!where.equals(move2.where)) {
                 move2.where = where;
                 move2.made = 0.0;
@@ -680,6 +688,10 @@ public final class Burrow {
     }
 
     static boolean setDown2(BoryaEntity who, ServerLevel world3, BlockPos where) {
+        if (Colonies.closed(who, where)) {
+            return false;
+        }
+
         ItemStack than = Moves.canLayWith(who.getMainHandItem()) ? who.getMainHandItem() : ItemStack.EMPTY;
         if (than.isEmpty() && who.bag() instanceof BoryaSack sack) {
             sack.completeBlock();

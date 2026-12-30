@@ -10,4 +10,4 @@
 7. Bon, d'accord alors. [взгляд радость] [тебе]
 8. Je savais que t'étais pas radin. [взгляд радость] [тебе]
 9. Voilà, c'est déjà mieux. [взгляд радость] [тебе]
-10. Trêve. [взгляд радость] [тебе]
+10. Allez, on fait la paix. [взгляд радость] [тебе]

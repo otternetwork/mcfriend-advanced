@@ -1,5 +1,5 @@
 # Axolotl
-1. Axolotl!
+1. Axolittle!
 2. He’s so cool
 3. Small and weird. But cute.
 4. What do they eat? Curious.

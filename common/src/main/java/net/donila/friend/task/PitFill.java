@@ -99,6 +99,7 @@ public final class PitFill implements Task {
     private int placed;
     private int lastProgress;
     private long nextPlacement;
+    private UUID askedBy;
     private BlockPos jumpedOver;
     private long jumpedAt;
     private boolean atChest;
@@ -177,6 +178,11 @@ public final class PitFill implements Task {
             say(borya, survey.refusal());
             return true;
         }
+        if (survey.cells().stream().anyMatch(cell -> Colonies.closedTo(borya, player.getUUID(), cell))) {
+            McFriend.LOGGER.info("Боря: колесо — «Засыпь эту яму» у {}: отказ, земля колонии закрыта", floor.toShortString());
+            say(borya, Lines.COLONY_CLOSED);
+            return true;
+        }
         // Земля - до согласия: иначе «возьмусь» и сразу «нечем засыпать» в одном тике.
         if (count(borya) == 0 && HouseholdChests.foundChest(borya, player.serverLevel(), MATERIAL) == null) {
             McFriend.LOGGER.info("Боря: колесо — «Засыпь эту яму» у {}: отказ, земли нет ни в мешке, ни в сундуках дома",
@@ -187,6 +193,7 @@ public final class PitFill implements Task {
         job.cells = survey.cells();
         job.level = player.serverLevel();
         job.askedAt = job.level.getGameTime();
+        job.askedBy = player.getUUID();
         job.placed = 0;
         job.chestTrips = 0;
         job.noChest = false;
@@ -359,6 +366,11 @@ public final class PitFill implements Task {
         return RANK;
     }
 
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.cells == null ? null : this.askedBy;
+    }
+
     // Землю, набранную для ямы, по дороге на мост и столб не тратит.
     @Override
     public boolean reserves(BoryaEntity who, ItemStack stack) {
@@ -507,7 +519,7 @@ public final class PitFill implements Task {
     }
 
     private boolean place(BoryaEntity who, BlockPos cell) {
-        if (!take(who, Items.DIRT)) {
+        if (Colonies.closed(this.level, cell) || !take(who, Items.DIRT)) {
             return false;
         }
         BlockState state = Blocks.DIRT.defaultBlockState();

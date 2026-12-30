@@ -8,4 +8,4 @@
 5. D'accord ! Je ramène ce que je trouve. [тебе] [взгляд радость]
 6. J'ai la pioche, j'y vais. [тебе]
 7. Je vais creuser. Je reviens vite. [тебе]
-8. Borya le mineur est prêt à bosser. [тебе] [взгляд радость]
+8. Le mineur Borya au rapport. [тебе] [взгляд радость]

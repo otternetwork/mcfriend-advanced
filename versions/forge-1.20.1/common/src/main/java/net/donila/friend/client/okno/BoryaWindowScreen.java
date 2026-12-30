@@ -189,6 +189,11 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         this.menu = menu;
         WorldCopy.HE.clearAway();
         BeingsInWindow.clearAway();
+        // One new try per opening. Without the live picture the figure is drawn unguarded, so then nothing is reset.
+        if (BoryaCamera.may()) {
+            imageDropped = false;
+            BoryaCamera.boryaFailed = false;
+        }
     }
 
     public BoryaWindow getMenu() {
@@ -871,8 +876,15 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
                     return;
                 } catch (RuntimeException fault) {
                     BoryaWindowScreen.imageDropped = true;
-                    McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", fault);
+                    if (!BoryaWindowScreen.imageFaultLogged) {
+                        BoryaWindowScreen.imageFaultLogged = true;
+                        McFriend.LOGGER.warn("Окно Бори: картинка мира не рисуется, показываю фигуру", fault);
+                    }
                 }
+            }
+
+            if (BoryaCamera.boryaFailed) {
+                return;
             }
 
             int x1 = Math.round(this.x0 + 55.0F * this.k);
@@ -933,8 +945,10 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
         this.lastBodyO = alive.yBodyRotO;
     }
 
-    /** Один раз упавшая картинка мира больше не пытается рисоваться — окно живёт дальше. */
+    /** Упавшая картинка мира не рисуется до следующего открытия окна — окно живёт дальше. */
     private static boolean imageDropped;
+    /** Сбой картинки пишется в лог один раз за запуск игры. */
+    private static boolean imageFaultLogged;
 
     /**
      * Живая картинка мира внутри окна.
@@ -945,6 +959,7 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
      */
     private static void liveImage(BoryaWindowScreen SCREEN_N, GuiGraphics g, LivingEntity whomGen) {
         double gs = SCREEN_N.minecraft.getWindow().getGuiScale();
+        BoryaCamera.StateBefore before = BoryaCamera.StateBefore.now();
         try {
             BoryaCamera.drawPic(
             g,
@@ -955,10 +970,15 @@ public final class BoryaWindowScreen extends Screen implements MenuAccess<BoryaW
             (int)Math.round((SCREEN_N.y0 + 175.0F * SCREEN_N.k) * gs),
                 SCREEN_N.minecraft.getFrameTime()
             );
+        } catch (RuntimeException fault) {
+            before.restore();
+            throw fault;
         } finally {
             // Картинка гасит слой света под себя; если не вернуть его (в том числе после сбоя),
             // весь мир и сущности после окна рисуются чёрными.
             SCREEN_N.minecraft.gameRenderer.lightTexture().turnOnLightLayer();
+            // После сбоя активным остаётся буфер картинки: фигура и остаток окна должны идти на экран.
+            SCREEN_N.minecraft.getMainRenderTarget().bindWrite(true);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
     }

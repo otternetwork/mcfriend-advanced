@@ -136,6 +136,11 @@ public final class LeadHome implements Task {
     }
 
     @Override
+    public UUID doneFor(BoryaEntity who) {
+        return who.guidedHomePlayer();
+    }
+
+    @Override
     public boolean claims(BoryaEntity who) {
         return who.guidingHome()
             && !who.isSleeping()

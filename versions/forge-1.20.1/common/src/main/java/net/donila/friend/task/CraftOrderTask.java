@@ -68,6 +68,8 @@ public final class CraftOrderTask implements Task {
     static final int SUPPLY_TRIES = 2;
     static final double CLOSE = 2.0;
     static final double GIVE_CLOSE = 3.0;
+    /** Сколько ждать места в инвентаре попросившего (giveInHands); дальше - в сундук. */
+    static final long WAIT_ROOM = 1200L;
     static final double ASKER_FAR = 64.0;
     static final double TELL_FAR = 32.0;
     static final long REACH_FOR = 1200L;
@@ -151,6 +153,8 @@ public final class CraftOrderTask implements Task {
     private int orderSeen = -1;
     private Item toldMissing = Items.AIR;
     private boolean skipAsker;
+    /** До какого тика ждёт, пока у попросившего будет место в инвентаре (giveInHands); -1 - не ждёт. */
+    private long roomTill = -1L;
     private CraftOrder order;
 
     private enum Phase {
@@ -270,6 +274,7 @@ public final class CraftOrderTask implements Task {
 
         this.ended = false;
         this.skipAsker = false;
+        this.roomTill = -1L;
         this.phase = !order.active() ? Phase.GIVE_BACK : order.furnace() != null ? Phase.FURNACE_BACK : Phase.PLAN;
         this.plan = null;
         this.fromStock = false;
@@ -625,11 +630,13 @@ public final class CraftOrderTask implements Task {
             if (takenAway) {
                 McFriend.LOGGER.info("Боря: заказ — {} накопал, но запас убавился (было {}, стало {})", new Object[]{last, this.supplyHad, have});
             } else if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
-                this.failed(last, now2);
+                // Рядом закрытая ему земля колонии: другому давшему заказ там, может быть, можно, не запоминаем.
+                boolean remember = !Colonies.closedNear(who, order.askedBy());
+                this.failed(last, now2, remember);
                 if (CraftPlanner.source(last) == CraftPlanner.Source.WOOD) {
                     // Рубка не принесла ни одного бревна: деревьев рядом нет, другие брёвна - тоже не добыть.
                     for (Holder<Item> log : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.LOGS)) {
-                        this.failed(log.value(), now2);
+                        this.failed(log.value(), now2, remember);
                     }
                 }
 
@@ -662,10 +669,12 @@ public final class CraftOrderTask implements Task {
         this.ask(who, world3, order, item, howMany, now2);
     }
 
-    // Добыть не вышло: этому заказу - только попросить, следующим - тоже, пока не пройдёт FAILED_MEMORY.
-    private void failed(Item item, long now2) {
+    // Добыть не вышло: этому заказу - только попросить, следующим (remember) - тоже, пока не пройдёт FAILED_MEMORY.
+    private void failed(Item item, long now2, boolean remember) {
         this.unobtainable.add(item);
-        this.failedUntil.put(item, now2 + FAILED_MEMORY);
+        if (remember) {
+            this.failedUntil.put(item, now2 + FAILED_MEMORY);
+        }
     }
 
     // Сколько этого в мешке и сундуках - для проверки, принёс ли подзаказ хоть что-то. Рубка приносит брёвна любого
@@ -1714,6 +1723,15 @@ public final class CraftOrderTask implements Task {
             }
 
             Gaze.eye3(who, asker);
+            if (HandOver.closed(who, asker)) {
+                this.giveInHands(who, asker, order, give, now2);
+                if (order.delivered() >= order.count()) {
+                    this.done(who, world3, order, "всё отдано");
+                }
+
+                return;
+            }
+
             int given = 0;
             Container bag = who.bag();
             for (int i = 0; i < bag.getContainerSize() && given < give; i++) {
@@ -1783,6 +1801,23 @@ public final class CraftOrderTask implements Task {
             this.done(who, world3, order, "всё отдано");
         } else if (order.undelivered() <= 0 && order.left() > 0) {
             this.phase = Phase.PLAN;
+        }
+    }
+
+    // Бросить нельзя (HandOver): прямо в инвентарь, а нет места - ждёт рядом до WAIT_ROOM и несёт остаток в сундук.
+    private void giveInHands(BoryaEntity who, ServerPlayer asker, CraftOrder order, int give, long now2) {
+        Item target = order.item();
+        int given = HandOver.give(who, asker, stack -> stack.is(target), give);
+        if (given > 0) {
+            order.delivered(given);
+            this.roomTill = -1L;
+            McFriend.LOGGER.info("Боря: заказ — отдал в руки {} {} × {}", asker.getName().getString(), target, given);
+        } else if (this.roomTill < 0L) {
+            this.roomTill = now2 + WAIT_ROOM;
+            McFriend.LOGGER.info("Боря: заказ — у {} нет места, жду", asker.getName().getString());
+        } else if (now2 > this.roomTill) {
+            this.skipAsker = true;
+            McFriend.LOGGER.info("Боря: заказ — места у {} так и нет, несу в сундук", asker.getName().getString());
         }
     }
 

@@ -11,4 +11,4 @@
 8. See? Gold! I mined it! [тебе]
 9. Gold! Now I'm a rich cat.
 10. They make golden apples out of this!
-11. Wish my human could see this!
+11. Wish my old human could see this!

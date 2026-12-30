@@ -4,7 +4,7 @@
 51. Tulipa! Vermelha! [взгляд радость] [тебе]
 52. Vermelha! Gostei. [взгляд радость] [тебе]
 53. Uma tulipa de verdade? Pra mim? [взгляд удивление] [тебе]
-54. Olha que esguia! Em pé que nem um soldadinho. [взгляд радость] [тебе]
+54. Que postura! Parece um guardinha de chapéu vermelho. [взгляд радость] [тебе]
 55. Ganhei uma tulipa! [взгляд радость] [тебе]
 56. Valeu! Vou levar comigo. [взгляд радость] [тебе]
 57. Olha essas folhas enormes! Linda. [взгляд радость] [тебе]

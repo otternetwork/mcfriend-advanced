@@ -555,7 +555,7 @@ public final class WoodenThings {
             if (!p.equals(noRoad) && boxN != null) {
                 for (int i = 0; i < sack.getContainerSize(); i++) {
                     ItemStack s = sack.getItem(i);
-                    if (what.test(s) && fits(boxN, s)) {
+                    if (what.test(s) && Box.room(boxN, s) > 0) {
                         return p;
                     }
                 }
@@ -563,17 +563,6 @@ public final class WoodenThings {
         }
 
         return null;
-    }
-
-    private static boolean fits(Container boxN, ItemStack s) {
-        for (int i = 0; i < boxN.getContainerSize(); i++) {
-            ItemStack there2 = boxN.getItem(i);
-            if (there2.isEmpty() && boxN.canPlaceItem(i, s) || ItemStack.isSameItemSameComponents(there2, s) && there2.getCount() < there2.getMaxStackSize()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public static ItemStack readyIn(Container boxN, WoodenThings.Thing in, List<ItemStack> my, WoodenThings.Tier need) {
@@ -771,18 +760,27 @@ public final class WoodenThings {
         for (int i = 0; i < sack.getContainerSize() && Box.count(sack, WoodenThings::plank) < must; i++) {
             for (ItemStack s = sack.getItem(i); log(s) && Box.count(sack, WoodenThings::plank) < must; went++) {
                 ItemStack planks = plankFrom(world3, s);
-                if (!planks.isEmpty()) {
-                    s.shrink(1);
-                    if (s.isEmpty()) {
-                        sack.setItem(i, ItemStack.EMPTY);
-                    }
+                // Модовое бревно без рецепта досок не распилить: без выхода отсюда цикл не кончался и сервер вставал.
+                if (planks.isEmpty()) {
+                    break;
+                }
 
-                    sack.setChanged();
-                    ItemStack remainder = who.stow(planks);
-                    if (!remainder.isEmpty()) {
-                        who.spawnAtLocation(remainder);
-                    }
-                    continue;
+                // Доскам нет места - бревно остаётся целым. Дальше смотрит другие: последнее освободит свою клетку.
+                if (!OwnMine.roomForCrafted(sack, planks, i, 1)) {
+                    break;
+                }
+
+                s.shrink(1);
+                if (s.isEmpty()) {
+                    sack.setItem(i, ItemStack.EMPTY);
+                }
+
+                sack.setChanged();
+                ItemStack remainder = who.stow(planks);
+                if (!remainder.isEmpty()) {
+                    // Мешок полон: досок в нём больше не станет, а так он распилил бы под ноги все брёвна.
+                    who.spawnAtLocation(remainder);
+                    return went + 1;
                 }
             }
         }
@@ -817,13 +815,17 @@ public final class WoodenThings {
     static boolean inStick(BoryaEntity who, ServerLevel world3, int must, int plankLeftBehind) {
         while (Box.count(who.bag(), WoodenThings::stick) < must) {
             inPlank(who, world3, plankLeftBehind + 2);
-            if (!takeOut(who, WoodenThings::plank, 2)) {
+            // Палкам нет места - доски остаются целыми.
+            if (!OwnMine.roomAfterTaking(who.bag(), new ItemStack(Items.STICK, 4), WoodenThings::plank, 2)
+                || !takeOut(who, WoodenThings::plank, 2)) {
                 return false;
             }
 
             ItemStack remainder = who.stow(new ItemStack(Items.STICK, 4));
             if (!remainder.isEmpty()) {
+                // Мешок полон: дальше на палки под ногами ушли бы все доски.
                 who.spawnAtLocation(remainder);
+                return Box.count(who.bag(), WoodenThings::stick) >= must;
             }
         }
 
@@ -871,7 +873,9 @@ public final class WoodenThings {
 
     public static boolean withDoesCraftingTable(BoryaEntity who, ServerLevel world3) {
         inPlank(who, world3, 4);
-        if (!takeOut(who, WoodenThings::plank, 4)) {
+        // Верстаку нет места (доски после распила остались в клетке) - доски остаются целыми.
+        if (!OwnMine.roomAfterTaking(who.bag(), new ItemStack(Items.CRAFTING_TABLE), WoodenThings::plank, 4)
+            || !takeOut(who, WoodenThings::plank, 4)) {
             return false;
         }
 

@@ -11,8 +11,8 @@
 8. Mmm, die Kraft kommt zurück.
 9. Das ist mal ein Apfel!
 10. Noch ein bisschen, und ich wär erledigt gewesen. [взгляд испуг] [голос спокойно]
-11. Danke an den, der ihn mir geschenkt hat. Also dich.
+11. Danke an den, der mir den Apfel geschenkt hat. Also an dich.
 12. Puh. Das war knapp. [взгляд испуг] [голос спокойно]
 13. Ich fühl mich golden.
-14. So, jetzt wird gekämpft.
+14. So, jetzt kann ich wieder kämpfen.
 15. Apfel gegessen, Kater heil.

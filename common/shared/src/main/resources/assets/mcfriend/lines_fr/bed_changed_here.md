@@ -5,7 +5,7 @@
 2. Je suis venu, et il n'est plus à moi.
 3. On dirait que celui-là est à toi maintenant. [тебе]
 4. Bon. Je vais au mien.
-5. Le mien, c'était... c'était.
+5. C'était le mien... C'était.
 6. Oups. Mauvais lit.
 7. Quelqu'un a pris ma place. Tant pis, j'en ai un autre maintenant.
 8. Je me suis trompé d'endroit. Ça arrive.

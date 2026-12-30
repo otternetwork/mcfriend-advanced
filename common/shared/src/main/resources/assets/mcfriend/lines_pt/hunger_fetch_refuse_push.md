@@ -5,7 +5,7 @@
 2. não quero. ainda tô molhado. [тебе]
 3. me empurrou, e agora pede comida? [тебе] [взгляд злость] [голос злой]
 4. não. tô ofendido. [тебе]
-5. vai você. quem sabe você pega um peixe na água. [тебе] [взгляд прищур]
+5. vai você. entra na água, quem sabe pega um peixe. [тебе] [взгляд прищур]
 6. comida? depois de um banho? não. [тебе]
 7. caça você mesmo. tô me secando. [тебе]
 8. primeiro pede desculpa pela água. [тебе]

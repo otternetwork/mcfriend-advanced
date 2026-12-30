@@ -4,7 +4,7 @@
 1. Você me emparedou, e eu ainda tenho que buscar madeira pra você? [взгляд обида]
 2. Corta você mesmo. [взгляд злость]
 3. Você vai me emparedar de novo com esses troncos. [взгляд обида]
-4. Acabei de cavar pra sair. [взгляд обида]
+4. Acabei de me desenterrar. [взгляд обида]
 5. Madeira depois disso? De jeito nenhum. [взгляд злость]
 6. Quer troncos? Vai me enterrar de novo? [взгляд обида]
 7. Não vou. Você provavelmente vai me enterrar de novo. [взгляд обида]

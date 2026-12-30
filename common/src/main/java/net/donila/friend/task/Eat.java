@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.FriendModules;
@@ -50,7 +51,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.Cow;
@@ -252,6 +252,12 @@ public final class Eat implements Task {
     @Override
     public int rank() {
         return 11;
+    }
+
+    /** Кто попросил найти еды; сам захотел есть - своё дело. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return who.foundFood();
     }
 
     @Override
@@ -1050,11 +1056,15 @@ public final class Eat implements Task {
         this.pause = Settings.get().eatPause();
         this.wait = 0;
         this.chew = 0;
-        // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
-        // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+        this.chew2 = chewTime(who, what);
+    }
+
+    // Жевать не дольше, чем игра держит предмет в руке (#322: у модовой еды срок использования бывает короче
+    // её FoodProperties) - иначе использование кончается раньше и попытка срывается.
+    public static int chewTime(BoryaEntity who, ItemStack what) {
         int useTicks = what.getUseDuration(who);
         int chewTicks = useTicks > 0 ? Math.min(Food.chewTicks(what), useTicks) : Food.chewTicks(what);
-        this.chew2 = Math.max(1, chewTicks - 1);
+        return Math.max(1, chewTicks - 1);
     }
 
     private void exists(BoryaEntity who) {
@@ -1091,9 +1101,9 @@ public final class Eat implements Task {
                 String name = this.food.getHoverName().getString();
                 ItemStack portion = this.food.copyWithCount(1);
                 double give = Food.eat(who.bag(), this.food);
-                if (give > 0 && net.donila.friend.module.delight.DelightModule.ate(who, portion)) {
-                    var properties = portion.get(net.minecraft.core.component.DataComponents.FOOD);
-                    if (properties != null) properties.usingConvertsTo().ifPresent(stack -> HouseholdChests.placedThing(who, stack));
+                if (give > 0) {
+                    net.donila.friend.module.delight.DelightModule.ate(who, portion);
+                    keepsDish(who, portion);
                 }
                 Meter satiety = who.meters().get("сытость");
                 if (satiety != null) {
@@ -1111,6 +1121,11 @@ public final class Eat implements Task {
                 this.ate(who);
             }
         }
+    }
+
+    /** Миска или бутылка от съеденной порции - в мешок. Сама еда её не вернёт: он дожёвывает копию и бросает раньше. */
+    public static void keepsDish(BoryaEntity who, ItemStack portion) {
+        HouseholdChests.placedThing(who, Food.leftover(portion));
     }
 
     private void ate(BoryaEntity who) {
@@ -1160,7 +1175,8 @@ public final class Eat implements Task {
                 if (world3.isLoaded(p)
                     && Storage.is(world3, p)
                     && BoryaBed.inHome(home, p)
-                    && !cannotReach2.containsKey(p.asLong())) {
+                    && !cannotReach2.containsKey(p.asLong())
+                    && Colonies.mayTake(who, p)) {
                     double d = who.distanceToSqr(Vec3.atCenterOf(p));
                     int tier = StockOrder.notHis(world3, p, marksInHome);
                     if (!(d > (double)far * far) && (tier < bestTier || tier == bestTier && !(d > nearest))) {
@@ -1231,6 +1247,11 @@ public final class Eat implements Task {
     }
 
     private void takeRides(BoryaEntity who, ServerLevel world3) {
+        // Колония могла закрыть землю, пока он шёл.
+        if (!Colonies.mayTake(who, this.chest)) {
+            return;
+        }
+
         Container boxN = Storage.container(world3, this.chest);
         SlotStore store = boxN == null ? Storage.handler(world3, this.chest) : null;
         if (store != null) {
@@ -1616,7 +1637,7 @@ public final class Eat implements Task {
             who.setLastHurtMob(z2);
             who.playSound(weapon ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
             if (weapon) {
-                hand.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+                HeldWear.wear(hand, who);
             }
         }
     }
@@ -2306,10 +2327,19 @@ public final class Eat implements Task {
             String text = who.bubble().text();
             boolean word2 = text != null && WORD_FROM_GIVE.matcher(text.toLowerCase(Locale.ROOT)).find();
             if (now2 - this.deferredWith >= 5L && (word2 || !who.bubble().say() || now2 - this.deferredWith >= 100L)) {
+                Predicate<ItemStack> gives = s -> Food.edible(s) && !s.is(Items.GOLDEN_APPLE)
+                    && !s.is(Items.ENCHANTED_GOLDEN_APPLE)
+                    && !(this.deferredCookedOnly && raw(s) && Cooking.cooksFirst(who));
+                if (HandOver.closed(who, this.deferredWhomDat)) {
+                    int most = this.deferred2 < 0 ? Integer.MAX_VALUE : this.deferred2;
+                    int given = HandOver.give(who, this.deferredWhomDat, gives, most);
+                    McFriend.LOGGER.info("Боря: еда — отдал в руки {} шт.", given);
+                    this.deferred2 = 0;
+                }
+
                 for (int i = 0; i < who.bag().getContainerSize() && this.deferred2 != 0; i++) {
                     ItemStack s = who.bag().getItem(i);
-                    if (Food.edible(s) && !s.is(Items.GOLDEN_APPLE) && !s.is(Items.ENCHANTED_GOLDEN_APPLE)
-                        && !(this.deferredCookedOnly && raw(s) && Cooking.cooksFirst(who))) {
+                    if (gives.test(s)) {
                         int howMany = this.deferred2 < 0 ? s.getCount() : Math.min(this.deferred2, s.getCount());
                         Toss.underFeet(who, s.split(howMany), this.deferredWhomDat.position());
                         if (this.deferred2 > 0) {
@@ -2555,7 +2585,7 @@ public final class Eat implements Task {
         this.fromGiveBack(who);
         if (!what.isEmpty()) {
             if (!who.getOffhandItem().isEmpty()) {
-                Toss.toss(who, what, you.getEyePosition());
+                HandOver.toss(who, what, you, you.getEyePosition());
             } else {
                 this.back = what;
                 this.whomDat = you;
@@ -2583,7 +2613,8 @@ public final class Eat implements Task {
             who.show2(false);
             Gaze.release2(who, null);
             if (!what.isEmpty()) {
-                Toss.toss(who, what, this.whomDat != null ? this.whomDat.getEyePosition() : who.getEyePosition());
+                Vec3 where = this.whomDat != null ? this.whomDat.getEyePosition() : who.getEyePosition();
+                HandOver.toss(who, what, this.whomDat, where);
             }
 
             this.back = ItemStack.EMPTY;

@@ -3,7 +3,7 @@
 голос спокойно
 1. Olha, já tá maduro! Vou colher. [взгляд обычный]
 2. Deixa eu ajudar com os canteiros. [тебе]
-3. Mais uma fileira e tá tudo arrumado. [взгляд прищур]
+3. Mais uma fileirinha e fica uma belezinha! [взгляд прищур]
 4. Vou plantar uma semente aqui, tá? [тебе]
 5. Essa colheita tá praticamente implorando pra ser colhida. [взгляд радость]
 6. Bem na hora de colher isso. [взгляд обычный]

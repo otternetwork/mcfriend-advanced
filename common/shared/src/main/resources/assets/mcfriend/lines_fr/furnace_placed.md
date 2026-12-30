@@ -7,7 +7,7 @@
 4. J'ai mon propre four maintenant. [взгляд радость] [тебе]
 5. Posé. Pratique, non ? [взгляд вопрос] [тебе]
 6. Voilà, il est là. [взгляд обычный] [тебе]
-7. C'est là sa place. [взгляд радость] [тебе]
+7. Voilà, sa place est ici. [взгляд радость] [тебе]
 8. Il est bien là. [взгляд радость] [тебе]
 9. Voilà ! On peut faire fondre. [взгляд радость] [тебе]
 10. Bon, le four a trouvé sa place. [взгляд радость] [тебе]

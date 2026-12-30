@@ -15,4 +15,4 @@
 12. I wanna fight better. Night practice on mobs? [тебе]
 13. Training tonight? I'm ready to rumble. [тебе] [взгляд радость]
 14. Show me how to fight mobs? [тебе]
-15. Claws itching for a scrap. Let's hit the mobs? [тебе] [взгляд радость]
+15. My claws are itching for a fight. Shall we go hit some mobs? [тебе] [взгляд радость]

@@ -7,7 +7,7 @@
 5. [пауза 1] Heureusement que je me suis sauvé. [взгляд обычный]
 6. [пауза 1] On ne refait pas ça. [взгляд недовольный]
 7. [пауза 1] J'ai même pas eu peur. Presque. [взгляд не испугался]
-8. [пауза 1] Mon cœur est tombé dans mes pattes. [взгляд испуг]
+8. [пауза 1] Mon cœur m'est tombé dans les pattes. [взгляд испуг]
 9. [пауза 1] C'était juste. [взгляд настороженный]
 10. [пауза 1] Il m'a pas eu ! [взгляд прищур]
 11. [пауза 1] Oh, il est où le creeper ? Ah, laisse tomber. [взгляд вопрос]

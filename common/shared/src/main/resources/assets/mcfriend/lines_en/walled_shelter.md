@@ -12,7 +12,7 @@
 9. And I was about to break the wall. It's a shelter! [взгляд удивление] [тебе]
 10. You saved me? Then I won't break the wall. [взгляд радость] [тебе]
 11. The two of us in a shelter? Works for me. [взгляд радость] [тебе]
-12. Sorry for yelling. You were hiding me. [взгляд грусть] [тебе]
+12. Sorry for yelling. You were just trying to hide me. [взгляд грусть] [тебе]
 13. So that's what the walls were for. Thanks for hiding me. [взгляд радость] [тебе]
 14. Hiding together? Then it's cool. [взгляд обычный] [тебе]
 15. Got it, got it, it's a shelter. Not mad. [взгляд обычный] [тебе]

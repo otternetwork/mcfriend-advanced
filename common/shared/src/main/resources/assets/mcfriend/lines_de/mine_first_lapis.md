@@ -8,6 +8,6 @@
 5. Blau wie der Himmel. Aber es ist Stein.
 6. Lapislazuli! Hab dran geschnuppert. Riecht nach nichts. [взгляд удивление]
 7. So hübsch, und lag einfach so im Stein.
-8. Die Besitzerin hat damit Bücher verzaubert.
+8. Mein altes Frauchen hat damit Bücher verzaubert.
 9. Siehst du? Lapislazuli! Ich hab ihn geholt! [тебе]
 10. Keine Kohle, kein Eisen. Es ist blau!

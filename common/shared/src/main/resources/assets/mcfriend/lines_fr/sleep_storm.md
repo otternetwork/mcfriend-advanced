@@ -10,5 +10,5 @@
 7. Le tonnerre dehors, le calme ici. Zzz.
 8. Quoi, t'as peur des orages ? Moi non. [тебе]
 9. On se réveillera et l'orage sera fini. Ce serait bien.
-10. Bonne... journée ? Bon, tu m'as compris [тебе]
+10. Bonne nui... journée ? Bon, tu m'as compris [тебе]
 11. Bon, je m'allonge.

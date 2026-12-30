@@ -16,7 +16,9 @@ import net.donila.friend.food.Food;
 import net.donila.friend.meter.Meter;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.talk.TalkAction;
+import net.donila.friend.task.Eat;
 import net.donila.friend.task.Gaze;
+import net.donila.friend.task.HandOver;
 import net.donila.friend.task.Spots;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -437,8 +439,8 @@ public final class Words {
                         run.who.eyes().lookedAround2(to.getEyePosition(), 30);
                     }
 
-                    Toss.toss(run.who, back, to == null ? null : to.position().add(0.0, 0.5, 0.0));
-                    McFriend.LOGGER.info("Боря: вернул {} {}", Toss.name(back), to == null ? "просто наземь" : "человеку " + to.getName().getString());
+                    int given = HandOver.toss(run.who, back, to, to == null ? null : to.position().add(0.0, 0.5, 0.0));
+                    McFriend.LOGGER.info("Боря: вернул {} {}", Toss.name(back.copyWithCount(given)), to == null ? "просто наземь" : "человеку " + to.getName().getString());
                 }
             }
         });
@@ -477,8 +479,8 @@ public final class Words {
                         McFriend.LOGGER.info("Боря: «отдать игроку» — просил себя отдать {} шт., а отдавать нечего; иду дальше", want);
                     } else {
                         run.who.eyes().lookedAround2(to.getEyePosition(), 30);
-                        Toss.toss(run.who, out, to.position().add(0.0, 0.5, 0.0));
-                        McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out), to.getName().getString());
+                        int given = HandOver.toss(run.who, out, to, to.position().add(0.0, 0.5, 0.0));
+                        McFriend.LOGGER.info("Боря: отдал {} человеку {}", Toss.name(out.copyWithCount(given)), to.getName().getString());
                     }
                 }
             }
@@ -570,7 +572,7 @@ public final class Words {
                 this.pause = Settings.get().eatPause();
                 this.waited = 0;
                 this.chewed = 0;
-                this.chewing = Math.max(1, Food.chewTicks(this.food) - 1);
+                this.chewing = Eat.chewTime(run.who, this.food);
                 return Step.RUNNING;
             }
 
@@ -603,7 +605,11 @@ public final class Words {
                     }
 
                     String name = this.food.getHoverName().getString();
+                    ItemStack portion = this.food.copyWithCount(1);
                     double gives = Food.eat(run.who.bag(), this.food);
+                    if (gives > 0) {
+                        Eat.keepsDish(run.who, portion);
+                    }
                     Meter satiety = run.who.meters().get("сытость");
                     if (satiety != null) {
                         satiety.add(gives);

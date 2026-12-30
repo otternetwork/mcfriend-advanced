@@ -7,7 +7,7 @@
 4. Now I've got my own furnace. [взгляд радость] [тебе]
 5. Placed it. Handy, right? [взгляд вопрос] [тебе]
 6. All set, it's up. [взгляд обычный] [тебе]
-7. Right here's its spot. [взгляд радость] [тебе]
+7. This is exactly where it belongs. [взгляд радость] [тебе]
 8. Slotted in nice. [взгляд радость] [тебе]
 9. Done! Ready to smelt. [взгляд радость] [тебе]
 10. There, found the furnace a home. [взгляд радость] [тебе]

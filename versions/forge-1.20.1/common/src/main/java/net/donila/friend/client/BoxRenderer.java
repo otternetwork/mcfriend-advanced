@@ -128,8 +128,8 @@ public final class BoxRenderer {
             float ny = (float)(dy / len);
             float nz = (float)(dz / len);
             Pose pose = stack.last();
-            buffer.vertex(pose.pose(), (float)x1, (float)y1, (float)z1).color(EDGE[0], EDGE[1], EDGE[2], 1.0F).normal(nx, ny, nz).endVertex();
-            buffer.vertex(pose.pose(), (float)x2, (float)y2, (float)z2).color(EDGE[0], EDGE[1], EDGE[2], 1.0F).normal(nx, ny, nz).endVertex();
+            buffer.vertex(pose.pose(), (float)x1, (float)y1, (float)z1).color(EDGE[0], EDGE[1], EDGE[2], 1.0F).normal(pose.normal(), nx, ny, nz).endVertex();
+            buffer.vertex(pose.pose(), (float)x2, (float)y2, (float)z2).color(EDGE[0], EDGE[1], EDGE[2], 1.0F).normal(pose.normal(), nx, ny, nz).endVertex();
         }
     }
 }

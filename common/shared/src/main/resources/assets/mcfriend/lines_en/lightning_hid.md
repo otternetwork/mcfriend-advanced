@@ -3,4 +3,4 @@
 голос спокойно
 1. I wasn't hiding. [тебе]
 2. I was just sitting here. [тебе]
-3. I might've sat here even without the lightning. [тебе]
+3. I'd have sat there anyway, lightning or no lightning. [тебе]

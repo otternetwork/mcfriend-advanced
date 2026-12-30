@@ -10,4 +10,4 @@
 7. Ça sent l'été. [взгляд радость] [тебе]
 8. Je le mets dans ma poche. Délicatement. [взгляд обычный] [голос спокойно] [тебе]
 9. Jaune ! Ma couleur préférée... aujourd'hui. [взгляд радость] [тебе]
-10. Maintenant, j'ai une fleur. Affaire sérieuse. [взгляд прищур] [голос спокойно] [тебе] [первый такой]
+10. Maintenant, j'ai une fleur. C'est du sérieux. [взгляд прищур] [голос спокойно] [тебе] [первый такой]

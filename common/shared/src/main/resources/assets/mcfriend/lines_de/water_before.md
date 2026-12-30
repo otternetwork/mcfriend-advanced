@@ -1,7 +1,7 @@
 # Water ahead — road goes right through it
 взгляд грусть
 голос ворчит
-1. War das da? War das nicht da?
+1. Na dann, Augen zu und durch.
 2. Vielleicht gehen wir einfach außenrum?
 3. Gibt's einen anderen Weg?
 4. Verdammt...
@@ -10,7 +10,7 @@
 7. Может на лодке? (когда научим его пользоваться лодкой)
 8. Warum denn Wasser?
 9. Wasser...
-10. Wasser. Ver... verdammt
+10. Wasser. Schei... benkleister.
 11. Schon wieder nass werden...
 12. Ich kann mich auch ohne Wasser waschen...
 13. Zum Teufel damit...

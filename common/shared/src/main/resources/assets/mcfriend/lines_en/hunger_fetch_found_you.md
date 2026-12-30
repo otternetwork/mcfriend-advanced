@@ -14,5 +14,5 @@
 11. food got cold while I looked. kidding, it's raw. here. [сырое] [тебе]
 12. you really get around. here. [тебе]
 13. gotcha. take it. [тебе] [взгляд радость] [голос спокойно]
-14. weren't expecting me at all? here. [тебе]
+14. didn't wait for me at all, did you? here. [тебе]
 15. tracked you by smell. joking. here. [тебе]

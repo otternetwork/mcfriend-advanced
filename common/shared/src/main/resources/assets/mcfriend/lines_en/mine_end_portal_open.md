@@ -8,4 +8,4 @@
 5. No entry for me there. I'll wait. [тебе]
 6. Going without me, huh? Just come back soon. [тебе]
 7. If you go there, I'm going home. [тебе] [дом]
-8. No road there for me... Just come back, okay? [тебе]
+8. I can't go there... Just come back, okay? [тебе]

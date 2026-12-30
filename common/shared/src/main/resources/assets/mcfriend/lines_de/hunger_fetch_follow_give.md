@@ -13,6 +13,6 @@
 10. hätte dich fast verloren. hier, halt das Essen. [взгляд радость] [тебе]
 11. nicht viel, aber nimm. [взгляд грусть] [тебе]
 12. hier ist dein Essen. wo gehen wir hin? [взгляд вопрос] [тебе]
-13. die Jagd für dich sausen lassen. hier. [тебе]
+13. hab für dich die Jagd sausen lassen. hier. [тебе]
 14. hab ein bisschen. nimm. [тебе]
 15. hier, halt das. hab geholt, was ging. [тебе]

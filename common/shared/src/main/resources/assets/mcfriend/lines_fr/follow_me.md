@@ -19,4 +19,4 @@
 16. Attends-moi !
 17. À vos ordres, capitaine !
 18. À deux, c'est plus drôle. Allons-y.
-19. J'arrive. S'il y a de l'eau, je me tire.
+19. J'arrive. S'il y a de l'eau là-bas, je fais demi-tour.

@@ -73,6 +73,11 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
+    public String loaderName() {
+        return "Fabric";
+    }
+
+    @Override
     public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
         ServerPlayNetworking.send(player, payload);
     }

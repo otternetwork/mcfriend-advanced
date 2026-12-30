@@ -6,4 +6,4 @@
 5. Sapo. Engraçado.
 6. O pântano tá lotado deles.
 7. Sapos comem insetos. Não peixe...
-8. Tá bom, croac.
+8. Digamos que... croac.

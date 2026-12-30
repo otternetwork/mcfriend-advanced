@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. La tienne est meilleure que ma houe de rechange ! Je la prends, garde la vieille. [взгляд радость] [тебе]
-2. Celle de rechange a assez bossé comme ça. Garde-la, je prends la tienne. [взгляд радость] [тебе]
+2. Ma vieille houe de rechange a assez bossé comme ça. Garde-la, je prends la tienne. [взгляд радость] [тебе]
 3. La neuve sera ma houe de rechange, la vieille est pour toi. Tiens. [взгляд обычный] [тебе]
 4. J'échange celle de rechange contre la tienne. Garde la vieille. [взгляд обычный] [тебе]
 5. Merci ! La tienne est mieux, garde mon ancienne houe de rechange. [взгляд радость] [тебе]

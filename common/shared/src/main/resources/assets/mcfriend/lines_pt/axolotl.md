@@ -1,5 +1,5 @@
 # Axolote
-1. Axolote!
+1. Axolotinho!
 2. Ele é muito maneiro
 3. Pequeno e esquisito. Mas fofo.
 4. O que será que eles comem? Fiquei curioso.

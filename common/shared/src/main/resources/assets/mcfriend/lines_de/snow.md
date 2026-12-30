@@ -7,7 +7,7 @@
 164. Eine Schneeflocke auf meiner Nase! [пауза 1] [взгляд прищур] Schmilzt.
 165. Schnee ist auch nur Regen. Aber hübsch.
 166. Kalt... [пауза 1] aber das Fell rettet mich. Vielleicht solltest du dir auch eins wachsen lassen? [тебе]
-168. Alles ist weiß. Und ich bin schwarz darauf. Hübsch, oder? [тебе]
+168. Alles weiß. Und mittendrin ein schwarzer Kater: ich. Schön, oder? [тебе]
 169. Brrr.
 170. Schnee ist besser als Regen. Wenigstens tropft er nicht.
 172. Ob meine Vorfahren im Schnee gelebt haben? [пауза 1] [взгляд вопрос] Wer auch immer sie waren.

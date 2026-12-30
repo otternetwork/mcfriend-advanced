@@ -1,7 +1,7 @@
 # Água à frente — o caminho passa bem por ela
 взгляд грусть
 голос ворчит
-1. Tinha isso aí? Não tinha?
+1. Seja o que Deus quiser.
 2. Que tal a gente dar a volta?
 3. Tem outro caminho?
 4. Droga...
@@ -10,7 +10,7 @@
 7. Quem sabe de barco? (когда научим его пользоваться лодкой)
 8. Mas por que água?
 9. Água...
-10. Água. Dro— droga
+10. Água. Cara... mba.
 11. Vou me molhar de novo...
 12. Eu consigo me lavar sem água...
 13. Que se dane...

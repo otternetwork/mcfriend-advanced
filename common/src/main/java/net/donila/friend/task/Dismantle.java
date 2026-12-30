@@ -125,6 +125,11 @@ final class Dismantle implements Task {
                 this.newName();
             }
 
+            if (this.goals2 != null && Colonies.closed(world3, this.goals2)) {
+                world3.destroyBlockProgress(who.getId(), this.goals2, -1);
+                this.newName();
+            }
+
             if (this.goals2 == null) {
                 if (!who.onGround()) {
                     return;
@@ -359,7 +364,7 @@ final class Dismantle implements Task {
                     building2.forgets(b);
                 } else {
                     Long to = this.later.get(b);
-                    if (to == null || now2 >= to) {
+                    if ((to == null || now2 >= to) && !Colonies.closed(world3, b)) {
                         exists.add(b);
                     }
                 }

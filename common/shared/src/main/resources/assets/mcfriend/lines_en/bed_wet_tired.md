@@ -3,8 +3,8 @@
 голос ворчит
 1. No strength even to haul the bed. Sleeping wet.
 2. Would shove it under a roof… but I’m about to collapse.
-3. It’s wet. No energy. So it stays wet.
-4. Let it soak. I’ll get soaked too.
+3. It's wet. But I'm worn out. So wet it is.
+4. Let it get rained on. I'll get rained on too.
 5. I’ll move it tomorrow. If I wake up.
 6. Roof’s not happening now. Just need to reach the pillow.
 7. Even in a puddle, as long as I can lie down.

@@ -10,8 +10,8 @@
 7. Tem carne.
 8. Desculpa, amigo. Tô com fome. [взгляд грусть] [голос спокойно]
 9. Pronto, almoço garantido.
-10. Caçador que é caçador, eu.
+10. Que belo caçador eu sou.
 11. Ufa. Peguei.
-12. Pronto, agora sim dá pra viver.
+12. Pronto, isso é que é vida.
 13. Desculpa. Mas comer é preciso. [взгляд грусть] [голос спокойно]
 14. A presa é minha!

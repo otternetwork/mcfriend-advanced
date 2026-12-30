@@ -10,6 +10,6 @@
 7. Au, meine Pfoten kleben fest! [взгляд удивление]
 8. Klebriges Zeug! Bin kaum rausgekommen.
 9. Igitt, Spinnweben in meinen Schnurrhaaren!
-10. Ich komm schon selbst raus, hör auf zu glotzen. [тебе] [взгляд обида]
+10. Ich komm schon allein raus, guck nicht hin. [тебе] [взгляд обида]
 11. Toll, jetzt bin ich ganz klebrig. [взгляд грусть] [голос спокойно]
 12. Überall Spinnweben! Wie soll ich da laufen?

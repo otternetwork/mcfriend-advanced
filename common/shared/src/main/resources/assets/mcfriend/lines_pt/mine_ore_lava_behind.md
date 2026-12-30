@@ -15,4 +15,4 @@
 12. A pedra tá quente... Lava atrás do minério. [тебе] [взгляд испуг]
 13. Tô sentindo o calor. Vou deixar esse minério quieto. [тебе]
 14. Tem lava ali, bem atrás do minério. Não vou fazer isso. [тебе] [взгляд страх]
-15. A dona me ensinou: pedra morna quer dizer lava perto. [тебе]
+15. Minha antiga humana me ensinou: pedra morna quer dizer lava perto. [тебе]

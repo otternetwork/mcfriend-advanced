@@ -68,6 +68,7 @@ final class VillagerHome {
                                     // деревни годится, поэтому opens, а не is.
                                     && Storage.opens(world3, p) != Storage.Kind.NONE
                                     && (home == null || !BoryaBed.inHome(home, p))
+                                    && Colonies.mayTake(who, p)
                                     && who.mine().mayThereTo(who, p)
                                     && Structures.existsParts(world3, p)) {
                                     Structures.Building whose = Structures.which(world3, p);

@@ -6,4 +6,4 @@
 5. Golem. Den ärgert man besser nicht.
 6. Wenn ich tonnenweise Fisch esse, werd ich dann auch so groß?
 7. Guck mal, wie wichtig der aussieht.
-8. Einer von uns. Irgendwie.
+8. Einer von uns. Glaub ich.

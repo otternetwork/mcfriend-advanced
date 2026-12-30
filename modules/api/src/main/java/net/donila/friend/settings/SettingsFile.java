@@ -87,7 +87,7 @@ public final class SettingsFile {
         }
     }
 
-    /** Java 8 (the 1.16.5 build compiles this module as Java 8): leading whitespace as Properties skips it. */
+    /** Leading whitespace is skipped by the rules of Properties: String.strip would skip more. */
     private static boolean isComment(String line) {
         int start = 0;
         while (start < line.length() && isPropertiesWhitespace(line.charAt(start))) {

@@ -1,7 +1,7 @@
 # Ofendido pela presa: não atende a “Me siga”
 взгляд злость
 голос злой
-1. não vou. você surrupiou minha presa. [тебе]
+1. não vou. você ficou com a minha caça só pra você. [тебе]
 2. não ando com mão de vaca. [тебе]
 3. vai você. tô ofendido. [тебе]
 4. não vou a lugar nenhum. [тебе]

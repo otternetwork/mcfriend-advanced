@@ -11,5 +11,5 @@
 8. Right. Shutting down.
 9. I'm not lazy. Just really tired.
 10. Gonna sleep till I'm me again.
-11. Quiet hour. My rules.
-12. Morning is wiser than evening. Even if it's day right now.
+11. Nap time. For me.
+12. Always sleep on it, they say. Noon counts too.

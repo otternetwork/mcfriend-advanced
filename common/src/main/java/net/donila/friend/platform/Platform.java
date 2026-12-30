@@ -32,6 +32,9 @@ public interface Platform {
     /** Human-readable version of this mod, or {@code "?"} when the loader cannot tell. */
     String modVersion();
 
+    /** {@code Fabric}, {@code Forge} or {@code NeoForge}, for a bug report. */
+    String loaderName();
+
     /** Packet registration and delivery. */
     Network network();
 

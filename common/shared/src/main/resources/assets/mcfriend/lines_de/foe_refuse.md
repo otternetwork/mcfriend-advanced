@@ -16,5 +16,5 @@
 14. Erst regel ich das. Der Baum läuft nicht weg. [взгляд прищур] [тебе] [уверенный]
 15. Ich regel das jetzt, dann hol ich den Baum. [взгляд прищур] [тебе] [уверенный]
 16. Der Baum wartet. Erst die Arbeit. [взгляд прищур] [тебе] [уверенный]
-17. Moment. Hier ist noch ein Schädling zu viel. [взгляд прищур] [тебе] [уверенный]
+17. Moment. Hier ist einer zu viel. [взгляд прищур] [тебе] [уверенный]
 18. Bin beschäftigt. Baum später. [взгляд прищур] [тебе] [уверенный]

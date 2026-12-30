@@ -14,5 +14,5 @@
 11. Would help you, but there's no more trees here. [взгляд обычный] [тебе]
 12. There's only your tree, otherwise I'd help. [взгляд обычный] [тебе]
 13. If there was another tree, I'd help. [взгляд обычный] [тебе]
-14. Sigh, would help, but there's no other tree. [взгляд грусть] [тебе]
+14. Aw, I'd help, but there's no other tree. [взгляд грусть] [тебе]
 15. No other tree, otherwise I'd help. [взгляд обычный] [тебе]

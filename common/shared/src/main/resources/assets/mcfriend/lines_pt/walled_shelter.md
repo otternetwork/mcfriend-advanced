@@ -12,7 +12,7 @@
 9. E eu já ia quebrar a parede. É um abrigo! [взгляд удивление] [тебе]
 10. Você me salvou? Então não vou quebrar a parede. [взгляд радость] [тебе]
 11. Nós dois num abrigo? Por mim, tudo bem. [взгляд радость] [тебе]
-12. Desculpa por gritar. Você tava me escondendo. [взгляд грусть] [тебе]
+12. Desculpa ter gritado. Você só queria me esconder. [взгляд грусть] [тебе]
 13. Então era pra isso as paredes. Valeu por me esconder. [взгляд радость] [тебе]
 14. Escondidos juntos? Então tá de boa. [взгляд обычный] [тебе]
 15. Entendi, entendi, é um abrigo. Não tô bravo. [взгляд обычный] [тебе]

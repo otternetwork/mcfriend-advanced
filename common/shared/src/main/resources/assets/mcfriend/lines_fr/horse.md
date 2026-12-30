@@ -1,5 +1,5 @@
 # Cheval
-1. Un cheval. Drôle de sensation. Ça fait mal [взгляд прищур] [голос ворчит] [тебе]
+1. Un cheval. Y en a un qui m'a donné un coup de sabot, une fois. Ça fait mal [взгляд прищур] [голос ворчит] [тебе]
 2. J'irais bien faire un tour. Je sais pas comment. J'ai pas envie non plus. Bah, laisse tomber.
 3. Costaud. Vraiment costaud.
 4. Je monte pas sur ce truc. [взгляд прищур] [голос ворчит]

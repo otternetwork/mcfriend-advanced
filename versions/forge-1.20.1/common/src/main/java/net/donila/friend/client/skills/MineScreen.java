@@ -1,7 +1,6 @@
 package net.donila.friend.client.skills;
 
 
-import net.donila.friend.client.Blur;
 import net.donila.friend.client.LowGraphics;
 import net.donila.friend.client.Sprites;import net.donila.friend.talk.Language;
 import net.donila.friend.platform.ClientOnly;
@@ -936,10 +935,6 @@ public class MineScreen extends Screen {
         double sight = this.unlock != null && this.unlock.t0 >= 0L ? now - this.unlock.t0 : -1.0;
         double af = Double.isInfinite(t) ? 1.0 : smooth(heldDown(t / 300.0, 0.0, 1.0));
         this.background(context, delta, af);
-        // The backdrop and its model should leave only color for the foreground GUI.
-        context.flush();
-        RenderSystem.depthMask(true);
-        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         PoseStack pose = context.pose();
         pose.pushPose();
         pose.translate(this.x0, this.y0, 0.0F);
@@ -958,6 +953,9 @@ public class MineScreen extends Screen {
     private void background(GuiGraphics g, float partialTick, double af) {
         this.parent.render(g, -10000, -10000, partialTick);
         g.flush();
+        // Keep the parent as a backdrop, including its model, but discard its depth.
+        RenderSystem.depthMask(true);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         RenderTarget world3 = this.minecraft.getMainRenderTarget();
         boolean melt = af < 1.0 && !LowGraphics.on();
         if (melt) {
@@ -982,7 +980,7 @@ public class MineScreen extends Screen {
             this.sharp = null;
         }
 
-        Blur.applied(partialTick);
+        // No blur: the world behind stays sharp, as behind the K tree and the branch windows.
         world3.bindWrite(false);
         picture2(g, DIMMING, 0.0, 0.0, this.width, this.height, 0, 0, 512, 288, 512, 288);
         if (melt) {

@@ -5,7 +5,7 @@
 2. Eu iria caçar, mas você tá bem aqui. Tem comida? [тебе]
 3. Você tem comida? Porque eu não vou andar muito. [тебе]
 4. Você me alimenta agora, eu te alimento depois. [тебе]
-5. Tô sem vontade de caçar. Tem alguma coisa pra comer? [тебе]
+5. Tô sem vontade de caçar. Só caço se for sobra. Tem? [тебе]
 6. Hoje não sou caçador. Vai me pagar um lanche? [тебе]
 7. Posso pular a busca por comida? Você me dá um pouco. [тебе]
 8. Os bichos tão longe, você tá perto. Uma comida ia bem. [тебе]

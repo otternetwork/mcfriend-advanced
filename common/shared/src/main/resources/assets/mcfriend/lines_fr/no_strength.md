@@ -4,7 +4,7 @@
 1. Voilà. Zéro énergie. Je vais dormir.
 2. J'arrête tout. Faut que je m'allonge.
 3. J'en peux plus. Dodo.
-4. J'en ai fini. Je vais au lit.
+4. Y a plus de Borya. Je vais au lit.
 5. Mes pattes ont lâché. Dodo.
 6. Bon, ça suffit pour aujourd'hui.
 7. Je crois que je vais m'éteindre.
@@ -13,6 +13,6 @@
 10. Énergie : zéro. Enfin, presque zéro.
 11. J'en peux plus. Pour de vrai.
 12. Tout ça plus tard. Au lit maintenant.
-13. Mes yeux se ferment tout seuls. J'y vais tant que je peux.
+13. Mes yeux se ferment tout seuls. Je marche encore. Pour l'instant.
 14. Me touche pas. Je vais dormir.
 15. Fin. Dodo. D'urgence.

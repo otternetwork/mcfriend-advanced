@@ -3,7 +3,7 @@
 2. Un buisson volant. De mauvais poil. On va s'entendre. [остроликий]
 3. Un oiseau. Il vole pas, mais il sent le poisson. Respect. [пингвин]
 4. Toute la journée au bord de l'eau, plein de poisson. La belle vie. [пингвин]
-5. Il marche de travers et il fixe ma queue. J'aime pas ça. [взгляд прищур] [краб]
+5. Il marche de travers et il veut me pincer la queue. J'aime pas ça. [взгляд прищур] [краб]
 6. Un crabe. Il a l'air bon. Les pinces, un peu moins. [краб]
 7. Que des dents. On va pas le caresser. [взгляд прищур] [прожора]
 8. Une gueule sur pattes. Et moi qui croyais manger beaucoup. [прожора]

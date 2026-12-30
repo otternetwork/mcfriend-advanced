@@ -2,7 +2,7 @@
 взгляд обычный
 1. J'ai faim. Pourtant je viens de manger. [взгляд вопрос]
 2. Les nuages, on dirait des moutons. Les moutons, des nuages. Je m'y perds.
-3. Ça sent la pluie. Ou alors j'ai pas séché depuis ce matin. [взгляд прищур]
+3. Ça sent la pluie. Ou c'est moi, j'ai pas fini de sécher depuis ce matin. [взгляд прищур]
 4. Un oiseau. Posé là. Posé haut... [взгляд прищур]
 5. Les poissons de la rivière dorment, à cette heure ? Je les réveillerais bien.
 6. Du vent dans le poil. Et dans le nez. [взгляд недовольный]

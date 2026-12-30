@@ -1,5 +1,6 @@
 package net.donila.friend.module.recovery;
 
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
@@ -18,6 +19,8 @@ public final class RecoveryTask implements Task {
 
     @Override public String name() { return "Помощь после падения"; }
     @Override public int rank() { return 16; }
+
+    @Override public UUID doneFor(BoryaEntity borya) { return RecoveryModule.helped(borya); }
 
     @Override
     public boolean claims(BoryaEntity borya) {

@@ -9,7 +9,7 @@
 6. Baum gefällt, jetzt muss nachgepflanzt werden. Ich hol Setzlinge. [тебе] [роща есть]
 7. Die Setzlinge liegen unter dem Baum. Ich sammel sie ein. [тебе] [роща есть]
 8. Ich flitz zu den Setzlingen. Bin gleich wieder da. [тебе] [роща есть]
-9. Die Hexe hat's mir beigebracht: Fällst du einen Baum, pflanzt du einen neuen. Ich hol Setzlinge. [тебе] [роща есть]
+9. Mein altes Frauchen hat's mir beigebracht: Fällst du einen Baum, pflanzt du einen neuen. Ich hol Setzlinge. [тебе] [роща есть]
 10. Ich hol Setzlinge. Ich krieg mein eigenes Wäldchen. [взгляд радость] [тебе] [рощи нет]
 11. Ich hol Setzlinge. Der Wald muss geschützt werden. [тебе] [роща есть]
 12. Die Setzlinge sind schon rausgefallen. Ich sammel sie schnell ein. [тебе] [роща есть]

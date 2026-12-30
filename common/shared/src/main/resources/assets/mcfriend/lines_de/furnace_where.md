@@ -11,7 +11,7 @@
 8. Darf ich einen Ofen aufstellen? Wo ist der beste Platz? [взгляд вопрос] [тебе]
 9. Dein Haus, deine Entscheidung. Wo kommt der Ofen hin? [взгляд обычный] [тебе]
 10. Suchst du einen Platz für den Ofen aus? [взгляд вопрос] [тебе]
-11. Wo quetsch ich den Ofen hin? [взгляд вопрос] [тебе]
+11. Wo finden wir ein Zuhause für den Ofen? [взгляд вопрос] [тебе]
 12. Ich brauch eine Ecke für den Ofen. Wo? [взгляд вопрос] [тебе]
 13. Hab einen Ofen. Wo ist sein Platz? [взгляд вопрос] [тебе]
 14. Ich will Eisen schmelzen. Wo stell ich den Ofen hin? [взгляд вопрос] [тебе]

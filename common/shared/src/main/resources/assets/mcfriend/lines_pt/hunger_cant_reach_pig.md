@@ -7,9 +7,9 @@
 4. Porco não voa. Ou voa? [выше] [взгляд прищур] [голос спокойно]
 5. Desce aqui, bacon. [выше]
 6. Tá, porco, vive por enquanto.
-7. Ai, podia ter sido bacon.
+7. Poxa, podia ter sido bacon.
 8. Não alcanço. Vou achar outro.
-9. Oinc. Isso foi pra ele. Não funcionou. [взгляд прищур] [голос спокойно]
+9. Oinc. Fui eu, falando com o porco. Não adiantou. [взгляд прищур] [голос спокойно]
 10. Peguei um porco espertinho.
 11. Porco, como você foi parar aí? [ниже]
 12. Sai daí, porquinho! [ниже]

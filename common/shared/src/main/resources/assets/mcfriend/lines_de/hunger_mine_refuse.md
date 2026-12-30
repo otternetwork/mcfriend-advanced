@@ -1,7 +1,7 @@
 # Offended over loot: won't follow "Follow Me"
 взгляд злость
 голос злой
-1. ich geh nicht. du hast meine Beute geklaut. [тебе]
+1. ich komm nicht mit. du hast meine Beute eingesackt. [тебе]
 2. mit Geizhälsen geh ich nicht. [тебе]
 3. geh selbst. ich bin beleidigt. [тебе]
 4. ich geh nirgendwohin. [тебе]

@@ -13,5 +13,5 @@
 10. Ich pack sie ins Inventar, nur für den Fall. Danke! [взгляд обычный] [тебе]
 11. Eine zweite Axt ist praktisch. Danke! [взгляд радость] [тебе]
 12. Du schenkst mir noch eine Axt? Danke, die nehm ich für schlechte Zeiten. [взгляд вопрос] [тебе]
-13. Eine Ersatzaxt, sieh mal an! Danke. [взгляд радость] [тебе]
+13. Eine Ersatzaxt! Bei uns fehlt's ja wirklich an nichts. Danke. [взгляд радость] [тебе]
 14. Danke! Wenn meine kaputtgeht, nehm ich deine. [взгляд обычный] [тебе]

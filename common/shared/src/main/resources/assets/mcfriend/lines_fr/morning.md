@@ -4,7 +4,7 @@
 1. Bonjour !
 2. Bonjour ! Je suis bien reposé.
 3. Pff, déjà le matin...
-4. Le soleil est levé. Et moi aussi.
+4. Le soleil s'est levé. Et moi aussi.
 5. Bonjour. C'est quoi le plan aujourd'hui ? [тебе]
 6. Un nouveau jour !
 7. Encore cinq minutes...

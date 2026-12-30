@@ -15,4 +15,4 @@
 12. Wart mal kurz, ich mach eine Axt. [взгляд обычный] [тебе]
 13. Einen Moment, ich crafte eine Axt. [взгляд радость] [тебе]
 14. Ich mach eine Axt, dann direkt ans Werk. [взгляд радость] [тебе]
-15. Erst die Axt, ich ruinier mir nicht die Pfoten. [взгляд прищур] [тебе]
+15. Erst die Axt, sonst ruinier ich mir die Pfoten. [взгляд прищур] [тебе]

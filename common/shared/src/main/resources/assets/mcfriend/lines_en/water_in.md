@@ -8,7 +8,7 @@
 5. Ah!
 6. [пауза 2] Infuriating.
 7. [пауза 2] Why! Why am I wet AGAIN!
-8. [пауза 2] Endure it! Just endure it! [нарочно]
+8. [пауза 2] Hang in there! Just a bit longer! [нарочно]
 9. [пауза 2] Maybe I'll at least catch a fish?
 10. [пауза 2] My beautiful fur...
 11. [пауза 2] Why... what did I do?!

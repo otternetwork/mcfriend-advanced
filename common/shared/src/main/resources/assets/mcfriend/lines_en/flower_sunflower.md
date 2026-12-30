@@ -10,4 +10,4 @@
 156. Like a little sunshine! Thanks! [взгляд радость] [тебе]
 157. He's so cheerful! [взгляд радость] [тебе]
 158. Now I've got a sunflower! [взгляд радость] [тебе] [первый такой]
-159. Any seeds in there? [взгляд прищур] [голос спокойно] [тебе]
+159. Will there be seeds to snack on? [взгляд прищур] [голос спокойно] [тебе]

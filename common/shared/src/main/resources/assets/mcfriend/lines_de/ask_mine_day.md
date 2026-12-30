@@ -15,4 +15,4 @@
 12. Hey, gehen wir heute in die Mine? [тебе]
 13. Ich muss ständig an die Mine denken. Gehen wir? [тебе]
 14. Bring mir das Minen bei. Gehen wir? [тебе]
-15. Meine Pfoten jucken nach der Mine. Gehen wir? [тебе] [взгляд радость]
+15. Meine Pfoten wollen von ganz allein in die Mine. Gehen wir? [тебе] [взгляд радость]

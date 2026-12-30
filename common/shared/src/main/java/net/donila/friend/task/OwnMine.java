@@ -8,13 +8,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
 import net.donila.friend.box.SlotStore;
 import net.donila.friend.box.Storage;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
+import net.donila.friend.talk.Remark;
 import net.donila.friend.wheel.Wheel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,8 +29,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class OwnMine {
@@ -62,6 +68,8 @@ public final class OwnMine {
     static final int DANGEROUS_GO_AROUND = 14;
     static final int DANGEROUS_PRICE = 150;
     private final List<BlockPos> wall2 = new ArrayList<>();
+    // Какой блок он туда поставил. Не сохраняется: после перезапуска неизвестно, его ли там блок.
+    private final Map<BlockPos, Block> wallBlocks = new HashMap<>();
     private OwnMine.DroveOff droveAway2;
     private boolean upSelf;
     private final Set<BlockPos> notDig = new HashSet<>();
@@ -210,11 +218,18 @@ public final class OwnMine {
         return price;
     }
 
-    public void wall(BlockPos where) {
+    void wall(BlockPos where, Block block) {
         this.wall2.add(where.immutable());
+        this.wallBlocks.put(where.immutable(), block);
         if (this.wall2.size() > 64) {
-            this.wall2.remove(0);
+            this.wallBlocks.remove(this.wall2.remove(0));
         }
+    }
+
+    /** Тут стоит тот же блок, которым он сам заложил проход, а не поставленный потом игроком. */
+    boolean ownWall(BlockPos where, BlockState now) {
+        Block own = this.wallBlocks.get(where);
+        return own != null && now.is(own);
     }
 
     public List<BlockPos> wall2() {
@@ -446,6 +461,7 @@ public final class OwnMine {
         this.crumbs2.clear();
         this.danger.clear();
         this.wall2.clear();
+        this.wallBlocks.clear();
 
         for (OwnMine.Storey eh : this.floorN) {
             eh.load(new CompoundTag());
@@ -622,6 +638,7 @@ public final class OwnMine {
             this.afterRainCheck(who, world3);
             this.checkPickaxeWait(who, world3);
             this.checkTorchRequest(who, world3);
+            this.checkColony(who, world3);
             if (this.returnButton) {
                 Player you = world3.getNearestPlayer(who, 16.0);
                 if (OreIntoChest.carry(who).isEmpty() || you != null && you.isAlive() && !you.isSpectator()) {
@@ -631,6 +648,31 @@ public final class OwnMine {
                     }
                 }
             }
+        }
+    }
+
+    // Шахта оказалась на земле, закрытой тому, кто его послал (понизили в пути, вход был не загружен): в шахту он больше
+    // не возьмётся. Кончает поход, а не ждёт: иначе тот висел бы вечно и держал «Иди за мной» и очередь заказов.
+    private void checkColony(BoryaEntity who, ServerLevel world3) {
+        boolean goes = this.trip != null && !HimselfIntoMine.onlyEnds(who);
+        if (!goes && !this.fetchingTorches()) {
+            return;
+        }
+
+        Task task = goes ? who.tasks().find(HimselfIntoMine.class) : who.tasks().find(MinePrep.class);
+        if (task == null || who.tasks().current() == task || !Colonies.mineClosedTo(who, task.doneFor(who))) {
+            return;
+        }
+
+        McFriend.LOGGER.info("Боря: своя шахта — земля колонии закрыта, поход кончаю");
+        who.said().forgets(Lines.COLONY_CLOSED);
+        Remark.say2(who, Lines.COLONY_CLOSED, null);
+        if (goes) {
+            HimselfIntoMine.finish(who, world3, this, this.trip);
+        } else {
+            this.torchChest = null;
+            this.torchChestOwner = null;
+            this.torchChestSince = -1L;
         }
     }
 
@@ -684,7 +726,7 @@ public final class OwnMine {
                 continue;
             }
             BlockEntity be = world3.getBlockEntity(toward);
-            if (be instanceof Container cont && Storage.is(world3, toward)) {
+            if (be instanceof Container cont && Storage.is(world3, toward) && Colonies.mayTake(who, toward)) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack s = cont.getItem(i);
                     if (s.is(Items.IRON_INGOT)) {
@@ -748,10 +790,13 @@ public final class OwnMine {
             UUID whose = this.pickaxeRequester;
             OwnMine.Goal goals2 = this.pickaxeWaitTarget;
             this.pickaxeRequester = null;
-            this.followedBeforePickaxe = false;
             McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
             // Пока делал кирку, мог начаться дождь, а факелы - кончиться: те же проверки, что из колеса
             Wheel.setOff(who, whose, near(who, world3, whose), goals2);
+            if (this.trip == null && !this.preparing()) {
+                this.followAgain(who);
+            }
+            this.followedBeforePickaxe = false;
         }
     }
 
@@ -776,7 +821,7 @@ public final class OwnMine {
     // уголь и палки из него же и крафт. Берёт только отсюда: из других сундуков дома - когда дойдёт и до них
     // (finishTorchChest), издалека ничего не берёт.
     private static void takeTorchesAt(BoryaEntity who, ServerLevel world3, BlockPos chest) {
-        if (prepareTorchesFromBag(who) || !(who.bag() instanceof BoryaSack sack)) {
+        if (prepareTorchesFromBag(who) || !(who.bag() instanceof BoryaSack sack) || !Colonies.mayTake(who, chest)) {
             return;
         }
         int took = collectFrom(world3, chest, sack, stack -> stack.is(Items.TORCH), TORCHES - carriedTorchCount(who));
@@ -830,7 +875,48 @@ public final class OwnMine {
         return moved;
     }
 
-    private static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
+    /** Есть ли в мешке место под всё сделанное, если на него уйдёт spent штук из клетки ingredient. */
+    static boolean roomForCrafted(Container sack, ItemStack output, int ingredient, int spent) {
+        return roomForCrafted(sack, BoryaSkills.bagSlots(), output, ingredient, spent);
+    }
+
+    // openSlots - сколько первых клеток ему открыто: в закрытую вещь не ляжет, даже если она освободится.
+    static boolean roomForCrafted(Container sack, int openSlots, ItemStack output, int ingredient, int spent) {
+        if (ingredient < openSlots && sack.getItem(ingredient).getCount() <= spent) {
+            return true;
+        }
+        int room = 0;
+        for (int i = 0; i < openSlots; i++) {
+            room += Box.roomInSlot(sack, i, output);
+        }
+        return room >= output.getCount();
+    }
+
+    /** То же, когда на вещь уйдёт howMany штук spent из скольких угодно клеток, по порядку (WoodenThings.takeOut). */
+    static boolean roomAfterTaking(Container sack, ItemStack output, Predicate<ItemStack> spent, int howMany) {
+        return roomAfterTaking(sack, BoryaSkills.bagSlots(), output, spent, howMany);
+    }
+
+    static boolean roomAfterTaking(
+        Container sack, int openSlots, ItemStack output, Predicate<ItemStack> spent, int howMany
+    ) {
+        int remained = howMany;
+        int room = 0;
+        for (int i = 0; i < openSlots; i++) {
+            ItemStack s = sack.getItem(i);
+            if (remained > 0 && spent.test(s)) {
+                if (s.getCount() <= remained) {
+                    return true;
+                }
+                remained = 0;
+            }
+            room += Box.roomInSlot(sack, i, output);
+        }
+        return room >= output.getCount();
+    }
+
+    /** Сделанное - в мешок, что не влезло - ему под ноги. Влезло ли всё. */
+    static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
         ItemStack remainder = sack.addItem(output);
         if (remainder.isEmpty()) {
             return true;
@@ -874,7 +960,7 @@ public final class OwnMine {
                 if (planksSlot < 0) {
                     for (int i = 0; i < 27; i++) {
                         ItemStack s = sack.getItem(i);
-                        if (s.is(ItemTags.LOGS)) {
+                        if (s.is(ItemTags.LOGS) && roomForCrafted(sack, new ItemStack(Items.OAK_PLANKS, 4), i, 1)) {
                             s.shrink(1);
                             if (s.isEmpty()) {
                                 sack.setItem(i, ItemStack.EMPTY);
@@ -891,6 +977,7 @@ public final class OwnMine {
                     }
                 }
                 if (planksSlot >= 0) {
+                    if (!roomForCrafted(sack, new ItemStack(Items.STICK, 4), planksSlot, 2)) return;
                     ItemStack d3 = sack.getItem(planksSlot);
                     d3.shrink(2);
                     if (d3.isEmpty()) {
@@ -908,6 +995,10 @@ public final class OwnMine {
             if (stickSlot < 0) {
                 return;
             }
+            ItemStack torches = new ItemStack(Items.TORCH, 4);
+            if (!roomForCrafted(sack, torches, coalSlot, 1) && !roomForCrafted(sack, torches, stickSlot, 1)) {
+                return;
+            }
             ItemStack by = sack.getItem(coalSlot);
             by.shrink(1);
             if (by.isEmpty()) {
@@ -918,7 +1009,7 @@ public final class OwnMine {
             if (p.isEmpty()) {
                 sack.setItem(stickSlot, ItemStack.EMPTY);
             }
-            if (!storeCrafted(who, sack, new ItemStack(Items.TORCH, 4))) return;
+            if (!storeCrafted(who, sack, torches)) return;
         }
     }
 
@@ -938,6 +1029,10 @@ public final class OwnMine {
 
     public boolean fetchingTorches() {
         return this.torchChest != null && this.torchChestOwner != null;
+    }
+
+    UUID torchChestOwner() {
+        return this.torchChestOwner;
     }
 
     public BlockPos torchChest() {
@@ -1006,7 +1101,7 @@ public final class OwnMine {
             BlockEntity be = world3.getBlockEntity(toward);
             // Хранилище мода (ящики и подобные) - через SlotStore; оттуда факелы и уголь потом возьмёт collectFrom.
             SlotStore store = be == null || be instanceof Container ? null : Storage.handler(world3, toward);
-            if (be instanceof Container && Storage.is(world3, toward) || store != null) {
+            if ((be instanceof Container && Storage.is(world3, toward) || store != null) && Colonies.mayTake(who, toward)) {
                 boolean hasTorch = false;
                 boolean hasCoal = false;
                 boolean hasSticks = false;
@@ -1215,6 +1310,9 @@ public final class OwnMine {
             if (this.trip.whose != null) {
                 p.putUUID("owner", this.trip.whose);
             }
+            if (this.trip.orderedBy != null) {
+                p.putUUID("orderedBy", this.trip.orderedBy);
+            }
 
             p.putLong("start", this.trip.began);
             p.putInt("quota", this.trip.norm);
@@ -1299,6 +1397,7 @@ public final class OwnMine {
                 CompoundTag p = tr.getCompound("trip");
                 OwnMine.Expedition trip = new OwnMine.Expedition();
                 trip.whose = p.hasUUID("owner") ? p.getUUID("owner") : null;
+                trip.orderedBy = p.hasUUID("orderedBy") ? p.getUUID("orderedBy") : null;
                 trip.began = Math.min(p.getLong("start"), now2);
                 trip.norm = Math.max(1, p.getInt("quota"));
                 int[] share2 = p.getIntArray("share");
@@ -1394,6 +1493,8 @@ public final class OwnMine {
 
     public static final class Expedition {
         public UUID whose;
+        /** Поход за рудой для заказа на вещь: кто его дал. Остаётся и после отмены заказа. */
+        UUID orderedBy;
         public long began;
         public int norm;
         public final int[] share2 = new int[3];

@@ -10,7 +10,7 @@
 7. Maintenant, j'ai de quoi labourer les potagers. Merci ! [взгляд радость] [тебе]
 8. Ouah, une houe ! J'y tiendrai beaucoup. [взгляд радость] [тебе]
 9. Tu m'as donné une houe ? Merci ! [взгляд вопрос] [тебе]
-10. Une houe ! Comme celle que la maîtresse de maison utilise au potager. Merci ! [взгляд радость] [тебе]
+10. Une houe ! Comme dans le potager de mon ancienne humaine. Merci ! [взгляд радость] [тебе]
 11. Une houe ! Ça, c'est une idée lumineuse. [взгляд радость] [тебе]
 12. Merci ! Labourer la terre à la main, c'est pénible. [взгляд обычный] [тебе]
 13. J'adore jardiner. Merci ! [взгляд радость] [тебе]

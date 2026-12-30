@@ -9,14 +9,14 @@
 6. I'd lie down. Just for a bit.
 7. Tired. But holding on.
 8. Wish it was night already.
-9. Oh, my paws are buzzing.
+9. Oh, my aching paws.
 10. Think I might fall asleep standing up.
-11. If I go quiet, I'm out cold.
+11. If I go quiet, I've fallen asleep.
 12. Want my bed.
 13. Someone, carry me to bed.
-14. Less energy, more chores.
+14. Less and less strength, more and more chores.
 15. Pillow... miss you.
 16. Little more and that's it. Sleep.
 17. Tired like I hauled rocks all day.
 18. You not tired? I am. [тебе]
-19. I'd sleep till tomorrow. Or the day after.
+19. I could sleep till tomorrow. Or the day after.

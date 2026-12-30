@@ -11,6 +11,7 @@ import net.donila.friend.entity.FakePlayers;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
+import net.donila.friend.perception.Weather;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.talk.Sounds;
@@ -195,6 +196,11 @@ public final class Sleep implements Task {
         if (!timeToAlongTime(world3, who)) {
             return false;
         } else if (who.waitNightsBy() != null && !timeToLieDown(world3, who) && (waitNearby(who) || who.tasks().current() instanceof Hide)) {
+            return false;
+        } else if (!timeToLieDown(world3, who) && who.weather().inSheltered() && Hide.dry(who)
+            && (who.waitNightsBy() != null || who.weather().now2().than() != Weather.Roof.LEAF)) {
+            // Лечь ещё рано: ради одного ожидания у кровати под дождь не идёт, пережидает под крышей, где стоит.
+            // Из-под дерева идёт: у кровати лучше. Но не снова, если от неё его и прогнал дождь.
             return false;
         } else if (world3.getGameTime() < who.hurtTo()) {
             return false;
@@ -793,11 +799,18 @@ public final class Sleep implements Task {
         return true;
     }
 
-    // Идёт к своей кровати, на которую льёт, чтобы перенести её под навес: тогда и сам шагает под дождь. А если этой ночью
-    // её уже не унести, спит в мокрой: иначе простоял бы под крышей до утра.
-    public boolean goesForWetOwnBed(BoryaEntity who) {
-        if (this.ended || this.bed == null || this.foreign
-            || !(who.level() instanceof ServerLevel world3) || !BoryaBed.underRain(world3, this.bed)) {
+    // Идёт к кровати и под дождь. К сухой - всегда: она может стоять под другой крышей, и в дверях дома он простоял бы
+    // до утра. К своей, на которую льёт, - чтобы перенести её под навес, а если этой ночью её уже не унести, спит в мокрой.
+    public boolean goesToBedInRain(BoryaEntity who) {
+        if (this.ended || this.bed == null || !(who.level() instanceof ServerLevel world3)) {
+            return false;
+        }
+
+        if (!BoryaBed.underRain(world3, this.bed)) {
+            return this.yieldsTo < 0L;
+        }
+
+        if (this.foreign) {
             return false;
         }
 

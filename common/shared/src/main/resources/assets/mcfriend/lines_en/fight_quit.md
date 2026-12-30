@@ -13,5 +13,5 @@
 11. Nope, this is too much! [взгляд испуг]
 12. I changed my mind! [взгляд испуг]
 13. Another time! [взгляд испуг]
-14. Draw! Draw! [взгляд испуг]
+14. It's a tie! It's a tie! [взгляд испуг]
 15. This was a bad idea! [взгляд испуг]

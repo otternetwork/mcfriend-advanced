@@ -138,7 +138,7 @@ public final class ModSettingsScreen extends Screen {
     }
 
     private void initHub() {
-        int body = remote ? row + 26 + 16 + 2 * row : 4 * row + 16 + 2 * row;
+        int body = remote ? row + 26 + 16 + 3 * row : 4 * row + 16 + 3 * row;
         place(body, false);
         int x = innerX();
         int w = innerW();
@@ -154,6 +154,9 @@ public final class ModSettingsScreen extends Screen {
         }
         ruleY = y + 2;
         y += 16;
+        addHint(Component.translatable("mcfriend.report.button"), button -> BugReportPage.ask(this), x, y, w,
+            "mcfriend.report.hint");
+        y += row;
         addPress(Component.translatable("mcfriend.settings.onboarding"), button -> {
             if (this.minecraft != null) this.minecraft.setScreen(new ModSettingsScreen(this, true));
         }, x, y, w);

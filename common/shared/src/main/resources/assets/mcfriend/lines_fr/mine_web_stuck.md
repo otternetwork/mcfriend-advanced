@@ -10,6 +10,6 @@
 7. Aïe, mes pattes sont collées ! [взгляд удивление]
 8. Ça colle ! J'ai eu du mal à m'en sortir.
 9. Beurk, des toiles dans mes moustaches !
-10. Je vais m'en sortir tout seul, arrête de me fixer. [тебе] [взгляд обида]
+10. Je vais m'en sortir tout seul, regarde pas. [тебе] [взгляд обида]
 11. Génial, maintenant je suis tout collant. [взгляд грусть] [голос спокойно]
 12. Des toiles partout ! Comment je suis censé marcher ?

@@ -32,7 +32,7 @@ import net.minecraftforge.registries.RegisterEvent;
 public final class ForgeRegistry implements Registry {
 
     private static final Map<EntityType<? extends LivingEntity>, Supplier<AttributeSupplier.Builder>> ATTRIBUTES = new LinkedHashMap<>();
-    private static final Map<ResourceKey<CreativeModeTab>, TabEntries> TABS = new LinkedHashMap<>();
+    private static final Map<ResourceKey<CreativeModeTab>, List<TabEntries>> TABS = new LinkedHashMap<>();
     private static final List<Pending<?>> PENDING = new ArrayList<>();
 
     private record Pending<T>(net.minecraft.core.Registry<T> registry, ResourceLocation id, T value) {
@@ -62,8 +62,7 @@ public final class ForgeRegistry implements Registry {
                 ATTRIBUTES.forEach((type, attributes) -> event.put(type, attributes.get().build())));
 
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            TabEntries callback = TABS.get(event.getTabKey());
-            if (callback != null) {
+            for (TabEntries callback : TABS.getOrDefault(event.getTabKey(), List.of())) {
                 callback.modify(entry -> event.accept(() -> entry));
             }
         });
@@ -107,7 +106,7 @@ public final class ForgeRegistry implements Registry {
 
     @Override
     public void creativeTab(ResourceKey<CreativeModeTab> tab, TabEntries callback) {
-        TABS.put(tab, callback);
+        TABS.computeIfAbsent(tab, any -> new ArrayList<>()).add(callback);
     }
 
     @Override

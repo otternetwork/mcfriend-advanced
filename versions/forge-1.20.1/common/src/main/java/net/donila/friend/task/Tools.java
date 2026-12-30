@@ -569,7 +569,9 @@ public final class Tools {
                 take = this.takeOut(who, s, false);
             }
 
-            if (!take.isEmpty()) {
+            if (!take.isEmpty() && HandOver.closed(who, offFrom)) {
+                HandOver.underFeet(who, take, offFrom);
+            } else if (!take.isEmpty()) {
                 Toss.underFeet(who, take, whereTo);
             }
         }
@@ -596,6 +598,10 @@ public final class Tools {
             return false;
         }
         int slot = player.getInventory().getFreeSlot();
+        if (slot < 0 && HandOver.full(who, player, stack)) {
+            // С земли ему тут не поднять: Боря держит инструмент, пока не будет места.
+            return false;
+        }
         if (slot < 0) {
             // Класть и тебе некуда - к ногам. Бросивший - Боря: своё брошенное он не подбирает (Drops.notFrom).
             ItemEntity atFeet = new ItemEntity(who.level(), player.getX(), player.getY(), player.getZ(), stack.copy());

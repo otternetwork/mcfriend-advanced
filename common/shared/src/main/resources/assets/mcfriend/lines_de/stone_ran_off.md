@@ -11,7 +11,7 @@
 8. Der Stein läuft nicht weg. Ich hol dich ein! [взгляд обычный] [тебе]
 9. Keinen Stein bekommen. Na gut, ich komm. [взгляд недовольный] [тебе]
 10. Lässt du mich schon wieder auf halbem Weg stehen? Ich komm. [взгляд недовольный] [тебе]
-11. Das Loch kann warten. Ich bin bei dir! [взгляд обычный] [тебе]
+11. Der Stein kann warten. Ich komm mit! [взгляд обычный] [тебе]
 12. Mann, nicht fertig geworden. Ich renn dir hinterher! [взгляд недовольный] [тебе]
 13. Warte, ich bin noch nicht draußen! [взгляд недовольный] [тебе]
 14. Na gut, ich geh. Grab ich halt später. [взгляд недовольный] [тебе]

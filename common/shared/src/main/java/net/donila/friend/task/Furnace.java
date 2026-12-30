@@ -1,6 +1,8 @@
 package net.donila.friend.task;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -9,6 +11,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -44,6 +47,43 @@ public final class Furnace {
     private static final Map<BlockPos, Furnace.Broke> BROKE = new HashMap<>();
 
     private Furnace() {
+    }
+
+    // Сколько ещё item влезет в слот печки, где пусто или лежит то же. Предел - и предмета, и самой печки: у модовой он
+    // может быть меньше, а setItem сверх него обрезает стопку.
+    static int room(Container furnace2, int slot, Item item) {
+        int most = Math.min(new ItemStack(item).getMaxStackSize(), furnace2.getMaxStackSize());
+        return most - furnace2.getItem(slot).getCount();
+    }
+
+    // Топливо в неё положить можно - сейчас или когда прогорит то, что там лежит. Нельзя, если слот занят тем, что не
+    // горит (ведро от лавы): сам он его не вынимает, и плавка встала бы. Но пока огня в ней хватает на полную закладку,
+    // топливо и не нужно. Вход у свободной печки пуст, там место есть.
+    static boolean takesFuel(Container furnace2) {
+        ItemStack firebox = furnace2.getItem(FUEL);
+        if (firebox.isEmpty()) {
+            return furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL)) && room(furnace2, FUEL, Items.COAL) > 0;
+        }
+
+        return AbstractFurnaceBlockEntity.isFuel(firebox) || lastsFullBatch(FurnaceWork.fire(furnace2));
+    }
+
+    static boolean lastsFullBatch(int fire) {
+        return fire >= Smelting.BATCH * FurnaceWork.PER_ITEM;
+    }
+
+    // Примет ли слот топлива прямо сейчас уголь или доски - то, чем топит он сам (heatIt).
+    static boolean fuelFits(Container furnace2) {
+        ItemStack firebox = furnace2.getItem(FUEL);
+        if (firebox.isEmpty()) {
+            return furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL));
+        }
+
+        return (IronThings.coal(firebox) || plankBurns(firebox)) && room(furnace2, FUEL, firebox.getItem()) > 0;
+    }
+
+    static boolean bagTakesIngot(BoryaEntity who) {
+        return who.bag() instanceof BoryaSack sack && sack.canAddItem(new ItemStack(Items.IRON_INGOT));
     }
 
     // Печка для железа: обычная или модовая, если плавит как обычная (AnyFurnace).
@@ -83,7 +123,7 @@ public final class Furnace {
 
     static boolean free(ServerLevel world3, BlockPos p) {
         Container furnace2 = there(world3, p);
-        if (furnace2 != null && furnace2.getItem(0).isEmpty() && furnace2.getItem(2).isEmpty()) {
+        if (furnace2 != null && furnace2.getItem(0).isEmpty() && furnace2.getItem(2).isEmpty() && takesFuel(furnace2)) {
             for (Direction d : Direction.values()) {
                 if (world3.getBlockState(p.relative(d)).is(Blocks.HOPPER)) {
                     return false;
@@ -146,7 +186,7 @@ public final class Furnace {
         if (own2 != null && world3.isLoaded(own2)) {
             if (look(world3, own2) == null) {
                 emph.furnace(null, false);
-            } else if (free(world3, own2)) {
+            } else if (!IronStock.leftBehind(who, own2) && free(world3, own2)) {
                 return own2;
             }
         }
@@ -232,7 +272,7 @@ public final class Furnace {
             return 0;
         }
 
-        int place3 = entrance.isEmpty() ? new ItemStack(kind).getMaxStackSize() : entrance.getMaxStackSize() - entrance.getCount();
+        int place3 = room(furnace2, ENTRANCE, kind);
         ItemStack take = Toss.take(sack, new ItemStack(kind), Math.min(howMany, place3));
         if (take.isEmpty()) {
             return 0;
@@ -279,10 +319,10 @@ public final class Furnace {
             return true;
         }
 
-        if (firebox.isEmpty() || WoodenThings.plank(firebox)) {
+        if (firebox.isEmpty() || plankBurns(firebox)) {
             int plank2 = (must + 300 - 1) / 300;
-            WoodenThings.inPlank(who, world3, plank2);
-            Item plank = firebox.isEmpty() ? ofWhatMore(sack, WoodenThings::plank) : firebox.getItem();
+            sawFuel(who, world3, plank2);
+            Item plank = firebox.isEmpty() ? ofWhatMore(sack, Furnace::plankBurns) : firebox.getItem();
             if (plank != null) {
                 must -= report(who, world3, furnace2, plank, plank2) * 300;
             }
@@ -297,7 +337,7 @@ public final class Furnace {
             return 0;
         }
 
-        int place3 = firebox.isEmpty() ? new ItemStack(what).getMaxStackSize() : firebox.getMaxStackSize() - firebox.getCount();
+        int place3 = room(furnace2, FUEL, what);
         ItemStack take = Toss.take(who.bag(), new ItemStack(what), Math.min(howMany, place3));
         if (take.isEmpty()) {
             return 0;
@@ -316,7 +356,77 @@ public final class Furnace {
     }
 
     static boolean existsThanHeatIt(BoryaEntity who) {
-        return IronThings.cornerByHim(who) > 0 || WoodenThings.inSack(who).inPlank() > 0;
+        return IronThings.cornerByHim(who) > 0 || woodFuel(who) > 0;
+    }
+
+    // Багровые и искажённые доски и стволы - тоже доски и брёвна, но не горят: топливом их не считать.
+    static boolean plankBurns(ItemStack s) {
+        return WoodenThings.plank(s) && AbstractFurnaceBlockEntity.isFuel(s);
+    }
+
+    static boolean logBurns(ItemStack s) {
+        return WoodenThings.log(s) && AbstractFurnaceBlockEntity.isFuel(s);
+    }
+
+    // Чем он топит сам (heatIt): уголь, доски, брёвна.
+    static boolean fuel(ItemStack s) {
+        return IronThings.coal(s) || logBurns(s) || plankBurns(s);
+    }
+
+    // Дерево на топливо в мешке, в досках.
+    static int woodFuel(BoryaEntity who) {
+        return Box.count(who.bag(), Furnace::logBurns) * 4 + Box.count(who.bag(), Furnace::plankBurns);
+    }
+
+    // Есть ли в мешке, чем топить прямо сейчас: уголь, горючие доски или бревно, которое можно распилить.
+    static boolean heatsNow(BoryaEntity who, ServerLevel world3) {
+        return IronThings.cornerByHim(who) > 0 || Box.has(who.bag(), Furnace::plankBurns) || sawsFuel(who, world3);
+    }
+
+    // Есть ли бревно, которое sawFuel распилит на топливо: доскам из него есть место в мешке.
+    static boolean sawsFuel(BoryaEntity who, ServerLevel world3) {
+        Container sack = who.bag();
+
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack log = sack.getItem(i);
+            if (logBurns(log)) {
+                ItemStack planks = WoodenThings.plankFrom(world3, log);
+                if (plankBurns(planks) && OwnMine.roomForCrafted(sack, planks, i, 1)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Распилить горючие брёвна, пока горючих досок в мешке меньше must.
+    private static void sawFuel(BoryaEntity who, ServerLevel world3, int must) {
+        Container sack = who.bag();
+
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            while (logBurns(sack.getItem(i)) && Box.count(sack, Furnace::plankBurns) < must) {
+                ItemStack log = sack.getItem(i);
+                ItemStack planks = WoodenThings.plankFrom(world3, log);
+                // Доскам нет места - бревно остаётся целым (как в WoodenThings.inPlank).
+                if (!plankBurns(planks) || !OwnMine.roomForCrafted(sack, planks, i, 1)) {
+                    break;
+                }
+
+                log.shrink(1);
+                if (log.isEmpty()) {
+                    sack.setItem(i, ItemStack.EMPTY);
+                }
+
+                sack.setChanged();
+                ItemStack remainder = who.stow(planks);
+                if (!remainder.isEmpty()) {
+                    // Мешок полон: дальше не пилить, иначе на землю посыпались бы и остальные доски.
+                    who.spawnAtLocation(remainder);
+                    return;
+                }
+            }
+        }
     }
 
     static int takeIngot(BoryaEntity who, Container furnace2, int howMany) {
@@ -335,24 +445,30 @@ public final class Furnace {
         }
     }
 
-    static void byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
+    /** Берёт из печки его железо и отвечает, сколько взято на деле. */
+    static int byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
         Container furnace2 = there(world3, where);
-        if (furnace2 != null) {
-            int remained = howMany;
-            ItemStack exit = furnace2.getItem(2);
-            if (IronThings.ingot(exit)) {
-                int n = Math.min(remained, exit.getCount());
-                exit.shrink(n);
-                remained -= n;
-            }
-
-            ItemStack entrance = furnace2.getItem(0);
-            if (remained > 0 && IronThings.raw(entrance)) {
-                entrance.shrink(Math.min(remained, entrance.getCount()));
-            }
-
-            furnace2.setChanged();
+        if (furnace2 == null) {
+            return 0;
         }
+
+        int remained = howMany;
+        ItemStack exit = furnace2.getItem(2);
+        if (IronThings.ingot(exit)) {
+            int n = Math.min(remained, exit.getCount());
+            exit.shrink(n);
+            remained -= n;
+        }
+
+        ItemStack entrance = furnace2.getItem(0);
+        if (remained > 0 && IronThings.raw(entrance)) {
+            int n = Math.min(remained, entrance.getCount());
+            entrance.shrink(n);
+            remained -= n;
+        }
+
+        furnace2.setChanged();
+        return howMany - remained;
     }
 
     static ServerPlayer whoFurnace(ServerLevel world3, BlockPos p) {
@@ -380,12 +496,14 @@ public final class Furnace {
         return withMenu != null ? withMenu : nearest2;
     }
 
-    static int tookFrom(ServerPlayer player, IronStock.What what, Item thing2, int howMany) {
+    /** Отнимает у игрока долг и отдаёт взятое как есть. */
+    static List<ItemStack> tookFrom(ServerPlayer player, IronStock.What what, Item thing2, int howMany) {
+        List<ItemStack> took = new ArrayList<>();
         int remained = howMany;
         ItemStack inHand = player.containerMenu.getCarried();
-        if (approach2(inHand, what, thing2)) {
+        if (remained > 0 && approach2(inHand, what, thing2)) {
             int n = Math.min(remained, inHand.getCount());
-            inHand.shrink(n);
+            took.add(inHand.split(n));
             remained -= n;
         }
 
@@ -397,7 +515,7 @@ public final class Furnace {
                 boolean fit = circle == 0 ? approach2(s, what, thing2) : what != IronStock.What.FUEL && IronThings.iron(s);
                 if (!s.isEmpty() && fit) {
                     int n = Math.min(remained, s.getCount());
-                    s.shrink(n);
+                    took.add(s.split(n));
                     remained -= n;
                 }
             }
@@ -406,7 +524,7 @@ public final class Furnace {
         inventory.setChanged();
         player.containerMenu.broadcastChanges();
         player.inventoryMenu.broadcastChanges();
-        return howMany - remained;
+        return took;
     }
 
     private static boolean approach2(ItemStack s, IronStock.What what, Item thing2) {

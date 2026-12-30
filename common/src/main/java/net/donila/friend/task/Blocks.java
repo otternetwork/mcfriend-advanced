@@ -166,7 +166,8 @@ public final class Blocks implements Task {
         HomeMemory.Home home = who.home().home();
         if (home != null && stock.byOwnHome(who) && who.bag() instanceof BoryaSack sack) {
             int var8 = BlockStock.all2(who);
-            if (sack.blockInSack() >= 64 && this.reachableChestHome(who, world3, home, true) != null) {
+            // Кладёт только то, что сверх FULL (byChest): нет такого - и ходить незачем, иначе каждую секунду «положил 0 шт.».
+            if (sack.blockInSack() >= 64 && var8 > BlockStock.FULL && this.reachableChestHome(who, world3, home, true) != null) {
                 return Blocks.Step.PLACED;
             } else if (var8 < 128 && sack.canAddItem(new ItemStack(Items.DIRT)) && this.reachableChestHome(who, world3, home, false) != null) {
                 return Blocks.Step.TAKE;
@@ -383,7 +384,7 @@ public final class Blocks implements Task {
                 double d = who.distanceToSqr(Vec3.atCenterOf(p));
                 Container boxN = Box.at(world3, p);
                 SlotStore store = boxN == null ? Storage.handler(world3, p) : null;
-                if (boxN != null && (placed2 ? placeExists(boxN) : Box.has(boxN, BoryaSack::block))
+                if (boxN != null && (placed2 ? placeExists(who.bag(), boxN) : Box.has(boxN, BoryaSack::block))
                     || store != null && (placed2 ? placeExists(who, store) : store.has(BoryaSack::block))) {
                     int rank = placed2
                         ? StockOrder.rank(world3, p, marksInHome, boxN, store, sample)
@@ -423,10 +424,10 @@ public final class Blocks implements Task {
         return false;
     }
 
-    private static boolean placeExists(Container boxN) {
-        for (int i = 0; i < boxN.getContainerSize(); i++) {
-            ItemStack s = boxN.getItem(i);
-            if (s.isEmpty() || BoryaSack.block(s) && s.getCount() < s.getMaxStackSize()) {
+    static boolean placeExists(Container sack, Container boxN) {
+        for (int i = 0; i < 27; i++) {
+            ItemStack s = sack.getItem(i);
+            if (BoryaSack.block(s) && Excess.roomFor(boxN, s)) {
                 return true;
             }
         }
@@ -550,15 +551,11 @@ public final class Blocks implements Task {
             if (BoryaSack.block(s)) {
                 int n = Math.min(s.getCount(), excess - placed);
                 ItemStack parts2 = s.copyWithCount(n);
-                int lay = n - inBoxN(boxN, parts2).getCount();
+                int lay = n - Excess.inBoxN(boxN, parts2).getCount();
                 s.shrink(lay);
                 placed += lay;
                 if (s.isEmpty()) {
                     sack.setItem(i, ItemStack.EMPTY);
-                }
-
-                if (lay < n) {
-                    break;
                 }
             }
         }
@@ -566,26 +563,6 @@ public final class Blocks implements Task {
         sack.setChanged();
         boxN.setChanged();
         return placed;
-    }
-
-    private static ItemStack inBoxN(Container boxN, ItemStack s) {
-        for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
-            ItemStack there2 = boxN.getItem(i);
-            if (!there2.isEmpty() && ItemStack.isSameItemSameComponents(there2, s) && there2.getCount() < there2.getMaxStackSize() && boxN.canPlaceItem(i, s)) {
-                int n = Math.min(there2.getMaxStackSize() - there2.getCount(), s.getCount());
-                there2.grow(n);
-                s.shrink(n);
-            }
-        }
-
-        for (int i = 0; i < boxN.getContainerSize() && !s.isEmpty(); i++) {
-            if (boxN.getItem(i).isEmpty() && boxN.canPlaceItem(i, s)) {
-                boxN.setItem(i, s.copy());
-                s.setCount(0);
-            }
-        }
-
-        return s;
     }
 
     private void digOnPrepPlace(BoryaEntity who, ServerLevel world3, long now2) {

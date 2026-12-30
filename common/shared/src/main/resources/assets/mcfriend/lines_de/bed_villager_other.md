@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Rück mal! Ich brauch auch meinen Schönheitsschlaf. [взгляд недовольный]
-2. Hoch mit dir, Nachbar – heute Nacht ist der Platz meiner. [взгляд прищур]
+2. Hoch mit dir, Nachbar, heute Nacht schlaf ich hier. [взгляд прищур]
 3. Aufwachen! Jetzt bin ich mit Pennen dran. [взгляд недовольный]
 4. Hey! Das ist nicht dein Bett. [взгляд злость]
 5. Hau ab! Ich hab sonst keinen Schlafplatz. [взгляд злость]

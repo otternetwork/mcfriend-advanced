@@ -12,7 +12,7 @@
 9. Ouais, maintenant on a ça : {item} ! [взгляд радость]
 10. Pour info, c'est disponible : {item}. Fais-moi signe ! [взгляд прищур]
 11. Ça a coûté une tonne de pierre, mais maintenant on a ça : {item} ! [взгляд обычный]
-12. Qui est un bon minou ? Moi ! J'ai ça : {item} ! [взгляд радость]
+12. C'est qui le bon chat ? C'est moi ! Regarde : {item} ! [взгляд радость]
 13. Regarde ce que je sais faire ! Voilà : {item}. [взгляд прищур]
 14. Devine ce que j'ai. Exactement : {item} ! [взгляд прищур]
 15. Enfin, je me suis fait ça : {item} ! [взгляд радость]

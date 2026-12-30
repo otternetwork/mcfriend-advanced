@@ -12,4 +12,4 @@
 9. Un caillou rare. Et c'est moi qui l'ai trouvé !
 10. Je la donne pas aux villageois. Elle est à moi.
 11. Verte et brillante. Magnifique.
-12. Faut que je la montre à ma maîtresse.
+12. J'aimerais tant la montrer à mon ancienne humaine.

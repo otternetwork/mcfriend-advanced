@@ -3,7 +3,7 @@
 1. Ai! Me pegou! [взгляд испуг]
 2. [пауза 1] Ai ai, que dor! [взгляд испуг]
 3. [пауза 1] Não deu tempo! [взгляд недовольный]
-4. [пауза 1] Chamuscou meu rabo! [взгляд испуг]
+4. [пауза 1] Chamuscou minha cauda! [взгляд испуг]
 5. [пауза 1] Uff, me pegou em cheio. [взгляд грусть]
 6. Ai ai ai! [взгляд испуг]
 7. [пауза 1] Meu pelo tá soltando fumaça! [взгляд испуг]

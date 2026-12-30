@@ -8,7 +8,7 @@
 5. Der glänzt! Danke, Kumpel. [тебе]
 6. Den ess ich nur, wenn's richtig schlimm wird. [тебе]
 7. Das ist mal ein Geschenk! [тебе]
-8. Das ist Gold, kein Apfel. [тебе]
+8. Das ist kein Apfel, das ist pures Gold. [тебе]
 9. Bist du sicher, dass du mir den schenkst? Danke! [тебе] [взгляд удивление] [голос радость]
 10. Ich hüte ihn wie einen Schatz. [тебе]
 11. Mmm, aber ich ess ihn nicht. Noch nicht. [тебе]

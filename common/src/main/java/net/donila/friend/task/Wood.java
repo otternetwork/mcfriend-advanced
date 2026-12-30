@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.module.dynamictrees.DynamicTreesModule;
@@ -47,7 +48,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Spider;
@@ -115,6 +115,9 @@ public final class Wood implements Task {
     private Vec3 stepWhereTo;
     private int stepTick;
     private int stepTick2;
+    /** Сползает рядом со своим столбом, который не разобрать (закрытая земля колонии), в эту клетку. */
+    private BlockPos climbTo;
+    static final double CLIMB_SPEED = 0.2;
     private final List<ItemEntity> throwName3 = new ArrayList<>();
     // Подбор разлетевшегося после срубленного дерева (WorkDrops); treeBegan - когда взялся рубить это дерево
     private final WorkDrops treeDrops = new WorkDrops();
@@ -298,6 +301,24 @@ public final class Wood implements Task {
         }
     }
 
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        Request r2 = who.firewood();
+        if (r2 == null) {
+            // Просьбы нет: возьмётся, только если помогает рубящему рядом игроку (help).
+            ServerPlayer chopping = who.level() instanceof ServerLevel world3 ? choppingNearby(who, world3) : null;
+            return chopping == null ? null : chopping.getUUID();
+        }
+
+        if (!r2.oneself) {
+            return r2.whose;
+        }
+
+        return r2.forOrder || r2.orderedBy != null
+            ? ColonyPerson.ofSupply(r2.orderedBy, who.getUUID(), who.craftOrder().askedBy())
+            : null;
+    }
+
     static boolean givingNow(BoryaEntity who) {
         Request r2 = who.firewood();
         if (r2 != null && !r2.go2() && who.level() instanceof ServerLevel world3 && !who.isSleeping() && !who.inFaint() && !Tiredness.rested(who)) {
@@ -314,6 +335,12 @@ public final class Wood implements Task {
         return !r2.pillar2.isEmpty() || !r2.bridge.isEmpty();
     }
 
+    /** Его столб ещё стоит: сперва слезть, где бы он ни стоял. */
+    static boolean mustClimbDown(BoryaEntity who) {
+        Request r2 = who.firewood();
+        return r2 != null && onPrepHeight(r2);
+    }
+
     @Override
     public void begin(BoryaEntity who) {
         boolean thatSame = this.requestWord != null && this.requestWord == who.firewood();
@@ -326,6 +353,7 @@ public final class Wood implements Task {
         this.choppedWood2 = null;
         this.jumpWith = null;
         this.stepWhereTo = null;
+        this.climbTo = null;
         this.sid = false;
         this.pauseTo = 0L;
         this.throwName3.clear();
@@ -397,6 +425,11 @@ public final class Wood implements Task {
         this.choppedWood2 = null;
         this.jumpWith = null;
         this.stepWhereTo = null;
+        if (this.climbTo != null) {
+            this.landNow(who);
+            this.climbTo = null;
+        }
+
         this.sid = false;
         this.treeDrops.stop(who, "дрова прерваны");
         if (this.trip >= 0 && who.trip() == this.trip || this.upTripWire >= 0 && who.trip() == this.upTripWire) {
@@ -421,6 +454,10 @@ public final class Wood implements Task {
 
     @Override
     public boolean hold2(BoryaEntity who) {
+        if (this.climbTo != null) {
+            return true;
+        }
+
         Request r2 = who.firewood();
         if (r2 != null && onPrepHeight(r2)) {
             BlockPos under = who.blockPosition().below();
@@ -464,7 +501,7 @@ public final class Wood implements Task {
             this.requestWord = r2;
             if (who.tickCount >= 200 || (r2.oneself ? !world3.players().isEmpty() : player(world3, r2) != null)) {
                 this.picksUp(who, r2);
-                if (!this.step(who)) {
+                if (!this.step(who) && !this.climbs(who, r2)) {
                     if (this.hold2(who) && this.jumpWith == null) {
                         Mob down = who.enemy().aim(who);
                         if (down != null) {
@@ -611,8 +648,12 @@ public final class Wood implements Task {
     private int returnNotCan(BoryaEntity who, ServerPlayer you) {
         Container sack = who.bag();
         int returned = 0;
+        boolean closed = HandOver.closed(who, you);
+        if (closed) {
+            returned = HandOver.give(who, you, s -> Axes.tier(s) > 0 && !Axes.fit(s), Integer.MAX_VALUE);
+        }
 
-        for (int i = 0; i < sack.getContainerSize(); i++) {
+        for (int i = 0; i < sack.getContainerSize() && !closed; i++) {
             ItemStack s = sack.getItem(i);
             if (Axes.tier(s) > 0 && !Axes.fit(s)) {
                 sack.setItem(i, ItemStack.EMPTY);
@@ -624,8 +665,7 @@ public final class Wood implements Task {
         ItemStack inHand = who.getMainHandItem();
         if (Axes.tier(inHand) > 0 && !Axes.fit(inHand)) {
             who.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            Toss.underFeet(who, inHand, you.position());
-            returned++;
+            returned += HandOver.underFeet(who, inHand, you);
         }
 
         return returned;
@@ -1081,6 +1121,7 @@ public final class Wood implements Task {
         boolean mines2 = WoodenThings.mines2();
         r2.oneself = false;
         r2.forOrder = false;
+        r2.orderedBy = null;
         r2.shiftN = true;
         r2.whose = you.getUUID();
         r2.fromWhere = you.blockPosition();
@@ -1390,6 +1431,16 @@ public final class Wood implements Task {
 
     private void noTree(BoryaEntity who, ServerLevel world3, Request r2) {
         boolean oneselfWithoutHome2 = r2.oneself && who.home().home() == null;
+        // Просили на земле колонии, где просившему нельзя, а открытых ему деревьев рядом нет: в дальний лес не идёт.
+        if (!r2.oneself && !r2.help && Colonies.closed(who, r2.fromWhere)) {
+            McFriend.LOGGER.info("Боря: дрова — земля колонии закрыта, бросаю ({}/{})", r2.chopped, r2.howMany);
+            who.said().forgets(Lines.COLONY_CLOSED);
+            Remark.say2(who, Lines.COLONY_CLOSED, this);
+            r2.throwName = "колония";
+            r2.step2 = Request.Step.FROM_GIVE;
+            return;
+        }
+
         // «Руби тут»: в показанном месте деревьев больше нет - в другой лес не идёт.
         if (!r2.far && !oneselfWithoutHome2 && r2.area == null) {
             BlockPos forest = forestAlongMap(world3, r2.fromWhere);
@@ -1704,6 +1755,21 @@ public final class Wood implements Task {
             }
         }
 
+        // Колония закрыла землю посреди дерева: недорубленное остаётся, дальше - как между двумя деревьями.
+        if (this.jumpWith == null && this.treeClosed(world3)) {
+            McFriend.LOGGER.info("Боря: дрова — начатое дерево {} на закрытой земле колонии, бросаю его", this.tree.lower().toShortString());
+            if (this.choppedWood2 != null) {
+                world3.destroyBlockProgress(who.getId(), this.choppedWood2, -1);
+                this.choppedWood2 = null;
+            }
+
+            this.beat2 = null;
+            this.notSteppedTo = 0;
+            this.badPlace.clear();
+            this.treeEnded(who, world3, r2);
+            return;
+        }
+
         this.searchBeforehand(who, world3, r2);
         if (this.jumpWith != null) {
             this.jump(who, world3, r2);
@@ -1764,6 +1830,12 @@ public final class Wood implements Task {
         }
     }
 
+    /** Хоть одно оставшееся бревно на закрытой земле. Закрытого в мире нет (или нет MineColonies) - сразу нет. */
+    private boolean treeClosed(ServerLevel world3) {
+        return !Colonies.closedChunks(world3).isEmpty()
+            && this.tree.log2().stream().anyMatch(b -> Colonies.closed(world3, b) && world3.getBlockState(b).is(this.tree.species()));
+    }
+
     private BlockPos nextLog(BoryaEntity who, ServerLevel world3) {
         Vec3 eye2 = who.getEyePosition();
         BlockPos best = null;
@@ -1822,7 +1894,8 @@ public final class Wood implements Task {
     }
 
     static boolean soft(ServerLevel world3, BlockPos where, BlockState s) {
-        return Placed.of(world3).exists(where)
+        // Листву на закрытой земле колонии он не ломает (hit): бревно за ней не достать.
+        return Placed.of(world3).exists(where) || Colonies.closed(world3, where)
             ? false
             : s.getBlock() instanceof LeavesBlock
                 || s.canBeReplaced()
@@ -1937,6 +2010,7 @@ public final class Wood implements Task {
         }
         // Бревно в закрытой для него колонии MineColonies или из mcfriend:never_break: не рубит.
         if (Colonies.untouchable(world3, where, s)) {
+            world3.destroyBlockProgress(who.getId(), where, -1);
             this.cannotReach2.add(where);
             this.choppedWood2 = null;
             return false;
@@ -2037,7 +2111,7 @@ public final class Wood implements Task {
 
         ItemStack axe = who.getMainHandItem();
         if (!DynamicTreesModule.branch(this.tree.species().defaultBlockState()) && Axes.tier(axe) > 0) {
-            axe.hurtAndBreak(1, who, EquipmentSlot.MAINHAND);
+            HeldWear.wear(axe, who);
             if (who.getMainHandItem().isEmpty() && Axes.best2(who).isEmpty()) {
                 r2.howMany = Math.min(r2.howMany, 16);
                 r2.throwName = "топор";
@@ -2122,31 +2196,42 @@ public final class Wood implements Task {
             && !Tiredness.tired(who)
             && !rain(world3, who)
             && !who.ordered()) {
-            for (ServerPlayer you : world3.players()) {
-                Chops.Chop r2 = Chops.last2(you.getUUID());
-                if (r2 != null
-                    && world3.getGameTime() - r2.whenName() <= 100L
-                    && r2.axe() <= 2
-                    && !(who.distanceToSqr(Vec3.atCenterOf(r2.where())) > 576.0)
-                    && Chops.series2(you.getUUID()) != who.helpNotMust()) {
-                    Request help = new Request(you.getUUID(), r2.where());
-                    help.help = true;
-                    help.howMany = 100000;
-                    help.behindMe = who.switched("ходить за мной");
-                    if (help.behindMe) {
-                        who.flip("ходить за мной", false);
-                    }
-
-                    who.firewood(help);
-                    McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", r2.species(), r2.axe() == 0 ? "руками" : "топором " + r2.axe());
-                    return true;
-                }
+            ServerPlayer you = choppingNearby(who, world3);
+            if (you == null) {
+                return false;
             }
 
-            return false;
+            Chops.Chop r2 = Chops.last2(you.getUUID());
+            Request help = new Request(you.getUUID(), r2.where());
+            help.help = true;
+            help.howMany = 100000;
+            help.behindMe = who.switched("ходить за мной");
+            if (help.behindMe) {
+                who.flip("ходить за мной", false);
+            }
+
+            who.firewood(help);
+            McFriend.LOGGER.info("Боря: дрова — ты рубишь {} {}, ищу дерево рядом", r2.species(), r2.axe() == 0 ? "руками" : "топором " + r2.axe());
+            return true;
         } else {
             return false;
         }
+    }
+
+    // Игрок, который только что рубил дерево недалеко от Бори и помощь которому не отменяли, или null.
+    private static ServerPlayer choppingNearby(BoryaEntity who, ServerLevel world3) {
+        for (ServerPlayer you : world3.players()) {
+            Chops.Chop r2 = Chops.last2(you.getUUID());
+            if (r2 != null
+                && world3.getGameTime() - r2.whenName() <= 100L
+                && r2.axe() <= 2
+                && !(who.distanceToSqr(Vec3.atCenterOf(r2.where())) > 576.0)
+                && Chops.series2(you.getUUID()) != who.helpNotMust()) {
+                return you;
+            }
+        }
+
+        return null;
     }
 
     public static boolean helpAlongButton(BoryaEntity who) {
@@ -2249,6 +2334,11 @@ public final class Wood implements Task {
 
         this.notOnPrepGround = 0;
         BlockPos feet = who.blockPosition();
+        // Столб тут не поставить (setDown2): не прыгать на месте без конца.
+        if (Colonies.closed(world3, feet)) {
+            return false;
+        }
+
         int growth = (int)Math.ceil(who.getBbHeight());
 
         for (int i = 1; i <= growth; i++) {
@@ -2406,11 +2496,29 @@ public final class Wood implements Task {
             this.searching.step2(world3);
         }
 
-        // Колонию закрыли, пока он был на столбе: разобрать его уже нельзя - забывает и слезает как может.
+        // Колонию закрыли, пока он был на столбе: разобрать его уже нельзя - сползает рядом, а столб оставляет.
         if (r2.pillar2.stream().anyMatch(b -> Colonies.closed(world3, b)) || r2.bridge.stream().anyMatch(b -> Colonies.closed(world3, b))) {
-            McFriend.LOGGER.info("Боря: дрова — столб на закрытой земле колонии, оставляю его");
-            r2.pillar2.clear();
-            r2.bridge.clear();
+            // Прыгал, когда землю закрыли: сперва встать обратно на столб.
+            if (!who.onGround() && this.notOnPrepGround++ < 40) {
+                return;
+            }
+
+            this.notOnPrepGround = 0;
+
+            if (this.choppedWood2 != null) {
+                world3.destroyBlockProgress(who.getId(), this.choppedWood2, -1);
+                this.choppedWood2 = null;
+            }
+
+            this.beat2 = null;
+            this.climbTo = this.besidePillar(who, world3, r2);
+            if (this.climbTo != null) {
+                McFriend.LOGGER.info("Боря: дрова — столб на закрытой земле колонии, сползаю рядом в {}", this.climbTo.toShortString());
+                this.step2(who, world3, new Vec3(this.climbTo.getX() + 0.5, who.getY(), this.climbTo.getZ() + 0.5), true);
+                return;
+            }
+
+            this.leavePillar(r2);
         }
 
         if (!r2.bridge.isEmpty()) {
@@ -2458,6 +2566,107 @@ public final class Wood implements Task {
                     this.choppedWood2 = null;
                 }
             }
+        }
+    }
+
+    private void leavePillar(Request r2) {
+        McFriend.LOGGER.info("Боря: дрова — столб на закрытой земле колонии, оставляю его ({} бл)", r2.pillar2.size() + r2.bridge.size());
+        r2.pillar2.clear();
+        r2.bridge.clear();
+    }
+
+    /** Куда сползти со своего столба: клетка у земли рядом с ним. null - он не на столбе или рядом спуска нет. */
+    private BlockPos besidePillar(BoryaEntity who, ServerLevel world3, Request r2) {
+        BlockPos feet = who.blockPosition();
+        List<BlockPos> own = new ArrayList<>(r2.pillar2);
+        own.addAll(r2.bridge);
+        if (own.stream().noneMatch(b -> b.getY() == feet.getY() - 1
+            && Math.abs(b.getX() - feet.getX()) <= 1 && Math.abs(b.getZ() - feet.getZ()) <= 1)) {
+            return null;
+        }
+
+        // Из спусков - тот, что кончается ближе всего к подножию: не на ветке и не в яме.
+        int base = own.stream().mapToInt(Vec3i::getY).min().orElse(feet.getY());
+        int growth = (int)Math.ceil(who.getBbHeight());
+        BlockPos best = null;
+        int cheaper = Integer.MAX_VALUE;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockPos down = landing(world3, feet.offset(dx, 0, dz), growth);
+                if (down != null) {
+                    int price = Math.abs(down.getY() - base) * 4 + Math.abs(dx) + Math.abs(dz);
+                    if (price < cheaper) {
+                        cheaper = price;
+                        best = down;
+                    }
+                }
+            }
+        }
+
+        return best;
+    }
+
+    // Вниз от клетки from до пола. Сквозь листву проходит: ломать её на закрытой земле нельзя.
+    private static BlockPos landing(ServerLevel world3, BlockPos from, int growth) {
+        for (int i = 1; i < growth; i++) {
+            if (!passesDown(world3, from.above(i))) {
+                return null;
+            }
+        }
+
+        BlockPos p = from;
+        while (passesDown(world3, p)) {
+            if (from.getY() - p.getY() > 48) {
+                return null;
+            }
+
+            p = p.below();
+        }
+
+        BlockPos feet = p.above();
+        return feet.getY() < from.getY() && mayStands(world3, feet, growth) ? feet : null;
+    }
+
+    private static boolean passesDown(ServerLevel world3, BlockPos p) {
+        BlockState s = world3.getBlockState(p);
+        return passageWay(world3, p) || s.getBlock() instanceof LeavesBlock && s.getFluidState().isEmpty();
+    }
+
+    // Каждый тик, пока сползает: ровно вниз и без падения.
+    private boolean climbs(BoryaEntity who, Request r2) {
+        if (this.climbTo == null) {
+            return false;
+        }
+
+        double x = this.climbTo.getX() + 0.5;
+        double z = this.climbTo.getZ() + 0.5;
+        if (Math.hypot(who.getX() - x, who.getZ() - z) > 1.0 || who.getY() < this.climbTo.getY() - 1.0) {
+            // Его сдвинули или перенесли: дальше решает descent.
+            this.climbTo = null;
+            return false;
+        }
+
+        double y = Math.max(this.climbTo.getY(), who.getY() - CLIMB_SPEED);
+        who.setDeltaMovement(Vec3.ZERO);
+        who.resetFallDistance();
+        who.setPos(x, y, z);
+        if (y <= this.climbTo.getY()) {
+            this.climbTo = null;
+            this.leavePillar(r2);
+        }
+
+        return true;
+    }
+
+    // Прервали, пока сползал (приказ, жар, отмена): сразу в проверенную клетку внизу, иначе упал бы с этой высоты.
+    private void landNow(BoryaEntity who) {
+        double x = this.climbTo.getX() + 0.5;
+        double z = this.climbTo.getZ() + 0.5;
+        // Перенесённого или погибшего не трогать.
+        if (who.isAlive() && Math.hypot(who.getX() - x, who.getZ() - z) <= 2.0 && who.getY() >= this.climbTo.getY() - 1.0) {
+            who.setDeltaMovement(Vec3.ZERO);
+            who.resetFallDistance();
+            who.setPos(x, this.climbTo.getY(), z);
         }
     }
 
@@ -2539,6 +2748,10 @@ public final class Wood implements Task {
                 int dz = goals2.getZ() - feet.getZ();
                 Direction toward = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
                 BlockPos whereTo = feet.relative(toward);
+                if (Colonies.closed(world3, whereTo)) {
+                    return false;
+                }
+
                 int growth = (int)Math.ceil(who.getBbHeight());
 
                 for (int k = 0; k < growth; k++) {
@@ -2837,7 +3050,7 @@ public final class Wood implements Task {
                             if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {
                                 this.sackFull = false;
                                 r2.step2 = Request.Step.DESCENT;
-                            } else if (picked && this.sackFull && this.carryFirewood(who)) {
+                            } else if (this.sackFull && this.carryFirewood(who)) {
                                 if (r2.behindMe) {
                                     who.flip("ходить за мной", true);
                                     r2.behindMe = false;
@@ -2944,18 +3157,26 @@ public final class Wood implements Task {
                             }
 
                             List<ItemStack> own = deferredOwn(who, r2);
-                            int throwName = up ? this.throwUp(who, you) : this.throwYouDat(who, you);
+                            // Поднять брошенное игроку тут не дадут (земля колонии): прямо в инвентарь.
+                            boolean closed = HandOver.closed(who, you);
+                            int throwName = closed ? HandOver.give(who, you, Wood::fallenWithTree, Integer.MAX_VALUE)
+                                : up ? this.throwUp(who, you) : this.throwYouDat(who, you);
                             returnOwn(who, own);
-                            if (up && throwName == 0 && this.carryFirewood(who)) {
+                            this.sackFull = closed && this.carryFirewood(who);
+                            if (this.sackFull) {
+                                Remark.say2(who, Lines.FIREWOOD_NOT_LIFTS, this);
+                            }
+
+                            if (!closed && up && throwName == 0 && this.carryFirewood(who)) {
                                 this.descent2(who, world3, r2, you);
                             } else {
-                                this.upThrow = up && throwName > 0;
+                                this.upThrow = !closed && up && throwName > 0;
                                 McFriend.LOGGER
                                     .info(
                                         "Боря: дрова — отдал тебе {} шт. ({}/{}, {})",
                                         new Object[]{throwName, r2.chopped, r2.howMany, r2.throwName.isEmpty() ? "всё" : r2.throwName}
                                     );
-                                if (throwName != 0) {
+                                if (throwName != 0 || this.sackFull) {
                                     this.throwIn = world3.getGameTime();
                                     this.youWhereThrow = you.position();
                                 } else if (r2.pillarTowardYou && !r2.pillar2.isEmpty()) {
@@ -3005,6 +3226,11 @@ public final class Wood implements Task {
 
         if ("топор".equals(r2.throwName)) {
             return Lines.FIREWOOD_AXE_BROKE;
+        }
+
+        // Почему без дров, уже сказал (noTree).
+        if ("колония".equals(r2.throwName) && r2.chopped == 0) {
+            return null;
         }
 
         if (this.fromAfar) {
@@ -3542,13 +3768,8 @@ public final class Wood implements Task {
     static boolean existsPlace(Container boxN, Container sack) {
         for (int j = 0; j < sack.getContainerSize(); j++) {
             ItemStack log = sack.getItem(j);
-            if (!log.isEmpty() && WoodenThings.log(log)) {
-                for (int i = 0; i < boxN.getContainerSize(); i++) {
-                    ItemStack s = boxN.getItem(i);
-                    if (s.isEmpty() || ItemStack.isSameItemSameComponents(s, log) && s.getCount() < s.getMaxStackSize()) {
-                        return true;
-                    }
-                }
+            if (!log.isEmpty() && WoodenThings.log(log) && Box.room(boxN, log) > 0) {
+                return true;
             }
         }
 

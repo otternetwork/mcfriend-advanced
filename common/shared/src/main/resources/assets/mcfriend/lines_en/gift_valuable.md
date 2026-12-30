@@ -23,7 +23,7 @@
 20. A genuine netherite ingot. I'll keep it safe. [незерит] [тебе]
 21. Totem of Undying! They say it saves you from death. [тотем] [тебе]
 22. Totem of Undying! You hardly ever see these. [тотем] [тебе]
-23. Whoa, a totem. I'll guard it like the apple of my eye. [тотем] [тебе]
+23. Whoa, a totem. I'll guard it with my life. [тотем] [тебе]
 24. Totem of Undying for me? Thanks! [тотем] [тебе]
 25. What a weird totem... and pretty. Thanks! [тотем] [тебе]
 26. Elytra? What am I supposed to do with these? But thanks. [элитры] [взгляд вопрос] [голос спокойно] [тебе]

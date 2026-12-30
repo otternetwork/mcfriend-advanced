@@ -8,11 +8,11 @@
 5. Hora de dormir. Você também não devia ficar acordado até tarde. [тебе]
 6. A cama tá chamando.
 7. Eu durmo de noite. Bom, geralmente.
-8. Os monstros saíram. E eu saio. Pra dormir.
+8. Os monstros saíram. E eu já vou. Dormir.
 9. Chega por hoje. Vou deitar.
 10. Os olhos tão fechando sozinhos. Fui.
 11. Hora de dormir. Você vem? [тебе]
-12. Até amanhã! Bom, quase.
+12. Vou dormir até de manhã! Bom, quase.
 13. Vou antes que eu durma aqui mesmo.
 14. Noite é pra dormir. Não pra aventura.
 15. Vou dormir. Não fica entediado. [тебе]
@@ -20,4 +20,4 @@
 17. O travesseiro tá esperando.
 18. Dormir, dormir, dormir.
 19. Mais um dia que acabou. Vou dormir.
-20. Cedo pra cama... ah, tanto faz.
+20. Quem dorme cedo... ah, tanto faz.

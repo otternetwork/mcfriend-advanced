@@ -1,5 +1,5 @@
 # Axolotl
-1. Axolotl!
+1. Axolottchen!
 2. Der ist so cool
 3. Klein und komisch. Aber süß.
 4. Was die wohl fressen? Bin neugierig.

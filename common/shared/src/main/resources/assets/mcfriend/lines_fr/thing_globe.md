@@ -5,4 +5,4 @@
 4. Ils ont peint tellement d'eau. Qui a demandé ça ? [взгляд недовольный]
 5. J'y cherche notre lit. Pour l'instant, que des mers.
 6. Le monde est rond, mais les choses tombent quand même du bord. J'ai vérifié. [взгляд прищур]
-7. Le monde entier tient sur une étagère. Et toi, tu marches.
+7. Le monde entier tient sur une étagère. Et toi, tu en fais le tour à pied.

@@ -2,7 +2,7 @@
 взгляд злость
 голос злой
 значок вена
-1. Espera só! Você ainda cai na minha.
+1. Espera só! Você ainda me paga.
 2. Fugiu? Eu lembro de tudo.
 3. Voltou? Corajoso. Eu não esqueci.
 4. Alcançar, não alcancei. Mas guardei na memória.

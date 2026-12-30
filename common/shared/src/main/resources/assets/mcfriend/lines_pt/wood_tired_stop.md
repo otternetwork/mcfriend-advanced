@@ -10,4 +10,4 @@
 7. Não dá mais. Os olhos tão fechando. [взгляд грусть] [тебе]
 8. Pega. Preciso de um cochilo. [взгляд обычный] [тебе]
 9. Tudo que eu consegui cortar tá bem aqui. [взгляд обычный] [тебе]
-10. Cansado feito um cachorro. Hehe, sacou? Gato? Cachorro? Trocadilho? [взгляд прищур] [тебе]
+10. Tô cansado pra cachorro. Logo eu, um gato! Hehe, sacou? [взгляд прищур] [тебе]

@@ -7,9 +7,9 @@
 4. Schweine fliegen nicht. Oder doch? [выше] [взгляд прищур] [голос спокойно]
 5. Komm runter, Speck. [выше]
 6. Na gut, Schwein, leb erst mal.
-7. Seufz, das hätte Speck werden können.
+7. Ach, das hätte Speck werden können.
 8. Komm nicht ran. Ich such mir ein anderes.
-9. Oink. Das war für sie. Hat nicht geklappt. [взгляд прищур] [голос спокойно]
+9. Oink. Das war ich, zum Schwein. Hat nichts genützt. [взгляд прищур] [голос спокойно]
 10. Ein schlaues Schwein erwischt.
 11. Schwein, wie bist du denn da reingeraten? [ниже]
 12. Komm da raus, Schweinchen! [ниже]

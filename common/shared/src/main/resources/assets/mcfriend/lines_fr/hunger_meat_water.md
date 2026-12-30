@@ -12,6 +12,6 @@
 9. Brr. Qu'elle reste là. [взгляд испуг] [голос ворчит]
 10. Ça, c'est de la malchance.
 11. Peu importe, je trouverai autre chose.
-12. Soupir. Je me suis donné tant de mal.
-13. Je plonge pas pour manger. Question de principe. [взгляд испуг] [голос ворчит]
+12. Pff. Tout ce mal pour rien.
+13. Je vais pas dans l'eau pour manger. Question de principe. [взгляд испуг] [голос ворчит]
 14. Adieu, la viande.

@@ -2,7 +2,7 @@
 взгляд радость
 1. Merci ! Maintenant, j'ai de quoi taper. [взгляд радость] [тебе] [деревянный]
 2. En bois ? Bon... merci. [взгляд прищур] [тебе] [деревянный] [умеет алмазный]
-3. En bois. Au moins, pas d'échardes. [взгляд прищур] [тебе] [деревянный]
+3. En bois. Tant qu'y a pas d'échardes... [взгляд прищур] [тебе] [деревянный]
 4. Une vraie épée. Presque. [взгляд радость] [тебе] [деревянный]
 5. En pierre ! Merci, là ça devient sérieux. [взгляд радость] [тебе] [каменный]
 6. En pierre ? Bon, d'accord, j'imagine. [взгляд вопрос] [тебе] [каменный] [умеет алмазный]
@@ -33,7 +33,7 @@
 31. Ça brille ! Maintenant, on me voit à des kilomètres. [взгляд радость] [тебе] [золотая]
 32. Jolie. Mais elle n'a pas l'air très solide. [взгляд вопрос] [тебе] [золотая]
 33. En diamant ?! Sans blague ! [взгляд удивление] [тебе] [алмазная]
-34. Maintenant, c'est moi le truc le plus cher du coin. [взгляд прищур] [тебе] [алмазная]
+34. Maintenant, c'est moi le chat le plus cher de la région. [взгляд прищур] [тебе] [алмазная]
 35. Avec ça, j'aurai même pas besoin de fuir. [взгляд не испугался] [тебе] [алмазная]
 36. De la netherite ?! D'où ça sort ?! [взгляд удивление] [тебе] [незеритовая]
 37. Maintenant, j'ai presque plus peur. Presque. [взгляд не испугался] [тебе] [незеритовая]

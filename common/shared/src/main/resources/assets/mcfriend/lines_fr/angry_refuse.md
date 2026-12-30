@@ -9,6 +9,6 @@
 5. Trouve-toi un autre acolyte.
 6. Excuse-toi d'abord. Après, on discutera.
 7. Non-non-non. Même pas la peine de demander.
-8. Je suis en colère. Les chats en colère ne marchent pas.
+8. Je suis en colère. Un chat en colère, ça va nulle part.
 9. Tu m'as frappé. Je ne viens pas avec toi.
-10. Réfléchis bien. J'ai réfléchi. Non.
+10. Je vais réfléchir. J'ai réfléchi. Non.

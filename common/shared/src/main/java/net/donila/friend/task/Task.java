@@ -30,6 +30,14 @@ public interface Task {
         return null;
     }
 
+    /**
+     * Для кого он это делает: давший заказ или просьбу; null - своё дело. По нему {@link Colonies} решает, чьи права
+     * считаются на земле колонии. Спрашивают и до claims, когда дело ещё не взято.
+     */
+    default java.util.UUID doneFor(BoryaEntity who) {
+        return null;
+    }
+
     default boolean hold2(BoryaEntity who) {
         return false;
     }

@@ -12,7 +12,7 @@
 9. Ersatz? Super, danke! [взгляд радость] [тебе]
 10. Eine Ersatzspitzhacke. Du denkst an alles! [взгляд радость] [тебе]
 11. Ich steck sie ins Inventar, nur für den Fall. Danke! [взгляд обычный] [тебе]
-12. Ersatz wiegt nichts. Danke! [взгляд радость] [тебе]
+12. Vorrat schadet nie. Danke! [взгляд радость] [тебе]
 13. Eine zweite Spitzhacke kommt genau richtig. Danke! [взгляд радость] [тебе]
 14. Du schenkst mir noch eine Spitzhacke? Danke, die nehm ich als Ersatz. [взгляд вопрос] [тебе]
 15. Danke! Eine zum Arbeiten, eine für die Bank. [взгляд обычный] [тебе]

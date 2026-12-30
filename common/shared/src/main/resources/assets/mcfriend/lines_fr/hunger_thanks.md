@@ -9,7 +9,7 @@
 6. Ouais, à manger ! Merci ! [тебе]
 7. Tu m'as sauvé. Merci. [тебе] [взгляд радость] [голос спокойно]
 8. Merci, maintenant je suis vivant. [тебе]
-9. Bien obligé, gentil humain. [тебе] [взгляд радость] [голос спокойно]
+9. Je te remercie, âme charitable. [тебе] [взгляд радость] [голос спокойно]
 10. Merci ! Je t'en dois une. [тебе]
 11. Oh, juste ce qu'il me fallait. Merci. [тебе]
 12. Merci ! Mon ventre te dit merci aussi. [тебе]

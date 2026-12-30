@@ -137,12 +137,15 @@ marked *(1.20.1 only)*.
   in the world for everyone. He doesn't get into an empty boat nobody steers, and gets out of one he was left in:
   onto the shore, or in open water into the water to swim after you.
 - **AI chat replies:** with a language model set up in his settings, he answers chat messages that start with his name
-  ("Borya, ..."), in the language of your Minecraft. The model gets your message as you typed it, your language, his
-  character and how he is right now: what he is doing, health, hunger, energy, mood, how he feels about the players,
-  whether he has a home, what is in his paw and his bag, the place, time of day and weather, and which creatures and how
-  many players he sees. He adds no player names, no coordinates and no earlier messages. This is on by default and asks
-  a model on the same computer (Ollama); the text goes elsewhere only if you choose another address or service, such as
-  OpenAI or OpenRouter. On a server the server's settings and model are used.
+  ("Borya, ..."), in the language of your Minecraft. The model gets your message (names of players seen since the
+  server started or on the whitelist are replaced with "…"), your language, his character and how he is right now:
+  what he is doing, health, hunger, energy, mood, how he feels about the players, whether he has a home, what is in
+  his paw and his bag, the place, time of day and weather, and which creatures and how many players he sees. For ten
+  minutes he remembers your last four questions and his answers (until you leave the world, never on disk) and sends
+  them along with the new one; what other players tell him stays out of it. He adds no player names and no
+  coordinates. This is on by default and asks a model on the same computer (Ollama); the text goes elsewhere only if
+  you choose another address or service, such as OpenAI or OpenRouter. On a server the server's settings and model are
+  used.
 - **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
   his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
   your language must be installed there). On the Behavior page, "AI chat replies" sets how close you must be for him to
@@ -228,10 +231,12 @@ on the loaders where the mod exists; exceptions are marked below.
   (only while he follows a player at home) and gives you food and tools with `/mcfriend_rs take`, with your Security
   Manager rights; RS blocks themselves are not chests to him (Forge and NeoForge 1.20.1 with RS 1.12, NeoForge and
   Fabric 1.21.1 with RS 2).
-- **MineColonies:** he doesn't chop, dig, build or farm on colony land unless the colony lets the nearest player
-  within 32 blocks of him break and place blocks. With nobody that near the land is closed to him, your own colony
-  too. He says why he won't work there, still crosses such land on his way, and takes blocks for orders from outside it; colonists, guards and visitors are friends; huts, racks and warehouses are not his storage,
-  and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge 1.21.1).
+- **MineColonies:** he chops, digs, builds and farms on colony land only if the colony lets the player he does it for
+  break and place blocks: whoever gave the order, and for his own work the owner of his home. That player may be far
+  away or offline. He says why he won't work there, still crosses such land on his way, and takes blocks for orders
+  from outside it; there he takes nothing from chests either, except at his own home. Colonists, guards and visitors
+  are friends; huts, racks and warehouses are not his storage, and he never breaks huts, construction tape or other
+  colony blocks (Forge 1.20.1, NeoForge 1.21.1).
 - **Friends & Foes:** he goes for the real Illusioner and doesn't mistake the copies for an army; when your tame Glare
   grumbles at a dark corner of his home, he offers to put a torch there ("House check" skill). He has a line for each new
   creature, leaves Maulers unfed, breeds Penguins and Crabs only when asked, steps around crab eggs, and counts the

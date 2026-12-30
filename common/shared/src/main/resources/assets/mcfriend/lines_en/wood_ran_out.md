@@ -7,5 +7,5 @@
 4. Less than I wanted. Trees ran out. [взгляд грусть] [тебе]
 5. Chopped everything I found. [взгляд обычный] [тебе]
 6. Nothing left growing. Take what's here. [взгляд обычный] [тебе]
-7. Forest's done. Here. [взгляд грусть] [тебе]
+7. We're out of forest. Here. [взгляд грусть] [тебе]
 8. Everything nearby is right here. [взгляд обычный] [тебе]

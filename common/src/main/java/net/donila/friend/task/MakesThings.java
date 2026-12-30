@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
@@ -12,6 +13,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.skills.BoryaSkills;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
 import net.donila.friend.wood.Request;
@@ -60,6 +62,7 @@ public final class MakesThings implements Task, Crafts {
     private MakesThings.Places places;
     private BlockPos whereTo;
     private boolean byYouDat;
+    private UUID shownBy;
     private long waitTo;
     private Player you;
     private int trip = -1;
@@ -82,6 +85,12 @@ public final class MakesThings implements Task, Crafts {
     static final long SET_LATER = 6000L;
     private long setLaterTo = -1L;
     private SetWood setLaterWood;
+    // Инструмент за верстаком не вышел (мешок полон, доскам или палкам нет места): до какого тика не пилить на вещи,
+    // какая не вышла (null - сам верстак) и что тогда было в мешке и сундуках. Раньше он пробовал снова каждые 2 с.
+    static final long TOOLS_LATER = 6000L;
+    private long toolsLaterTo = -1L;
+    private ToolsWood toolsLaterWood;
+    private WoodenThings.Product toolsLaterWhat;
     // Верстак или печку поставить некуда (у дома нет места): до какого тика не пробовать снова. Раньше он брался за это
     // каждые 2 с (t134mine: «FURNACE []» - «некуда поставить» - «кончилось само»). Игрок рядом снимает паузу: тогда он
     // спрашивает, куда поставить.
@@ -160,6 +169,12 @@ public final class MakesThings implements Task, Crafts {
         return 1;
     }
 
+    /** Верстак или печку на место, которое показал игрок, ставит с его правами; остальное - своё дело. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return who.tasks().current() == this ? this.shownBy : null;
+    }
+
     @Override
     public boolean claims(BoryaEntity who) {
         if (who.level() instanceof ServerLevel world3
@@ -201,6 +216,7 @@ public final class MakesThings implements Task, Crafts {
         this.ironMust = 0;
         IronThings.Spread jr = null;
         if (IronThings.makes()) {
+            who.stockIron().waitSmelter(who, world3, 0);
             who.stockIron().recount();
             jr = who.stockIron().spread(who, world3);
             MakesThings.Step urgent = this.ironUrgent(who, world3);
@@ -230,17 +246,29 @@ public final class MakesThings implements Task, Crafts {
             MakesThings.Step iron = jr == null ? null : this.iron(who, world3, jr, home);
             if (iron != null) {
                 return iron;
-            } else if (jr != null && !madeFits(who, jr.armorPieceNow).isEmpty()) {
+            }
+
+            if (jr != null) {
                 this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
+                this.leaveWithoutSawing(who, world3, home, inSack);
+            }
+
+            if (!this.empty()) {
                 return this.tree(who, world3, z2, home, inSack);
             } else if (!WoodenThings.setFull(who) && setFits(who) && this.setMayTry(who, world3)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
-            } else if (home != null && who.stockBlock().byOwnHome(who) && excessTree(who) > 0) {
-                this.chest = WoodenThings.chestWhereTo(who, world3, WoodenThings::tree, this.chestNoRoad(world3));
-                return this.chest != null ? MakesThings.Step.EXCESS : null;
-            } else {
-                return jr == null ? null : this.ironThen(who, world3, jr, home);
+            } else if (home != null
+                && who.stockBlock().byOwnHome(who)
+                && (who.stockIron().coldOre(world3) <= 0 || !Furnace.existsThanHeatIt(who))
+                && SpareTree.of(who.bag()).worthTrip()) {
+                SpareTree spare = SpareTree.of(who.bag());
+                this.chest = WoodenThings.chestWhereTo(who, world3, spare::gives, this.chestNoRoad(world3));
+                if (this.chest != null) {
+                    return MakesThings.Step.EXCESS;
+                }
             }
+
+            return jr == null ? null : this.ironThen(who, world3, jr, home);
         } else {
             if (home != null) {
                 for (WoodenThings.Order z1 : need2) {
@@ -297,6 +325,7 @@ public final class MakesThings implements Task, Crafts {
                 this.armorPiece.addAll(madeFits(who, jr.armorPieceNow));
             }
 
+            this.leaveWithoutSawing(who, world3, home, inSack);
             if (!this.empty()) {
                 return this.tree(who, world3, z2, home, inSack);
             }
@@ -350,6 +379,10 @@ public final class MakesThings implements Task, Crafts {
                 return craftingTableFits(who) && this.placeMayTry(who, world3) ? MakesThings.Step.CRAFTING_TABLE : null;
             }
         } else if (!z2.treeNo(world3)) {
+            if (!tripFits(who.bag(), BoryaSkills.bagSlots())) {
+                return null;
+            }
+
             if (!BlockStock.day(world3) || Wood.rain(world3, who) || Sleep.youLayDown(world3, who) || who.meters().value("энергия") < 5.0) {
                 return null;
             } else {
@@ -402,12 +435,6 @@ public final class MakesThings implements Task, Crafts {
         return fits;
     }
 
-    private static int excessTree(BoryaEntity who) {
-        WoodenThings.Tree d3 = WoodenThings.inSack(who);
-        int hold2 = WoodenThings.setWithPlanks() ? Math.min(d3.plank2(), 3) : 0;
-        return Math.max(0, d3.inPlank() - hold2);
-    }
-
     private static boolean craftingTableHome(BoryaEntity who, ServerLevel world3, HomeMemory.Home home, BlockPos except) {
         BlockPos center = BlockPos.containing(home.x(), home.lower(), home.z());
         BlockPos in = WoodenThings.craftingTableNearby(world3, center);
@@ -429,6 +456,7 @@ public final class MakesThings implements Task, Crafts {
         this.willSayBroke = false;
         this.whereTo = null;
         this.byYouDat = false;
+        this.shownBy = null;
         this.you = null;
         this.trip = -1;
         this.sentOff = null;
@@ -733,6 +761,99 @@ public final class MakesThings implements Task, Crafts {
         return false;
     }
 
+    // Вещь what за верстаком не вышла (null - не вышел сам верстак): 5 минут на вещи не пилить.
+    private void toolsLater(BoryaEntity who, ServerLevel world3, WoodenThings.Product what) {
+        this.toolsLaterTo = world3.getGameTime() + TOOLS_LATER;
+        this.toolsLaterWood = ToolsWood.now(who, world3);
+        this.toolsLaterWhat = what;
+        McFriend.LOGGER.info("Боря: добыча — 5 минут на вещи не пилю, пока место в мешке или дерево не изменится");
+    }
+
+    // Можно ли снова пилить на вещи: пауза после неудачи прошла, или дерева либо свободных клеток стало другое число.
+    private boolean toolsMayTry(BoryaEntity who, ServerLevel world3) {
+        if (this.toolsLaterWood == null) {
+            return true;
+        }
+        if (world3.getGameTime() >= this.toolsLaterTo || !ToolsWood.now(who, world3).equals(this.toolsLaterWood)) {
+            this.toolsLaterWood = null;
+            this.toolsLaterWhat = null;
+            return true;
+        }
+        return false;
+    }
+
+    // Пока идёт пауза, из выбранных вещей остаются те, на которые доски и палки уже лежат в мешке.
+    private void leaveWithoutSawing(
+        BoryaEntity who, ServerLevel world3, HomeMemory.Home home, WoodenThings.Tree inSack
+    ) {
+        if (this.empty() || this.toolsMayTry(who, world3)) {
+            return;
+        }
+        boolean craftingTableExists = WoodenThings.craftingTableInSack(who)
+            || this.reachableTableHome(who, world3, home) != null;
+        int planks = inSack.plank2() - (craftingTableExists ? 0 : 4);
+        List<WoodenThings.Product> now = withoutSawing(this.queue(), this.toolsLaterWhat, planks, inSack.stick());
+        this.does.retainAll(now);
+        this.armorPiece.retainAll(now);
+    }
+
+    // Вещи по порядку, на которые хватает готовых досок и палок, кроме той, что уже не вышла (failed).
+    static List<WoodenThings.Product> withoutSawing(
+        List<WoodenThings.Product> what, WoodenThings.Product failed, int planks, int sticks
+    ) {
+        List<WoodenThings.Product> now = new ArrayList<>();
+        int planksLeft = planks;
+        int sticksLeft = sticks;
+        for (WoodenThings.Product in : what) {
+            int needPlanks = in instanceof WoodenThings.Order order ? order.plank2() : in.plankWithTop();
+            int needSticks = in instanceof WoodenThings.Order order ? order.stick() : 0;
+            boolean enough = (needPlanks == 0 || needPlanks <= planksLeft) && needSticks <= sticksLeft;
+            if (enough && planksLeft >= 0 && !in.equals(failed)) {
+                planksLeft -= needPlanks;
+                sticksLeft -= needSticks;
+                now.add(in);
+            }
+        }
+
+        return now;
+    }
+
+    // Идти рубить себе дерево, только если мешок его примет и доскам из него будет место: есть свободная клетка,
+    // либо начатая стопка брёвен и стопка досок, куда влезут ещё 4.
+    static boolean tripFits(Container sack, int openSlots) {
+        return tripFits(sack, openSlots, WoodenThings::log, WoodenThings::plank);
+    }
+
+    static boolean tripFits(Container sack, int openSlots, Predicate<ItemStack> log, Predicate<ItemStack> plank) {
+        boolean logs = false;
+        boolean planks = false;
+        for (int i = 0; i < openSlots; i++) {
+            ItemStack s = sack.getItem(i);
+            if (s.isEmpty()) {
+                return true;
+            }
+            int room = Box.roomInSlot(sack, i, s);
+            logs |= log.test(s) && room > 0;
+            planks |= plank.test(s) && room >= 4;
+        }
+
+        return logs && planks;
+    }
+
+    // Дерево и свободные клетки мешка, когда вещь за верстаком не вышла.
+    private record ToolsWood(SetWood wood, int freeSlots) {
+        static ToolsWood now(BoryaEntity who, ServerLevel world3) {
+            int freeSlots = 0;
+            for (int i = 0; i < BoryaSkills.bagSlots(); i++) {
+                if (who.bag().getItem(i).isEmpty()) {
+                    freeSlots++;
+                }
+            }
+
+            return new ToolsWood(SetWood.now(who, world3), freeSlots);
+        }
+    }
+
     // Можно ли снова браться ставить верстак или печку: пауза после «некуда поставить» прошла, или рядом игрок (его он
     // спросит, куда поставить).
     private boolean placeMayTry(BoryaEntity who, ServerLevel world3) {
@@ -754,11 +875,7 @@ public final class MakesThings implements Task, Crafts {
     }
 
     private void placedTree(BoryaEntity who, Container boxN) {
-        int stickLeftBehind = WoodenThings.setNeed() ? 2 : 0;
-        int plankLeftBehind = WoodenThings.setWithPlanks() ? 3 : 0;
-        int howMany = Box.move(who.bag(), boxN, WoodenThings::log, Integer.MAX_VALUE);
-        howMany += Box.move(who.bag(), boxN, WoodenThings::plank, Math.max(0, Box.count(who.bag(), WoodenThings::plank) - plankLeftBehind));
-        howMany += Box.move(who.bag(), boxN, WoodenThings::stick, Math.max(0, Box.count(who.bag(), WoodenThings::stick) - stickLeftBehind));
+        int howMany = SpareTree.of(who.bag()).moveInto(who.bag(), boxN);
         McFriend.LOGGER.info("Боря: добыча — положил в сундук дерева {} шт.", howMany);
     }
 
@@ -791,6 +908,10 @@ public final class MakesThings implements Task, Crafts {
                     ? !Furnace.inSack(who) && !Furnace.withDoes(who, world3)
                     : !WoodenThings.craftingTableInSack(who) && !WoodenThings.withDoesCraftingTable(who, world3)) {
                     McFriend.LOGGER.info("Боря: добыча — {}", this.placesFurnace ? "на печку не хватило булыжника" : "на верстак не хватило досок");
+                    if (!this.placesFurnace) {
+                        this.toolsLater(who, world3, null);
+                    }
+
                     this.ended = true;
                     return;
                 }
@@ -895,6 +1016,7 @@ public final class MakesThings implements Task, Crafts {
                     z2.showEnded();
                     this.show(this.you, false);
                     this.whereTo = show2;
+                    this.shownBy = this.you == null ? null : this.you.getUUID();
                     this.byYouDat = true;
                     this.places = MakesThings.Places.GO;
                     this.stepWith = now2;
@@ -923,6 +1045,12 @@ public final class MakesThings implements Task, Crafts {
                 break;
             case SET_DOWN:
                 if (this.whereTo == null || !WoodenThings.maySetDown(world3, who, this.whereTo)) {
+                    if (this.shownBy != null) {
+                        // Показанное место не годится: другое он выбирает сам, со следующего тика - со своими правами.
+                        this.shownBy = null;
+                        return;
+                    }
+
                     this.whereTo = WoodenThings.whereSetDown(world3, who, this.whereTo != null ? this.whereTo : who.blockPosition());
                 }
 
@@ -1075,10 +1203,6 @@ public final class MakesThings implements Task, Crafts {
         return broke != null && world3.isLoaded(broke) && broke.distSqr(who.blockPosition()) <= 2304.0 ? MakesThings.Step.UNDER_BACK : null;
     }
 
-    private static boolean fuel(ItemStack s) {
-        return IronThings.coal(s) || WoodenThings.log(s) || WoodenThings.plank(s);
-    }
-
     // За деревом, железом или топливом к сундуку идти, только если мешок примет такой стек: с полным мешком
     // он брал из сундука 0 и через 2 с шёл снова.
     private static boolean bagTakes(BoryaEntity who, ItemStack s) {
@@ -1141,7 +1265,9 @@ public final class MakesThings implements Task, Crafts {
         }
 
         int smelter3 = smelter3(r2);
-        if (smelter3 <= 0 || Furnace.waits(who, world3)) {
+        if (smelter3 <= 0
+            || Furnace.waits(who, world3)
+            || who.stockIron().deadWaits(who, world3, this.chestNoRoad(world3))) {
             return null;
         }
 
@@ -1155,8 +1281,12 @@ public final class MakesThings implements Task, Crafts {
         }
 
         Container furnace2 = Furnace.there(world3, furnace);
-        if (furnace2 != null && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
-            BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
+        // Слот занят тем, что не горит, - за углём к сундуку не идти: положить его будет некуда.
+        if (furnace2 != null
+            && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200
+            && !Furnace.existsThanHeatIt(who)
+            && Furnace.takesFuel(furnace2)) {
+            BlockPos with = WoodenThings.chestWith(who, world3, s -> Furnace.fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
             if (with == null) {
                 return null;
             }
@@ -1194,7 +1324,10 @@ public final class MakesThings implements Task, Crafts {
 
     private MakesThings.Step ironThen(BoryaEntity who, ServerLevel world3, IronThings.Spread r2, HomeMemory.Home home) {
         IronStock emph = who.stockIron();
-        if (emph.smelter2() != null && home != null && world3.isLoaded(emph.smelter2())) {
+        if (emph.smelter2() != null
+            && home != null
+            && world3.isLoaded(emph.smelter2())
+            && !emph.deadWaits(who, world3, this.chestNoRoad(world3))) {
             Container furnace2 = Furnace.there(world3, emph.smelter2());
             if (furnace2 != null && !underRain(who, world3, home, emph.smelter2()) && !ingotNowhere(who, furnace2, emph)) {
                 boolean READY = Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0;
@@ -1203,7 +1336,9 @@ public final class MakesThings implements Task, Crafts {
                     return MakesThings.Step.SMELTER;
                 }
 
-                BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
+                BlockPos with = Furnace.takesFuel(furnace2)
+                    ? WoodenThings.chestWith(who, world3, s -> Furnace.fuel(s) && bagTakes(who, s), this.chestNoRoad(world3))
+                    : null;
                 if (with != null) {
                     this.chest = with;
                     this.ironMust = Math.max(1, Furnace.ore(furnace2));
@@ -1421,9 +1556,9 @@ public final class MakesThings implements Task, Crafts {
         if (IronThings.cornerByHim(who) <= 0) {
             int plank2 = IronThings.plankOnPrepSmelter(this.ironMust);
 
-            for (int i = 0; i < boxN.getContainerSize() && WoodenThings.inSack(who).inPlank() < plank2; i++) {
+            for (int i = 0; i < boxN.getContainerSize() && Furnace.woodFuel(who) < plank2; i++) {
                 for (ItemStack s = boxN.getItem(i);
-                    !s.isEmpty() && (WoodenThings.log(s) || WoodenThings.plank(s)) && WoodenThings.inSack(who).inPlank() < plank2;
+                    !s.isEmpty() && (Furnace.logBurns(s) || Furnace.plankBurns(s)) && Furnace.woodFuel(who) < plank2;
                     tree++
                 ) {
                     ItemStack remainder = who.stow(s.split(1));
@@ -1457,6 +1592,11 @@ public final class MakesThings implements Task, Crafts {
             if (this.temporary && this.craftingTable != null) {
                 WoodenThings.tookAwayCraftingTable(who, world3, this.craftingTable);
                 this.temporary = false;
+            }
+
+            // После снятого верстака: он вернулся в мешок и занял клетку.
+            if (this.workshop.notEnough && this.workshop.made.isEmpty()) {
+                this.toolsLater(who, world3, this.workshop.now2());
             }
 
             this.workshop = null;

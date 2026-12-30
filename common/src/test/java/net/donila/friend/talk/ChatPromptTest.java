@@ -33,6 +33,12 @@ class ChatPromptTest {
     }
 
     @Test
+    void earlierMessagesDoNotOverruleHisState() {
+        String text = ChatPrompt.text(null, "English");
+        assertTrue(text.contains("what they say about you may be out of date: only \"Right now\" counts."));
+    }
+
+    @Test
     void withoutHisStateTheCharacterStays() {
         assertTrue(ChatPrompt.text(null, "English").contains("a talking tomcat"));
     }
@@ -73,6 +79,48 @@ class ChatPromptTest {
         assertEquals("Follows … home", ChatPrompt.withoutNames("Follows Otter_1 home", names));
         assertEquals("Идёт за …", ChatPrompt.withoutNames("Идёт за боб", names));
         assertEquals("Бобёр acb", ChatPrompt.withoutNames("Бобёр acb", names));
+    }
+
+    @Test
+    void aLatinNameIsFoundInsideOtherScripts() {
+        List<String> names = List.of("Steve", "Otter_1");
+        assertEquals("Скажи …у привет", ChatPrompt.withoutNames("Скажи Steveу привет", names));
+        assertEquals("…はどこ？", ChatPrompt.withoutNames("otter_1はどこ？", names));
+        assertEquals("Is … or … here, …?", ChatPrompt.withoutNames("Is STEVE or Otter_1 here, steve?", names));
+        assertEquals("Steven, Otter_12", ChatPrompt.withoutNames("Steven, Otter_12", names));
+    }
+
+    @Test
+    void anAccentedLetterContinuesAWord() {
+        List<String> names = List.of("Gar", "Sch", "N");
+        assertEquals("Un garçon, …!", ChatPrompt.withoutNames("Un garçon, Gar!", names));
+        assertEquals("schön, … и …у", ChatPrompt.withoutNames("schön, Sch и Garу", names));
+    }
+
+    @Test
+    void fullWidthLettersAfterANameAreNotPartOfIt() {
+        assertEquals("…ｗｗｗ", ChatPrompt.withoutNames("Steveｗｗｗ", List.of("Steve")));
+    }
+
+    @Test
+    void aGenitiveSGoesWithTheName() {
+        List<String> names = List.of("Steve");
+        assertEquals("… Haus, … base, …'s bed", ChatPrompt.withoutNames("Steves Haus, STEVES base, Steve's bed", names));
+        assertEquals("Steven, Stevesson", ChatPrompt.withoutNames("Steven, Stevesson", names));
+    }
+
+    @Test
+    void aBedrockNameIsFoundWithoutItsDot() {
+        List<String> names = List.of(".Steve");
+        assertEquals("… or …? Go to ….", ChatPrompt.withoutNames("Steve or .Steve? Go to steves.", names));
+        assertEquals("Steven", ChatPrompt.withoutNames("Steven", names));
+    }
+
+    @Test
+    void boryaKeepsHisNameButOtherWordsDoNot() {
+        List<String> names = List.of("Borya", ".borya", "БОРЯ", "Fish");
+        assertEquals("Borya, are you BORYA or боря? … …",
+            ChatPrompt.withoutNames("Borya, are you BORYA or боря? Fish fish", names));
     }
 
     @Test

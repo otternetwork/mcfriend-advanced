@@ -4,7 +4,7 @@
 1. Guten Morgen!
 2. Morgen! Ich bin ausgeschlafen.
 3. Ugh, schon Morgen...
-4. Die Sonne ist auf. Und ich auch.
+4. Die Sonne ist aufgestanden. Ich auch.
 5. Morgen. Was ist heute der Plan? [тебе]
 6. Neuer Tag!
 7. Nur noch fünf Minuten...

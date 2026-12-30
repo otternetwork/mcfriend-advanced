@@ -97,7 +97,7 @@ public final class BedPawRenderer {
                                     .uv(by[2], by[3])
                                     .overlayCoords(OverlayTexture.NO_OVERLAY)
                                     .uv2(lightN)
-                                    .normal(0.0F, 1.0F, 0.0F).endVertex();
+                                    .normal(pose.normal(), 0.0F, 1.0F, 0.0F).endVertex();
                             }
 
                             stack.popPose();

@@ -26,4 +26,4 @@
 24. It was almost new! [взгляд обида] [лук]
 25. Now I'm stuck without a bow. [взгляд грусть] [лук]
 26. Guess I'll have to go without a bow. [взгляд прищур] [лук]
-27. Eh, I'm not much of an archer. [взгляд грусть] [лук]
+27. Ah well, I never was much of an archer. [взгляд грусть] [лук]

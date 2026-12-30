@@ -9,6 +9,6 @@
 6. O bicho foi mais rápido que eu. Vai dividir comida? [тебе]
 7. A caçada não deu certo. Você tem alguma coisa? [тебе]
 8. Bichos bem ágeis por aqui. Uma comida ia bem. [тебе] [взгляд недовольный] [голос ворчит]
-9. Errei, patas erradas. Tem comida? [тебе]
+9. Não alcancei, as patas já não são as mesmas. Tem comida? [тебе]
 10. A caçada foi um fiasco. Vai me pagar um lanche? [тебе]
 11. Pronto, desisto. Me deixa comer, por favor. [тебе]
