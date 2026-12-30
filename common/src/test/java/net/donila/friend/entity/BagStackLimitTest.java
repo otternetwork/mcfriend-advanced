@@ -5,7 +5,12 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.file.Path;
+import java.util.Properties;
 import net.donila.friend.GameBootstrap;
+import net.donila.friend.module.FriendModules;
+import net.donila.friend.settings.SettingsFile;
+import net.donila.friend.task.ToolKind;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -21,8 +26,17 @@ class BagStackLimitTest {
     private static final int RAISED = 128;
 
     @BeforeAll
-    static void startGame() {
+    static void startGame() throws ReflectiveOperationException {
         GameBootstrap.start();
+        // Tools of other mods are told apart through the loader, which does not run here: that option is off.
+        Properties options = new Properties();
+        options.setProperty(ToolKind.ID, "false");
+        for (Field field : FriendModules.class.getDeclaredFields()) {
+            if (field.getType() == SettingsFile.class) {
+                field.setAccessible(true);
+                field.set(null, new SettingsFile(Path.of("no-settings-file.properties"), options));
+            }
+        }
     }
 
     @Test
