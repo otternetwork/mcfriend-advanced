@@ -196,6 +196,9 @@ public final class Sleep implements Task {
             return false;
         } else if (who.waitNightsBy() != null && !timeToLieDown(world3, who) && (waitNearby(who) || who.tasks().current() instanceof Hide)) {
             return false;
+        } else if (!timeToLieDown(world3, who) && who.weather().inSheltered() && Hide.dry(who)) {
+            // Лечь ещё рано: ради одного ожидания у кровати под дождь не идёт, пережидает под крышей, где стоит.
+            return false;
         } else if (world3.getGameTime() < who.hurtTo()) {
             return false;
         } else if (notLiesDown(world3, who) && !youLayDown(world3, who)) {
