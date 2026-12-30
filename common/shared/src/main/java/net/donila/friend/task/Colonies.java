@@ -276,9 +276,9 @@ public final class Colonies implements FriendModule {
         return !shut || !work(task) || onlyEnds(who, task) || supply(who, task);
     }
 
-    /** Осталось кончить начатое: подняться, отдать или отнести в сундук. Блоков колонии это не трогает. */
+    /** Осталось кончить начатое: слезть, подняться, отдать или отнести в сундук. Блоков колонии это не трогает. */
     private static boolean onlyEnds(BoryaEntity who, Task task) {
-        return task instanceof Wood && Wood.onlyEnds(who)
+        return task instanceof Wood && (Wood.onlyEnds(who) || Wood.mustClimbDown(who))
             || task instanceof HimselfIntoMine && HimselfIntoMine.onlyEnds(who);
     }
 
