@@ -1,5 +1,6 @@
 package net.donila.friend.mind;
 
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -35,7 +36,7 @@ public class Mind {
         long started = System.currentTimeMillis();
         CompletableFuture<String> request;
         try {
-            request = Llm.ask(settings.forRequest(), system, situation);
+            request = Llm.ask(settings.forRequest(), system, List.of(), situation);
         } catch (RejectedExecutionException e) {
             this.thinking.set(false);
             return false;

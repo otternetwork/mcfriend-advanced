@@ -33,6 +33,12 @@ class ChatPromptTest {
     }
 
     @Test
+    void earlierMessagesDoNotOverruleHisState() {
+        String text = ChatPrompt.text(null, "English");
+        assertTrue(text.contains("what they say about you may be out of date: only \"Right now\" counts."));
+    }
+
+    @Test
     void withoutHisStateTheCharacterStays() {
         assertTrue(ChatPrompt.text(null, "English").contains("a talking tomcat"));
     }

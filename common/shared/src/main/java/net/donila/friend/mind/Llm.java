@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -32,12 +33,14 @@ public final class Llm {
     private Llm() {
     }
 
-    public static CompletableFuture<String> ask(Llm.Settings settings, String system, String user) {
-        return CompletableFuture.supplyAsync(() -> call(settings, system, user), POOL);
+    /** {@code earlier}: what was said before {@code user}, the oldest first; not changed after the call. */
+    public static CompletableFuture<String> ask(Llm.Settings settings, String system, List<Llm.Exchange> earlier,
+                                                String user) {
+        return CompletableFuture.supplyAsync(() -> call(settings, system, earlier, user), POOL);
     }
 
-    private static String call(Llm.Settings settings, String system, String user) {
-        byte[] body = buildBody(settings, system, user).getBytes(StandardCharsets.UTF_8);
+    private static String call(Llm.Settings settings, String system, List<Llm.Exchange> earlier, String user) {
+        byte[] body = buildBody(settings, system, earlier, user).getBytes(StandardCharsets.UTF_8);
         HttpURLConnection connection = null;
 
         try {
@@ -89,9 +92,14 @@ public final class Llm {
         }
     }
 
-    private static String buildBody(Llm.Settings settings, String system, String user) {
+    /** The OpenAI chat format, the same for every provider. Whole exchanges keep the roles alternating. */
+    static String buildBody(Llm.Settings settings, String system, List<Llm.Exchange> earlier, String user) {
         JsonArray messages = new JsonArray();
         messages.add(message("system", system));
+        for (Llm.Exchange exchange : earlier) {
+            messages.add(message("user", exchange.question()));
+            messages.add(message("assistant", exchange.answer()));
+        }
         messages.add(message("user", user));
         JsonObject root = new JsonObject();
         root.addProperty("model", settings.model());
@@ -156,6 +164,10 @@ public final class Llm {
         public LlmUnavailable(String message, Throwable cause) {
             super(message, cause);
         }
+    }
+
+    /** A question that was answered. */
+    public record Exchange(String question, String answer) {
     }
 
     public record Settings(String url, String model, double temperature, int maxTokens, int timeoutSeconds, String apiKey) {

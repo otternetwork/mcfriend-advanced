@@ -140,10 +140,11 @@ marked *(1.20.1 only)*.
   ("Borya, ..."), in the language of your Minecraft. The model gets your message (player names the server knows are
   replaced with "…"), your language, his character and how he is right now: what he is doing, health, hunger, energy,
   mood, how he feels about the players, whether he has a home, what is in his paw and his bag, the place, time of day
-  and weather, and which creatures and how many players he sees. He adds no player names, no coordinates and no
-  earlier messages. This is on by default and asks a model on the same computer (Ollama); the text goes elsewhere only
-  if you choose another address or service, such as OpenAI or OpenRouter. On a server the server's settings and model
-  are used.
+  and weather, and which creatures and how many players he sees. For ten minutes he remembers your last four questions
+  and his answers (until you leave the world, never on disk) and sends them along with the new one; what other players
+  tell him stays out of it. He adds no player names and no coordinates. This is on by default and asks a model on the
+  same computer (Ollama); the text goes elsewhere only if you choose another address or service, such as OpenAI or
+  OpenRouter. On a server the server's settings and model are used.
 - **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
   his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
   your language must be installed there). On the Behavior page, "AI chat replies" sets how close you must be for him to

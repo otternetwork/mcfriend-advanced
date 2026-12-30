@@ -29,6 +29,8 @@ public final class BoryaChat {
     /** The latest question asked while he was still thinking, one per Borya. Server thread only. */
     private static final Map<BoryaEntity, Runnable> WAITING = new WeakHashMap<>();
 
+    private static final ChatMemory MEMORY = new ChatMemory();
+
     /** Everyone who was here since the server started: players also ask about those who left. Server thread only. */
     private static final Set<String> SEEN_NAMES = new HashSet<>();
 
@@ -37,7 +39,16 @@ public final class BoryaChat {
 
     public static void register() {
         Platform.get().events().playerJoin((player, server) -> SEEN_NAMES.add(player.getGameProfile().getName()));
-        Platform.get().events().serverStopped(server -> SEEN_NAMES.clear());
+        Platform.get().events().playerDisconnect((player, server) -> MEMORY.forget(player.getUUID()));
+        Platform.get().events().serverStopped(server -> {
+            SEEN_NAMES.clear();
+            MEMORY.forgetAll();
+        });
+    }
+
+    /** The AI was switched off. From any thread. */
+    public static void forgetAll() {
+        MEMORY.forgetAll();
     }
 
     public static void onMessage(ServerPlayer from, String message) {
@@ -73,9 +84,12 @@ public final class BoryaChat {
         Set<String> names = playerNames(server);
         String asked = ChatPrompt.withoutNames(question, names);
         String language = PlayerLanguage.code(from);
+        var between = new ChatMemory.Between(from.getUUID(), borya.getUUID());
+        var setting = new ChatMemory.Setting(provider.url(), provider.model(), language);
         CompletableFuture<String> response;
         try {
-            response = Llm.ask(provider, ChatPrompt.of(borya, language, names), asked);
+            response = Llm.ask(provider, ChatPrompt.of(borya, language, names),
+                MEMORY.earlier(between, setting, names, System.nanoTime()), asked);
         } catch (RejectedExecutionException full) {
             PENDING.remove(borya);
             return;
@@ -101,6 +115,7 @@ public final class BoryaChat {
                 }
                 borya.bubble().say2(text, "спокойно", BoryaChat.class);
                 Platform.get().sendToPlayer(from, new ChatReply(borya.getName().getString(), text));
+                MEMORY.remember(between, setting, new Llm.Exchange(asked, text), playerNames(server), System.nanoTime());
             }));
     }
 
