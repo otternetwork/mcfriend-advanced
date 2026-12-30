@@ -161,11 +161,12 @@ public final class ModThings implements FriendModule {
     }
 
     /**
-     * Это на минуту: ещё не поздоровался, договаривает или отступает от блока, который ставят прямо перед ним. Пока ничего
-     * не замечает, и новое остаётся новым.
+     * Это на минуту: ещё не поздоровался, договаривает, дремлет у огня или отступает от блока, который ставят прямо перед
+     * ним. Пока ничего не замечает, и новое остаётся новым.
      */
     private static boolean distracted(BoryaEntity borya) {
-        return borya.greet() || borya.bubble().say() || borya.tasks().current() instanceof GivesWay;
+        return borya.greet() || borya.bubble().say() || borya.warmSpot().sits(borya)
+            || borya.tasks().current() instanceof GivesWay;
     }
 
     private static boolean free(BoryaEntity borya) {
