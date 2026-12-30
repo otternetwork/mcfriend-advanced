@@ -19,4 +19,4 @@
 36. Me alcança! [тебе]
 37. Abrigo! Bem ali!
 38. Só mais um pouquinho!
-40. Ninguém me pega molhado!
+40. A chuva nunca vai me pegar vivo!

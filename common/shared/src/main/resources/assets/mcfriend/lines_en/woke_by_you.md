@@ -11,7 +11,7 @@
 8. Wake me up again and I... I... will fall asleep. [вена] [энергия 0-3]
 9. I had a dream where nobody wakes me up. [вена] [энергия 0-3]
 10. Not now... please... [вена] [энергия 0-3]
-11. What is it now? I was just getting into it. [вена] [энергия 3-5]
+11. What is it now? I'd only just dozed off. [вена] [энергия 3-5]
 12. I'm up. Didn't get enough sleep. I'm mad. A little. [вена] [энергия 3-5]
 13. You an alarm clock? I didn't order one. [вена] [энергия 3-5]
 14. Fine, I'm up. But only 'cause you asked. [вена] [энергия 3-5]

@@ -19,4 +19,4 @@
 36. Catch up! [тебе]
 37. Shelter! Right there!
 38. Just a little more!
-40. You'll never take me wet!
+40. The rain will never take me alive!
