@@ -198,9 +198,9 @@ public final class Sleep implements Task {
         } else if (who.waitNightsBy() != null && !timeToLieDown(world3, who) && (waitNearby(who) || who.tasks().current() instanceof Hide)) {
             return false;
         } else if (!timeToLieDown(world3, who) && who.weather().inSheltered() && Hide.dry(who)
-            && who.weather().now2().than() != Weather.Roof.LEAF) {
+            && (who.waitNightsBy() != null || who.weather().now2().than() != Weather.Roof.LEAF)) {
             // Лечь ещё рано: ради одного ожидания у кровати под дождь не идёт, пережидает под крышей, где стоит.
-            // Из-под дерева идёт: у кровати лучше.
+            // Из-под дерева идёт: у кровати лучше. Но не снова, если от неё его и прогнал дождь.
             return false;
         } else if (world3.getGameTime() < who.hurtTo()) {
             return false;
