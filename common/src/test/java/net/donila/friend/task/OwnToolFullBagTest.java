@@ -30,8 +30,21 @@ class OwnToolFullBagTest {
         return bag;
     }
 
+    // Item tags (WoodenThings.log, plank) are only filled in a running game.
+    private static boolean log(ItemStack stack) {
+        return stack.is(Items.OAK_LOG);
+    }
+
+    private static boolean plank(ItemStack stack) {
+        return stack.is(Items.OAK_PLANKS) || stack.is(Items.BIRCH_PLANKS);
+    }
+
     private static boolean sticksFit(SimpleContainer bag, int openSlots) {
-        return OwnMine.roomAfterTaking(bag, openSlots, new ItemStack(Items.STICK, 4), WoodenThings::plank, 2);
+        return OwnMine.roomAfterTaking(bag, openSlots, new ItemStack(Items.STICK, 4), OwnToolFullBagTest::plank, 2);
+    }
+
+    private static boolean tripFits(SimpleContainer bag, int openSlots) {
+        return MakesThings.tripFits(bag, openSlots, OwnToolFullBagTest::log, OwnToolFullBagTest::plank);
     }
 
     private static WoodenThings.Product wooden(WoodenThings.Thing thing) {
@@ -95,12 +108,12 @@ class OwnToolFullBagTest {
 
     @Test
     void heGoesChoppingOnlyWithRoomForLogsAndPlanks() {
-        assertFalse(MakesThings.tripFits(fullBag(new ItemStack(Items.STONE, 64)), SLOTS));
-        assertFalse(MakesThings.tripFits(fullBag(new ItemStack(Items.OAK_LOG, 1)), SLOTS));
+        assertFalse(tripFits(fullBag(new ItemStack(Items.STONE, 64)), SLOTS));
+        assertFalse(tripFits(fullBag(new ItemStack(Items.OAK_LOG, 1)), SLOTS));
         SimpleContainer bag = fullBag(new ItemStack(Items.OAK_LOG, 1));
         bag.setItem(1, new ItemStack(Items.OAK_PLANKS, 2));
-        assertTrue(MakesThings.tripFits(bag, SLOTS));
-        assertTrue(MakesThings.tripFits(fullBag(ItemStack.EMPTY), SLOTS));
-        assertFalse(MakesThings.tripFits(fullBag(ItemStack.EMPTY), 0));
+        assertTrue(tripFits(bag, SLOTS));
+        assertTrue(tripFits(fullBag(ItemStack.EMPTY), SLOTS));
+        assertFalse(tripFits(fullBag(ItemStack.EMPTY), 0));
     }
 }

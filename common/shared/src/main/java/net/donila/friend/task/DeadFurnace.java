@@ -50,6 +50,14 @@ enum DeadFurnace {
     }
 
     /**
+     * Тогда топить из мешка было нечем (heated), а теперь есть чем (heatsNow): доскам из брёвен нашлось место, или
+     * вместо брёвен дали уголь. Числом bagFuel это не видно: брёвен было 128 в досках, угля стало 16.
+     */
+    static boolean heatsAgain(boolean heated, boolean heatsNow, Seen now) {
+        return !heated && heatsNow && !now.burns && now.fuelFits;
+    }
+
+    /**
      * Что он видел: fuel и fuelCount - слот топлива, ready - его готовые слитки, burns - огонь есть, fuelFits - слот
      * примет уголь или доски, bagFuel - топливо в мешке, chestFuel - есть ли оно в сундуке дома (кроме того, до
      * которого он не дошёл), bagTakes - мешок примет слиток.

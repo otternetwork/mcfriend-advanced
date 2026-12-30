@@ -109,6 +109,8 @@ final class Smeltery {
                         if (!grip2 && Furnace.fire(world3, furnace2) <= 0) {
                             if (emph.myInFurnace() <= 0) {
                                 emph.ended();
+                                // Брёвна есть, а доскам нет места в мешке: через 2 с он выбрал бы печку снова.
+                                emph.pauseDead(who, world3, this.furnace);
                                 return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "топить нечем");
                             }
 

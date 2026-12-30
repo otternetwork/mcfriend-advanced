@@ -87,6 +87,36 @@ class DeadFurnaceTest {
         assertFalse(DeadFurnace.retry(before, before));
     }
 
+    // Logs are the only fuel and their planks do not fit into the full bag; the same logs are there later.
+    @Test
+    void logsHeCannotSawWaitForRoomInTheBag() {
+        DeadFurnace.Seen logs = new DeadFurnace.Seen(EMPTY, 0, 0, 0, 0, false, true, 128, true, false);
+        assertFalse(DeadFurnace.retry(logs, logs));
+        assertFalse(DeadFurnace.heatsAgain(false, false, logs));
+        assertTrue(DeadFurnace.heatsAgain(false, true, logs));
+    }
+
+    // The player took the 32 logs (128 planks) and gave 16 coal: a smaller number, but it burns.
+    @Test
+    void coalInsteadOfLogsHeCannotSawIsANewTry() {
+        DeadFurnace.Seen logs = new DeadFurnace.Seen(EMPTY, 0, 0, 0, 0, false, true, 128, false, false);
+        DeadFurnace.Seen coal = new DeadFurnace.Seen(EMPTY, 0, 0, 0, 0, false, true, 16, false, false);
+        assertFalse(DeadFurnace.retry(logs, coal));
+        assertTrue(DeadFurnace.heatsAgain(false, true, coal));
+    }
+
+    @Test
+    void fuelInTheBagDoesNotHelpABlockedOrBurningFurnace() {
+        assertFalse(DeadFurnace.heatsAgain(false, true, bucket()));
+        DeadFurnace.Seen burns = new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, true, 4, false, true);
+        assertFalse(DeadFurnace.heatsAgain(false, true, burns));
+    }
+
+    @Test
+    void fuelThatWasInTheBagAndDidNotHelpIsNoNewTry() {
+        assertFalse(DeadFurnace.heatsAgain(true, true, noFuel()));
+    }
+
     @Test
     void whileTheFireBurnsAFullBagIsNotHelpedByFuel() {
         DeadFurnace.Seen full = new DeadFurnace.Seen(EMPTY, 0, 3, 2, 2, true, true, 0, true, false);

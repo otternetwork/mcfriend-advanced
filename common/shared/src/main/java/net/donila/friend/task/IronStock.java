@@ -69,6 +69,9 @@ public final class IronStock {
     // Огонь погас, топить нечем: до какого тика к печке не подходить и что он тогда видел. Не сохраняется.
     private long deadTo = -1L;
     private DeadFurnace.Seen deadSeen;
+    // У какой печки и было ли тогда в мешке, чем топить (Furnace.heatsNow).
+    private BlockPos deadWhere;
+    private boolean deadHeats;
 
     public IronThings.Spread spread(BoryaEntity who, ServerLevel world3) {
         long now2 = world3.getGameTime();
@@ -173,6 +176,7 @@ public final class IronStock {
         this.foreign = 0;
         this.willSayFurnace = false;
         this.fuelTookAway = 0;
+        this.deadTo = -1L;
         this.tookOff(world3);
         McFriend.LOGGER.info("Боря: железо — плавлю в печке {}", where.toShortString());
     }
@@ -217,27 +221,40 @@ public final class IronStock {
 
     /** У печки сейчас делать нечего: 5 минут не подходить, если ничего не изменится (DeadFurnace.retry). */
     void pauseDead(BoryaEntity who, ServerLevel world3) {
-        Container furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
+        if (this.smelter2 != null) {
+            this.pauseDead(who, world3, this.smelter2);
+        }
+    }
+
+    // То же и у печки where, в которую он ничего не положил: топить нечем, плавка не началась.
+    void pauseDead(BoryaEntity who, ServerLevel world3, BlockPos where) {
+        Container furnace2 = Furnace.there(world3, where);
         if (furnace2 != null) {
+            this.deadWhere = where.immutable();
             this.deadTo = world3.getGameTime() + DeadFurnace.PAUSE;
             this.deadSeen = this.seen(who, world3, furnace2, null);
+            this.deadHeats = Furnace.heatsNow(who, world3);
         }
     }
 
     // noRoad - сундук, до которого недавно не дошёл (MakesThings): топливо в нём не считать, он за ним не пойдёт.
     boolean deadWaits(BoryaEntity who, ServerLevel world3, BlockPos noRoad) {
-        if (this.deadTo < 0L || this.smelter2 == null) {
+        // Незагруженный чанк печки не грузить: свою плавку там ждёт Furnace.waits.
+        if (this.deadTo < 0L || !world3.isLoaded(this.deadWhere)) {
             return false;
         }
 
-        Container furnace2 = Furnace.there(world3, this.smelter2);
+        Container furnace2 = Furnace.there(world3, this.deadWhere);
         if (furnace2 == null) {
             return false;
         }
 
-        if (world3.getGameTime() < this.deadTo
-            && !DeadFurnace.retry(this.deadSeen, this.seen(who, world3, furnace2, noRoad))) {
-            return true;
+        if (world3.getGameTime() < this.deadTo) {
+            DeadFurnace.Seen now = this.seen(who, world3, furnace2, noRoad);
+            boolean heatsNow = Furnace.heatsNow(who, world3);
+            if (!DeadFurnace.retry(this.deadSeen, now) && !DeadFurnace.heatsAgain(this.deadHeats, heatsNow, now)) {
+                return true;
+            }
         }
 
         this.deadTo = -1L;

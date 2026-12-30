@@ -821,6 +821,10 @@ public final class MakesThings implements Task, Crafts {
     // Идти рубить себе дерево, только если мешок его примет и доскам из него будет место: есть свободная клетка,
     // либо начатая стопка брёвен и стопка досок, куда влезут ещё 4.
     static boolean tripFits(Container sack, int openSlots) {
+        return tripFits(sack, openSlots, WoodenThings::log, WoodenThings::plank);
+    }
+
+    static boolean tripFits(Container sack, int openSlots, Predicate<ItemStack> log, Predicate<ItemStack> plank) {
         boolean logs = false;
         boolean planks = false;
         for (int i = 0; i < openSlots; i++) {
@@ -829,8 +833,8 @@ public final class MakesThings implements Task, Crafts {
                 return true;
             }
             int room = Box.roomInSlot(sack, i, s);
-            logs |= WoodenThings.log(s) && room > 0;
-            planks |= WoodenThings.plank(s) && room >= 4;
+            logs |= log.test(s) && room > 0;
+            planks |= plank.test(s) && room >= 4;
         }
 
         return logs && planks;
