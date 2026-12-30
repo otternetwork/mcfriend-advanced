@@ -8,6 +8,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.perception.Weather;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.Remark;
+import net.donila.friend.task.Colonies;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.OtherWorld;
 import net.donila.friend.task.Sights;
@@ -562,6 +563,10 @@ public final class BoryaBed {
     public static boolean setDown2(ServerLevel world3, BoryaEntity who, Block bed, BlockPos head, Direction look3) {
         BlockState s = (BlockState)bed.defaultBlockState().setValue(BedBlock.FACING, look3);
         BlockPos feet = head.relative(look3.getOpposite());
+        if (Colonies.closed(world3, head) || Colonies.closed(world3, feet)) {
+            return false;
+        }
+
         BlockState foot = (BlockState)s.setValue(BedBlock.PART, BedPart.FOOT);
         if (!world3.setBlock(feet, foot, 3)) {
             return false;
@@ -703,7 +708,8 @@ public final class BoryaBed {
     private static boolean fits(ServerLevel world3, BlockPos toward) {
         BlockState s = world3.getBlockState(toward);
         BlockPos under = toward.below();
-        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced()) && world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP);
+        return s.getFluidState().isEmpty() && (s.isAir() || s.canBeReplaced())
+            && world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP) && !Colonies.closed(world3, toward);
     }
 
     private static boolean underRainCell(ServerLevel world3, BlockPos toward) {

@@ -3266,9 +3266,18 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     private long requestWordBedTo;
     private long requestWordBeastTo;
+    // Кто нажал в колесе. Как и сама просьба, не сохраняется: она живёт минуту.
+    private UUID requestWordBedBy;
+    private UUID requestWordBeastBy;
 
-    public void askedBed(int tick2) {
+    public void askedBed(int tick2, UUID by) {
         this.requestWordBedTo = this.level().getGameTime() + tick2;
+        this.requestWordBedBy = by;
+    }
+
+    /** Кто просил поработать на грядках; просьбы нет или она прошла - null. */
+    public UUID askedBedBy() {
+        return this.askedBed2() ? this.requestWordBedBy : null;
     }
 
     public boolean askedBed2() {
@@ -3297,8 +3306,14 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         return this.gardenFocus != null && this.level().getGameTime() < this.gardenFocusTo ? this.gardenFocus : null;
     }
 
-    public void askedBeast(int tick2) {
+    public void askedBeast(int tick2, UUID by) {
         this.requestWordBeastTo = this.level().getGameTime() + tick2;
+        this.requestWordBeastBy = by;
+    }
+
+    /** Кто просил покормить зверей; просьбы нет или она прошла - null. */
+    public UUID askedBeastBy() {
+        return this.askedBeast2() ? this.requestWordBeastBy : null;
     }
 
     public boolean askedBeast2() {
@@ -4055,6 +4070,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.upWaitWith = -1L;
             this.trip++;
             this.crouch = false;
+            if (owner != null) {
+                net.donila.friend.task.Colonies.judgeForOrder(this, owner);
+            }
             return super.sendTo(destination, owner);
         } else {
             McFriend.LOGGER.info("Боря: приказ не беру — сил нет");

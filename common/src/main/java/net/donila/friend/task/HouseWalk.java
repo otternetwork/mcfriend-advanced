@@ -179,7 +179,7 @@ public final class HouseWalk implements Task {
         if (asked.kind() == Kind.CROPS) {
             // Грядки - дело Farming: та же просьба, что «Поработай на грядках» на колесе.
             // Farming ищет грядки у игрока или середины дома, а найденная может быть дальше: искать у неё.
-            borya.askedBed(1200);
+            borya.askedBed(1200, player.getUUID());
             borya.askedGardenAt(asked.where(), 2400);
             borya.bubble().say2("Сейчас соберу.");
             return true;
@@ -269,6 +269,12 @@ public final class HouseWalk implements Task {
     @Override
     public int rank() {
         return RANK;
+    }
+
+    /** Поправить найденное - просьба того, кто сказал «да»; сам обход - своё дело. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.chore == null ? null : this.asker;
     }
 
     @Override
@@ -737,7 +743,7 @@ public final class HouseWalk implements Task {
         }
 
         for (BlockPos p : where) {
-            if (!world.getWorldBorder().isWithinBounds(p) || player != null && !world.mayInteract(player, p)) {
+            if (!world.getWorldBorder().isWithinBounds(p) || Colonies.closed(world, p) || player != null && !world.mayInteract(player, p)) {
                 return false;
             }
         }

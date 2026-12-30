@@ -63,6 +63,8 @@ public final class Request {
     public Vec3 goFromWhere;
     // Рубка «себе» ради заказа на вещь (task/CraftSupply): сколько рубить, решает заказ, а не пересчёт своих вещей.
     public boolean forOrder;
+    // Кто дал тот заказ на вещь: whose у рубки «себе» - сам Боря, а в колонии считаются права этого человека.
+    public UUID orderedBy;
     // «Руби тут»: рубить только деревья с комлем в area радиусом areaRadius; areaAll - пока там есть деревья.
     public BlockPos area;
     public int areaRadius;
@@ -164,6 +166,10 @@ public final class Request {
             t.putBoolean("forOrder", true);
         }
 
+        if (this.orderedBy != null) {
+            t.putUUID("orderedBy", this.orderedBy);
+        }
+
         if (this.area != null) {
             t.putLong("area", this.area.asLong());
             t.putInt("areaR", this.areaRadius);
@@ -245,6 +251,7 @@ public final class Request {
         r2.own = t.getInt("ownLogs");
         r2.ownStick = t.getInt("ownSticks");
         r2.forOrder = t.getBoolean("forOrder");
+        r2.orderedBy = t.hasUUID("orderedBy") ? t.getUUID("orderedBy") : null;
         if (t.contains("area", 4)) {
             r2.area = BlockPos.of(t.getLong("area"));
             r2.areaRadius = Math.max(3, Math.min(24, t.getInt("areaR")));

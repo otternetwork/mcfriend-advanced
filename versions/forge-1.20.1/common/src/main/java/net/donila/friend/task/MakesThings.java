@@ -3,6 +3,7 @@ package net.donila.friend.task;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.McFriend;
@@ -60,6 +61,7 @@ public final class MakesThings implements Task, Crafts {
     private MakesThings.Places places;
     private BlockPos whereTo;
     private boolean byYouDat;
+    private UUID shownBy;
     private long waitTo;
     private Player you;
     private int trip = -1;
@@ -158,6 +160,12 @@ public final class MakesThings implements Task, Crafts {
     @Override
     public int rank() {
         return 1;
+    }
+
+    /** Верстак или печку на место, которое показал игрок, ставит с его правами; остальное - своё дело. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return who.tasks().current() == this ? this.shownBy : null;
     }
 
     @Override
@@ -427,6 +435,7 @@ public final class MakesThings implements Task, Crafts {
         this.willSayBroke = false;
         this.whereTo = null;
         this.byYouDat = false;
+        this.shownBy = null;
         this.you = null;
         this.trip = -1;
         this.sentOff = null;
@@ -889,6 +898,7 @@ public final class MakesThings implements Task, Crafts {
                     z2.showEnded();
                     this.show(this.you, false);
                     this.whereTo = show2;
+                    this.shownBy = this.you == null ? null : this.you.getUUID();
                     this.byYouDat = true;
                     this.places = MakesThings.Places.GO;
                     this.stepWith = now2;
@@ -917,6 +927,12 @@ public final class MakesThings implements Task, Crafts {
                 break;
             case SET_DOWN:
                 if (this.whereTo == null || !WoodenThings.maySetDown(world3, who, this.whereTo)) {
+                    if (this.shownBy != null) {
+                        // Показанное место не годится: другое он выбирает сам, со следующего тика - со своими правами.
+                        this.shownBy = null;
+                        return;
+                    }
+
                     this.whereTo = WoodenThings.whereSetDown(world3, who, this.whereTo != null ? this.whereTo : who.blockPosition());
                 }
 

@@ -185,7 +185,8 @@ public final class HomeBuilding implements Task {
         Item item = plan.block.asItem();
         int slot = materialSlot(who, item);
         BlockState state = Block.updateFromNeighbourShapes(plan.block.defaultBlockState(), world, pos);
-        if (slot < 0 || state.isAir() || !state.canSurvive(world, pos) || !world.setBlockAndUpdate(pos, state)) {
+        if (slot < 0 || state.isAir() || Colonies.closed(world, pos)
+            || !state.canSurvive(world, pos) || !world.setBlockAndUpdate(pos, state)) {
             clear(now);
             return;
         }
@@ -208,6 +209,8 @@ public final class HomeBuilding implements Task {
         }
         return -1;
     }
+
+    @Override public UUID doneFor(BoryaEntity who) { return requester; }
 
     @Override public boolean done(BoryaEntity who) { return plan == null; }
 

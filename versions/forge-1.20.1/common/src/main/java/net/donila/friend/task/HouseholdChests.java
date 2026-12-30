@@ -143,7 +143,7 @@ final class HouseholdChests {
             if (!Storage.is(world3, p)) {
                 continue;
             }
-            if (home != null && !BoryaBed.inHome(home, p)) {
+            if (home != null && !BoryaBed.inHome(home, p) || !Colonies.mayTake(who, p)) {
                 continue;
             }
             double d = who.distanceToSqr(Vec3.atCenterOf(p));

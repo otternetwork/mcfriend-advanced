@@ -1,5 +1,7 @@
 package net.donila.friend.task;
 
+import java.util.UUID;
+
 /** Один заход Бори на закрытую землю колонии: объясняет, почему не работает, один раз за заход и за новый заказ. */
 final class ColonyVisit {
     /** Столько тиков снаружи - и следующий заход уже новый: работа у границы не должна повторять реплику. */
@@ -8,22 +10,22 @@ final class ColonyVisit {
     static final long WAITS = 200L;
     private long lastInside;
     private long tellUntil;
-    private boolean hadOrder;
+    private UUID orderFrom;
     private boolean told;
 
-    /** Стоит на закрытой земле. hasOrder - есть незаконченный заказ игрока: о новом заказе скажет ещё раз. */
-    void inside(long now, boolean hasOrder) {
+    /** Стоит на закрытой земле. orderGiver - кто дал незаконченный заказ, или null: о новом заказе скажет ещё раз. */
+    void inside(long now, UUID orderGiver) {
         if (now - this.lastInside >= LEFT) {
             this.told = false;
-            this.hadOrder = false;
+            this.orderFrom = null;
             this.tellUntil = 0L;
         }
 
-        if (hasOrder && !this.hadOrder) {
+        if (orderGiver != null && !orderGiver.equals(this.orderFrom)) {
             this.told = false;
         }
 
-        this.hadOrder = hasOrder;
+        this.orderFrom = orderGiver;
         this.lastInside = now;
     }
 

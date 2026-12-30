@@ -355,6 +355,7 @@ public final class HomeRepair implements Task {
 
     @Override public String name() { return "чинит дом"; }
     @Override public int rank() { return 14; }
+    @Override public UUID doneFor(BoryaEntity who) { return requester; }
     @Override public boolean claims(BoryaEntity who) { return accepted && !paused && remaining() > 0 && !hungry(who); }
 
     @Override
@@ -635,6 +636,10 @@ public final class HomeRepair implements Task {
         boolean overHeadUnderFloor = feet.getY() <= home.lower() && filled.contains(feet.above(2));
         if (overHeadUnderFloor || (wayOut(world, home, feet, List.of()) && !wayOut(world, home, feet, filled))) {
             retryLater(cell, now, "закрыл бы себе выход");
+            return;
+        }
+        if (Colonies.closed(world, cell.pos)) {
+            retryLater(cell, now, "земля колонии закрыта");
             return;
         }
         if (!state.canSurvive(world, cell.pos) || !world.setBlock(cell.pos, state, Block.UPDATE_ALL)) {

@@ -47,6 +47,10 @@ final class Pillar {
                 lower = lower.below();
             }
 
+            if (Colonies.closed(world3, lower)) {
+                return null;
+            }
+
             double angry = Math.max(offFrom.getY(), stair(world3, lower, offFrom));
             int height = Math.max(3, Mth.ceil(angry + 3.0 - lower.getY() - 0.01));
             if (height <= 5 && Burrow.block(who) >= height) {
@@ -77,7 +81,7 @@ final class Pillar {
         if (!who.isInWater() && !who.isInLava() && height > 0 && Burrow.block(who) >= height) {
             BlockPos lower = who.blockPosition();
             BlockState inFeet = world3.getBlockState(lower);
-            if (!inFeet.isAir() && !inFeet.canBeReplaced()) {
+            if (!inFeet.isAir() && !inFeet.canBeReplaced() || Colonies.closed(world3, lower)) {
                 return null;
             }
 

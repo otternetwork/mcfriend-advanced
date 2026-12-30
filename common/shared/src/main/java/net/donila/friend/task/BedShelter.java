@@ -213,6 +213,10 @@ public final class BedShelter {
 
     static boolean cell(ServerLevel world3, BlockPos toward) {
         BlockState s = world3.getBlockState(toward);
+        if (Colonies.closed(world3, toward)) {
+            return false;
+        }
+
         if (s.getFluidState().isEmpty() && !s.is(BlockTags.FIRE) && (s.isAir() || s.canBeReplaced())) {
             BlockPos under = toward.below();
             return !world3.getBlockState(under).isFaceSturdy(world3, under, Direction.UP) ? false : underRoof(world3, toward) && !byDoor(world3, toward);

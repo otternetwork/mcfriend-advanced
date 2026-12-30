@@ -21,11 +21,11 @@ public final class Breaking {
     }
 
     public static double ticks(BlockGetter level, BlockPos pos, BlockState state, LivingEntity holder) {
-        return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), holder.onGround());
+        return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), holder.onGround(), holder);
     }
 
     public static double ticksHowOnPrepGround(BlockGetter level, BlockPos pos, BlockState state, LivingEntity holder) {
-        return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), true);
+        return ticks(level, pos, state, holder.getMainHandItem(), mining(holder), haste(holder), true, holder);
     }
 
     /** 1.20.1 has no mining attribute, so the bonus is what the tool's efficiency enchantment gives. */
@@ -44,6 +44,14 @@ public final class Breaking {
     }
 
     public static double ticks(BlockGetter level, BlockPos pos, BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround) {
+        return ticks(level, pos, state, tool, efficiency, haste, onGround, null);
+    }
+
+    // Кто копает, известен - землю колоний судим для него, а не для всех Борь мира сразу.
+    private static double ticks(
+        BlockGetter level, BlockPos pos, BlockState state, ItemStack tool, double efficiency, double haste, boolean onGround,
+        LivingEntity holder
+    ) {
         if (state.isAir()) {
             return 0.0;
         }
@@ -53,7 +61,9 @@ public final class Breaking {
         }
 
         // Земля колонии MineColonies, где ему работать нельзя, и метки стройки колонии: для Бори не ломаются.
-        if (net.donila.friend.task.Colonies.untouchable(level, pos, state)) {
+        if (holder instanceof net.donila.friend.entity.BoryaEntity who
+            ? net.donila.friend.task.Colonies.untouchable(who, pos, state)
+            : net.donila.friend.task.Colonies.untouchable(level, pos, state)) {
             return 1000000.0;
         }
 

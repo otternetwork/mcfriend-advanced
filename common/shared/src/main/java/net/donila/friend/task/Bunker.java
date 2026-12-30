@@ -98,7 +98,7 @@ final class Bunker {
             return true;
         }
 
-        if (!s.isAir() && !s.canBeReplaced()) {
+        if (!s.isAir() && !s.canBeReplaced() || Colonies.closed(world3, where)) {
             return false;
         }
 

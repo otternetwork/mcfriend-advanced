@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.BoryaSack;
@@ -60,10 +61,13 @@ public final class MineOrderTask implements Task {
     static final double HAND = 4.5;
     private Iterator<BlockPos> scan;
     private boolean minedThisScan;
+    /** За этот проход видел нужный блок на земле колонии, закрытой давшему заказ. */
+    private boolean sawClosed;
     private long scanNext;
     private final ArrayDeque<BlockPos> vein = new ArrayDeque<>();
     private final LongOpenHashSet cannot = new LongOpenHashSet();
     private String cannotFor = "";
+
     private BlockPos target;
     // Последний выбранный блок, а до первого - середина заказа: между двумя блоками цели нет, а дело всё ещё там.
     private BlockPos lastTarget;
@@ -99,11 +103,24 @@ public final class MineOrderTask implements Task {
     }
 
     @Override
+    public UUID doneFor(BoryaEntity who) {
+        MineOrder order = who.mineOrder();
+        if (!order.active()) {
+            return null;
+        }
+
+        return order.forCraft()
+            ? ColonyPerson.ofSupply(order.asker(), who.getUUID(), who.craftOrder().askedBy())
+            : order.asker();
+    }
+
+    @Override
     public boolean claims(BoryaEntity who) {
         MineOrder order = who.mineOrder();
         if (!order.active() || !(who.level() instanceof ServerLevel) || who.ordered() || who.isSleeping() || who.inFaint() || Tiredness.rested(who)) {
             return false;
         }
+
 
         if (order.waitingTool()) {
             if (who.tickCount % 20 != 0 || !hasTool(who, order.block().defaultBlockState())) {
@@ -131,6 +148,7 @@ public final class MineOrderTask implements Task {
         this.lastTarget = order.center();
         this.scan = scanFrom(order.center());
         this.minedThisScan = false;
+        this.sawClosed = false;
         this.scanNext = 0L;
         this.vein.clear();
         this.target = null;
@@ -144,6 +162,7 @@ public final class MineOrderTask implements Task {
                 new Object[]{order.blockId(), order.mined(), order.want(), MineOrder.RADIUS, order.center().toShortString()}
             );
     }
+
 
     private static Iterator<BlockPos> scanFrom(BlockPos center) {
         return BlockPos.withinManhattan(center, MineOrder.RADIUS, MineOrder.DEPTH, MineOrder.RADIUS).iterator();
@@ -187,8 +206,9 @@ public final class MineOrderTask implements Task {
 
         BlockPos b = this.target;
         BlockState s = world3.getBlockState(b);
-        if (!MineOrder.source(wanted, s.getBlock()) || Placed.of(world3).exists(b) || Landscape.built(s)) {
-            // Блок уже кто-то сломал или поставил своими руками: просто следующий.
+        if (!MineOrder.source(wanted, s.getBlock()) || Placed.of(world3).exists(b) || Landscape.built(s)
+            || Colonies.closed(who, b)) {
+            // Блок уже кто-то сломал или поставил своими руками, или колония закрыла землю: просто следующий.
             this.dropTarget(who, world3);
             return;
         }
@@ -279,6 +299,13 @@ public final class MineOrderTask implements Task {
                 // За проход что-то добыл: под выкопанным могли открыться новые блоки, пройдём ещё раз.
                 this.scan = scanFrom(order.center());
                 this.minedThisScan = false;
+                this.sawClosed = false;
+            } else if (!order.forCraft() && (this.sawClosed || Colonies.closed(who, order.center()))) {
+                McFriend.LOGGER.info("Боря: заказ добычи — земля колонии закрыта, бросаю ({} из {})", order.mined(), order.want());
+                who.said().forgets(Lines.COLONY_CLOSED);
+                this.say(who, order, Lines.COLONY_CLOSED);
+                order.cancel();
+                this.ended = true;
             } else {
                 McFriend.LOGGER
                     .info(
@@ -305,7 +332,6 @@ public final class MineOrderTask implements Task {
             || !MineOrder.source(wanted, world3.getBlockState(p).getBlock())
             || placed.exists(p)
             || Landscape.built(world3.getBlockState(p))
-            || Colonies.closed(world3, p)
             || inHome(who, p)
             || underPlayer(world3, p)) {
             return false;
@@ -323,6 +349,11 @@ public final class MineOrderTask implements Task {
             if (ns.getCollisionShape(world3, n).isEmpty()) {
                 open = true;
             }
+        }
+
+        if (open && Colonies.closed(who, p)) {
+            this.sawClosed = true;
+            return false;
         }
 
         return open;

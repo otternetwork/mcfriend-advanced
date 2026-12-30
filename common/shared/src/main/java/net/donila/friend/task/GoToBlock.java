@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.move.Terrain;
@@ -50,6 +51,7 @@ public final class GoToBlock implements Task {
     private BlockPos spot;
     private ServerLevel level;
     private long askedAt;
+    private UUID askedBy;
     private long arrivedAt = -1L;
     private double nearest;
     private int lastProgress;
@@ -112,6 +114,7 @@ public final class GoToBlock implements Task {
         job.spot = aim.spot();
         job.level = player.serverLevel();
         job.askedAt = job.level.getGameTime();
+        job.askedBy = player.getUUID();
         job.arrivedAt = -1L;
         job.nearest = Double.MAX_VALUE;
         borya.eyes().lookedAround2(Vec3.atCenterOf(aim.target()), 30);
@@ -206,6 +209,11 @@ public final class GoToBlock implements Task {
     @Override
     public int rank() {
         return RANK;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.target == null ? null : this.askedBy;
     }
 
     @Override

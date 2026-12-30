@@ -17,9 +17,9 @@ abstract class ColonyBreakGuard {
         at = @At("HEAD"), cancellable = true)
     private void mcfriend$keepColonyBlock(BlockPos pos, boolean drops, Entity breaker, int depth,
                                           CallbackInfoReturnable<Boolean> callback) {
-        if (!(breaker instanceof BoryaEntity)) return;
+        if (!(breaker instanceof BoryaEntity borya)) return;
         Level world = (Level) (Object) this;
-        if (Colonies.untouchable(world, pos, world.getBlockState(pos))) {
+        if (Colonies.untouchable(borya, pos, world.getBlockState(pos))) {
             callback.setReturnValue(false);
         }
     }

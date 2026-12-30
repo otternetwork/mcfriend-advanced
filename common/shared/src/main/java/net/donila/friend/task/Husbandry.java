@@ -88,6 +88,8 @@ public final class Husbandry implements Task {
     private long sayNoAfter;
     /** Взялся за дело по просьбе из колеса: не найдёт, чем заняться, - скажет почему. */
     private boolean askedRun;
+    // Кто просил об этой работе; просьба в BoryaEntity проходит раньше, чем он кончает.
+    private UUID askedBy;
     private boolean willSay;
     private BlockPos chest;
     private Animal forFodder;
@@ -116,6 +118,14 @@ public final class Husbandry implements Task {
     @Override
     public int rank() {
         return RANK;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        if (who.askedBeast2()) {
+            return who.askedBeastBy();
+        }
+        return who.tasks().current() == this ? this.askedBy : null;
     }
 
     @Override
@@ -154,6 +164,7 @@ public final class Husbandry implements Task {
         this.alongFodderFirst = false;
         this.willSay = false;
         this.askedRun = who.askedBeast2();
+        this.askedBy = who.askedBeastBy();
         this.parcel.reset();
         // Загон - постройка: к зверю и к сундуку идёт только пешком, ничего не копая (стекло от /fill не помечено как
         // твоё, и раньше он прокапывал в нём дыру, а звери уходили). Нет дороги - Parcel сдаётся, как и раньше.
@@ -171,6 +182,11 @@ public final class Husbandry implements Task {
         if (!(who.level() instanceof ServerLevel world3) || this.mode2 == null) {
             this.clearAway(who);
             return;
+        }
+
+        // Попросили, когда он уже занялся зверями сам.
+        if (who.askedBeast2()) {
+            this.askedBy = who.askedBeastBy();
         }
 
         if (this.mode2 == Mode.FODDER_FROM_CHEST || this.mode2 == Mode.SHEARS_FROM_CHEST) {

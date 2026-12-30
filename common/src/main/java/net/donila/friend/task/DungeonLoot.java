@@ -144,7 +144,7 @@ public final class DungeonLoot implements Task {
 
     /** Пункт колеса - только когда рядом с игроком есть ничей сундук. */
     public static void wheel(ServerPlayer player, BoryaEntity borya, List<WheelShow.Answer> answer, String wait) {
-        if (nearest(player.serverLevel(), borya, player.blockPosition()) == null) {
+        if (nearest(player, borya) == null) {
             return;
         }
 
@@ -157,7 +157,7 @@ public final class DungeonLoot implements Task {
 
     /** Колесо «Залутай сундук и отнеси домой»: запомнить ближайший ничей сундук у игрока. */
     public static boolean asked(BoryaEntity who, ServerPlayer player) {
-        BlockPos found = nearest(player.serverLevel(), who, player.blockPosition());
+        BlockPos found = nearest(player, who);
         if (found == null) {
             return false;
         }
@@ -169,6 +169,11 @@ public final class DungeonLoot implements Task {
         who.bubble().say2(GOING[who.getRandom().nextInt(GOING.length)]);
         McFriend.LOGGER.info("Боря: колесо — «Залутай сундук» {} для {}", found.toShortString(), player.getName().getString());
         return true;
+    }
+
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        return this.chest != null ? this.asked : null;
     }
 
     @Override
@@ -233,6 +238,13 @@ public final class DungeonLoot implements Task {
         BlockPos where = this.chest != null ? this.chest : this.store;
         if (where == null || !world3.isLoaded(where)) {
             this.ended = true;
+            return;
+        }
+
+        if (this.chest != null && !this.moved && !Colonies.mayTake(who, this.chest)) {
+            McFriend.LOGGER.info("Боря: «Залутай сундук» — {} на закрытой земле колонии, не беру", where.toShortString());
+            this.trip.stop(who);
+            this.notReached();
             return;
         }
 
@@ -582,8 +594,13 @@ public final class DungeonLoot implements Task {
         return best;
     }
 
-    /** Ближайший к center ничей или начатый им самим сундук в загруженных чанках, или null. */
-    static BlockPos nearest(ServerLevel world3, BoryaEntity who, BlockPos center) {
+    /**
+     * Ближайший к игроку ничей или начатый Борей сундук в загруженных чанках, или null. На земле колонии - только там,
+     * где ему самому можно ломать и ставить.
+     */
+    private static BlockPos nearest(ServerPlayer player, BoryaEntity who) {
+        ServerLevel world3 = player.serverLevel();
+        BlockPos center = player.blockPosition();
         DungeonLoot task = who.tasks().dungeonLoot();
         BlockPos best = null;
         double nearest = (double)AROUND * AROUND;
@@ -598,7 +615,8 @@ public final class DungeonLoot implements Task {
                     BlockPos p = box.getBlockPos();
                     double distance = p.distSqr(center);
                     if (Math.abs(p.getY() - center.getY()) <= HIGHER_LOWER && distance <= nearest && vanilla(box)
-                        && who.mine().mayThereTo(who, p) && (free(world3, who, p) || task.unfinished(world3, who, p))) {
+                        && who.mine().mayThereTo(who, p) && (free(world3, who, p) || task.unfinished(world3, who, p))
+                        && !Colonies.closedTo(who, player.getUUID(), p)) {
                         best = p.immutable();
                         nearest = distance;
                     }

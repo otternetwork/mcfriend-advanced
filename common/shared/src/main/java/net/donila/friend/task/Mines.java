@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.BooleanSupplier;
 import net.donila.friend.McFriend;
@@ -134,6 +135,13 @@ public final class Mines implements Task {
     @Override
     public int rank() {
         return 11;
+    }
+
+    /** Идя за игроком, копает с его правами. Внутри похода в свою шахту дело - поход, и права его. */
+    @Override
+    public UUID doneFor(BoryaEntity who) {
+        Player followed = who.switched("ходить за мной") ? who.followed(-1.0) : null;
+        return followed == null ? null : followed.getUUID();
     }
 
     @Override
@@ -326,7 +334,8 @@ public final class Mines implements Task {
         } else {
             this.unbeat(world3, who);
             if (this.screen != null) {
-                if (who.onGround() && new AABB(this.screen).distanceToSqr(who.getEyePosition()) <= 20.25) {
+                if (!Colonies.closed(world3, this.screen)
+                    && who.onGround() && new AABB(this.screen).distanceToSqr(who.getEyePosition()) <= 20.25) {
                     this.towardGoalsWith = who.tickCount;
                     if (Burrow.diggingOut(who, world3, this.screen, this)) {
                         this.interference++;
@@ -349,6 +358,12 @@ public final class Mines implements Task {
 
             if (who.onGround() && this.interference < 4 && !Pickaxe.willReachFor(world3, who, who.getEyePosition(), b)) {
                 BlockPos interference = Pickaxe.interference(world3, who, b);
+                if (interference != null && Colonies.closed(world3, interference)) {
+                    toward.cannotReach2(world3, b);
+                    this.goals2 = null;
+                    return;
+                }
+
                 if (interference != null) {
                     if (this.trip >= 0 && who.trip() == this.trip) {
                         who.stop();
@@ -622,7 +637,12 @@ public final class Mines implements Task {
     private void beat(BoryaEntity who, ServerLevel world3, Pickaxe toward, BlockPos b) {
         Pickaxe.Vein oreVein = toward.oreVein;
         Player you = Pickaxe.you(world3, who, 64.0);
-        if (Pickaxe.underByYou(you, b)) {
+        if (Colonies.closed(world3, b)) {
+            // The colony closed the land: the block stays whole and is left alone for a while.
+            this.unbeat(world3, who);
+            toward.cannotReach2(world3, b);
+            this.goals2 = null;
+        } else if (Pickaxe.underByYou(you, b)) {
             // The player stands on it: that's only for now (he'll step off), so leave the block without a ban.
             this.goals2 = null;
         } else {

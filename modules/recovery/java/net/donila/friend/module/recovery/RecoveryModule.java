@@ -381,6 +381,13 @@ public final class RecoveryModule {
         return valid(target, corpse) && !selected.adapter.empty(corpse);
     }
 
+    /** Кому он идёт помочь или чьи вещи ищет. */
+    static UUID helped(BoryaEntity borya) {
+        UUID downed = DownedPlayerModule.helped(borya);
+        Route route = routes.get(borya.getUUID());
+        return downed != null ? downed : route == null ? null : route.owner;
+    }
+
     static BlockPos destination(BoryaEntity borya) {
         if (!(borya.level() instanceof ServerLevel level) || !able(borya)) return null;
         BlockPos firstAid = DownedPlayerModule.destination(borya);

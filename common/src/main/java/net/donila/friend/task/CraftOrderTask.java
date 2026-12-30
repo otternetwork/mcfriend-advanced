@@ -625,11 +625,13 @@ public final class CraftOrderTask implements Task {
             if (takenAway) {
                 McFriend.LOGGER.info("Боря: заказ — {} накопал, но запас убавился (было {}, стало {})", new Object[]{last, this.supplyHad, have});
             } else if (have <= this.supplyHad && !this.unobtainable.contains(last)) {
-                this.failed(last, now2);
+                // Рядом закрытая ему земля колонии: другому давшему заказ там, может быть, можно, не запоминаем.
+                boolean remember = !Colonies.closedNear(who, order.askedBy());
+                this.failed(last, now2, remember);
                 if (CraftPlanner.source(last) == CraftPlanner.Source.WOOD) {
                     // Рубка не принесла ни одного бревна: деревьев рядом нет, другие брёвна - тоже не добыть.
                     for (Holder<Item> log : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.LOGS)) {
-                        this.failed(log.value(), now2);
+                        this.failed(log.value(), now2, remember);
                     }
                 }
 
@@ -662,10 +664,12 @@ public final class CraftOrderTask implements Task {
         this.ask(who, world3, order, item, howMany, now2);
     }
 
-    // Добыть не вышло: этому заказу - только попросить, следующим - тоже, пока не пройдёт FAILED_MEMORY.
-    private void failed(Item item, long now2) {
+    // Добыть не вышло: этому заказу - только попросить, следующим (remember) - тоже, пока не пройдёт FAILED_MEMORY.
+    private void failed(Item item, long now2, boolean remember) {
         this.unobtainable.add(item);
-        this.failedUntil.put(item, now2 + FAILED_MEMORY);
+        if (remember) {
+            this.failedUntil.put(item, now2 + FAILED_MEMORY);
+        }
     }
 
     // Сколько этого в мешке и сундуках - для проверки, принёс ли подзаказ хоть что-то. Рубка приносит брёвна любого
