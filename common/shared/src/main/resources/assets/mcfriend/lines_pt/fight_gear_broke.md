@@ -26,4 +26,4 @@
 24. Ele era quase novo! [взгляд обида] [лук]
 25. Agora fiquei sem arco. [взгляд грусть] [лук]
 26. Parece que vou ter que ficar sem arco. [взгляд прищур] [лук]
-27. Ah, eu nem sou tão bom arqueiro. [взгляд грусть] [лук]
+27. Ah, nunca fui grande arqueiro mesmo. [взгляд грусть] [лук]

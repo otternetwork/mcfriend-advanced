@@ -10,7 +10,7 @@
 7. Getting enough for two. [тебе]
 8. Alright, feeding us both. [тебе]
 9. Going. Don't get bored. [тебе]
-10. Gotta get food! [тебе] [взгляд радость] [голос радость]
+10. Aye aye, getting food! [тебе] [взгляд радость] [голос радость]
 11. Bringing it now. [тебе]
 12. Good. I could eat too. [тебе]
 13. Wait, be back soon with food. [тебе]

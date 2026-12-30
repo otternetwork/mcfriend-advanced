@@ -11,7 +11,7 @@
 8. Nada de comida até você pedir desculpa. [взгляд обида] [тебе]
 9. Caça você mesmo. Não tô falando com você. [взгляд обида] [тебе]
 10. Você pegou minhas coisas, e eu tenho que te alimentar? Até parece. [взгляд злость] [голос злой] [тебе]
-11. Acha você mesmo. Tô ocupado: bravo. [взгляд прищур] [тебе]
+11. Acha você mesmo. Tô ocupado: tô de mal. [взгляд прищур] [тебе]
 12. A comida pode esperar. Tô ofendido. [взгляд обида] [тебе]
 13. Não quero. Meus sentimentos foram feridos. [взгляд обида] [тебе]
 14. Não. Pega você mesmo. [взгляд обида] [тебе]

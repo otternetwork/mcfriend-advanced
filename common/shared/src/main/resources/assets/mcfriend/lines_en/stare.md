@@ -7,7 +7,7 @@
 5. Got milk on my whiskers? Why you staring at me like that?
 6. What? Something wrong?
 7. Go on, stare. I can do it too
-8. First to blink loses. [пауза 2] [моргнуть] Ouch! I blinked [не моргает]
+8. First to blink loses. [пауза 2] [моргнуть] Aw! I blinked [не моргает]
 9. I didn't take nothing. Honest
 10. Wasn't me. [пауза 1] What happened? Or why you looking at me like that?
 11. You look at me like I ate the last fish. Well... maybe I did. But you didn't know that

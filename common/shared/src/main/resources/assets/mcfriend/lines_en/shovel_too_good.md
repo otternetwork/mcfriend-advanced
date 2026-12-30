@@ -8,7 +8,7 @@
 6. Stone? Kinda heavy. Take it back. [взгляд удивление] [тебе] [каменная]
 7. I'd hit my own paw with a stone one. Here. [взгляд испуг] [тебе] [каменная]
 8. Iron? That's for pros. Here. [взгляд обычный] [тебе] [железная]
-9. Nice shovel. Too bad I'm a lousy digger. Here. [взгляд грусть] [тебе] [железная]
+9. A fine shovel. But I'm not much of a digger yet. Here. [взгляд грусть] [тебе] [железная]
 10. Gold? Feels wrong digging dirt with that. Here. [взгляд прищур] [тебе] [золотая]
 11. It's so shiny! Afraid I'll scratch it. Take it back. [взгляд испуг] [тебе] [золотая]
 12. Diamond? Too early for me to use that. Here. [взгляд удивление] [тебе] [алмазная]

@@ -4,7 +4,7 @@
 1. Esperando a noite. Anda logo.
 2. Mais um dia. E eu já quero dormir.
 3. Vou sentar do lado da cama. Esperar passar.
-4. Sol, vai logo embora.
+4. Sol, se põe logo, vai.
 5. Não durmo de dia. Vou esperar. Por princípio.
 6. A cama tá bem aqui. Noite — nada. Que chato.
 7. Quanto falta pra anoitecer?

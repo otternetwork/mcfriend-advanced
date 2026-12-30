@@ -28,7 +28,7 @@
 24. Au... ich fall gleich auseinander... [без сил]
 25. Au... wofür... ich bin doch völlig hinüber... [без сил]
 26. ...au. Lauter geht nicht. [без сил]
-27. Fass mich nicht an... ich bin ganz aufgebraucht... [без сил]
+27. Fass mich nicht an... ich bin ganz alle... [без сил]
 28. Au... willst du mir den Rest geben? [без сил]
 29. Oh... nicht jetzt... bitte... [без сил]
 30. Au... nicht mal zum Beleidigtsein hab ich Kraft. [без сил]

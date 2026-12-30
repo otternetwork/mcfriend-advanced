@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 1. Yours beats my spare! I'll take it, you keep the old one. [взгляд радость] [тебе]
-2. My spare's had it. You keep it, I'll take yours. [взгляд радость] [тебе]
+2. My old spare has chopped its share. You take it, I'll keep this one. [взгляд радость] [тебе]
 3. The new one's the spare now, old one's yours. Here. [взгляд обычный] [тебе]
 4. Swapping my spare for yours. Keep the old one. [взгляд обычный] [тебе]
 5. Thanks! Yours is better, keep my old spare. [взгляд радость] [тебе]

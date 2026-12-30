@@ -4,7 +4,7 @@
 1. Merci, mais je sais pas encore manier une pioche pareille. Tiens. [взгляд обычный] [тебе]
 2. J'ai pas encore appris à creuser avec celle-là. Reprends-la. [взгляд грусть] [тебе]
 3. Celle-là me dépasse pour l'instant. Tiens. [взгляд обычный] [тебе]
-4. Belle pioche. Dommage que je sois un mineur pitoyable. Tiens. [взгляд грусть] [тебе]
+4. Belle pioche. Mais comme mineur, je vaux encore rien. Tiens. [взгляд грусть] [тебе]
 5. C'est trop tôt pour moi de manier ça. Tiens. [взгляд обычный] [тебе]
 6. Je sais même pas encore me servir d'une en bois, tu imagines ? Tiens. [взгляд грусть] [деревянная] [тебе]
 7. J'ai déjà la pioche de mon ancienne humaine, et je m'en sers même pas encore. Tiens. [взгляд обычный] [деревянная] [тебе]

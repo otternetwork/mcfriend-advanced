@@ -9,7 +9,7 @@
 6. Bon, le mouton, vis ta vie.
 7. Pff, le gigot s'en va.
 8. J'arrive pas à l'atteindre. J'en trouverai un autre.
-9. Bê-ê-ê. C'était pour lui. Ça a pas marché. [взгляд прищур] [голос спокойно]
+9. Bêêê. Ça, c'était moi qui parlais au mouton. Ça a pas aidé. [взгляд прищур] [голос спокойно]
 10. Il est têtu, ce mouton.
 11. Le mouton, comment t'es tombé là-dedans ? [ниже]
 12. Sors de là, le frisé ! [ниже]

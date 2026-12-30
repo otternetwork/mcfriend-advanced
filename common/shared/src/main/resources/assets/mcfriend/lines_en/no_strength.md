@@ -4,7 +4,7 @@
 1. That's it. Zero energy. Going to sleep.
 2. Quitting everything. Gotta lie down.
 3. Can't anymore. Sleep.
-4. I'm done. Heading to bed.
+4. I've run out of me. Heading to bed.
 5. Legs gave out. Sleep.
 6. Alright, that's enough for today.
 7. Think I'm about to power down.

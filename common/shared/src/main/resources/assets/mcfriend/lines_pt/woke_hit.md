@@ -28,7 +28,7 @@
 24. Ai... vou cair aos pedaços... [без сил]
 25. Ai... por quê... tô acabado... [без сил]
 26. ...ai. Mais alto não dá. [без сил]
-27. Não encosta... eu acabei... [без сил]
+27. Não encosta... tô no fim... [без сил]
 28. Ai... resolveu acabar comigo? [без сил]
 29. Ai... agora não... por favor... [без сил]
 30. Ai... nem tenho força pra ficar ofendido. [без сил]

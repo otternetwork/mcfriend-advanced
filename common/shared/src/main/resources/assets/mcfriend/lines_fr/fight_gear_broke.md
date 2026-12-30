@@ -26,4 +26,4 @@
 24. Il était presque neuf ! [взгляд обида] [лук]
 25. Me voilà sans arc. [взгляд грусть] [лук]
 26. Faudra faire sans arc, faut croire. [взгляд прищур] [лук]
-27. Bah, je suis pas un grand archer. [взгляд грусть] [лук]
+27. Bah, j'ai jamais été un grand archer. [взгляд грусть] [лук]

@@ -14,5 +14,5 @@
 11. Der letzte Schlag war einer zu viel.
 12. Die Spitzhacke ist hin. Womit grab ich jetzt? [взгляд вопрос] [голос вопрос]
 13. Schon wieder ohne Spitzhacke.
-14. Die Spitzhacke ist erledigt. [взгляд обычный] [голос спокойно]
-15. Tja, hat ihren Job gemacht und aufgehört. [взгляд обычный] [голос спокойно]
+14. Die Spitzhacke ist alle. [взгляд обычный] [голос спокойно]
+15. Tja, sie hat genug gearbeitet. Soll sie sich ausruhen. [взгляд обычный] [голос спокойно]

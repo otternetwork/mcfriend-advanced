@@ -15,7 +15,7 @@
 13. Le villageois est jamais revenu. [пауза 1] [взгляд радость] Donc la maison est à nous ! [деревня в саванне] [смотрит на вещи]
 14. Chaud, sec, et rien qu'à nous. [пауза 1] [взгляд радость] Qu'est-ce qu'il faut de plus à un chat ? [деревня в саванне] [смотрит на вещи]
 15. On est des gens du coin maintenant. Je vais lézarder au soleil. [взгляд радость] [деревня в саванне]
-16. [взгляд прищур] [голос ворчит] Froid ? Il fait froid. [взгляд радость] [голос спокойно] Mais on n'est bien que chez soi. [деревня в снегах] [смотрит на вещи]
+16. [взгляд прищур] [голос ворчит] Il fait froid, d'accord. [взгляд радость] [голос спокойно] Mais un chez-soi, c'est un chez-soi. [деревня в снегах] [смотрит на вещи]
 17. [взгляд вопрос] T'as allumé le feu ? [пауза 1] [взгляд радость] Alors c'est bon. C'est notre maison. [деревня в снегах] [смотрит на вещи]
 18. [взгляд обычный] La neige, j'ai jamais réussi à l'aimer. [пауза 1] [взгляд радость] Mais cette maison, si. [деревня в снегах]
 19. Ça sent le sapin et la maison. [пауза 1] [взгляд радость] La meilleure odeur du monde ! [деревня в тайге] [смотрит на вещи]

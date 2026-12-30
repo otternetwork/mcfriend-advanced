@@ -15,4 +15,4 @@
 12. Ich will besser kämpfen. Nachttraining an Mobs? [тебе]
 13. Training heute Nacht? Ich bin bereit zum Raufen. [тебе] [взгляд радость]
 14. Zeigst du mir, wie man gegen Mobs kämpft? [тебе]
-15. Die Krallen jucken nach einer Rauferei. Auf zu den Mobs? [тебе] [взгляд радость]
+15. Mir jucken die Krallen, ich will raufen. Auf zu den Mobs? [тебе] [взгляд радость]

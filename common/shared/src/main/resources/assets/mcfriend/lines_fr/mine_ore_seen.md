@@ -107,7 +107,7 @@
 104. {where}, une émeraude ! On peut faire du commerce avec les villageois. [тебе] [изумруд] [взгляд удивление]
 105. Hé, {where}, une émeraude ! [тебе] [изумруд] [взгляд удивление]
 106. {where}, quelque chose de vert. Une émeraude ! [тебе] [изумруд] [взгляд удивление]
-107. Une émeraude {where} ! Chance, chance, chance. [тебе] [изумруд] [взгляд удивление]
+107. Une émeraude {where} ! Ça, c'est de la chance. [тебе] [изумруд] [взгляд удивление]
 108. Stop ! {where}, une émeraude ! [тебе] [изумруд] [взгляд удивление]
 109. {where}, une émeraude ! On en voit rarement. [тебе] [изумруд] [взгляд удивление]
 110. Regarde, {where}, une émeraude ! [тебе] [изумруд] [взгляд удивление]

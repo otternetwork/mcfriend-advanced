@@ -7,7 +7,7 @@
 4. Ali, {ore} {where}. Ah, se eu tivesse {pickaxe}! [тебе]
 5. Uau, {ore} {where}! Precisa de {pickaxe}, a minha não serve. [тебе] [взгляд недовольный] [голос ворчит]
 6. Ah, {ore} {where}... Se ao menos {pickaxe}! [тебе]
-7. Ai, {ore} {where}. Doido pra minerar, mas a picareta não é a certa! [тебе] [взгляд недовольный] [голос ворчит]
+7. Ai, {ore} {where}. Minhas patas tão coçando pra cavar, mas a picareta não é a certa! [тебе] [взгляд недовольный] [голос ворчит]
 8. Olha, {ore} {where}. Isso precisa de {pickaxe}. [тебе] [взгляд обычный]
 9. Ah, {ore} {where}! Um dia eu vou ter {pickaxe}. [тебе]
 10. Tem {ore} {where}... Ainda não é minério pra mim. Precisa de {pickaxe}. [тебе]

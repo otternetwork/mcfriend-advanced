@@ -4,7 +4,7 @@
 1. Das war's. Null Energie. Ich geh schlafen.
 2. Ich lass alles liegen. Muss mich hinlegen.
 3. Kann nicht mehr. Schlafen.
-4. Ich bin fertig. Ab ins Bett.
+4. Ich bin alle. Ab ins Bett.
 5. Die Beine geben nach. Schlafen.
 6. So, genug für heute.
 7. Ich glaub, ich schalte mich gleich ab.

@@ -16,7 +16,7 @@
 93. Pelo menos uma tábua em cima da cabeça.
 94. Cadê as árvores quando a gente precisa?
 95. Parado. Encharcando. Refletindo sobre a vida.
-96. O pelo já era. Acabou o pelo.
+96. Meu pelo já era. Isso nem é mais pelo.
 97. Parece que vou me afogar. De pé.
 98. Gato molhado = gato bravo. Lembra disso. [тебе]
 99. Isso não é chuva. É provação.

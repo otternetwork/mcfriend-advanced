@@ -3,8 +3,8 @@
 голос ворчит
 1. você pegou minha presa. come você mesmo. [тебе]
 2. pedindo comida? então quem comeu a minha? [тебе] [взгляд злость] [голос злой]
-3. não. você surrupiou minha carne. [тебе]
-4. eu não faço entrega pra guloso. [тебе] [взгляд злость] [голос злой]
+3. não. você ficou com a carne só pra você. [тебе]
+4. eu não faço entrega pra mão de vaca. [тебе] [взгляд злость] [голос злой]
 5. acha você mesmo. você já tá com a minha. [тебе]
 6. pegou a minha, agora quer mais? [тебе] [взгляд злость] [голос злой]
 7. não vou. ofendido. [тебе]

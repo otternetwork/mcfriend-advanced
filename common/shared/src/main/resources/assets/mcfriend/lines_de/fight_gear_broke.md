@@ -26,4 +26,4 @@
 24. Der war fast neu! [взгляд обида] [лук]
 25. Jetzt steh ich ohne Bogen da. [взгляд грусть] [лук]
 26. Muss ich wohl ohne Bogen auskommen. [взгляд прищур] [лук]
-27. Na ja, ein Bogenschütze bin ich eh nicht. [взгляд грусть] [лук]
+27. Na ja, ein großer Bogenschütze war ich eh nie. [взгляд грусть] [лук]

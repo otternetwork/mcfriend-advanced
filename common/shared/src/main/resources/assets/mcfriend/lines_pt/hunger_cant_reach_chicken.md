@@ -9,7 +9,7 @@
 6. Tá, galinha, vive então.
 7. Ah, lá se vão as asinhas.
 8. Não alcanço. Vou achar outra.
-9. Có-có-có. Era eu falando com ela. Não adiantou. [взгляд прищур] [голос спокойно]
+9. Có-có-có. Fui eu, falando com a galinha. Não adiantou. [взгляд прищур] [голос спокойно]
 10. Peguei uma galinha brava.
 11. Galinha, como você foi parar aí? [ниже]
 12. Sai daí, cabeça de pena! [ниже]

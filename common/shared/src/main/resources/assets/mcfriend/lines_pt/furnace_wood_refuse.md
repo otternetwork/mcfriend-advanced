@@ -11,5 +11,5 @@
 8. A madeira pode esperar. Tô ofendido. [взгляд обида] [тебе]
 9. Não quero. Meus sentimentos foram feridos. [взгляд обида] [тебе]
 10. Você pegou minhas coisas, e eu pego madeira pra você? Nem pensar. [взгляд злость] [тебе]
-11. Corta você mesmo. Tô ocupado: ofendido. [взгляд прищур] [тебе]
+11. Corta você mesmo. Tô ocupado: tô de mal. [взгляд прищур] [тебе]
 12. Nada de tronco até você pedir desculpa. [взгляд обида] [тебе]

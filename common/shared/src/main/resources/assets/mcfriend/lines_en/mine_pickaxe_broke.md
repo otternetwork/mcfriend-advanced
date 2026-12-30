@@ -14,5 +14,5 @@
 11. That last swing was one too many.
 12. Pickaxe is done. What do I dig with now? [взгляд вопрос] [голос вопрос]
 13. Left without a pickaxe again.
-14. Pickaxe is finished. [взгляд обычный] [голос спокойно]
-15. Welp, did its job and quit. [взгляд обычный] [голос спокойно]
+14. I'm out of pickaxe. [взгляд обычный] [голос спокойно]
+15. Well, it's worked enough. Let it rest. [взгляд обычный] [голос спокойно]

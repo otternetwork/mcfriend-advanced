@@ -17,7 +17,7 @@
 15. Nimm's. Ich mach's nur stumpf. [взгляд грусть] [тебе] [алмазный]
 16. Das ist ja aus dem Nether! Das kann ich nicht mal heben. [взгляд удивление] [тебе] [незеритовый]
 17. Was machst du da! Damit schnetzle ich uns alle klein. [взгляд испуг] [тебе] [незеритовый]
-18. Viel zu edles Schwert. Nimm's zurück. [взгляд прищур] [тебе] [незеритовый]
+18. Das Schwert ist mir zu vornehm. Nimm's zurück. [взгляд прищур] [тебе] [незеритовый]
 19. Katzen tragen keine Kleidung. Wir haben Fell. [взгляд прищур] [тебе] [кожаная]
 20. Wie zieht man das überhaupt an? Nimm's zurück. [взгляд вопрос] [тебе] [кожаная]
 21. Wozu? Ich hab schon mein eigenes Fell. [взгляд вопрос] [тебе] [кожаная]

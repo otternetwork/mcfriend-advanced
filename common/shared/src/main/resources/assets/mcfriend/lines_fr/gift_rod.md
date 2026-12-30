@@ -11,7 +11,7 @@
 8. Je préférerais juste le poisson, sans la canne. Tiens. [взгляд прищур] [тебе]
 9. Je vais plutôt te regarder pêcher. Tiens. [взгляд радость] [тебе]
 10. Je ferais que m'emmêler dans une canne. Tiens. [взгляд грусть] [тебе]
-11. Je ferais un piètre pêcheur. Tiens. [взгляд грусть] [тебе]
+11. Comme pêcheur, je vaux rien du tout. Tiens. [взгляд грусть] [тебе]
 12. Attendre que ça morde ? C'est pas mon style. Tiens. [взгляд вопрос] [тебе]
 13. Pff, si seulement elle pêchait toute seule. Tiens. [взгляд обычный] [тебе]
 14. Pêche un poisson, et après viens me chercher. Tiens. [взгляд радость] [тебе]

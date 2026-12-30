@@ -10,7 +10,7 @@
 7. Got meat.
 8. Sorry, buddy. I'm hungry. [взгляд грусть] [голос спокойно]
 9. Right, lunch is served.
-10. Make one hell of a hunter, don't I.
+10. I make one fine hunter, don't I?
 11. Phew. Got it.
 12. Alright, we live to see another day.
 13. Sorry. But a cat's gotta eat. [взгляд грусть] [голос спокойно]

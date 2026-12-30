@@ -9,7 +9,7 @@
 6. De pedra? Meio pesada demais pra mim. Toma. [взгляд удивление] [каменная] [тебе]
 7. Se eu girar uma de pedra, caio de cara. Toma. [взгляд испуг] [каменная] [тебе]
 8. De ferro? Isso é pra jardineiro de verdade. Toma. [взгляд обычный] [железная] [тебе]
-9. Bela enxada. Pena que o jardineiro segurando ela sou eu. Toma. [взгляд грусть] [железная] [тебе]
+9. Bela enxada. Só que de jardineiro eu ainda não tenho nada. Toma. [взгляд грусть] [железная] [тебе]
 10. De ouro? Preciosa demais pra arar terra. Toma. [взгляд прищур] [золотая] [тебе]
 11. Uma enxada de ouro? Nem minha antiga humana tinha uma. Toma. [взгляд удивление] [золотая] [тебе]
 12. De diamante? Cedo demais pra eu trabalhar com isso. Toma. [взгляд удивление] [алмазная] [тебе]

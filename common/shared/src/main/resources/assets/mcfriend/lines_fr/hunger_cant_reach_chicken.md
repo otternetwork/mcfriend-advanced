@@ -9,7 +9,7 @@
 6. Bon, la poule, vis ta vie.
 7. Pff, les ailes s'envolent.
 8. J'arrive pas à l'atteindre. J'en trouverai une autre.
-9. Cot-cot-cot. C'était moi qui lui parlais. Ça a pas aidé. [взгляд прищур] [голос спокойно]
+9. Cot-cot-cot. Ça, c'était moi qui parlais à la poule. Ça a pas aidé. [взгляд прищур] [голос спокойно]
 10. Elle est coriace, cette poule.
 11. La poule, comment t'as atterri là-dedans ? [ниже]
 12. Sors de là, tête de plume ! [ниже]

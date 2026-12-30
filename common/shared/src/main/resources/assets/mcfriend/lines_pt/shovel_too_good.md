@@ -8,7 +8,7 @@
 6. De pedra? Meio pesada. Pega de volta. [взгляд удивление] [тебе] [каменная]
 7. Com uma de pedra eu acertava minha própria pata. Toma. [взгляд испуг] [тебе] [каменная]
 8. De ferro? Isso é pra profissional. Toma. [взгляд обычный] [тебе] [железная]
-9. Bela pá. Pena que eu sou péssimo cavando. Toma. [взгляд грусть] [тебе] [железная]
+9. Bela pá. Só que pra cavar eu ainda sou bem ruim. Toma. [взгляд грусть] [тебе] [железная]
 10. De ouro? Parece errado cavar terra com isso. Toma. [взгляд прищур] [тебе] [золотая]
 11. Brilha tanto! Tenho medo de arranhar. Pega de volta. [взгляд испуг] [тебе] [золотая]
 12. De diamante? Cedo demais pra eu usar isso. Toma. [взгляд удивление] [тебе] [алмазная]

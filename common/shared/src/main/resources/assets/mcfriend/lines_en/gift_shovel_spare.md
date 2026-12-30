@@ -13,6 +13,6 @@
 10. I'll tuck it in my inventory, just in case. Thanks! [взгляд обычный] [тебе]
 11. A second shovel comes in clutch. Thanks! [взгляд радость] [тебе]
 12. You gave me another shovel? Thanks, I'll keep it handy. [взгляд вопрос] [тебе]
-13. Dig away! Taking it for a spare. Thanks! [взгляд радость] [тебе]
+13. Digging it is! I'll keep this as a spare. Thanks! [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'm taking yours. [взгляд обычный] [тебе]
 15. With a backup shovel, no hole scares me. Thanks! [взгляд радость] [тебе]

@@ -8,4 +8,4 @@
 5. Não achei a sua. Pegando a do vizinho. [взгляд обычный] [тебе]
 6. Essas não crescem aqui. Trago o que cresce. [взгляд обычный] [тебе]
 7. A árvore tá vindo. Só não é a sua árvore. [взгляд прищур] [тебе]
-8. As suas não tão aqui. Ah, madeira é madeira. [взгляд обычный] [тебе]
+8. Da que você quer não tem aqui. Ah, madeira é madeira. [взгляд обычный] [тебе]

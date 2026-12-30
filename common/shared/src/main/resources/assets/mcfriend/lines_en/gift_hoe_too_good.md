@@ -9,7 +9,7 @@
 6. Stone? Bit too heavy for me. Here. [взгляд удивление] [каменная] [тебе]
 7. Swing a stone one and I'll fall over myself. Here. [взгляд испуг] [каменная] [тебе]
 8. Iron? That's for real gardeners. Here. [взгляд обычный] [железная] [тебе]
-9. Nice hoe. Shame the gardener holding it is me. Here. [взгляд грусть] [железная] [тебе]
+9. A fine hoe. But I'm not much of a gardener yet. Here. [взгляд грусть] [железная] [тебе]
 10. Gold? Too precious to till dirt with. Here. [взгляд прищур] [золотая] [тебе]
 11. A gold hoe? Even my old human didn't have one. Here. [взгляд удивление] [золотая] [тебе]
 12. Diamond? Too early for me to work with that. Here. [взгляд удивление] [алмазная] [тебе]

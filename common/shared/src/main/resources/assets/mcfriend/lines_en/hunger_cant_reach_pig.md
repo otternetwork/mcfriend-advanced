@@ -9,7 +9,7 @@
 6. Fine, pig, live for now.
 7. Aw, could've been bacon.
 8. Can't reach it. I'll find another.
-9. Oink. That was for her. Didn't work. [взгляд прищур] [голос спокойно]
+9. Oink. That was me, to her. Didn't help. [взгляд прищур] [голос спокойно]
 10. Caught a crafty pig.
 11. Pig, how'd you end up in there? [ниже]
 12. Get out of there, porky! [ниже]

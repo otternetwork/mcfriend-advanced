@@ -107,7 +107,7 @@
 104. {where} tem esmeralda! Dá pra negociar com os aldeões. [тебе] [изумруд] [взгляд удивление]
 105. Ei, {where} tem esmeralda! [тебе] [изумруд] [взгляд удивление]
 106. {where} tem algo verde. Esmeralda! [тебе] [изумруд] [взгляд удивление]
-107. Esmeralda {where}! Sorte, sorte, sorte. [тебе] [изумруд] [взгляд удивление]
+107. Esmeralda {where}! Isso que é sorte. [тебе] [изумруд] [взгляд удивление]
 108. Para! {where} tem esmeralda! [тебе] [изумруд] [взгляд удивление]
 109. {where} tem esmeralda! Raramente se vê isso. [тебе] [изумруд] [взгляд удивление]
 110. Olha, {where} tem esmeralda! [тебе] [изумруд] [взгляд удивление]

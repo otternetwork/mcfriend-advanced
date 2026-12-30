@@ -6,7 +6,7 @@
 3. Na gut, schlafen wir. Aber ich wollte kämpfen lernen. [тебе] [взгляд обида]
 4. Schade. Ich wollte Mobs verhauen, nicht schlafen. [тебе] [взгляд обида]
 5. Ich wollte so gern kämpfen lernen. Na ja, vielleicht morgen. [тебе]
-6. Dann schlafen. Aber ich wollte mir die Mobs vorknöpfen. [тебе] [взгляд недовольный]
+6. Dann eben schlafen. Dabei wollte ich mir die Mobs vorknöpfen. [тебе] [взгляд недовольный]
 7. Ach, kein Kampf. Ich wollte so gern lernen. [тебе]
 8. Schade. Ich wollte heute echt kämpfen üben. [тебе] [взгляд обида]
 9. Na bitte, schlafen. Aber ich wollte Zombies hauen. [тебе] [взгляд недовольный]

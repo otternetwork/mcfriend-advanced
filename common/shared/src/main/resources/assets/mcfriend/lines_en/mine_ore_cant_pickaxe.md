@@ -7,7 +7,7 @@
 4. Over there {ore} {where}. Oh, if only I had a {pickaxe}! [тебе]
 5. Whoa, {ore} {where}! Need a {pickaxe}, mine won't cut it. [тебе] [взгляд недовольный] [голос ворчит]
 6. Ah, {ore} {where}... If only {pickaxe}! [тебе]
-7. Ugh, {ore} {where}. Itching to mine it, but wrong pickaxe! [тебе] [взгляд недовольный] [голос ворчит]
+7. Ugh, {ore} {where}. My paws are itching, but it's the wrong pickaxe! [тебе] [взгляд недовольный] [голос ворчит]
 8. Look, {ore} {where}. That needs a {pickaxe}. [тебе] [взгляд обычный]
 9. Ugh, {ore} {where}! Someday I'll have a {pickaxe}. [тебе]
 10. There's {ore} {where}... Not my ore yet. Need a {pickaxe}. [тебе]

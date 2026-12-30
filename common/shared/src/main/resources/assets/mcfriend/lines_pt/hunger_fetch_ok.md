@@ -10,7 +10,7 @@
 7. Vou pegar o suficiente pra dois. [тебе]
 8. Certo, vou alimentar nós dois. [тебе]
 9. Tô indo. Não fica entediado. [тебе]
-10. Tenho que buscar comida! [тебе] [взгляд радость] [голос радость]
+10. Sim, senhor, buscando comida! [тебе] [взгляд радость] [голос радость]
 11. Já trago. [тебе]
 12. Boa. Eu também comeria. [тебе]
 13. Espera, já volto com comida. [тебе]

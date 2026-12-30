@@ -9,7 +9,7 @@
 6. Fine, stay up there then, cow.
 7. Milk and meat up there, me down here.
 8. Can't reach this cow. Looking for another.
-9. Moo-oo. That was me. Didn't work. [взгляд прищур] [голос спокойно]
+9. Moo-oo. That was me, to her. Didn't help. [взгляд прищур] [голос спокойно]
 10. Cow, you kiddin' me? [взгляд удивление] [голос вопрос]
 11. Alright, cow, you win.
 12. No way to reach her. Ah, beef...

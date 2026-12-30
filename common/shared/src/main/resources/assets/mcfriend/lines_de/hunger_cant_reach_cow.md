@@ -9,7 +9,7 @@
 6. Na gut, dann bleib eben oben, Kuh.
 7. Milch und Fleisch da oben, ich hier unten.
 8. Komm nicht an diese Kuh. Ich such eine andere.
-9. Muh-uh. Das war ich. Hat nicht geklappt. [взгляд прищур] [голос спокойно]
+9. Muuuh. Das war ich, zur Kuh. Hat nichts genützt. [взгляд прищур] [голос спокойно]
 10. Kuh, willst du mich veräppeln? [взгляд удивление] [голос вопрос]
 11. Na gut, Kuh, du hast gewonnen.
 12. Keine Chance, an die ranzukommen. Ach, Rindfleisch...

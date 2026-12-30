@@ -11,7 +11,7 @@
 8. Kein Essen, bis du dich entschuldigst. [взгляд обида] [тебе]
 9. Jag selbst. Ich rede nicht mit dir. [взгляд обида] [тебе]
 10. Du nimmst meine Sachen, und ich soll dich füttern? Ja, klar. [взгляд злость] [голос злой] [тебе]
-11. Such's dir selbst. Ich bin beschäftigt: mit Sauersein. [взгляд прищур] [тебе]
+11. Such's dir selbst. Ich bin beschäftigt: mit Beleidigtsein. [взгляд прищур] [тебе]
 12. Das Essen kann warten. Ich bin beleidigt. [взгляд обида] [тебе]
 13. Will nicht. Meine Gefühle sind verletzt. [взгляд обида] [тебе]
 14. Nein. Hol's dir selbst. [взгляд обида] [тебе]

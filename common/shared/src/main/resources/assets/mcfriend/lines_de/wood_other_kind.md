@@ -8,4 +8,4 @@
 5. Deinen hab ich nicht gefunden. Ich nehm den vom Nachbarn. [взгляд обычный] [тебе]
 6. Die wachsen hier nicht. Ich bring, was wächst. [взгляд обычный] [тебе]
 7. Der Baum kommt. Nur nicht dein Baum. [взгляд прищур] [тебе]
-8. Deine gibt's hier nicht. Ach, Holz ist Holz. [взгляд обычный] [тебе]
+8. Deine Sorte gibt's hier nicht. Ach, Holz ist Holz. [взгляд обычный] [тебе]

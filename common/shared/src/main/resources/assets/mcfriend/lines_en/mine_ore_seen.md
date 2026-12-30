@@ -107,7 +107,7 @@
 104. {where} emerald! Can trade with villagers. [тебе] [изумруд] [взгляд удивление]
 105. Hey, {where} emerald! [тебе] [изумруд] [взгляд удивление]
 106. {where} something green. Emerald! [тебе] [изумруд] [взгляд удивление]
-107. Emerald {where}! Lucky lucky lucky. [тебе] [изумруд] [взгляд удивление]
+107. Emerald {where}! Now that's what I call luck. [тебе] [изумруд] [взгляд удивление]
 108. Stop! {where} emerald! [тебе] [изумруд] [взгляд удивление]
 109. {where} emerald! Rarely see this. [тебе] [изумруд] [взгляд удивление]
 110. Look, {where} emerald! [тебе] [изумруд] [взгляд удивление]

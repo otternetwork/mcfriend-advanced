@@ -9,10 +9,10 @@
 5. Entschuldige dich erst mal für das Wasser.
 6. Nö. Ich trockne mich.
 7. Dir folgen? Nach diesem Bad? Auf keinen Fall. [взгляд злость]
-8. Ich red nicht mit dir. Und ich geh nicht.
+8. Ich red nicht mit dir. Und ich geh nicht mit.
 9. Ich geh nicht. Mein Fell ist noch nass.
 10. Du wirfst mich ins Wasser und erwartest, dass ich dir folge? Na klar. [взгляд злость]
 11. Geh nur, geh. Ich bleib hier und trockne.
 12. Will nicht. Was, wenn da auch Wasser ist?
-13. Nein. Denk erst mal darüber nach, was du getan hast. [взгляд прищур]
+13. Nein. Denk erst mal über dein Benehmen nach. [взгляд прищур]
 14. Nach dem Wasser? Ich geh nirgendwohin.

@@ -6,7 +6,7 @@
 3. Fine, let's sleep. But I wanted to learn to fight. [тебе] [взгляд обида]
 4. Too bad. I wanted to fight mobs, not sleep. [тебе] [взгляд обида]
 5. I really wanted to learn to fight. Well, maybe tomorrow. [тебе]
-6. Sleep then. But I wanted a go at mobs. [тебе] [взгляд недовольный]
+6. Sleep it is, then. But I wanted a go at the mobs. [тебе] [взгляд недовольный]
 7. Aw, no fight. I so wanted to learn. [тебе]
 8. Bummer. I really wanted to practice fighting today. [тебе] [взгляд обида]
 9. There we go, sleep. But I wanted to whack zombies. [тебе] [взгляд недовольный]

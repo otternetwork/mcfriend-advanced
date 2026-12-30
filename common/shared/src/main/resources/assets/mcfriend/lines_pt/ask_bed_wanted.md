@@ -6,7 +6,7 @@
 3. Tá, vamos dormir. Mas eu queria aprender a lutar. [тебе] [взгляд обида]
 4. Que pena. Eu queria lutar com mobs, não dormir. [тебе] [взгляд обида]
 5. Eu queria muito aprender a lutar. Bom, quem sabe amanhã. [тебе]
-6. Então dorme. Mas eu queria pegar uns mobs. [тебе] [взгляд недовольный]
+6. Dormir, então. E eu querendo bater nuns mobs. [тебе] [взгляд недовольный]
 7. Poxa, sem luta. Eu queria tanto aprender. [тебе]
 8. Que chato. Eu queria muito treinar luta hoje. [тебе] [взгляд обида]
 9. Pronto, dormir. Mas eu queria bater em zumbis. [тебе] [взгляд недовольный]

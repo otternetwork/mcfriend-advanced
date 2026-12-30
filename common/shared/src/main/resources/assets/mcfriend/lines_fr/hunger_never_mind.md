@@ -5,7 +5,7 @@
 2. Compris. Je trouverai moi-même. [тебе] [взгляд обычный] [голос спокойно]
 3. Pff. Bon, je me débrouillerai. [тебе]
 4. Dommage. Je vais chercher moi-même, alors. [тебе] [взгляд обычный] [голос спокойно]
-5. Bon, non c'est non. [тебе]
+5. Bon. Tant pis, alors. [тебе]
 6. Bon, j'en voulais pas tant que ça de toute façon. De toute façon. [тебе] [взгляд прищур] [голос ворчит]
 7. D'accord, je survivrai. [тебе]
 8. Bon. Mon ventre, tiens bon. [тебе]
