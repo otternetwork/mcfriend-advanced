@@ -18,7 +18,7 @@
 16. Hilfe! Die gehen nicht weg! [взгляд испуг] [тебе] [много злых]
 17. Ich würde rauskommen, aber der ist da! [взгляд грусть] [тебе] [один злой]
 18. Ich würde rauskommen, aber die sind da! [взгляд грусть] [тебе] [много злых]
-19. Erst er, dann ich! [взгляд настороженный] [тебе] [один злой]
+19. Erst muss der weg, dann kletter ich raus! [взгляд настороженный] [тебе] [один злой]
 20. Erst die, dann ich! [взгляд настороженный] [тебе] [много злых]
 21. Kümmer dich um ihn, ich warte! [взгляд прищур] [тебе] [один злой]
 22. Kümmer dich um die, ich warte! [взгляд прищур] [тебе] [много злых]

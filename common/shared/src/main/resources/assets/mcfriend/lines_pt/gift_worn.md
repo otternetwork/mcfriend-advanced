@@ -15,4 +15,4 @@
 12. Essa ferramenta tá nos últimos dias, mas vou com ela até o fim. Valeu! [взгляд радость] [тебе]
 13. Ah, tá totalmente gasta. Valeu mesmo assim! [взгляд грусть] [тебе]
 14. Quase sem durabilidade. Mas valeu! [взгляд обычный] [тебе]
-15. Valeu! Deixa ela trabalhar uma última vez. [взгляд радость] [тебе]
+15. Valeu! Ainda aguenta um último servicinho. [взгляд радость] [тебе]

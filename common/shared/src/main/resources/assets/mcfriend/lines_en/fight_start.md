@@ -46,7 +46,7 @@
 44. Come on, eight-legs. [взгляд прищур] [паук]
 45. Brr... Okay, let's go. [взгляд испуг] [паук]
 46. Let's see who's faster. [взгляд прищур] [паук]
-47. Spider, hey spider. Go away, huh? [взгляд вопрос] [паук]
+47. Spider, hey, spider. Go away, would you? [взгляд вопрос] [паук]
 48. Let's make it quick and go our separate ways. [взгляд настороженный] [паук]
 49. You asked for it. [взгляд злость] [паук]
 50. Alright, brace yourself, spider freak. [взгляд злость] [паук]

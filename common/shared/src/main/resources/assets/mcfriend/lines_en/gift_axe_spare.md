@@ -13,5 +13,5 @@
 10. I'll stash it in my inventory, just in case. Thanks! [взгляд обычный] [тебе]
 11. A second axe comes in handy. Thanks! [взгляд радость] [тебе]
 12. You gave me another axe? Thanks, taking it for a rainy day. [взгляд вопрос] [тебе]
-13. A spare axe, look at that! Thanks. [взгляд радость] [тебе]
+13. A spare axe, now that's what I call well-stocked! Thanks. [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'm taking yours. [взгляд обычный] [тебе]

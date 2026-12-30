@@ -10,7 +10,7 @@
 8. Surtout, n'explose pas ! [взгляд испуг]
 9. Bon, je recule ! [взгляд настороженный]
 10. Attrape ! Je me tire ! [взгляд прищур]
-11. Tu siffles ? Siffle toi-même ! [взгляд злость]
+11. Pchhh ? Pchhh toi-même ! [взгляд злость]
 12. Hop ! [взгляд настороженный]
 13. Explose sans moi ! [взгляд прищур]
 14. Aïe, ça brûle ! [взгляд испуг]

@@ -15,4 +15,4 @@
 12. Tu manges devant moi ? Cruel. [тебе] [взгляд прищур] [голос спокойно]
 13. Je peux croquer un bout ? [тебе]
 14. Je te regarde avec des yeux très affamés. [тебе] [взгляд прищур] [голос спокойно]
-15. Au moins une miette. [тебе]
+15. Rien qu'une miette. [тебе]

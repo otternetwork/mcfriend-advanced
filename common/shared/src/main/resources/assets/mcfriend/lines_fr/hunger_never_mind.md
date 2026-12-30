@@ -8,7 +8,7 @@
 5. Bon. Tant pis, alors. [тебе]
 6. Bon, j'en voulais pas tant que ça de toute façon. De toute façon. [тебе] [взгляд прищур] [голос ворчит]
 7. D'accord, je survivrai. [тебе]
-8. Bon. Mon ventre, tiens bon. [тебе]
+8. Je vois. Tiens bon, mon ventre. [тебе]
 9. Alors je le trouverai moi-même. [тебе] [взгляд обычный] [голос спокойно]
 10. D'accord. Je m'en souviendrai. Je rigole. [тебе] [взгляд прищур] [голос ворчит]
 11. Peu importe. Je m'en occupe moi-même. [тебе] [взгляд обычный] [голос спокойно]

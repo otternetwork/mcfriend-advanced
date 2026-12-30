@@ -18,7 +18,7 @@
 16. Au secours ! Ils partent pas ! [взгляд испуг] [тебе] [много злых]
 17. Je sortirais bien, mais il est là ! [взгляд грусть] [тебе] [один злой]
 18. Je sortirais bien, mais ils sont là ! [взгляд грусть] [тебе] [много злых]
-19. Lui d'abord, moi ensuite ! [взгляд настороженный] [тебе] [один злой]
+19. D'abord lui, après je sors ! [взгляд настороженный] [тебе] [один злой]
 20. Eux d'abord, moi ensuite ! [взгляд настороженный] [тебе] [много злых]
 21. Occupe-toi de lui, j'attends ! [взгляд прищур] [тебе] [один злой]
 22. Occupe-toi d'eux, j'attends ! [взгляд прищур] [тебе] [много злых]

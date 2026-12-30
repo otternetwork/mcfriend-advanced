@@ -10,7 +10,7 @@
 47. I'm not going anywhere from here.
 48. Good roof. Respect. [не под деревом]
 49. Leaves, thanks guys. [под деревом]
-50. Dry under the tree. Tree's a friend. [под деревом]
+50. It's dry under the tree. The tree is a friend. [под деревом]
 51. Cold now.
 52. Gonna sit here till it stops. Till evening if I have to.
 53. Spot's taken! I'm drying off here. [мокрый]

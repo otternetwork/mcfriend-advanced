@@ -9,4 +9,4 @@
 6. Tout va mieux avec une hache. [взгляд радость] [тебе]
 7. Reçu ! Je vais couper. [взгляд радость] [тебе]
 8. Merci ! Mais je te la rends pas. [взгляд прищур] [тебе]
-9. Infiniment reconnaissant ! [взгляд радость] [тебе]
+9. Je vous suis infiniment reconnaissant ! [взгляд радость] [тебе]

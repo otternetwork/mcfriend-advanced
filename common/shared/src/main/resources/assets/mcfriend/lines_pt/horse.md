@@ -5,5 +5,5 @@
 4. Nisso aí eu não monto. [взгляд прищур] [голос ворчит]
 5. Cavalo. Que beleza.
 6. Olha essa crina!
-7. Aposto que ela é rápida.
+7. Esse aí deve ser rápido.
 8. Gosta de maçã. Esquisito. Peixe é bem mais gostoso...

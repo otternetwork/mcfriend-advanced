@@ -15,4 +15,4 @@
 12. Você tá comendo na minha frente? Que crueldade. [тебе] [взгляд прищур] [голос спокойно]
 13. Me deixa dar uma mordida? [тебе]
 14. Tô olhando com uns olhos muito famintos. [тебе] [взгляд прищур] [голос спокойно]
-15. Pelo menos uma migalha. [тебе]
+15. Nem que seja uma migalhinha. [тебе]

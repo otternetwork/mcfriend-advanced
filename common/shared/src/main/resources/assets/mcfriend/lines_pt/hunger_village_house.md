@@ -15,4 +15,4 @@
 12. A casa dos outros tem comida, eu tô com fome. Conta simples.
 13. Entra e sai: pega a comida dos aldeões e volta pra casa.
 14. Quietinho... os aldeões não vão perceber se eu pegar um pouco de comida.
-15. Puxa, olha só pra mim: roubando comida de aldeões.
+15. Ai, a que ponto cheguei: roubando comida de aldeão.

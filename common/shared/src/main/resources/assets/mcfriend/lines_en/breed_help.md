@@ -4,7 +4,7 @@
 1. Look, it's time for them! [тебе]
 2. Let me feed a couple of them. [взгляд радость]
 3. Here you go, let me feed you... [взгляд обычный]
-4. More baby animals on the way, look. [тебе]
+4. Look, more little ones on the way. [тебе]
 5. They found each other — I'll help. [взгляд радость]
 6. Don't worry, I'll look after the herd. [тебе]
 7. Here's a bite for you two, okay? [взгляд прищур]

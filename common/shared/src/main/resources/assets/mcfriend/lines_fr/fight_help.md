@@ -149,7 +149,7 @@
 147. Une horde ? Plus pour moi ! [взгляд прищур] [тебе] [уверенный] [много]
 148. Toute une horde ? Bon, qui commence ? [взгляд прищур] [уверенный] [много]
 149. Ils sont nombreux, je les laisserai pas tous passer ! [взгляд прищур] [тебе] [уверенный] [много]
-150. En rang ! [взгляд прищур] [уверенный] [много]
+150. Chacun son tour ! [взгляд прищур] [уверенный] [много]
 151. Oh, un ennemi, j'arrive ! [взгляд испуг] [тебе] [неуверенный]
 152. Un ennemi ! [взгляд испуг] [тебе] [неуверенный]
 153. Un ennemi, je vais essayer d'aider ! [взгляд испуг] [тебе] [неуверенный]

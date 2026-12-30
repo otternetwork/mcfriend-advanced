@@ -7,7 +7,7 @@
 4. nicht vergessen. will essen. [тебе]
 5. hörst du mich? Essen. jetzt. [тебе]
 6. Erinnerung: Kater nicht gefüttert. [тебе]
-7. komm schon, wenigstens ein Krümel? [тебе]
+7. komm schon, wenigstens ein Krüstchen? [тебе]
 8. ich warte immer noch aufs Essen. [тебе]
 9. der Magen knurrt immer lauter. [тебе]
 10. du hast's versprochen... okay, fast versprochen. lass mich essen. [тебе]

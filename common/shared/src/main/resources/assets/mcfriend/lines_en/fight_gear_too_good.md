@@ -16,7 +16,7 @@
 14. Diamond? I'm not big enough for that yet. [взгляд удивление] [тебе] [алмазный]
 15. Take it. I'll just blunt it. [взгляд грусть] [тебе] [алмазный]
 16. That's from hell! I can't even lift it. [взгляд удивление] [тебе] [незеритовый]
-17. What are you doing! I'll slice all of us up with this. [взгляд испуг] [тебе] [незеритовый]
+17. Are you crazy? I'd slice us all to bits with that. [взгляд испуг] [тебе] [незеритовый]
 18. This sword's too fancy for me. Take it back. [взгляд прищур] [тебе] [незеритовый]
 19. Cats don't wear clothes. We've got fur. [взгляд прищур] [тебе] [кожаная]
 20. How do you even put this on? Take it back. [взгляд вопрос] [тебе] [кожаная]

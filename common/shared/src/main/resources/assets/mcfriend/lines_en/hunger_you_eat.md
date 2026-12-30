@@ -15,4 +15,4 @@
 12. You're eating in front of me? Cruel. [тебе] [взгляд прищур] [голос спокойно]
 13. Let me have a bite? [тебе]
 14. I'm looking with very hungry eyes. [тебе] [взгляд прищур] [голос спокойно]
-15. At least a crumb. [тебе]
+15. Even just a crumb. [тебе]

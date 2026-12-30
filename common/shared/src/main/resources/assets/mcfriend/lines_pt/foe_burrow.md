@@ -47,7 +47,7 @@
 44. Voador, sai pra lá! [взгляд злость] [фантом]
 45. Invasores atrás de mim! [взгляд испуг] [разбойник]
 46. Ele tem um machado! [взгляд испуг] [разбойник] [топор]
-47. Eu não sou aldeão, me deixa em paz! [взгляд злость] [разбойник]
+47. Eu não sou aldeão, me deixem em paz! [взгляд злость] [разбойник]
 48. Não atira! [взгляд испуг] [разбойник] [арбалет]
 49. Bruxa jogando poções! [взгляд испуг] [ведьма]
 50. Nada de frasco em mim! [взгляд испуг] [ведьма]

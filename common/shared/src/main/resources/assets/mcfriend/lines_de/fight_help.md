@@ -149,7 +149,7 @@
 147. Eine Horde? Mehr für mich! [взгляд прищур] [тебе] [уверенный] [много]
 148. Eine ganze Horde? Na, wer ist der Erste? [взгляд прищур] [уверенный] [много]
 149. Viele, aber ich lass nicht alle durch! [взгляд прищур] [тебе] [уверенный] [много]
-150. In Reihe aufstellen! [взгляд прищур] [уверенный] [много]
+150. Schön hinten anstellen! [взгляд прищур] [уверенный] [много]
 151. Oh, da ist ein Feind, ich komme! [взгляд испуг] [тебе] [неуверенный]
 152. Feind! [взгляд испуг] [тебе] [неуверенный]
 153. Feind, ich versuch zu helfen! [взгляд испуг] [тебе] [неуверенный]

@@ -18,7 +18,7 @@
 16. Help! They won't leave! [взгляд испуг] [тебе] [много злых]
 17. I'd come out, but he's there! [взгляд грусть] [тебе] [один злой]
 18. I'd come out, but they're there! [взгляд грусть] [тебе] [много злых]
-19. Him first, then me! [взгляд настороженный] [тебе] [один злой]
+19. Get rid of him first, then I'll climb out! [взгляд настороженный] [тебе] [один злой]
 20. Them first, then me! [взгляд настороженный] [тебе] [много злых]
 21. Deal with him, I'll wait! [взгляд прищур] [тебе] [один злой]
 22. Deal with them, I'll wait! [взгляд прищур] [тебе] [много злых]

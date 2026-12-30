@@ -5,7 +5,7 @@
 2. Droga! [пауза 1] meu pelo tá todo arrepiado.
 3. [пауза 1] Foi você que explodiu isso? Confessa. [тебе]
 4. [пауза 1] Alguém tá brincando com explosivos de novo.
-5. [пауза 1] Meus ouvidos tão zumbindo. Não ouço nada. Fala alguma coisa? O QUÊ?
+5. [пауза 1] Meus ouvidos tão zumbindo. Não ouço nada. Falou alguma coisa? O QUÊ?
 6. [пауза 1] Quase gastei as sete vidas de uma vez.
 7. [пауза 1] Alguma coisa explodiu ali! Foi obra sua? [тебе]
 8. Eu não fiquei com medo. Só... só achei que era um creeper. [взгляд не испугался] [храбрится]

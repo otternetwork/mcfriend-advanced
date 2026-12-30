@@ -13,7 +13,7 @@
 50. Casa própria na vila. Prático, tudo pertinho. [взгляд обычный] [свой в деревне] [смотрит на вещи]
 51. Se instalando no meio dos aldeões? Corajoso. [взгляд прищур] [свой в деревне] [смотрит на вещи]
 52. Vizinhos aqui, tudo à mão. Bom lugar. [взгляд радость] [свой в деревне] [смотрит на вещи]
-53. Virando morador da vila? Eu não sou contra. [взгляд радость] [свой в деревне] [смотрит на вещи]
+53. Vamos virar gente da vila? Por mim, tudo bem. [взгляд радость] [свой в деревне] [смотрит на вещи]
 54. Construindo do lado dos aldeões? Interessante, será que eles ligam? [взгляд настороженный] [свой в деревне] [смотрит на вещи]
 55. Uma casinha própria na vila. Parece aconchegante. [взгляд радость] [свой в деревне] [смотрит на вещи]
 56. Morar na vila, mas na nossa própria casa? Perfeito. [взгляд радость] [свой в деревне] [смотрит на вещи]

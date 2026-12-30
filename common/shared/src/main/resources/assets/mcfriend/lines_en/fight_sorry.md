@@ -9,7 +9,7 @@
 7. I was joking! [взгляд испуг]
 8. Oops. You noticed me. [взгляд удивление]
 9. Oops. You're on your own now, okay? [взгляд испуг] [тебе]
-10. Take him back! [взгляд испуг] [тебе]
+10. Take him back! I don't want him! [взгляд испуг] [тебе]
 11. He's yours! He's yours! [взгляд испуг] [тебе]
 12. Sorry, I'm out! [взгляд испуг] [тебе]
 13. He's after me! Help! [взгляд испуг] [тебе]

@@ -37,7 +37,7 @@
 35. So macht man das mit denen! [взгляд прищур] [крипер]
 36. Zischt nicht mehr. [взгляд обычный] [крипер] [один злой]
 37. Schluss mit Schießen! [взгляд прищур] [скелет] [один злой]
-38. Knochen auf einen Haufen! [взгляд радость] [скелет]
+38. Ab auf den Knochenhaufen! [взгляд радость] [скелет]
 39. Ein Skelett besiegt! Ganz allein! [взгляд радость] [скелет] [один злой]
 40. Schießen kann er, ausweichen nicht. [взгляд прищур] [скелет] [один злой]
 41. Triffst ja nichts! [взгляд прищур] [скелет] [один злой]

@@ -12,6 +12,6 @@
 10. Gold? Damit in Erde zu graben fühlt sich falsch an. Hier. [взгляд прищур] [тебе] [золотая]
 11. Die glänzt so! Ich hab Angst, sie zu zerkratzen. Nimm sie zurück. [взгляд испуг] [тебе] [золотая]
 12. Diamant? Dafür ist es noch zu früh für mich. Hier. [взгляд удивление] [тебе] [алмазная]
-13. Bist du verrückt? Diamant ist nur für Schätze. Hier. [взгляд удивление] [тебе] [алмазная]
+13. Bist du verrückt? Mit Diamant gräbt man nur Schätze aus. Hier. [взгляд удивление] [тебе] [алмазная]
 14. Eine Schaufel aus dem Nether? Die macht mir Angst. Hier. [взгляд испуг] [тебе] [незеритовая]
 15. Damit graben nur Meister. Hier. [взгляд прищур] [тебе] [незеритовая]

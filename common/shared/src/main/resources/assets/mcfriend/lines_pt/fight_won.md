@@ -37,7 +37,7 @@
 35. É assim que se faz! [взгляд прищур] [крипер]
 36. Não chia mais. [взгляд обычный] [крипер] [один злой]
 37. Acabou o tiro pra você! [взгляд прищур] [скелет] [один злой]
-38. Ossos num montinho! [взгляд радость] [скелет]
+38. Virou um monte de osso! [взгляд радость] [скелет]
 39. Venci um esqueleto! Sozinho! [взгляд радость] [скелет] [один злой]
 40. Sabe atirar, mas não sabe desviar. [взгляд прищур] [скелет] [один злой]
 41. Errou feio! [взгляд прищур] [скелет] [один злой]

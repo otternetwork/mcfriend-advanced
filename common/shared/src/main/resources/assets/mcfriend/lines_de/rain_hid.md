@@ -9,7 +9,7 @@
 46. Komm her, hier tropft's nicht! [тебе] [ты под дождём]
 47. Von hier geh ich nirgendwohin.
 48. Gutes Dach. Respekt. [не под деревом]
-49. Blätter, danke, Leute. [под деревом]
+49. Danke, ihr lieben Blätter. [под деревом]
 50. Unter dem Baum ist's trocken. Der Baum ist ein Freund. [под деревом]
 51. Jetzt ist's kalt.
 52. Ich sitz hier, bis es aufhört. Bis zum Abend, wenn's sein muss.

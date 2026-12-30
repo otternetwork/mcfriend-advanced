@@ -8,7 +8,7 @@
 5. Well, if it's no, it's no. [тебе]
 6. Fine, didn't want it that badly anyway. Anyway. [тебе] [взгляд прищур] [голос ворчит]
 7. Alright, I'll live. [тебе]
-8. Right. Stomach, hold on. [тебе]
+8. I see. Stomach, hold on. [тебе]
 9. Then I'll get it myself. [тебе] [взгляд обычный] [голос спокойно]
 10. Fine. I'll remember this. Kidding. [тебе] [взгляд прищур] [голос ворчит]
 11. Whatever. I'll handle it myself. [тебе] [взгляд обычный] [голос спокойно]

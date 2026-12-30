@@ -4,7 +4,7 @@
 1. Vaca, como você foi parar aí em cima? [выше]
 2. Não alcanço a vaca. Que pena.
 3. Ei, vaca! Desce! [выше]
-4. A vaca tá no alto, vendo longe. [выше]
+4. A vaca lá em cima, sossegada, e eu aqui embaixo, sem jantar. [выше]
 5. Como ela subiu aí? Vaca não escala. [выше] [взгляд удивление] [голос вопрос]
 6. Tá, fica aí em cima então, vaca.
 7. Leite e carne lá em cima, eu aqui embaixo.

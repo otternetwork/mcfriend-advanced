@@ -15,4 +15,4 @@
 12. You gave me another hoe? Thanks, taking it as a spare. [взгляд вопрос] [тебе]
 13. My old human always kept two of them as well. Thanks! [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'll take yours. [взгляд обычный] [тебе]
-15. A spare hoe, now that's planning ahead! Thanks. [взгляд радость] [тебе]
+15. A spare, now that's what I call well-stocked! Thanks. [взгляд радость] [тебе]

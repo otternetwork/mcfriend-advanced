@@ -9,6 +9,6 @@
 6. Na gut, los geht's. [тебе]
 7. Warte auf mich! [тебе]
 8. Komme.
-9. Schlafwandelst du? Ich bin direkt hinter dir, nur für den Fall. [тебе]
+9. Schlafwandelst du? Ich komm mal mit, zur Sicherheit. [тебе]
 10. Lass mich nicht allein! [тебе]
 11. Ich hatte so einen schönen Traum... egal, den träum ich später zu Ende. Los geht's. [тебе]

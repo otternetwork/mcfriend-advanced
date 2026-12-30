@@ -13,7 +13,7 @@
 10. Let's go. Just not too fast.
 11. Catching up!
 12. Fine, I'll go. Bored anyway.
-13. Not too far. Though alright, far's fine too.
+13. Not too far, though. Okay, far's fine too.
 14. Where to? Eh, doesn't matter. Coming!
 15. I was just busy doing nothing. Let's go!
 16. Wait for me!

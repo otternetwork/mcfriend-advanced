@@ -15,4 +15,4 @@
 12. Du schenkst mir noch eine Hacke? Danke, die nehm ich als Ersatz. [взгляд вопрос] [тебе]
 13. Mein altes Frauchen hatte auch zwei Hacken. Danke! [взгляд радость] [тебе]
 14. Danke! Wenn meine kaputtgeht, nehm ich deine. [взгляд обычный] [тебе]
-15. Eine Ersatzhacke, das nenn ich vorausschauend! Danke. [взгляд радость] [тебе]
+15. Eine Ersatzhacke! Bei uns fehlt's ja wirklich an nichts. Danke. [взгляд радость] [тебе]

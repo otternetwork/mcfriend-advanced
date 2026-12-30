@@ -13,6 +13,6 @@
 10. Valeu! Sem ressentimentos. [тебе]
 11. Bom, então tá. [тебе]
 12. Você é demais, sério. [тебе]
-13. No fim você é honesto. [тебе]
+13. Quem diria, você é honesto. [тебе]
 14. Valeu! Vou comer agora. [тебе]
 15. Ufa. Achei que tinha perdido pra sempre. [тебе]

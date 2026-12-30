@@ -10,7 +10,7 @@
 8. Só não explode! [взгляд испуг]
 9. Certo, recuando! [взгляд настороженный]
 10. Toma! Fui! [взгляд прищур]
-11. Chiar? Chia você! [взгляд злость]
+11. Tssss? Tssss é você! [взгляд злость]
 12. Pulo! [взгляд настороженный]
 13. Explode sem mim! [взгляд прищур]
 14. Ai, quente! [взгляд испуг]

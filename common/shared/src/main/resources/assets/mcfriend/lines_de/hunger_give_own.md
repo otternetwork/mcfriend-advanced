@@ -12,7 +12,7 @@
 9. Du siehst blass aus. Hier, iss. [тебе] [взгляд настороженный] [голос спокойно]
 10. Hier, halt das. Hab ich selbst besorgt. [тебе]
 11. Bedien dich. [тебе]
-12. Genau, keiner läuft mit leerem Magen rum. Hier. [тебе] [взгляд удивление] [голос радость]
+12. So, mit leerem Magen geht hier keiner los. Hier. [тебе] [взгляд удивление] [голос радость]
 13. Hier. Wir rechnen später ab. [тебе]
 14. Ich hab ein bisschen was gebunkert. Nimm. [тебе]
 15. Nimm, du brauchst es dringender. [тебе]
