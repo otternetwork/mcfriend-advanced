@@ -36,6 +36,7 @@ import net.donila.friend.task.Colonies;
 import net.donila.friend.task.DungeonLoot;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.GoToBlock;
+import net.donila.friend.task.HomeRepair;
 import net.donila.friend.task.HouseWalk;
 import net.donila.friend.task.Jewellery;
 import net.donila.friend.task.MineOrderTask;
@@ -319,6 +320,7 @@ public final class Wheel {
 
         GoToBlock.wheel(player, borya, answer, wait);
         HouseWalk.wheel(borya, answer);
+        borya.homeRepair().wheel(borya, player, answer);
 
         HomeMemory.Question homeQuestion = borya.home().question(player.serverLevel().getGameTime());
         if (homeQuestion != HomeMemory.Question.NO) {
@@ -955,6 +957,7 @@ public final class Wheel {
         if (answer != null && answer.may()) {
             if (GoToBlock.isChoice(answer.id())) return GoToBlock.choice(player, borya, answer.id());
             if (HouseWalk.isChoice(answer.id())) return HouseWalk.choice(player, borya, answer.id());
+            if (HomeRepair.isChoice(answer.id())) return borya.homeRepair().choice(borya, player, answer.id());
             if (RecoveryModule.isChoice(answer.id())) return RecoveryModule.choice(player, borya, answer.id());
             if (Jewellery.TAKE_OFF.equals(answer.id())) return Jewellery.takeOff(borya, player);
             if (MineOrderTask.isChoice(answer.id())) return MineOrderTask.choice(player, borya, answer.id());
