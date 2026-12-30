@@ -42,7 +42,7 @@
 39. I was practically waking up myself. You just beat me to it. [вена] [энергия 7-9]
 40. Ready. Well, almost ready. [вена] [энергия 7-9]
 41. I'm well-rested. But waking me up is still rude. [энергия 9-10]
-42. Could've woken up yourself. Fine, whatever. [энергия 9-10]
+42. I could've woken up on my own. Fine, whatever. [энергия 9-10]
 43. Wide awake. Fresh. Slightly angry. [энергия 9-10]
 44. Good morning! Even if it's not morning. [энергия 9-10]
 45. You woke me up. But I don't mind. This once. [энергия 9-10]
