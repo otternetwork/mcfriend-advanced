@@ -213,7 +213,7 @@ jobs:
             2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
 
       - name: Read the upgraded world in the client
-        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1'
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.21.1' || matrix.target == 'forge-1.20.1'
         working-directory: ${{ matrix.dir }}
         shell: bash
         env:

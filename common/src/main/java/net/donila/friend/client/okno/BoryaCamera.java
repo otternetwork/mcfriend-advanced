@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.donila.friend.client.LowGraphics;
 import net.donila.friend.okno.BoryaWindowState;
+import net.donila.friend.platform.Platform;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.GraphicsStatus;
@@ -592,7 +593,7 @@ public final class BoryaCamera {
             CAMERA_PARTICLE.setDown2(camera, turns, tilt);
 
             try {
-                game.particleEngine.render(game.gameRenderer.lightTexture(), CAMERA_PARTICLE, share2);
+                Platform.get().client().renderParticles(game.gameRenderer.lightTexture(), CAMERA_PARTICLE, share2);
             } finally {
                 stack.popMatrix();
                 RenderSystem.applyModelViewMatrix();

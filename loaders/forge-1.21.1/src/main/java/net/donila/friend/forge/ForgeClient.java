@@ -21,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -209,6 +210,12 @@ public final class ForgeClient implements Client {
     @Override
     public void coreShader(ResourceLocation id, VertexFormat format, Consumer<ShaderInstance> loaded) {
         SHADERS.add(new ShaderRegistration(id, format, loaded));
+    }
+
+    /** On Forge 1.21.1 the vanilla method without a frustum calls itself without end; null leaves no particle out. */
+    @Override
+    public void renderParticles(LightTexture light, Camera camera, float partialTick) {
+        Minecraft.getInstance().particleEngine.render(light, camera, partialTick, null);
     }
 
     /**
