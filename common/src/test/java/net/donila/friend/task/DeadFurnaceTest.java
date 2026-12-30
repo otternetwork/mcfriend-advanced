@@ -12,12 +12,12 @@ class DeadFurnaceTest {
 
     // A bucket in the fuel slot, 3 ore left, coal in the bag and in the chest.
     private static DeadFurnace.Seen bucket() {
-        return new DeadFurnace.Seen(BUCKET, 1, 3, 0, 0, false, 2, true, true);
+        return new DeadFurnace.Seen(BUCKET, 1, 3, 0, 0, false, false, 2, true, true);
     }
 
     // An empty fuel slot, 3 ore left, no fuel anywhere.
     private static DeadFurnace.Seen noFuel() {
-        return new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 0, false, true);
+        return new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 0, false, true);
     }
 
     @Test
@@ -51,26 +51,52 @@ class DeadFurnaceTest {
 
     @Test
     void moreFuelDoesNotHelpWhileTheSlotIsBlocked() {
-        assertFalse(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 3, 0, 0, false, 64, true, true)));
+        assertFalse(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 3, 0, 0, false, false, 64, true, true)));
     }
 
     @Test
     void aChangedSlotOrContentIsANewTry() {
-        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 2, true, true)));
-        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 2, 0, 0, false, 2, true, true)));
-        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 3, 1, 0, false, 2, true, true)));
+        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 2, true, true)));
+        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 2, 0, 0, false, false, 2, true, true)));
+        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 3, 1, 0, false, false, 2, true, true)));
     }
 
     @Test
     void newFuelInTheBagOrTheChestIsANewTry() {
-        assertTrue(DeadFurnace.retry(noFuel(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 1, false, true)));
-        assertTrue(DeadFurnace.retry(noFuel(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 0, true, true)));
+        assertTrue(DeadFurnace.retry(noFuel(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 1, false, true)));
+        assertTrue(DeadFurnace.retry(noFuel(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 0, true, true)));
+    }
+
+    // The stick in the slot burned out, the coal was in the home chest from the start, none in the bag.
+    @Test
+    void coalThatWasInTheChestFromTheStartIsFetched() {
+        DeadFurnace.Seen stickBurnedOut = new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 0, true, true);
+        assertTrue(DeadFurnace.retry(stickBurnedOut, stickBurnedOut));
+    }
+
+    // MakesThings leaves the chest it could not reach out of chestFuel.
+    @Test
+    void coalInAChestHeCannotReachIsNoNewTry() {
+        DeadFurnace.Seen before = new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 0, true, true);
+        assertFalse(DeadFurnace.retry(before, new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 0, false, true)));
+    }
+
+    @Test
+    void chestFuelDoesNotHelpWhenTheFuelInTheBagDidNot() {
+        DeadFurnace.Seen before = new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, false, true, 4, true, true);
+        assertFalse(DeadFurnace.retry(before, before));
+    }
+
+    @Test
+    void whileTheFireBurnsAFullBagIsNotHelpedByFuel() {
+        DeadFurnace.Seen full = new DeadFurnace.Seen(EMPTY, 0, 3, 2, 2, true, true, 0, true, false);
+        assertFalse(DeadFurnace.retry(full, full));
     }
 
     @Test
     void aFullBagWaitsForRoomAndNotForMoreIngots() {
-        DeadFurnace.Seen full = new DeadFurnace.Seen(BUCKET, 1, 3, 2, 2, false, 0, false, false);
-        assertFalse(DeadFurnace.retry(full, new DeadFurnace.Seen(BUCKET, 1, 2, 3, 3, false, 0, false, false)));
-        assertTrue(DeadFurnace.retry(full, new DeadFurnace.Seen(BUCKET, 1, 3, 2, 2, false, 0, false, true)));
+        DeadFurnace.Seen full = new DeadFurnace.Seen(BUCKET, 1, 3, 2, 2, false, false, 0, false, false);
+        assertFalse(DeadFurnace.retry(full, new DeadFurnace.Seen(BUCKET, 1, 2, 3, 3, false, false, 0, false, false)));
+        assertTrue(DeadFurnace.retry(full, new DeadFurnace.Seen(BUCKET, 1, 3, 2, 2, false, false, 0, false, true)));
     }
 }

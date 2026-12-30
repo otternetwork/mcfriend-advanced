@@ -26,8 +26,9 @@ enum DeadFurnace {
     }
 
     /**
-     * Есть ли смысл подойти снова раньше срока. Топливо в мешке или сундуке - только новое и только если слот его
-     * примет: то, что было при прошлой попытке, не помогло.
+     * Есть ли смысл подойти снова раньше срока. Топливо - только если огня нет и слот его примет. В мешке - только
+     * новое: то, что было при прошлой попытке, не помогло. В сундуке - и прежнее, если в мешке топлива не было: за ним
+     * он ещё не ходил.
      */
     static boolean retry(Seen before, Seen now) {
         if (!before.fuel.equals(now.fuel) || before.fuelCount != now.fuelCount) {
@@ -44,15 +45,18 @@ enum DeadFurnace {
             return true;
         }
 
-        return now.fuelFits && (now.bagFuel > before.bagFuel || now.chestFuel && !before.chestFuel);
+        boolean chestHelps = now.chestFuel && (!before.chestFuel || before.bagFuel <= 0);
+        return !now.burns && now.fuelFits && (now.bagFuel > before.bagFuel || chestHelps);
     }
 
     /**
-     * Что он видел: fuel и fuelCount - слот топлива, ready - его готовые слитки, fuelFits - слот примет уголь или
-     * доски, bagFuel - топливо в мешке, chestFuel - есть ли оно в сундуке дома, bagTakes - мешок примет слиток.
+     * Что он видел: fuel и fuelCount - слот топлива, ready - его готовые слитки, burns - огонь есть, fuelFits - слот
+     * примет уголь или доски, bagFuel - топливо в мешке, chestFuel - есть ли оно в сундуке дома (кроме того, до
+     * которого он не дошёл), bagTakes - мешок примет слиток.
      */
     record Seen(
-        String fuel, int fuelCount, int ore, int ingots, int ready, boolean fuelFits, int bagFuel, boolean chestFuel, boolean bagTakes
+        String fuel, int fuelCount, int ore, int ingots, int ready, boolean burns,
+        boolean fuelFits, int bagFuel, boolean chestFuel, boolean bagTakes
     ) {
     }
 }

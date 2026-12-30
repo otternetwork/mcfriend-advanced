@@ -77,7 +77,7 @@ public final class Furnace {
             return furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL));
         }
 
-        return (IronThings.coal(firebox) || WoodenThings.plank(firebox)) && room(furnace2, FUEL, firebox.getItem()) > 0;
+        return (IronThings.coal(firebox) || plankBurns(firebox)) && room(furnace2, FUEL, firebox.getItem()) > 0;
     }
 
     static boolean bagTakesIngot(BoryaEntity who) {
@@ -317,10 +317,10 @@ public final class Furnace {
             return true;
         }
 
-        if (firebox.isEmpty() || WoodenThings.plank(firebox)) {
+        if (firebox.isEmpty() || plankBurns(firebox)) {
             int plank2 = (must + 300 - 1) / 300;
-            WoodenThings.inPlank(who, world3, plank2);
-            Item plank = firebox.isEmpty() ? ofWhatMore(sack, WoodenThings::plank) : firebox.getItem();
+            sawFuel(who, world3, plank2);
+            Item plank = firebox.isEmpty() ? ofWhatMore(sack, Furnace::plankBurns) : firebox.getItem();
             if (plank != null) {
                 must -= report(who, world3, furnace2, plank, plank2) * 300;
             }
@@ -354,7 +354,54 @@ public final class Furnace {
     }
 
     static boolean existsThanHeatIt(BoryaEntity who) {
-        return IronThings.cornerByHim(who) > 0 || WoodenThings.inSack(who).inPlank() > 0;
+        return IronThings.cornerByHim(who) > 0 || woodFuel(who) > 0;
+    }
+
+    // Багровые и искажённые доски и стволы - тоже доски и брёвна, но не горят: топливом их не считать.
+    static boolean plankBurns(ItemStack s) {
+        return WoodenThings.plank(s) && AbstractFurnaceBlockEntity.isFuel(s);
+    }
+
+    static boolean logBurns(ItemStack s) {
+        return WoodenThings.log(s) && AbstractFurnaceBlockEntity.isFuel(s);
+    }
+
+    // Чем он топит сам (heatIt): уголь, доски, брёвна.
+    static boolean fuel(ItemStack s) {
+        return IronThings.coal(s) || logBurns(s) || plankBurns(s);
+    }
+
+    // Дерево на топливо в мешке, в досках.
+    static int woodFuel(BoryaEntity who) {
+        return Box.count(who.bag(), Furnace::logBurns) * 4 + Box.count(who.bag(), Furnace::plankBurns);
+    }
+
+    // Распилить горючие брёвна, пока горючих досок в мешке меньше must.
+    private static void sawFuel(BoryaEntity who, ServerLevel world3, int must) {
+        Container sack = who.bag();
+
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            while (logBurns(sack.getItem(i)) && Box.count(sack, Furnace::plankBurns) < must) {
+                ItemStack log = sack.getItem(i);
+                ItemStack planks = WoodenThings.plankFrom(world3, log);
+                if (!plankBurns(planks)) {
+                    break;
+                }
+
+                log.shrink(1);
+                if (log.isEmpty()) {
+                    sack.setItem(i, ItemStack.EMPTY);
+                }
+
+                sack.setChanged();
+                ItemStack remainder = who.stow(planks);
+                if (!remainder.isEmpty()) {
+                    // Мешок полон: дальше не пилить, иначе на землю посыпались бы и остальные доски.
+                    who.spawnAtLocation(remainder);
+                    return;
+                }
+            }
+        }
     }
 
     static int takeIngot(BoryaEntity who, Container furnace2, int howMany) {
