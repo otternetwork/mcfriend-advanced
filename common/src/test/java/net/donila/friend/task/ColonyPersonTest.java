@@ -9,12 +9,13 @@ import net.donila.friend.home.HomeGuess;
 import net.donila.friend.home.HomeMemory;
 import org.junit.jupiter.api.Test;
 
-/** Whose rights count on colony land: the giver of an order, else the owner of his home, else the nearest player. */
+/** Whose rights count on colony land: the giver of an order, else the owner of his home, else who called him along. */
 class ColonyPersonTest {
     private static final UUID BORYA = new UUID(0L, 1L);
     private static final UUID OWNER = new UUID(0L, 2L);
     private static final UUID GIVER = new UUID(0L, 3L);
     private static final UUID CAMPER = new UUID(0L, 4L);
+    private static final UUID CALLER = new UUID(0L, 5L);
 
     private static HomeMemory.Home home(UUID owner) {
         return new HomeMemory.Home(
@@ -25,7 +26,7 @@ class ColonyPersonTest {
     @Test
     void anOrderIsDoneForItsGiver() {
         assertEquals(GIVER, ColonyPerson.of(GIVER, BORYA, OWNER));
-        assertEquals(GIVER, ColonyPerson.of(GIVER, BORYA, ColonyPerson.NEAREST));
+        assertEquals(GIVER, ColonyPerson.of(GIVER, BORYA, ColonyPerson.UNKNOWN));
     }
 
     @Test
@@ -35,17 +36,24 @@ class ColonyPersonTest {
     }
 
     @Test
-    void withoutAnOwnerTheNearestPlayerCounts() {
-        assertEquals(ColonyPerson.NEAREST, ColonyPerson.homeOwner(null, null));
-        assertEquals(ColonyPerson.NEAREST, ColonyPerson.homeOwner(home(null), null));
-        assertEquals(ColonyPerson.NEAREST, ColonyPerson.of(null, BORYA, ColonyPerson.NEAREST));
+    void withoutAnOwnerOwnWorkIsDoneForWhoCalledHimAlong() {
+        assertEquals(CALLER, ColonyPerson.ownWork(ColonyPerson.homeOwner(null, null), CALLER));
+        assertEquals(CALLER, ColonyPerson.ownWork(ColonyPerson.homeOwner(home(null), null), CALLER));
+        assertEquals(OWNER, ColonyPerson.ownWork(ColonyPerson.homeOwner(home(OWNER), null), CALLER));
+    }
+
+    /** Homeless and called by nobody: whoever stands nearby, his rights don't open the colony (ColonyRightsTest). */
+    @Test
+    void withoutAnOwnerAndACallerThePersonIsUnknown() {
+        assertEquals(ColonyPerson.UNKNOWN, ColonyPerson.ownWork(ColonyPerson.homeOwner(null, null), null));
+        assertEquals(ColonyPerson.UNKNOWN, ColonyPerson.of(null, BORYA, ColonyPerson.UNKNOWN));
     }
 
     @Test
     void aCampOfAnotherPlayerCountsOnlyWhenThereIsNoHome() {
         assertEquals(OWNER, ColonyPerson.homeOwner(home(OWNER), home(CAMPER)));
         assertEquals(CAMPER, ColonyPerson.homeOwner(null, home(CAMPER)));
-        assertEquals(ColonyPerson.NEAREST, ColonyPerson.homeOwner(home(null), home(CAMPER)));
+        assertEquals(ColonyPerson.UNKNOWN, ColonyPerson.homeOwner(home(null), home(CAMPER)));
     }
 
     @Test

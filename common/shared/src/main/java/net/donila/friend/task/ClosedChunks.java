@@ -14,7 +14,7 @@ import net.minecraft.world.level.ChunkPos;
 /**
  * Закрытые куски вокруг одного Бори для {@link Colonies}, без мира и без MineColonies: у каждого человека, для которого
  * он работает, свой набор. Сменилось дело - меняется только то, чей набор сейчас в силе. Наборы не изменяются, новый
- * опрос делает новые: их читает и поиск пути в другом потоке. Человек null - ближайший игрок (ColonyPerson.NEAREST).
+ * опрос делает новые: их читает и поиск пути в другом потоке. Человек null - неясно, кто (ColonyPerson.UNKNOWN).
  */
 final class ClosedChunks {
     private final Map<UUID, LongSet> byPerson = new HashMap<>();
