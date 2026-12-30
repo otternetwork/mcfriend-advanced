@@ -189,7 +189,8 @@ public final class ChatPrompt {
                 || !lowerCase.contains(bareName.toLowerCase(Locale.ROOT))) continue;
             String inFront = name.substring(0, name.length() - bareName.length());
             boolean latin = LATIN_NAME.matcher(bareName).matches();
-            String nameLetter = latin ? "[A-Za-z0-9_]" : "[\\p{L}\\p{N}_]";
+            // With accented letters ("Gar" isn't in "garçon"), without full-width ones from Japanese chat ("Steveｗｗｗ")
+            String nameLetter = latin ? "[\\p{IsLatin}0-9_&&[^Ａ-Ｚａ-ｚ]]" : "[\\p{L}\\p{N}_]";
             clean = Pattern.compile("(?:" + Pattern.quote(inFront) + ")?(?<!" + nameLetter + ")"
                     + Pattern.quote(bareName) + (latin ? "s?" : "") + "(?!" + nameLetter + ")",
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(clean).replaceAll("…");

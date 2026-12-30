@@ -91,6 +91,18 @@ class ChatPromptTest {
     }
 
     @Test
+    void anAccentedLetterContinuesAWord() {
+        List<String> names = List.of("Gar", "Sch", "N");
+        assertEquals("Un garçon, …!", ChatPrompt.withoutNames("Un garçon, Gar!", names));
+        assertEquals("schön, … и …у", ChatPrompt.withoutNames("schön, Sch и Garу", names));
+    }
+
+    @Test
+    void fullWidthLettersAfterANameAreNotPartOfIt() {
+        assertEquals("…ｗｗｗ", ChatPrompt.withoutNames("Steveｗｗｗ", List.of("Steve")));
+    }
+
+    @Test
     void aGenitiveSGoesWithTheName() {
         List<String> names = List.of("Steve");
         assertEquals("… Haus, … base, …'s bed", ChatPrompt.withoutNames("Steves Haus, STEVES base, Steve's bed", names));

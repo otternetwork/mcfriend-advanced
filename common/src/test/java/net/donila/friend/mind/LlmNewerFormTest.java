@@ -94,6 +94,14 @@ class LlmNewerFormTest {
     }
 
     @Test
+    void aChangedSettingIsTriedInTheUsualFormAgain() {
+        this.replies.addAll(List.of(new Reply(400, REFUSED_TOKENS), new Reply(200, MEOW), new Reply(200, MEOW)));
+        assertEquals("Meow", ask(5000, 10));
+        assertEquals("Meow", ask(120, 10));
+        assertEquals(USUAL, this.received.get(2));
+    }
+
+    @Test
     void aRefusedTemperatureCountsTooAndABiggerLimitStays() {
         this.replies.addAll(List.of(new Reply(400, REFUSED_TEMPERATURE), new Reply(200, MEOW)));
         assertEquals("Meow", ask(5000, 10));
@@ -112,7 +120,10 @@ class LlmNewerFormTest {
     void onlyOneSecondTryAndOnlySuccessIsRemembered() {
         this.replies.addAll(List.of(new Reply(400, REFUSED_TOKENS), new Reply(400, REFUSED_TEMPERATURE),
             new Reply(200, MEOW)));
-        assertInstanceOf(Llm.LlmUnavailable.class, failure(10));
+        Throwable second = assertInstanceOf(Llm.LlmUnavailable.class, failure(10));
+        assertTrue(second.getMessage().contains("temperature"), second.getMessage());
+        assertEquals(1, second.getSuppressed().length);
+        assertTrue(second.getSuppressed()[0].getMessage().contains("max_tokens"));
         assertEquals(List.of(USUAL, NEWER), this.received);
         assertEquals("Meow", ask(120, 10));
         assertEquals(USUAL, this.received.get(2));

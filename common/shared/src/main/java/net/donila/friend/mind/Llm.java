@@ -25,7 +25,10 @@ public final class Llm {
     /** In the newer form the limit also counts the model's hidden reasoning, a short one would leave no answer. */
     private static final int LEAST_NEWER_TOKENS = 2000;
 
-    /** Address and model that refused the usual form and answered to the newer one, until the game closes. */
+    /**
+     * Address, model, temperature and limit that were refused in the usual form and answered in the newer one, until
+     * the game closes. With the two numbers, because a wrong one is refused too: once corrected, it is tried again.
+     */
     private static final Set<String> NEWER_FORM = ConcurrentHashMap.newKeySet();
 
     private static final ExecutorService POOL = new ThreadPoolExecutor(
@@ -51,8 +54,9 @@ public final class Llm {
         // 1..600 с, как проверяет AiChecks: 0 ждал бы вечно, большое число переполнило бы миллисекунды
         int timeoutMillis = Math.max(1, Math.min(600, settings.timeoutSeconds())) * 1000;
         long started = System.nanoTime();
-        String service = settings.url() + '\n' + settings.model();
-        boolean newerForm = NEWER_FORM.contains(service);
+        String request = settings.url() + '\n' + settings.model() + '\n' + settings.temperature() + '\n'
+            + settings.maxTokens();
+        boolean newerForm = NEWER_FORM.contains(request);
         try {
             String body = buildBody(settings, system, earlier, user, newerForm);
             return extractText(send(settings, body, CONNECT_MILLIS, timeoutMillis));
@@ -62,9 +66,14 @@ public final class Llm {
             if (newerForm || millisLeft < 2) throw refused;
             int connectMillis = Math.min(CONNECT_MILLIS, millisLeft / 2);
             String body = buildBody(settings, system, earlier, user, true);
-            String response = send(settings, body, connectMillis, millisLeft - connectMillis);
-            NEWER_FORM.add(service);
-            return extractText(response);
+            try {
+                String response = send(settings, body, connectMillis, millisLeft - connectMillis);
+                NEWER_FORM.add(request);
+                return extractText(response);
+            } catch (Llm.LlmUnavailable failedAgain) {
+                failedAgain.addSuppressed(refused);
+                throw failedAgain;
+            }
         }
     }
 

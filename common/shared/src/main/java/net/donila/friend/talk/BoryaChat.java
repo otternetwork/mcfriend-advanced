@@ -38,10 +38,16 @@ public final class BoryaChat {
     }
 
     public static void register() {
-        Platform.get().events().playerJoin((player, server) -> SEEN_NAMES.add(player.getGameProfile().getName()));
+        Platform.get().events().playerJoin((player, server) -> {
+            SEEN_NAMES.add(player.getGameProfile().getName());
+            // An answer that came while the connection dropped may have been stored after the forget at leaving
+            MEMORY.forget(player.getUUID());
+        });
         Platform.get().events().playerDisconnect((player, server) -> MEMORY.forget(player.getUUID()));
         Platform.get().events().serverStopped(server -> {
             SEEN_NAMES.clear();
+            // Its values hold the player and the Borya
+            WAITING.clear();
             MEMORY.forgetAll();
         });
     }
