@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor;
@@ -72,6 +73,11 @@ public interface Client {
 
     /** Register a core shader the mod ships. */
     void coreShader(ResourceLocation id, VertexFormat format, Consumer<ShaderInstance> loaded);
+
+    /** Draw the world's particles as this camera sees them, none left out. */
+    default void renderParticles(LightTexture light, Camera camera, float partialTick) {
+        Minecraft.getInstance().particleEngine.render(light, camera, partialTick);
+    }
 
     @FunctionalInterface
     interface ScreenInitHandler {
