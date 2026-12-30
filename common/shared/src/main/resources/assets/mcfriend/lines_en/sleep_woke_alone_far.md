@@ -12,7 +12,7 @@
 9. Sweet dream. [взгляд недовольный] [голос ворчит] Rude awakening. [тебе]
 10. [взгляд недовольный] [голос ворчит] You abandoned me! [взгляд радость] [голос радость] Fine, at least I slept. Here's your bed. [тебе]
 11. I'm raring to go! [взгляд обида] [голос ворчит] And offended. Take your bed back. [тебе]
-12. Thanks for letting me sleep. [взгляд недовольный] [голос ворчит] But leaving without me is a no-go! [тебе]
+12. Thanks for letting me sleep. [взгляд недовольный] [голос ворчит] But leaving without me? Not okay! [тебе]
 13. Here's your bed. And don't leave me alone again. [тебе] [взгляд недовольный] [голос ворчит]
 14. All caught up on sleep! [взгляд вопрос] [голос вопрос] Just don't do it again, okay? [тебе]
 15. [взгляд недовольный] [голос ворчит] Woke up alone in the dark... Brr. [взгляд радость] [голос радость] But I'm rested! Here, the bed. [тебе]

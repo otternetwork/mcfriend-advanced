@@ -19,5 +19,5 @@
 16. Cama nova! Pedi primeiro, é minha! [сам]
 17. Sabia que você não ia me esquecer. [тебе] [сам]
 18. Lugar bom. Vou dormir aqui. [сам]
-19. Valeu pela cama. Eu reparei no carinho, viu? [тебе] [сам]
+19. Valeu pela cama. Deu pra ver que foi com carinho, viu? [тебе] [сам]
 20. Agora tenho onde dormir. [сам]

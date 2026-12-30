@@ -5,7 +5,7 @@
 2. Reposé ! T'as oublié ton lit. [тебе]
 3. Je t'ai rattrapé ! J'ai pris ton lit. [тебе]
 4. Voilà le lit. Je suis rechargé ! [тебе]
-5. T'es parti, le lit est resté. Tiens ! [тебе]
+5. Tu files et t'oublies ton lit ! Tiens ! [тебе]
 6. Je suis frais comme un gardon ! Tiens, j'ai rapporté le lit. [тебе]
 7. Je t'ai trouvé ! J'ai ton lit ici. Prends-le. [тебе]
 8. La prochaine fois, attends-moi ! Tiens le lit. [тебе] [взгляд недовольный] [голос ворчит]
