@@ -13,7 +13,7 @@
 10. Bonne nuit, dors bien. [тебе]
 11. Le premier qui s'endort a gagné. [тебе]
 12. Bonne nuit. Pourvu qu'il pleuve pas demain. [тебе]
-13. Bonne nu... [тебе]
+13. Bonne nui... [тебе]
 14. Au chaud, bien douillet... bonne nuit. [тебе]
 15. Bonne nuit. Belle journée. [тебе]
 16. Tu dors déjà ? [тебе]
