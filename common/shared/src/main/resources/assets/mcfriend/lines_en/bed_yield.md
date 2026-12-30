@@ -25,7 +25,7 @@
 21. Fine, lie down. I'll find another. [ничья]
 22. I lay down first, actually. [ничья]
 23. Could've used another one. Not hard to craft one. [ничья]
-24. Giving in. I'm nice today. Sleepy, but nice. [ничья]
+24. You can have it. I'm kind today. Sleepy, but kind. [ничья]
 25. Ugh. Just fell asleep. [ничья]
 26. Fine, take it. Don't mind. [ничья]
 27. You woke me up for this bed? It's like any other. [ничья]

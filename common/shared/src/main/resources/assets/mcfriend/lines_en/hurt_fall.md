@@ -8,4 +8,4 @@
 5. I should've taken the stairs.
 6. Don't look at me like that. I meant to do that!
 7. Ow, my knees! Do I even have knees?
-8. I fell. Did anyone see that? [тебе]
+8. I fell. Nobody saw that, right? [тебе]

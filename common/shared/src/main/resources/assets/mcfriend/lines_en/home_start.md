@@ -37,7 +37,7 @@
 20. just don't tell me you plan to settle here... [взгляд прищур] [храм в джунглях] [смотрит на вещи]
 21. you seriously wanna settle down here? [взгляд прищур] [храм в джунглях]
 22. we livin' in a temple? [взгляд прищур] [храм в джунглях] [смотрит на вещи]
-23. We livin' in a pyramid? I'm down. Pharaohs loved cats, y'know. [пирамида в пустыне] [смотрит на вещи]
+23. We're going to live in a pyramid? I don't mind. I hear the pharaohs loved cats. [пирамида в пустыне] [смотрит на вещи]
 24. You wanna live here? [пирамида в пустыне]
 25. Settling in here? Just get the TNT out of the basement first. [пирамида в пустыне] [смотрит на вещи]
 26. no... Don't tell me we're livin' in a snowy biome... [взгляд прищур] [иглу] [смотрит на вещи]

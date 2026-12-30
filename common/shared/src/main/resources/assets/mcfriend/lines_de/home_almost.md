@@ -23,7 +23,7 @@
 21. Na gut, ich geb's zu. Es ist fast gemütlich... wenn man nicht an die Fallen denkt. [взгляд прищур] [храм в джунглях] [смотрит на вещи]
 22. Tempel bleibt Tempel. Hauptsache, es fliegen keine Pfeile mehr. [храм в джунглях] [смотрит на вещи]
 23. Du willst also wirklich hier wohnen. [взгляд прищур] Na ja... [взгляд радость] dann bleib ich wohl auch. [храм в джунглях]
-24. Die Pharaonen wären einverstanden. Ich bin einverstanden. [пирамида в пустыне] [смотрит на вещи]
+24. Die Pharaonen hätten's genehmigt. Ich genehmige es auch. [пирамида в пустыне] [смотрит на вещи]
 25. [взгляд вопрос] Hast du das TNT wirklich weggeräumt? [взгляд обычный] Dann gefällt's mir hier. [пирамида в пустыне]
 26. Fast ein Zuhause. Und fast ein Palast. [пирамида в пустыне] [смотрит на вещи]
 27. Na ja... ist ein bisschen wärmer geworden. Ein kleines bisschen. [взгляд прищур] [иглу] [смотрит на вещи]

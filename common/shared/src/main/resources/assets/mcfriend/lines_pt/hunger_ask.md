@@ -15,4 +15,4 @@
 12. Posso comer alguma coisa? [тебе]
 13. Nada comestível nos seus bolsos? [тебе]
 14. Mais uns minutos e eu começo a comer grama. Me ajuda aí, vai? [тебе]
-15. Comida. Eu. Agora. [тебе]
+15. Comida. Pra mim. Já. [тебе]

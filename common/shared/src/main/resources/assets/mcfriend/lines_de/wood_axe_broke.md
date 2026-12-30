@@ -6,6 +6,6 @@
 3. Die Axt ist hin. Hier, so viel hab ich noch geschafft. [взгляд грусть] [тебе]
 4. Die Axt hat nicht durchgehalten. Sorry. [взгляд грусть] [тебе]
 5. Axt kaputt gemacht. Musste die Pfoten nehmen, das ist alles. [взгляд недовольный] [тебе]
-6. Hatte eine Axt, jetzt nicht mehr. [взгляд прищур] [тебе]
+6. Eben war da eine Axt. Jetzt ist da keine Axt. [взгляд прищур] [тебе]
 7. Die Axt hat vor den Bäumen schlappgemacht. [взгляд прищур] [тебе]
 8. Hier. Keine Axt mehr für mich. [взгляд грусть] [тебе]

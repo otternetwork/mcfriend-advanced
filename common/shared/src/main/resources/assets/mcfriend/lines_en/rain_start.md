@@ -10,12 +10,12 @@
 7. Rain. [пауза 1] Figures. How could it be without it.
 8. Why so sudden?! [пауза 1] Wet.
 9. Can we get the rain somewhere else? [тебе]
-10. My beautiful fur! Gotta dry... again...
+10. My beautiful fur! Now I have to dry off all over again...
 11. Why does water always find me?
 12. Here we go... [пауза 1] [взгляд прищур] Wet mess.
 13. Crap. Why rain again?
 14. Oh noo. Why though...
-15. Was a dry cat. Now a wet cat.
+15. There was a dry cat. Soon there'll be a wet cat.
 16. Right. Where's the nearest roof?
 17. OH NO!
 18. That's it. Bye, fluffiness.

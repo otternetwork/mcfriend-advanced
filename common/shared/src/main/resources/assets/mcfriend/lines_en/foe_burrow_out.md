@@ -12,6 +12,6 @@
 9. Was dark and scary in there! [взгляд грусть] [тебе]
 10. You chase 'em off? [взгляд вопрос] [тебе]
 11. Clear to come out? I'm out. [взгляд вопрос] [тебе]
-12. Just taking a nap! [взгляд прищур] [тебе]
+12. I was just having a rest in there! [взгляд прищур] [тебе]
 13. Hid good, right? [взгляд прищур] [тебе]
 14. Let's move! You first, though. [взгляд прищур] [тебе]

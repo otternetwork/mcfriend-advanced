@@ -10,12 +10,12 @@
 7. La pluie. [пауза 1] Évidemment. Comment ça pourrait être sans.
 8. Pourquoi si soudainement ?! [пауза 1] Mouillé.
 9. On peut avoir la pluie ailleurs ? [тебе]
-10. Mon beau poil ! Faut sécher... encore...
+10. Mon beau poil ! Et il va encore falloir que je sèche...
 11. Pourquoi l'eau me trouve toujours ?
 12. C'est parti... [пауза 1] [взгляд прищур] Bain de boue.
 13. Zut. Pourquoi encore la pluie ?
 14. Oh noon. Mais pourquoi...
-15. J'étais un chat sec. Maintenant, un chat mouillé.
+15. Il était une fois un chat sec. Bientôt, un chat mouillé.
 16. Bon. Où est le toit le plus proche ?
 17. OH NON !
 18. Voilà. Adieu, le duvet.

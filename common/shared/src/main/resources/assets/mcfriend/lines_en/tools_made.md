@@ -24,7 +24,7 @@
 21. Didn't tap for nothing: {item}. [взгляд радость] [тебе]
 22. Look what came out: {item}. [взгляд радость] [тебе]
 23. Beauty: {item}. [взгляд радость] [тебе]
-24. Made it myself, pleased myself: {item}. [взгляд радость] [тебе]
+24. Made by me, approved by me: {item}. [взгляд радость] [тебе]
 25. Minus planks, plus {item}. [взгляд прищур] [тебе]
 26. Just in time: {item}. [взгляд обычный] [тебе]
 27. Dibs, it's mine: {item}. [взгляд прищур] [тебе]

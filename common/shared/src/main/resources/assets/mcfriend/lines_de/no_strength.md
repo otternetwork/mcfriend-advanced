@@ -13,6 +13,6 @@
 10. Energie: null. Na ja, fast null.
 11. Ich kann das nicht mehr. Echt jetzt.
 12. Alles später. Jetzt Bett.
-13. Die Augen fallen von allein zu. Ich geh, solange ich noch kann.
+13. Mir fallen die Augen zu. Noch lauf ich. Noch.
 14. Fass mich nicht an. Ich geh schlafen.
 15. Ende. Schlafen. Dringend.

@@ -7,7 +7,7 @@
 4. J'irai pas couper. Je suis vexé. [тебе] [взгляд обида] [голос ворчит]
 5. T'as une hache ? Alors coupe-le toi-même. [тебе]
 6. Non. Je suis vexé. [тебе] [взгляд обида] [голос ворчит]
-7. L'arbre peut attendre. J'ai une rancune à digérer. [тебе]
+7. L'arbre peut attendre. Ma rancune, non. [тебе]
 8. Fais-le toi-même, tout seul. [тебе]
 9. Peut-être plus tard. Pas maintenant. [тебе] [взгляд обида] [голос ворчит]
 10. J'ai pas envie de couper quoi que ce soit. [тебе]

@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Mouillé, froid, zéro énergie. Je vais dormir.
-2. Je suis trempé, je dors.
+2. Trempé pour trempé, je dors.
 3. La pluie, t'as gagné. Je dors.
 4. Je sécherai en dormant. Sûrement.
 5. Trop fatigué pour même cracher sur la pluie. Bon, juste un peu.

@@ -43,7 +43,7 @@
 40. Pronto. Bom, quase pronto. [вена] [энергия 7-9]
 41. Tô bem descansado. Mas acordar os outros ainda é falta de educação. [энергия 9-10]
 42. Eu podia ter acordado sozinho. Tá, tanto faz. [энергия 9-10]
-43. Olhos brilhando. Rabo eriçado. Levemente assassino. [энергия 9-10]
+43. Disposto. Novinho em folha. Um pouquinho bravo. [энергия 9-10]
 44. Bom dia! Mesmo que não seja de manhã. [энергия 9-10]
 45. Você me acordou. Mas não me importo. Só dessa vez. [энергия 9-10]
 46. Dormi ótimo. Qual é o plano? [энергия 9-10]

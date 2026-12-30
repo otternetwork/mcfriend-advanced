@@ -8,7 +8,7 @@
 5. Wait! Here, take it. [тебе] [взгляд удивление] [голос радость]
 6. Eat up, or you'll keel over. [тебе] [взгляд настороженный] [голос спокойно]
 7. Here, I'll scrounge up more later. [тебе]
-8. Here, this is yours. Just don't say I don't share. [тебе]
+8. Here, this is for you. Just don't go saying I never share. [тебе]
 9. You're lookin' peaky. Here, eat. [тебе] [взгляд настороженный] [голос спокойно]
 10. Here, hold this. Got it myself. [тебе]
 11. Help yourself. [тебе]

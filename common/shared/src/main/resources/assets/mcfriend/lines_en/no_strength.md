@@ -13,6 +13,6 @@
 10. Strength: zero. Well, almost zero.
 11. Can't do this anymore. For real.
 12. Everything later. Bed now.
-13. Eyes closing on their own. Going while I still can.
+13. My eyes keep closing. I'm still walking. For now.
 14. Don't touch me. I'm going to sleep.
 15. The end. Sleep. Urgently.

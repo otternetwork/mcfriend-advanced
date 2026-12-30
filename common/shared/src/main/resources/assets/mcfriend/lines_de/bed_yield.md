@@ -25,7 +25,7 @@
 21. Na gut, leg dich hin. Ich such mir ein anderes. [ничья]
 22. Ich hab mich übrigens zuerst hingelegt. [ничья]
 23. Hättest dir ein anderes holen können. Ist nicht schwer zu craften. [ничья]
-24. Ich geb nach. Ich bin heute nett. Müde, aber nett. [ничья]
+24. Kannst es haben. Ich bin heute großzügig. Müde, aber großzügig. [ничья]
 25. Mann. Bin gerade eingeschlafen. [ничья]
 26. Na gut, nimm's. Macht mir nichts. [ничья]
 27. Du hast mich für dieses Bett geweckt? Das ist wie jedes andere. [ничья]

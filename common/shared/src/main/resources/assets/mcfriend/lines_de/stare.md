@@ -11,7 +11,7 @@
 9. Ich hab nichts genommen. Ehrlich
 10. Ich war's nicht. [пауза 1] Was ist denn passiert? Oder warum guckst du mich so an?
 11. Du guckst, als hätt ich den letzten Fisch gefressen. Na ja... kann schon sein. Aber du wusstest es nicht
-12. Was, hübsch, oder?
+12. Na, was guckst du? Bin ich so schön?
 13. Magst mich, was? Versteh ich
 14. Blinzel langsam. Bei Katzen heißt das „ich vertrau dir“
 15. Du machst dir noch die Augen kaputt. So zu starren ist unhöflich

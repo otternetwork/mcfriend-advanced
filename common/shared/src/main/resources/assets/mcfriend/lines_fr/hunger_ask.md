@@ -15,4 +15,4 @@
 12. Je peux avoir quelque chose à manger ? [тебе]
 13. Rien de mangeable dans tes poches ? [тебе]
 14. Encore quelques minutes et je mange de l'herbe. Lance-moi un os, tu veux ? [тебе]
-15. Manger. Moi. Maintenant. [тебе]
+15. À manger. Pour moi. Vite. [тебе]

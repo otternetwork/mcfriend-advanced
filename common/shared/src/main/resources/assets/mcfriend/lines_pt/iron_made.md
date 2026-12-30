@@ -13,6 +13,6 @@
 10. Coisa pesada! Isso é {item}. [взгляд обычный]
 11. Agora tô garantido! Tenho {item}. [взгляд радость]
 12. Eu mesmo fiz, com minhas patas. Isso é {item}! [взгляд радость]
-13. Agora sou um gato sério. Tenho {item}! [взгляд прищур]
+13. Agora eu sou um gato de respeito. Tenho {item}! [взгляд прищур]
 14. Quem é o ferreiro aqui? Eu! Olha, {item}. [взгляд прищур]
 15. Olha o que eu fiz de ferro! É {item}. [взгляд радость]

@@ -11,7 +11,7 @@
 28. Every cat for themselves!
 29. Let the wet cat through!
 30. There! Dry there! Follow me! [тебе]
-31. If anything, I'm not running away. I'm retreating.
+31. Just so you know, I'm not running away. I'm retreating.
 32. Faster than the drops! I can make it!
 33. Fur, hang in there, almost there.
 34. It's not cowardice. It's fur maintenance.

@@ -25,7 +25,7 @@
 21. Bon, allonge-toi. J'en trouverai un autre. [ничья]
 22. C'est moi qui me suis couché le premier, en fait. [ничья]
 23. T'aurais pu en prendre un autre. C'est pas dur à fabriquer. [ничья]
-24. Je cède. Je suis gentil aujourd'hui. Endormi, mais gentil. [ничья]
+24. Je te le laisse. Je suis gentil aujourd'hui. Endormi, mais gentil. [ничья]
 25. Pff. Je venais de m'endormir. [ничья]
 26. Bon, prends-le. Ça me dérange pas. [ничья]
 27. Tu m'as réveillé pour ce lit ? Il est comme tous les autres. [ничья]

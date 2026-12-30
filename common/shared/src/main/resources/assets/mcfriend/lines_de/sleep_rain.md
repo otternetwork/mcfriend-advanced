@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Nass, kalt, null Energie. Ich geh schlafen.
-2. Ich bin klatschnass, ich schlafe.
+2. Klatschnass. Egal. Ich geh schlafen.
 3. Regen, du hast gewonnen. Ich schlafe.
 4. Ich trockne im Schlaf. Wahrscheinlich.
 5. Zu müde, um den Regen auch nur anzufauchen. Na gut, ein bisschen.

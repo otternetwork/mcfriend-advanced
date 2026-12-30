@@ -5,5 +5,5 @@
 4. Onde você esconde seus ovos?
 5. Uma tartaruga. Não vou incomodar.
 6. Uma tartaruga. Respeito.
-7. Nada melhor que eu. Mas eu sou mais bonito.
+7. Na água ela ganha de mim. Mas eu sou mais bonito.
 8. O que a tartaruga diz? [тебе]

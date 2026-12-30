@@ -25,7 +25,7 @@
 23. As armadilhas não funcionam mais. [пауза 1] [взгляд прищур] Eu acho. [храм в джунглях] [смотрит на вещи]
 24. Cheirei todos os cantos. [пауза 1] [взгляд радость] Dá pra viver bem. [храм в джунглях]
 25. O palácio tá pronto. [пауза 1] [взгляд вопрос] E cadê minha coroa? [пирамида в пустыне] [смотрит на вещи]
-26. [взгляд прищур] Antigamente aqui adoravam gatos. Só comentando. Não tô insinuando nada. Peixe? [пирамида в пустыне] [смотрит на вещи]
+26. [взгляд прищур] Antigamente, aqui, gato era tratado como deus. Só tô lembrando. Não tô insinuando nada. Tem peixe? [пирамида в пустыне] [смотрит на вещи]
 27. Agora eu sou o gato do faraó. [пауза 1] [взгляд вопрос] Ou o faraó dos gatos? [пирамида в пустыне]
 28. Casa de neve... [пауза 1] [взгляд обычный] Tá, já me acostumei. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] Ainda congelando. [взгляд радость] [голос спокойно] Mas é a nossa casa. [иглу] [смотрит на вещи]

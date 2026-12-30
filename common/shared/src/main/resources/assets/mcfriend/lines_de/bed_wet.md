@@ -1,7 +1,7 @@
 # Sleeping in the rain — no awning.
 взгляд недовольный
 голос ворчит
-1. Das Bett ist nass. Ich bin nass. Alles ist nass.
+1. Bett nass. Kater nass. Alles nass.
 2. Wer stellt denn ein Bett unter freien Himmel?
 3. Schlafen wie ein Fisch. Im Wasser.
 4. Ein Dach überm Bett wär was. Auch ein ganz kleines.

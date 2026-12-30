@@ -3,4 +3,4 @@
 голос спокойно
 1. Je me cachais pas. [тебе]
 2. J'étais juste assis ici. [тебе]
-3. Même sans les éclairs, j'aurais pu m'asseoir ici. [тебе]
+3. Je me serais assis là de toute façon, orage ou pas. [тебе]

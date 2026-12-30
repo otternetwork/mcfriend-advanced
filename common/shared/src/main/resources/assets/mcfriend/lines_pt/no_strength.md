@@ -13,6 +13,6 @@
 10. Energia — zero. Bom, quase zero.
 11. Não consigo mais. Sério.
 12. Tudo depois. Agora, cama.
-13. Os olhos tão fechando sozinhos. Vou enquanto ainda consigo.
+13. Os olhos tão fechando sozinhos. Ainda tô andando. Por enquanto.
 14. Não encosta em mim. Vou dormir.
 15. Fim. Dormir. Urgente.

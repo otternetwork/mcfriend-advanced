@@ -25,7 +25,7 @@
 21. Tá, deita. Eu acho outra. [ничья]
 22. Eu deitei primeiro, aliás. [ничья]
 23. Dava pra fazer outra. Não é difícil fabricar uma. [ничья]
-24. Tô cedendo. Hoje tô bonzinho. Com sono, mas bonzinho. [ничья]
+24. Pode ficar. Hoje eu tô bonzinho. Com sono, mas bonzinho. [ничья]
 25. Ah. Tinha acabado de dormir. [ничья]
 26. Tá, pode pegar. Não ligo. [ничья]
 27. Você me acordou por causa dessa cama? Ela é igual às outras. [ничья]

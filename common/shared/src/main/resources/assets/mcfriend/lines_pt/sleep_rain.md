@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Molhado, gelado, zero energia. Vou dormir.
-2. Tô encharcado, tô dormindo.
+2. Tô encharcado. Vou dormir assim mesmo.
 3. Chuva, você venceu. Tô dormindo.
 4. Eu seco dormindo. Provavelmente.
 5. Cansado demais até pra chiar pra chuva. Tá, só um pouquinho.

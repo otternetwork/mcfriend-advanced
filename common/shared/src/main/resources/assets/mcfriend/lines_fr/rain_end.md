@@ -17,5 +17,5 @@
 136. C'est devenu calme d'un coup.
 137. Merci, le ciel. Refais plus ça.
 138. On sort ? [тебе]
-139. Le monde est mouillé, moi je suis sec. Bien caché. [сухой]
+139. Le monde est mouillé, moi je suis sec. Bien à l'abri. [сухой]
 140. Bon, je crois que je peux travailler maintenant. [пауза 1] Ou pas.

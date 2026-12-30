@@ -11,7 +11,7 @@
 8. Les villageois ont à manger ici. J'en prends juste un tout petit peu.
 9. Pardon, messieurs-dames. La faim est plus forte que la conscience.
 10. Nulle part ailleurs où aller, alors le dîner est offert par les villageois.
-11. Les villageois s'en rendront pas compte, et moi je mourrai pas de faim.
+11. Ça va pas les ruiner, les villageois, et moi je mourrai pas de faim.
 12. Une maison étrangère avec à manger, moi qui ai faim. C'est mathématique.
 13. J'entre et je sors : je prends la nourriture des villageois et je rentre.
 14. Doucement... les villageois verront rien si je chipe un peu à manger.

@@ -37,7 +37,7 @@
 20. me dis pas que tu comptes t'installer ici... [взгляд прищур] [храм в джунглях] [смотрит на вещи]
 21. tu veux sérieusement t'installer ici ? [взгляд прищур] [храм в джунглях]
 22. on va vivre dans un temple ? [взгляд прищур] [храм в джунглях] [смотрит на вещи]
-23. On va vivre dans une pyramide ? Je suis partant. Les pharaons adoraient les chats, tu sais. [пирамида в пустыне] [смотрит на вещи]
+23. On va vivre dans une pyramide ? J'ai rien contre. Il paraît que les pharaons adoraient les chats. [пирамида в пустыне] [смотрит на вещи]
 24. Tu veux vivre ici ? [пирамида в пустыне]
 25. On s'installe ici ? Mais sors d'abord la TNT du sous-sol. [пирамида в пустыне] [смотрит на вещи]
 26. non... Me dis pas qu'on va vivre dans un biome enneigé... [взгляд прищур] [иглу] [смотрит на вещи]

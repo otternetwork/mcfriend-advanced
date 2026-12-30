@@ -5,7 +5,7 @@
 102. Much longer? [тебе]
 103. Drip. Drip. Drip. [пауза 1] I'm counting.
 104. Maybe it's letting up? [пауза 1] Nope.
-105. Sitting. Waiting. Drying out.
+105. Sitting. Waiting. Drying.
 106. Listen to that rhythm. Kinda pretty. A little bit. [тебе]
 107. Boring... [пауза 1] But at least it's dry.
 108. Wonder if the fish are having a good time right now?

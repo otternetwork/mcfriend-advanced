@@ -7,7 +7,7 @@
 164. Floco de neve no nariz! [пауза 1] [взгляд прищур] Derretendo.
 165. Neve é só chuva. Só que bonita.
 166. Frio... [пауза 1] mas o pelo salva. Talvez você devesse deixar crescer o seu também? [тебе]
-168. Tudo branco. E eu preto no meio. Bonitão, né? [тебе]
+168. Tudo branco. E no meio, um gato preto: eu. Bonito, né? [тебе]
 169. Brrr.
 170. Neve é melhor que chuva. Pelo menos não escorre.
 172. Será que meus ancestrais viviam na neve? [пауза 1] [взгляд вопрос] Quem quer que fossem.

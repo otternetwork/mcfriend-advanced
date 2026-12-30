@@ -25,7 +25,7 @@
 23. Les pièges marchent plus. [пауза 1] [взгляд прищур] Je crois. [храм в джунглях] [смотрит на вещи]
 24. J'ai reniflé tous les coins. [пауза 1] [взгляд радость] On peut y vivre. [храм в джунглях]
 25. Le palais est prêt. [пауза 1] [взгляд вопрос] Alors, elle est où, ma couronne ? [пирамида в пустыне] [смотрит на вещи]
-26. [взгляд прищур] Ici, on vénérait les chats. Je dis ça comme ça. Je sous-entends rien. Du poisson ? [пирамида в пустыне] [смотрит на вещи]
+26. [взгляд прищур] Ici, on vénérait les chats. Je dis ça comme ça. Je sous-entends rien. Y a du poisson ? [пирамида в пустыне] [смотрит на вещи]
 27. Maintenant, je suis le chat du pharaon. [пауза 1] [взгляд вопрос] Ou le pharaon des chats ? [пирамида в пустыне]
 28. Une maison de neige... [пауза 1] [взгляд обычный] Bon, je m'y suis habitué. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] On gèle toujours. [взгляд радость] [голос спокойно] Mais c'est notre maison. [иглу] [смотрит на вещи]

@@ -10,12 +10,12 @@
 7. Regen. [пауза 1] War ja klar. Wie sollte es auch ohne gehen.
 8. Warum so plötzlich?! [пауза 1] Nass.
 9. Können wir den Regen woanders hinschicken? [тебе]
-10. Mein schönes Fell! Muss trocknen... schon wieder...
+10. Mein schönes Fell! Jetzt geht das Trocknen wieder von vorn los...
 11. Warum findet mich Wasser immer?
 12. Jetzt geht's los... [пауза 1] [взгляд прищур] Nasse Sauerei.
 13. Mist. Warum schon wieder Regen?
 14. Oh neeein. Warum denn...
-15. War ein trockener Kater. Jetzt ein nasser Kater.
+15. Eben noch ein trockener Kater. Gleich ein nasser Kater.
 16. Okay. Wo ist das nächste Dach?
 17. OH NEIN!
 18. Das war's. Tschüss, Flauschigkeit.

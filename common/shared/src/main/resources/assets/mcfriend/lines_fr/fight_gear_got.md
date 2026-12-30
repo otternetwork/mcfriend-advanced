@@ -33,7 +33,7 @@
 31. Ça brille ! Maintenant, on me voit à des kilomètres. [взгляд радость] [тебе] [золотая]
 32. Jolie. Mais elle n'a pas l'air très solide. [взгляд вопрос] [тебе] [золотая]
 33. En diamant ?! Sans blague ! [взгляд удивление] [тебе] [алмазная]
-34. Maintenant, c'est moi le truc le plus cher du coin. [взгляд прищур] [тебе] [алмазная]
+34. Maintenant, c'est moi le chat le plus cher de la région. [взгляд прищур] [тебе] [алмазная]
 35. Avec ça, j'aurai même pas besoin de fuir. [взгляд не испугался] [тебе] [алмазная]
 36. De la netherite ?! D'où ça sort ?! [взгляд удивление] [тебе] [незеритовая]
 37. Maintenant, j'ai presque plus peur. Presque. [взгляд не испугался] [тебе] [незеритовая]

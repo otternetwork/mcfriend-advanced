@@ -15,7 +15,7 @@
 12. Lá vamos nós... [пауза 1] [взгляд прищур] Bagunça molhada.
 13. Droga. Por que chuva de novo?
 14. Ah nããão. Por quê...
-15. Era um gato seco. Agora é um gato molhado.
+15. Era uma vez um gato seco. Já, já vai ser um gato molhado.
 16. Certo. Cadê o telhado mais perto?
 17. AH NÃO!
 18. Pronto. Adeus, fofura.

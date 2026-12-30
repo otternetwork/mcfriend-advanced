@@ -7,7 +7,7 @@
 5. Tagsüber Sonne, nachts Mond. Wer drückt da den Schalter?
 6. Ob's auf dem Mond Fisch gibt?
 7. Wölfe heulen ihn an. Ich nicht.
-8. Ich starr den Mond an, und er starrt zurück.
+8. Ich schau den Mond an, und der Mond schaut mich an.
 9. Der Mond. Einzigartig.
 10. Still, nicht wahr...
 11. Der Mond folgt uns. Hab's überprüft.

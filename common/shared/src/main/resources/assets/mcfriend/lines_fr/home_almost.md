@@ -23,7 +23,7 @@
 21. Bon, je l'avoue. C'est presque douillet... si on pense pas aux pièges. [взгляд прищур] [храм в джунглях] [смотрит на вещи]
 22. Un temple, c'est un temple. L'important, c'est que les flèches volent plus. [храм в джунглях] [смотрит на вещи]
 23. T'as vraiment décidé de vivre ici. [взгляд прищур] Bon... [взгляд радость] alors je crois que je reste aussi. [храм в джунглях]
-24. Les pharaons approuveraient. Moi, j'approuve. [пирамида в пустыне] [смотрит на вещи]
+24. Les pharaons approuveraient. Moi aussi, j'approuve. [пирамида в пустыне] [смотрит на вещи]
 25. [взгляд вопрос] T'as bien enlevé la TNT ? [взгляд обычный] Alors ça me plaît ici. [пирамида в пустыне]
 26. Presque une maison. Et presque un palais. [пирамида в пустыне] [смотрит на вещи]
 27. Bon... il fait un peu plus chaud. Un peu. [взгляд прищур] [иглу] [смотрит на вещи]

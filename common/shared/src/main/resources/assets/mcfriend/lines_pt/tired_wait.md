@@ -6,7 +6,7 @@
 3. Vou sentar do lado da cama. Esperar passar.
 4. Sol, se põe logo, vai.
 5. Não durmo de dia. Vou esperar. Por princípio.
-6. A cama tá bem aqui. Noite — nada. Que chato.
+6. A cama tá bem aqui. A noite, não. Que injustiça.
 7. Quanto falta pra anoitecer?
 8. Tô aqui, do lado da cama. Por via das dúvidas.
 9. Esperando a noite como se fosse feriado.

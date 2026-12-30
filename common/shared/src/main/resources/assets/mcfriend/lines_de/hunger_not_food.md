@@ -13,6 +13,6 @@
 10. Daran nag ich nicht. [тебе]
 11. Nimm's, gutes Teil. Nur nicht essbar. [тебе] [взгляд вопрос] [голос спокойно]
 12. Hier, du hast was verwechselt. Das ist kein Essen. [тебе]
-13. Ich hab Hunger, ich bin nicht arm. Gib Essen. [тебе]
+13. Ich hab Hunger, aber ich bin kein Bettler. Ich will Essen, keinen Krempel. [тебе]
 14. Davon werd ich nicht satt. [тебе]
 15. Danke, klar. Aber ich hab immer noch Hunger. [тебе] [взгляд вопрос] [голос спокойно]

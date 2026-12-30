@@ -8,7 +8,7 @@
 5. Warte! Hier, nimm. [тебе] [взгляд удивление] [голос радость]
 6. Iss, sonst kippst du um. [тебе] [взгляд настороженный] [голос спокойно]
 7. Hier, ich treib später mehr auf. [тебе]
-8. Hier, das gehört dir. Sag nur nicht, ich teile nicht. [тебе]
+8. Hier, für dich. Und sag ja nicht, ich würd nie teilen. [тебе]
 9. Du siehst blass aus. Hier, iss. [тебе] [взгляд настороженный] [голос спокойно]
 10. Hier, halt das. Hab ich selbst besorgt. [тебе]
 11. Bedien dich. [тебе]

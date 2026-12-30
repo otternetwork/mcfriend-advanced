@@ -5,5 +5,5 @@
 4. Where do you hide your eggs?
 5. A turtle. I won't bother it.
 6. A turtle. Respect.
-7. Swims better than me. But I'm prettier.
+7. Swims better than me. But I'm better-looking.
 8. What does the turtle say? [тебе]

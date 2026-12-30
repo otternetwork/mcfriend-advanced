@@ -14,7 +14,7 @@
 11. If I go quiet, I'm out cold.
 12. Want my bed.
 13. Someone, carry me to bed.
-14. Less energy, more chores.
+14. Less and less strength, more and more chores.
 15. Pillow... miss you.
 16. Little more and that's it. Sleep.
 17. Tired like I hauled rocks all day.

@@ -14,7 +14,7 @@
 11. Wenn ich still werde, bin ich weg.
 12. Will in mein Bett.
 13. Trag mich mal jemand ins Bett.
-14. Weniger Energie, mehr Arbeit.
+14. Immer weniger Kraft, immer mehr zu tun.
 15. Kissen... ich vermiss dich.
 16. Noch ein bisschen, und das war's. Schlafen.
 17. Müde, als hätte ich den ganzen Tag Steine geschleppt.

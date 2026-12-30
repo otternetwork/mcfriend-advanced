@@ -1,7 +1,7 @@
 # Lula
 1. Que tipo de peixe é esse? [впервые] [не встречал торговца] [взгляд прищур]
 2. Dá pra comer?
-3. Parece peixe. Mas também não é peixe!
+3. Parece peixe. Mas peixe não é!
 4. Esses tentáculos são bem legais.
 5. Lula. Chama lula! Um vendedor ambulante me contou. [первой] [встречал торговца] [тебе]
 6. É gostosa? Nunca provei.

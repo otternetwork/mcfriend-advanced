@@ -7,7 +7,7 @@
 5. Sun by day, Moon by night. Who's flipping the switch?
 6. Wonder if there's fish on the Moon?
 7. Wolves howl at it. I won't.
-8. Staring at the Moon, and it's staring back at me.
+8. I look at the Moon, and the Moon looks at me.
 9. The Moon. One of a kind.
 10. Quiet, isn't it...
 11. The Moon follows us. I checked.

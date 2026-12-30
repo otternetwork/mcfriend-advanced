@@ -25,7 +25,7 @@
 23. Traps don't work anymore. [пауза 1] [взгляд прищур] I think. [храм в джунглях] [смотрит на вещи]
 24. Sniffed every corner. [пауза 1] [взгляд радость] Good to live. [храм в джунглях]
 25. Palace is ready. [пауза 1] [взгляд вопрос] So where's my crown? [пирамида в пустыне] [смотрит на вещи]
-26. [взгляд прищур] They used to worship cats here. Just saying. Not hinting at anything. Fish? [пирамида в пустыне] [смотрит на вещи]
+26. [взгляд прищур] They used to worship cats here. Just saying. Not hinting at anything. Got any fish? [пирамида в пустыне] [смотрит на вещи]
 27. Now I'm the Pharaoh's cat. [пауза 1] [взгляд вопрос] Or the Pharaoh of cats? [пирамида в пустыне]
 28. Snow house... [пауза 1] [взгляд обычный] Fine, I'm used to it. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] Still freezing. [взгляд радость] [голос спокойно] But it's our home. [иглу] [смотрит на вещи]

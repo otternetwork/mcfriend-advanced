@@ -11,7 +11,7 @@
 8. Die Dorfbewohner haben hier Essen. Ich nehm nur ein klitzekleines bisschen.
 9. Sorry, Leute. Hunger schlägt Gewissen.
 10. Sonst gibt's nirgends was, also gibt's Abendessen bei den Dorfbewohnern.
-11. Die Dorfbewohner merken's nicht, und ich verhungere nicht.
+11. Die Dorfbewohner werden davon nicht arm, und ich verhungere nicht.
 12. Im fremden Haus gibt's Essen, ich hab Hunger. Einfache Rechnung.
 13. Rein und raus: Essen von den Dorfbewohnern schnappen und nach Hause.
 14. Leise jetzt... die Dorfbewohner merken nicht, wenn ich ein bisschen Essen mopse.

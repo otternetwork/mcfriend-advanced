@@ -25,7 +25,7 @@
 23. Die Fallen funktionieren nicht mehr. [пауза 1] [взгляд прищур] Glaub ich. [храм в джунглях] [смотрит на вещи]
 24. Jede Ecke beschnuppert. [пауза 1] [взгляд радость] Hier lässt sich's leben. [храм в джунглях]
 25. Der Palast ist fertig. [пауза 1] [взгляд вопрос] Und wo ist meine Krone? [пирамида в пустыне] [смотрит на вещи]
-26. [взгляд прищур] Hier hat man früher Katzen verehrt. Nur so nebenbei. Ich will gar nichts andeuten. Fisch? [пирамида в пустыне] [смотрит на вещи]
+26. [взгляд прищур] Hier hat man früher Katzen verehrt. Nur so nebenbei. Ich will gar nichts andeuten. Gibt's Fisch? [пирамида в пустыне] [смотрит на вещи]
 27. Jetzt bin ich der Kater des Pharaos. [пауза 1] [взгляд вопрос] Oder der Pharao der Katzen? [пирамида в пустыне]
 28. Ein Schneehaus... [пауза 1] [взгляд обычный] Na gut, ich hab mich dran gewöhnt. [иглу] [смотрит на вещи]
 29. [взгляд прищур] [голос ворчит] Immer noch eiskalt. [взгляд радость] [голос спокойно] Aber es ist unser Zuhause. [иглу] [смотрит на вещи]

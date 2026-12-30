@@ -38,7 +38,7 @@
 36. Paws, don't fail me. [взгляд настороженный] [крипер]
 37. Hey, boom-boom! Come here. [взгляд прищур] [крипер]
 38. Not this time! [взгляд злость] [крипер]
-39. One, and to the side. One, and to the side. [взгляд настороженный] [крипер]
+39. Hit, and step aside. Hit, and step aside. [взгляд настороженный] [крипер]
 40. Oh, just not near the house. [взгляд испуг] [крипер] [у дома]
 41. Just don't bite me. [взгляд настороженный] [паук]
 42. Keep your distance, Borya. [взгляд настороженный] [паук]

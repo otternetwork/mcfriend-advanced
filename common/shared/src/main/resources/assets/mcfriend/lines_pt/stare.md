@@ -11,7 +11,7 @@
 9. Eu não peguei nada. Juro
 10. Não fui eu. [пауза 1] O que aconteceu? Ou por que você tá me olhando assim?
 11. Você me olha como se eu tivesse comido o último peixe. Bom... talvez eu tenha comido. Mas você não sabia
-12. Que foi, bonitão?
+12. Que foi? Eu sou bonito, né?
 13. Gostou de mim, né? Entendo
 14. Pisca devagar. Pra gato, isso quer dizer “confio em você”
 15. Vai estragar os olhos. Encarar assim é falta de educação

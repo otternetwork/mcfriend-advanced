@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Wet, cold, zero energy. Going to sleep.
-2. I'm soaked, I'm sleeping.
+2. I'm soaked. Don't care. I'm going to sleep.
 3. Rain, you win. I'm sleeping.
 4. I'll dry off in my sleep. Probably.
 5. Too tired to even hiss at the rain. Fine, just a little.
