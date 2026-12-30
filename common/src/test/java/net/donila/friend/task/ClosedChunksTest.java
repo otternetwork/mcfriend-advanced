@@ -117,12 +117,12 @@ class ClosedChunksTest {
     }
 
     @Test
-    void theNearestPlayerIsAPersonToo() {
+    void anUnknownPersonHasHisOwnSetToo() {
         ClosedChunks own = new ClosedChunks(chunks());
         Map<UUID, LongSet> shut = new HashMap<>();
-        shut.put(ColonyPerson.NEAREST, chunks(HERE));
+        shut.put(ColonyPerson.UNKNOWN, chunks(HERE));
         own.judged(chunks(HERE), chunks(HERE), shut);
-        own.turnTo(ColonyPerson.NEAREST);
+        own.turnTo(ColonyPerson.UNKNOWN);
         assertEquals(chunks(HERE), own.current());
     }
 

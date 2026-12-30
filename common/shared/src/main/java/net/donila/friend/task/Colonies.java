@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
 // ломает блоки, если правила колонии (IPermissions) не дают ломать (BREAK_BLOCKS) и ставить (PLACE_BLOCKS) сразу тому,
 // для кого он это делает (ColonyPerson): давшему заказ (Task.doneFor), а в своём деле - хозяину его дома. Спрашиваем по
 // UUID: где этот человек и в игре ли он, неважно, и кто ещё стоит рядом - тоже. Нет дома или его хозяин не записан -
-// считается, как раньше, ближайший игрок не дальше PLAYER_RANGE, а без него земля колонии закрыта.
+// считается позвавший «Иди за мной» (BoryaEntity.caller), а нет и его - неясно, чьи права, и земля колонии закрыта.
 // Колонию по куску спрашиваем на потоке сервера раз в REFRESH тиков для кусков вокруг Бори - сразу для всех, для кого
 // у него есть дела, - и помним закрытое каждому (ClosedChunks). Дело сменилось - меняется только набор (judgeFor), API
 // спрашиваем лишь о новом человеке. claims чужого дела судится с правами его человека (claims).
@@ -399,10 +399,14 @@ public final class Colonies implements FriendModule {
     }
 
     private static UUID person(BoryaEntity who, UUID giver) {
-        return api.byUuid()
-            ? ColonyPerson.of(giver, who.getUUID(),
-                ColonyPerson.homeOwner(who.home().primaryHome(), who.home().temporaryHome()))
-            : ColonyPerson.NEAREST;
+        if (!api.byUuid()) {
+            return ColonyPerson.UNKNOWN;
+        }
+
+        Player caller = who.caller();
+        UUID homeOwner = ColonyPerson.homeOwner(who.home().primaryHome(), who.home().temporaryHome());
+        return ColonyPerson.of(giver, who.getUUID(),
+            ColonyPerson.ownWork(homeOwner, caller == null ? null : caller.getUUID()));
     }
 
     /** Все, для кого у него сейчас могут быть дела: обычно один-три человека. */
@@ -486,11 +490,15 @@ public final class Colonies implements FriendModule {
         CLOSED.put(world.dimension(), own.with(others));
     }
 
+    /** Ближайшего игрока берём, только если API по UUID не спросить: иначе неясно чьё дело открыл бы любой рядом. */
     private static Player online(ServerLevel world, BoryaEntity borya, UUID person) {
-        return person == null ? player(borya) : world.getServer().getPlayerList().getPlayer(person);
+        if (person == null) {
+            return api.byUuid() ? null : player(borya);
+        }
+        return world.getServer().getPlayerList().getPlayer(person);
     }
 
-    /** Чьи права, если хозяина дома нет: ближайший живой настоящий игрок не дальше PLAYER_RANGE. */
+    /** Чьи права, если API не знает рангов по UUID: ближайший живой настоящий игрок не дальше PLAYER_RANGE. */
     private static Player player(BoryaEntity borya) {
         return borya.level().getNearestPlayer(borya.getX(), borya.getY(), borya.getZ(), PLAYER_RANGE,
             candidate -> candidate instanceof Player one && one.isAlive() && !one.isSpectator() && !FakePlayers.fake(one));
