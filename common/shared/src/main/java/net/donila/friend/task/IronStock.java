@@ -48,6 +48,7 @@ public final class IronStock {
     private int wasOre = -1;
     private int wasIngot;
     private int wasFuel;
+    private int wasBurns;
     private Item wasFuel2 = Items.AIR;
     private boolean willSayFurnace;
     private int debt;
@@ -293,7 +294,17 @@ public final class IronStock {
             this.wasIngot = Furnace.ingot(furnace2);
             this.wasFuel = furnace2.getItem(1).getCount();
             this.wasFuel2 = furnace2.getItem(1).getItem();
+            this.wasBurns = Furnace.burns(world3, furnace2);
         }
+    }
+
+    /**
+     * Сколько топлива забрали с прошлого взгляда. Огня стало больше - печка сама зажгла одну штуку. Сколько штука горит,
+     * не важно: у печек модов она горит не столько, сколько в ванильной.
+     */
+    static int fuelTaken(int wasFuel, int fuel, int wasBurns, int burns) {
+        int lit = burns > wasBurns ? 1 : 0;
+        return Math.max(0, wasFuel - fuel - lit);
     }
 
     public int debt() {
@@ -721,13 +732,9 @@ public final class IronStock {
                     }
                 }
 
+                int burns = Furnace.burns(world3, furnace2);
                 if (inFirebox.getCount() < this.wasFuel) {
-                    int went = this.wasFuel - inFirebox.getCount();
-                    int full = AbstractFurnaceBlockEntity.getFuel().getOrDefault(this.wasFuel2, 0);
-                    int burns = Furnace.burns(world3, furnace2);
-                    if (full > 0 && burns >= full - 2) {
-                        went--;
-                    }
+                    int went = fuelTaken(this.wasFuel, inFirebox.getCount(), this.wasBurns, burns);
 
                     // Пустое ведро из-под лавы - не топливо: кто его убрал, ничего у него не забрал.
                     boolean wasBurnable = AbstractFurnaceBlockEntity.isFuel(new ItemStack(this.wasFuel2));
@@ -745,6 +752,7 @@ public final class IronStock {
                 this.wasOre = ore;
                 this.wasIngot = ingot;
                 this.wasFuel = inFirebox.getCount();
+                this.wasBurns = burns;
                 if (!inFirebox.isEmpty()) {
                     this.wasFuel2 = inFirebox.getItem();
                 }
