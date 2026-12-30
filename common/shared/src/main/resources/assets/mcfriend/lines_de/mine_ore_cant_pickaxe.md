@@ -4,7 +4,7 @@
 1. Da ist {ore} {where}... Hätte ich doch nur {pickaxe}! [тебе]
 2. Guck, {ore} {where}! Schade, meine Spitzhacke schafft das nicht. [тебе]
 3. Da ist {ore} {where}. Ich brauch {pickaxe}, hab aber keine. [тебе]
-4. Da drüben: {ore} {where}. Seufz, hätte ich doch {pickaxe}! [тебе]
+4. Da drüben: {ore} {where}. Ach, hätte ich doch {pickaxe}! [тебе]
 5. Wow, {ore} {where}! Ich brauch {pickaxe}, meine reicht nicht. [тебе] [взгляд недовольный] [голос ворчит]
 6. Ach, {ore} {where}... Wenn ich nur {pickaxe} hätte! [тебе]
 7. Mann, {ore} {where}. Ich würd's so gern abbauen, aber falsche Spitzhacke! [тебе] [взгляд недовольный] [голос ворчит]

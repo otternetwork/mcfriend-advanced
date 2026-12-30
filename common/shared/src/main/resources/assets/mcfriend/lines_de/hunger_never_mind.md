@@ -12,7 +12,7 @@
 9. Dann hol ich's mir selbst. [тебе] [взгляд обычный] [голос спокойно]
 10. Na gut. Das merk ich mir. Spaß. [тебе] [взгляд прищур] [голос ворчит]
 11. Egal. Ich regel das selbst. [тебе] [взгляд обычный] [голос спокойно]
-12. Seufz, ich hatte so gehofft. [тебе]
+12. Ach, und ich hatte so gehofft. [тебе]
 13. Na gut, vielleicht später. [тебе]
 14. Schon gut, ich find schon was. [тебе] [взгляд обычный] [голос спокойно]
 15. Oh. Na gut. [тебе]

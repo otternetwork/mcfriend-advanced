@@ -13,6 +13,6 @@
 10. Eu ia me enroscar todo numa vara. Toma. [взгляд грусть] [тебе]
 11. Eu seria um pescador horrível. Toma. [взгляд грусть] [тебе]
 12. Ficar sentado esperando o peixe morder? Não é meu estilo. Toma. [взгляд вопрос] [тебе]
-13. Ai, se ela pescasse sozinha... Toma. [взгляд обычный] [тебе]
+13. Ah, se ela pescasse sozinha... Toma. [взгляд обычный] [тебе]
 14. Pesca um peixe, depois vem me chamar. Toma. [взгляд радость] [тебе]
 15. Pescar não é pra mim. Mas peixe? Peixe é pra mim! Toma. [взгляд радость] [тебе]

@@ -2,7 +2,7 @@
 взгляд грусть
 голос спокойно
 1. Fine... Another time. [тебе]
-2. Sigh. I'll wait for you at the entrance. [тебе]
+2. Oh well. I'll wait for you at the entrance. [тебе]
 3. Got it. Then I'm heading up. [тебе] [взгляд обычный]
 4. Fine then. Go wander the mine without me. [тебе] [взгляд обида] [голос ворчит]
 5. Shame. I really wanted to go in the mine. [тебе]
@@ -15,4 +15,4 @@
 12. Understood. Mine's a no-go for me for now. [тебе]
 13. Oh well... Come back soon! [тебе]
 14. Alright then. I'm heading up. [тебе] [взгляд обычный]
-15. Sigh. The mine can wait. [тебе] [взгляд обычный]
+15. Meh. The mine can wait. [тебе] [взгляд обычный]

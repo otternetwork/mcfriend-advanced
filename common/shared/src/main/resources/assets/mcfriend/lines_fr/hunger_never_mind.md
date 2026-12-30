@@ -12,7 +12,7 @@
 9. Alors je le trouverai moi-même. [тебе] [взгляд обычный] [голос спокойно]
 10. D'accord. Je m'en souviendrai. Je rigole. [тебе] [взгляд прищур] [голос ворчит]
 11. Peu importe. Je m'en occupe moi-même. [тебе] [взгляд обычный] [голос спокойно]
-12. Soupir, j'avais tant d'espoir. [тебе]
+12. Pff, et moi qui espérais tant. [тебе]
 13. Bon, peut-être plus tard. [тебе]
 14. C'est pas grave, je trouverai quelque chose. [тебе] [взгляд обычный] [голос спокойно]
 15. Oh. Bon, d'accord. [тебе]

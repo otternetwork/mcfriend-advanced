@@ -4,7 +4,7 @@
 1. There's {ore} {where}... If only I had a {pickaxe}! [тебе]
 2. Look, {ore} {where}! Shame my pickaxe can't handle it. [тебе]
 3. There's {ore} {where}. Need a {pickaxe}, don't have one. [тебе]
-4. Over there {ore} {where}. Sigh, if only I had a {pickaxe}! [тебе]
+4. Over there {ore} {where}. Oh, if only I had a {pickaxe}! [тебе]
 5. Whoa, {ore} {where}! Need a {pickaxe}, mine won't cut it. [тебе] [взгляд недовольный] [голос ворчит]
 6. Ah, {ore} {where}... If only {pickaxe}! [тебе]
 7. Ugh, {ore} {where}. Itching to mine it, but wrong pickaxe! [тебе] [взгляд недовольный] [голос ворчит]

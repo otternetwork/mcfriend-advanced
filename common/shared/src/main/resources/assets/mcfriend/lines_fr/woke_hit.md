@@ -33,7 +33,7 @@
 29. Ouille... pas maintenant... s'il te plaît... [без сил]
 30. Aïe... j'ai même plus la force d'être vexé. [без сил]
 31. Aïe ! Et moi qui m'étais couché tout près de toi ! [лёг с тобой]
-32. Aïe ! On dort ensemble, quand même ! [лёг с тобой]
+32. Aïe ! Je dors juste à côté de toi, quand même ! [лёг с тобой]
 33. Qu'est-ce qui te prend ? On s'était couchés ! [лёг с тобой]
 34. Aïe ! C'est toi qui m'as appelé dormir, et c'est toi qui tapes ! [лёг с тобой]
 35. Aïe ! C'est à la place de « bonne nuit » ? [лёг с тобой]

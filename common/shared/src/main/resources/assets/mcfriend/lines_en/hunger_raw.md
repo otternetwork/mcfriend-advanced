@@ -12,6 +12,6 @@
 9. Am I a cat or not? I'll eat it raw. [взгляд обычный] [голос спокойно]
 10. Better than nothing. [взгляд обычный] [голос спокойно]
 11. Ew. But tasty. But ew.
-12. Sigh, wish we had a campfire here.
+12. Oh, for a campfire right here.
 13. It'll do.
 14. Main thing is it's food. [взгляд обычный] [голос спокойно]

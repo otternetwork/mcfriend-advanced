@@ -2,7 +2,7 @@
 взгляд грусть
 голос спокойно
 1. Bon, d'accord... Une autre fois. [тебе]
-2. Soupir. Je t'attendrai à l'entrée. [тебе]
+2. Pff. Je t'attendrai à l'entrée. [тебе]
 3. Compris. Alors je remonte. [тебе] [взгляд обычный]
 4. D'accord. Va donc te balader dans la mine sans moi. [тебе] [взгляд обида] [голос ворчит]
 5. Dommage. J'avais vraiment envie d'aller à la mine. [тебе]
@@ -15,4 +15,4 @@
 12. Compris. La mine, c'est interdit pour moi pour l'instant. [тебе]
 13. Tant pis... Reviens vite ! [тебе]
 14. Bon, d'accord. Je remonte. [тебе] [взгляд обычный]
-15. Soupir. La mine peut attendre. [тебе] [взгляд обычный]
+15. Bof. La mine peut attendre. [тебе] [взгляд обычный]

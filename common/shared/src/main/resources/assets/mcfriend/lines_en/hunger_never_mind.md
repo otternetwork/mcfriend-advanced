@@ -12,7 +12,7 @@
 9. Then I'll get it myself. [тебе] [взгляд обычный] [голос спокойно]
 10. Fine. I'll remember this. Kidding. [тебе] [взгляд прищур] [голос ворчит]
 11. Whatever. I'll handle it myself. [тебе] [взгляд обычный] [голос спокойно]
-12. Sigh, I had such hopes. [тебе]
+12. Aw, and I had such hopes. [тебе]
 13. Fine, maybe later. [тебе]
 14. It's fine, I'll find something. [тебе] [взгляд обычный] [голос спокойно]
 15. Oh. Well, alright. [тебе]

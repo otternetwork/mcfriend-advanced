@@ -48,6 +48,6 @@
 45. Du hast mich geweckt. Aber ist schon okay. Dieses eine Mal. [энергия 9-10]
 46. Super geschlafen. Was ist der Plan? [энергия 9-10]
 47. Ich wollte gerade aufstehen. Ehrlich. [энергия 9-10]
-48. Da geht das beste Nickerchen aller Zeiten dahin. Okay, es war nicht das beste. [энергия 9-10]
+48. Da geht der beste Traum aller Zeiten dahin. Okay, es war nicht der beste. [энергия 9-10]
 49. Ausgeruht für die ganze nächste Woche. [энергия 9-10]
 50. Ich bin wach! Voller Energie! [энергия 9-10]

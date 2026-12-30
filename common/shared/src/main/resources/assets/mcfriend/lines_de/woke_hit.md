@@ -33,7 +33,7 @@
 29. Oh... nicht jetzt... bitte... [без сил]
 30. Au... nicht mal zum Beleidigtsein hab ich Kraft. [без сил]
 31. Au! Ich hab mich doch zu dir gelegt! [лёг с тобой]
-32. Au! Wir schlafen doch zusammen! [лёг с тобой]
+32. Au! Ich schlaf doch direkt neben dir! [лёг с тобой]
 33. Was soll das? Wir wollten doch schlafen! [лёг с тобой]
 34. Au! Erst rufst du mich zum Schlafen, dann haust du! [лёг с тобой]
 35. Au! Ist das statt „Gute Nacht“? [лёг с тобой]

@@ -12,7 +12,7 @@
 9. Então eu mesmo pego. [тебе] [взгляд обычный] [голос спокойно]
 10. Tá. Vou lembrar disso. Brincadeira. [тебе] [взгляд прищур] [голос ворчит]
 11. Tanto faz. Eu resolvo sozinho. [тебе] [взгляд обычный] [голос спокойно]
-12. Ai, eu tinha tanta esperança. [тебе]
+12. Poxa, eu tinha tanta esperança. [тебе]
 13. Tá, quem sabe depois. [тебе]
 14. Tudo bem, eu acho alguma coisa. [тебе] [взгляд обычный] [голос спокойно]
 15. Ah. Bom, tá bem. [тебе]

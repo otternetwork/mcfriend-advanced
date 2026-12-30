@@ -12,6 +12,6 @@
 9. Je suis un chat ou pas ? Je le mange cru. [взгляд обычный] [голос спокойно]
 10. C'est mieux que rien. [взгляд обычный] [голос спокойно]
 11. Beurk. Mais bon. Mais beurk.
-12. Soupir, si seulement on avait un feu de camp ici.
+12. Ah, si seulement on avait un feu de camp ici.
 13. Ça ira.
 14. L'essentiel, c'est que ça se mange. [взгляд обычный] [голос спокойно]

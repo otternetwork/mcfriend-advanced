@@ -48,6 +48,6 @@
 45. Tu m'as réveillé. Mais ça me dérange pas. Pour cette fois. [энергия 9-10]
 46. J'ai super bien dormi. C'est quoi le plan ? [энергия 9-10]
 47. J'allais justement me lever. Franchement. [энергия 9-10]
-48. Adieu, la meilleure sieste de tous les temps. Bon, c'était pas la meilleure. [энергия 9-10]
+48. Adieu, le plus beau rêve de tous les temps. Bon, c'était pas le plus beau. [энергия 9-10]
 49. Reposé pour toute la semaine. [энергия 9-10]
 50. Je suis debout ! Plein d'énergie ! [энергия 9-10]

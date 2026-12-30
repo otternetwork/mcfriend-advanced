@@ -15,4 +15,4 @@
 12. Someone's stomach is growling. Mine. [тебе]
 13. Want food. [тебе]
 14. We're not forgetting about lunch, right? [тебе] [взгляд вопрос] [голос вопрос]
-15. Sigh... [тебе]
+15. Ugh... [тебе]

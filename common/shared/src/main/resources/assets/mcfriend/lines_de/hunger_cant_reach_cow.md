@@ -12,7 +12,7 @@
 9. Muh-uh. Das war ich. Hat nicht geklappt. [взгляд прищур] [голос спокойно]
 10. Kuh, willst du mich veräppeln? [взгляд удивление] [голос вопрос]
 11. Na gut, Kuh, du hast gewonnen.
-12. Keine Chance, an die ranzukommen. Seufz, Rindfleisch...
+12. Keine Chance, an die ranzukommen. Ach, Rindfleisch...
 13. Kuh, komm runter, ich tu dir nichts. Na ja, kaum. [выше] [взгляд прищур] [голос спокойно]
 14. Knifflige Kuh, die hier.
 15. Soll sie stehen. Ich such mir eine einfachere.

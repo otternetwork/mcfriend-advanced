@@ -48,6 +48,6 @@
 45. Você me acordou. Mas não me importo. Só dessa vez. [энергия 9-10]
 46. Dormi ótimo. Qual é o plano? [энергия 9-10]
 47. Eu já ia levantar. Sério. [энергия 9-10]
-48. Lá se foi o melhor cochilo de todos. Tá, não era o melhor. [энергия 9-10]
+48. Lá se foi o melhor sonho de todos. Tá, não era o melhor. [энергия 9-10]
 49. Descansei pra semana inteira. [энергия 9-10]
 50. Acordei! Cheio de energia! [энергия 9-10]

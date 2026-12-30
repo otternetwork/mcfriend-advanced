@@ -2,7 +2,7 @@
 взгляд грусть
 голос спокойно
 1. Na gut... Ein andermal. [тебе]
-2. Seufz. Ich wart am Eingang auf dich. [тебе]
+2. Ach. Dann wart ich am Eingang auf dich. [тебе]
 3. Verstanden. Dann geh ich nach oben. [тебе] [взгляд обычный]
 4. Schön. Dann lauf ohne mich durch die Mine. [тебе] [взгляд обида] [голос ворчит]
 5. Schade. Ich wollte so gern in die Mine. [тебе]
@@ -15,4 +15,4 @@
 12. Verstanden. Die Mine ist für mich erst mal tabu. [тебе]
 13. Ach... Komm bald zurück! [тебе]
 14. Na dann. Ich geh nach oben. [тебе] [взгляд обычный]
-15. Seufz. Die Mine kann warten. [тебе] [взгляд обычный]
+15. Na ja. Die Mine kann warten. [тебе] [взгляд обычный]

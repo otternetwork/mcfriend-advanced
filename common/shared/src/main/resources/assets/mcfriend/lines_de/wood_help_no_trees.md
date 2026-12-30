@@ -14,5 +14,5 @@
 11. Würd dir helfen, aber hier sind keine Bäume mehr. [взгляд обычный] [тебе]
 12. Hier ist nur dein Baum, sonst würd ich helfen. [взгляд обычный] [тебе]
 13. Wenn's noch einen Baum gäbe, würd ich helfen. [взгляд обычный] [тебе]
-14. Seufz, würd helfen, aber es gibt keinen anderen Baum. [взгляд грусть] [тебе]
+14. Ach, ich würd ja helfen, aber es gibt keinen anderen Baum. [взгляд грусть] [тебе]
 15. Kein anderer Baum, sonst würd ich helfen. [взгляд обычный] [тебе]

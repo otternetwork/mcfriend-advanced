@@ -48,6 +48,6 @@
 45. You woke me up. But I don't mind. This once. [энергия 9-10]
 46. Slept great. What's the plan? [энергия 9-10]
 47. I was just about to get up. Honestly. [энергия 9-10]
-48. There goes the best nap ever. Okay, it wasn't the best. [энергия 9-10]
+48. There goes the best dream ever. Okay, it wasn't the best. [энергия 9-10]
 49. Rested up for the whole week ahead. [энергия 9-10]
 50. I'm up! Full of energy! [энергия 9-10]

@@ -12,7 +12,7 @@
 9. Muu-uu. Fui eu. Não funcionou. [взгляд прищур] [голос спокойно]
 10. Vaca, tá de brincadeira comigo? [взгляд удивление] [голос вопрос]
 11. Tá bom, vaca, você venceu.
-12. Não tem como chegar nela. Ai, bife...
+12. Não tem como chegar nela. Ah, bife...
 13. Vaca, desce, eu não vou te machucar. Bom, quase nada. [выше] [взгляд прищур] [голос спокойно]
 14. Vaca complicada, essa.
 15. Deixa ela lá. Vou achar uma mais fácil.
