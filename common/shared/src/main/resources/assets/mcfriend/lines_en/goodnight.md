@@ -20,4 +20,4 @@
 17. Finally, some sleep
 18. Shh... sleeping. [тебе]
 19. Nighty night. [тебе]
-20. Night. Thanks for being here. [тебе]
+20. Good night. I'm glad you exist. [тебе]

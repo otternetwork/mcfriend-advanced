@@ -43,7 +43,7 @@
 26. non... Me dis pas qu'on va vivre dans un biome enneigé... [взгляд прищур] [иглу] [смотрит на вещи]
 27. t'as pas trouvé de meilleur endroit pour t'installer ? [взгляд прищур] [иглу] [смотрит на вещи]
 28. tu veux vivre dans un biome enneigé ?! On gèle ! [взгляд прищур] [иглу]
-29. Mon ancienne maîtresse était une sorcière, au passage. Je crois que c'est pour ça que je suis pas comme les autres chats. [хижина ведьмы]
+29. Mon ancienne humaine était une sorcière, au passage. Je crois que c'est pour ça que je suis pas comme les autres chats. [хижина ведьмы]
 30. En fait, c'est douillet ici. On vit ici ? [хижина ведьмы] [смотрит на вещи]
 31. Vivons ici ! Ça me rappelle mon ancienne maison. [хижина ведьмы] [смотрит на вещи]
 32. j'espère qu'on est là que temporairement. [крепость] [смотрит на вещи]

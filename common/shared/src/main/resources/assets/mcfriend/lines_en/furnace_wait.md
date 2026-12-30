@@ -3,7 +3,7 @@
 голос спокойно
 1. Melting... [взгляд обычный]
 2. Come on, melt faster already. [взгляд обычный]
-3. Nice and toasty by the furnace. [взгляд радость]
+3. Nice and toasty here by the fire. [взгляд радость]
 4. Iron's coming up. [взгляд обычный]
 5. Fire's pretty. [взгляд радость]
 6. I'll wait. Nowhere to rush. [взгляд обычный]

@@ -3,7 +3,7 @@
 голос спокойно
 1. Ça fond... [взгляд обычный]
 2. Allez, fonds plus vite. [взгляд обычный]
-3. Il fait bon près du four. [взгляд радость]
+3. Il fait bon, là, près du feu. [взгляд радость]
 4. Le fer arrive. [взгляд обычный]
 5. Le feu est joli. [взгляд радость]
 6. J'attends. Rien ne presse. [взгляд обычный]

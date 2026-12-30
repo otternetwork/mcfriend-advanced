@@ -13,6 +13,6 @@
 10. Ich will, aber ich kann nicht. Da ist Lava. [тебе] [взгляд грусть]
 11. Da ist {ore} {where}. Über Lava grab ich nicht. [тебе] [под]
 12. Schade... {ore} {where}, aber die Lava ist direkt daneben. [тебе] [взгляд грусть]
-13. Lava direkt neben dem Erz. Das würde die Besitzerin nicht erlauben. [тебе]
+13. Lava direkt neben dem Erz. Das hätte mein altes Frauchen nie erlaubt. [тебе]
 14. {ore} {where}, aber die Lava ist direkt daneben. Vielleicht fällt dir was ein? [тебе] [взгляд вопрос] [голос вопрос]
 15. Nee. Da ist Lava, und ich will leben. [тебе] [взгляд испуг]

@@ -5,4 +5,4 @@
 4. Toda vez que cheiro, espirro. E mesmo assim volto a cheirar. [взгляд прищур]
 5. A uva estraga lá dentro, e vocês dizem que amadurece. Espertos.
 6. Leite velho se joga fora. Uva velha se elogia. Cadê a justiça? [взгляд прищур]
-7. Minha dona também fermentava umas coisas. Depois o caldeirão cantava até de manhã.
+7. Minha antiga humana também fermentava umas coisas. Depois o caldeirão cantava até de manhã.

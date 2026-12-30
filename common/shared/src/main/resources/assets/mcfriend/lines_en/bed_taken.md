@@ -8,7 +8,7 @@
 4. Fine. I'll go to another one.
 5. I made it up without you, by the way.
 6. What, a bed takeover?
-7. Lie down, lie down. I'm not proud. I'll just remember.
+7. No, no, stay. I'm not too proud. I'll just remember this.
 8. That's my paw pillow! And the bed's mine too, actually.
 9. Fine, it's yours today. But only today!
 10. You did that on purpose, didn't you?

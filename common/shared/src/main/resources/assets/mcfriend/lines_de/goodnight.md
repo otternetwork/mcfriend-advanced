@@ -20,4 +20,4 @@
 17. Endlich schlafen
 18. Pst... ich schlafe. [тебе]
 19. Schlaf schön. [тебе]
-20. Nacht. Danke, dass du da bist. [тебе]
+20. Nacht. Schön, dass es dich gibt. [тебе]

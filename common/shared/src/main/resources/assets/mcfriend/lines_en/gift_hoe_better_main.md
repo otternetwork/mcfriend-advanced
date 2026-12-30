@@ -14,5 +14,5 @@
 11. You gave me a hoe better than mine? Thanks! [взгляд вопрос] [тебе]
 12. Mine's decent, but this one's better. Thanks! [взгляд обычный] [тебе]
 13. Now this is a gift! This one's active duty, mine's reserve. [взгляд радость] [тебе]
-14. Better than mine! The missus would be jealous. [взгляд радость] [тебе]
+14. Better than mine! My old human would be so jealous. [взгляд радость] [тебе]
 15. Thanks! Now I've got a hoe that actually works. [взгляд радость] [тебе]

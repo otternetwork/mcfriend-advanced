@@ -8,7 +8,7 @@
 5. Redstone dust! Sniffed it. Achoo! [взгляд удивление]
 6. See that? I got it! [тебе]
 7. Whole paw's red now. [взгляд удивление]
-8. Human tosses this into potions. [взгляд обычный] [голос спокойно]
+8. My old human used to sprinkle this into her potions. [взгляд обычный] [голос спокойно]
 9. They make contraptions with it. Beats me. [взгляд обычный] [голос спокойно]
 10. Not gold. But it's pretty.
 11. Just dust, but look how happy I am!

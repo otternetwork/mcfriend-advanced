@@ -10,7 +10,7 @@
 7. Agora tenho com o que arar os canteiros. Valeu! [взгляд радость] [тебе]
 8. Uau, uma enxada! Vou guardar com carinho. [взгляд радость] [тебе]
 9. Você me deu uma enxada? Valeu! [взгляд вопрос] [тебе]
-10. Uma enxada! Igualzinha à que a dona da casa usa na horta. Valeu! [взгляд радость] [тебе]
+10. Uma enxada! Igualzinha à da horta da minha antiga humana. Valeu! [взгляд радость] [тебе]
 11. Uma enxada! Isso sim é ideia brilhante. [взгляд радость] [тебе]
 12. Valeu! Arar terra com a mão é um saco. [взгляд обычный] [тебе]
 13. Adoro jardinagem. Valeu! [взгляд радость] [тебе]

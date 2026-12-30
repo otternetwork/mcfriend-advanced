@@ -13,6 +13,6 @@
 10. Want to, but can't. Lava's there. [тебе] [взгляд грусть]
 11. There's {ore} {where}. Not digging over lava. [тебе] [под]
 12. Shame... {ore} {where}, but lava's right there. [тебе] [взгляд грусть]
-13. Lava right next to the ore. Owner wouldn't allow it. [тебе]
+13. Lava right next to the ore. My old human wouldn't have allowed it. [тебе]
 14. {ore} {where}, but lava's right there. Maybe you'll think of something? [тебе] [взгляд вопрос] [голос вопрос]
 15. Nah. Lava there, and I want to live. [тебе] [взгляд испуг]

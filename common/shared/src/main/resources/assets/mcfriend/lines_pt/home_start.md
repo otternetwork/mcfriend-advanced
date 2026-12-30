@@ -43,7 +43,7 @@
 26. não... Não me diz que a gente vai morar num bioma de neve... [взгляд прищур] [иглу] [смотрит на вещи]
 27. não achou um lugar melhor pra se instalar? [взгляд прищур] [иглу] [смотрит на вещи]
 28. você quer morar num bioma de neve?! Tá congelando! [взгляд прищур] [иглу]
-29. Minha antiga dona era uma bruxa, aliás. Acho que é por isso que eu sou diferente dos outros gatos. [хижина ведьмы]
+29. Minha antiga humana era uma bruxa, aliás. Acho que é por isso que eu sou diferente dos outros gatos. [хижина ведьмы]
 30. Aqui é até aconchegante. A gente vai morar aqui? [хижина ведьмы] [смотрит на вещи]
 31. Vamos morar aqui! Me lembra minha antiga casa. [хижина ведьмы] [смотрит на вещи]
 32. espero que a gente fique aqui só por um tempo. [крепость] [смотрит на вещи]

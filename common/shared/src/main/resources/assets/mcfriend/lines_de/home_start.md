@@ -43,7 +43,7 @@
 26. nein... Sag bloß nicht, dass wir in einem Schneebiom wohnen... [взгляд прищур] [иглу] [смотрит на вещи]
 27. hast du keinen besseren Platz zum Niederlassen gefunden? [взгляд прищур] [иглу] [смотрит на вещи]
 28. du willst in einem Schneebiom wohnen?! Das ist eiskalt! [взгляд прищур] [иглу]
-29. Meine alte Besitzerin war übrigens eine Hexe. Deshalb bin ich wohl anders als andere Katzen. [хижина ведьмы]
+29. Mein altes Frauchen war übrigens eine Hexe. Deshalb bin ich wohl anders als andere Katzen. [хижина ведьмы]
 30. Hier ist es eigentlich gemütlich. Wohnen wir hier? [хижина ведьмы] [смотрит на вещи]
 31. Lass uns hier wohnen! Erinnert mich an mein altes Zuhause. [хижина ведьмы] [смотрит на вещи]
 32. hoffentlich sind wir nur vorübergehend hier. [крепость] [смотрит на вещи]

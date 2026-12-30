@@ -12,4 +12,4 @@
 9. Rare rock. And I found it!
 10. Not giving it to villagers. It's mine.
 11. Green and shiny. Gorgeous.
-12. Gotta show the owner.
+12. Wish I could show my old human.

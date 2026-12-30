@@ -11,7 +11,7 @@
 8. Eisen? Das ist was für echte Gärtner. Hier. [взгляд обычный] [железная] [тебе]
 9. Schöne Hacke. Schade, dass der Gärtner, der sie hält, ich bin. Hier. [взгляд грусть] [железная] [тебе]
 10. Gold? Zu wertvoll, um damit Erde umzugraben. Hier. [взгляд прищур] [золотая] [тебе]
-11. Eine goldene Hacke? Nicht mal meine Besitzerin hatte so eine. Hier. [взгляд удивление] [золотая] [тебе]
+11. Eine goldene Hacke? Nicht mal mein altes Frauchen hatte so eine. Hier. [взгляд удивление] [золотая] [тебе]
 12. Diamant? Für so eine ist es bei mir noch zu früh. Hier. [взгляд удивление] [алмазная] [тебе]
 13. Diamant? Ach komm, die mach ich nur kaputt. Hier. [взгляд испуг] [алмазная] [тебе]
 14. Eine Netherithacke? Die macht mir Angst. Hier. [взгляд испуг] [незеритовая] [тебе]

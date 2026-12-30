@@ -9,7 +9,7 @@
 6. J'ai coupé l'arbre, maintenant faut replanter. Je vais chercher des pousses. [тебе] [роща есть]
 7. Les pousses sont sous l'arbre. Je vais les ramasser. [тебе] [роща есть]
 8. Je file chercher des pousses. En un éclair. [тебе] [роща есть]
-9. La sorcière me l'a appris : on coupe un arbre, on en plante un nouveau. Je vais chercher des pousses. [тебе] [роща есть]
+9. Mon ancienne humaine me l'a appris : on coupe un arbre, on en plante un nouveau. Je vais chercher des pousses. [тебе] [роща есть]
 10. Je vais chercher des pousses. J'aurai mon propre bosquet. [взгляд радость] [тебе] [рощи нет]
 11. Je vais chercher des pousses. Faut protéger la forêt. [тебе] [роща есть]
 12. Les pousses vont bientôt disparaître. Je vais vite les ramasser. [тебе] [роща есть]

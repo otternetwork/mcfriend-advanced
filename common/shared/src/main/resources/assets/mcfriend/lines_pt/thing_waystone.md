@@ -3,6 +3,6 @@
 2. Faz cócega nos bigodes. É feitiço, eu conheço. [новое] [взгляд настороженный]
 3. Encostou, e você já não tá aqui. Minhas patas ainda acham que tão.
 4. É rápido, não nego. Mas alguém perguntou pra minha barriga? [взгляд прищур]
-5. Toda pedra fica deitada. Só essa trabalha.
+5. Pedra vive deitada. Só essa coitada tem emprego.
 6. Antes a gente ia a pé. E dormia melhor depois.
 7. Eu tirava um cochilo nela. Mas vai que acordo em outro lugar. [взгляд прищур]

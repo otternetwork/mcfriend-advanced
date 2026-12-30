@@ -20,4 +20,4 @@
 17. Enfin, un peu de sommeil
 18. Chut... je dors. [тебе]
 19. Bonne nuit, dors bien. [тебе]
-20. Bonne nuit. Merci d'être là. [тебе]
+20. Bonne nuit. Heureusement que tu existes. [тебе]

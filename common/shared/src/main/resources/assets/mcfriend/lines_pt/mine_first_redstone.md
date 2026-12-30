@@ -8,7 +8,7 @@
 5. Pó de redstone! Cheirei. Atchim! [взгляд удивление]
 6. Viu? Eu peguei! [тебе]
 7. Minha pata inteira ficou vermelha. [взгляд удивление]
-8. O humano joga isso nas poções. [взгляд обычный] [голос спокойно]
+8. Minha antiga humana jogava isso nas poções dela. [взгляд обычный] [голос спокойно]
 9. Fazem umas engenhocas com isso. Sei lá. [взгляд обычный] [голос спокойно]
 10. Não é ouro. Mas é bonito.
 11. É só pó, mas olha como eu tô feliz!

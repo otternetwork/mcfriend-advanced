@@ -3,7 +3,7 @@
 голос ворчит
 1. Bed's wet. I'm wet. Everything's wet.
 2. Who puts a bed under the open sky?
-3. Sleep like a fish. In water.
+3. I'll sleep like a baby. A baby fish.
 4. Could use a roof over the bed. Even a tiny one.
 5. Wet pillow. My favorite nightly nightmare.
 6. Fine. I'll sleep in a puddle. Proudly.

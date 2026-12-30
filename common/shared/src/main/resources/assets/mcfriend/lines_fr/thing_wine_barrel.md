@@ -5,4 +5,4 @@
 4. Chaque fois que je renifle, j'éternue. Et j'y retourne quand même. [взгляд прищур]
 5. Le raisin s'abîme là-dedans, et vous dites qu'il vieillit. Malin.
 6. Le vieux lait, on le jette. Le vieux raisin, on l'admire. Où est la justice ? [взгляд прищур]
-7. Ma maîtresse aussi faisait fermenter des trucs. Après, le chaudron chantait jusqu'au matin.
+7. Mon ancienne humaine aussi faisait fermenter des trucs. Après, le chaudron chantait jusqu'au matin.

@@ -13,6 +13,6 @@
 10. Com duas enxadas eu me viro muito bem. Toma. [взгляд обычный] [тебе]
 11. Olha só que generoso! Mas uma terceira enxada não me serve. Toma. [взгляд радость] [тебе]
 12. Não, não, duas bastam. Pega de volta. [взгляд обычный] [тебе]
-13. Nem minha dona tinha tantas enxadas. Toma. [взгляд удивление] [тебе]
+13. Nem minha antiga humana tinha tantas enxadas. Toma. [взгляд удивление] [тебе]
 14. Você me deu outra enxada? Eu já tenho duas. Toma. [взгляд вопрос] [тебе]
 15. Chega de enxada pra mim! Fica você com essa. [взгляд радость] [тебе]

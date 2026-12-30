@@ -8,6 +8,6 @@
 5. Blue like the sky. But it's rock.
 6. Lapis! Sniffed it. Smells like nothing. [взгляд удивление]
 7. So pretty, yet it was just sitting in stone.
-8. Owner used these to enchant books.
+8. My old human enchanted her books with this.
 9. See? Lapis! I got it! [тебе]
 10. Not coal, not iron. It's blue!

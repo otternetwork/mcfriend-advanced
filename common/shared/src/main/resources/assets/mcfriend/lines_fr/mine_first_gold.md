@@ -11,4 +11,4 @@
 8. Tu vois ? De l'or ! C'est moi qui l'ai miné ! [тебе]
 9. De l'or ! Maintenant, je suis un chat riche.
 10. On fait des pommes dorées avec ça !
-11. Si seulement ma maîtresse pouvait voir ça !
+11. Si seulement mon ancienne humaine pouvait voir ça !
