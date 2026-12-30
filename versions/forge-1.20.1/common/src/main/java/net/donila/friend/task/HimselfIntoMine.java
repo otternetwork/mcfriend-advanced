@@ -227,10 +227,13 @@ public final class HimselfIntoMine implements Task {
     private BlockPos upFromWhere;
     private int upFromSince;
     private static final int UP_STUCK_TICKS = 300;
-    // Наверх через закрытую ему землю колонии: столько не поднялся ни на блок - поход кончается там, где он стоит.
+    // Наверх через закрытую ему землю колонии: столько не поднялся и не дошёл до нового места - поход кончается тут.
     private static final int CLOSED_STUCK_TICKS = 1200;
     private int closedSince = -1;
     private double closedTop;
+    /** Где он за это время уже был: топтание между старыми местами - не дорога. */
+    private final List<BlockPos> closedSeen = new ArrayList<>();
+    private static final int CLOSED_NEW_PLACE = 4;
     private boolean pitWillSay;
     private boolean pickaxeWaitLogged;
     private boolean pickaxeAsked;
@@ -2603,9 +2606,16 @@ public final class HimselfIntoMine implements Task {
             return false;
         }
 
+        BlockPos there = who.blockPosition();
         if (this.closedSince < 0 || who.getY() > this.closedTop + 0.5) {
             this.closedSince = who.tickCount;
             this.closedTop = who.getY();
+            this.closedSeen.clear();
+            this.closedSeen.add(there);
+        } else if (this.closedSeen.stream().allMatch(
+            seen -> Math.hypot(seen.getX() - there.getX(), seen.getZ() - there.getZ()) >= CLOSED_NEW_PLACE)) {
+            this.closedSince = who.tickCount;
+            this.closedSeen.add(there);
         }
 
         return who.tickCount - this.closedSince >= CLOSED_STUCK_TICKS;
