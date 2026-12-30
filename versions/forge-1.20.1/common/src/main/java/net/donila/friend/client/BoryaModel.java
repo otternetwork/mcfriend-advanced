@@ -6,6 +6,7 @@ import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.module.emotecraft.BoryaGesture;
+import net.donila.friend.task.ToolKind;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -114,8 +115,8 @@ public final class BoryaModel extends PlayerModel<WalkerEntity> {
             if (show3
                 || who.getOffhandItem().is(ItemTags.FLOWERS)
                 || who.getOffhandItem().is(ItemTags.FISHES)
-                || who.getOffhandItem().is(ItemTags.SWORDS)
-                || who.getOffhandItem().is(ItemTags.AXES)) {
+                || ToolKind.sword(who.getOffhandItem())
+                || ToolKind.axe(who.getOffhandItem())) {
                 this.leftArm.xRot = -0.8F;
                 this.leftArm.yRot = 0.0F;
                 this.leftArm.zRot = 0.0F;
