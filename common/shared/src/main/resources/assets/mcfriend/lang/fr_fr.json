@@ -236,7 +236,7 @@
   "mcfriend.build.changed": "Borya ne peut plus construire ça.",
   "mcfriend.build.materials": "Il faut à Borya : %s × %s.",
   "mcfriend.repair.offer": "Borya a marqué %s blocs abîmés. Ouvre sa roue (%s) et choisis « Réparer » ou « Non ». Ou clic droit à main vide : accepter, accroupi + clic droit : refuser.",
-  "mcfriend.repair.skill": "Borya pourrait réparer la maison après une explosion, mais il ne sait pas faire. Apprends-lui : compétence « Construction » dans la branche « Borya » (%s).",
+  "mcfriend.repair.skill": "Borya pourrait réparer la maison après une explosion, mais il ne sait pas faire. Apprends-le-lui : compétence « Construction » dans la branche « Borya » (%s).",
   "mcfriend.repair.declined": "Borya laisse ces dégâts tels quels.",
   "mcfriend.repair.paused": "Borya a arrêté la réparation. Blocs restants : %s. Clic droit : continuer.",
   "mcfriend.repair.paused_away": "Borya a mis la réparation en pause : tu t'es éloigné à plus de 12 blocs des dégâts. Blocs restants : %s. Clic droit sur lui : continuer.",

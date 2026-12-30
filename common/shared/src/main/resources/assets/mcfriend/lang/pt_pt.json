@@ -236,7 +236,7 @@
   "mcfriend.build.changed": "O Borya já não consegue construir isto.",
   "mcfriend.build.materials": "O Borya precisa de %s × %s.",
   "mcfriend.repair.offer": "O Borya marcou %s blocos danificados. Abre a roda dele (%s) e escolhe \"Consertar\" ou \"Não\". Ou botão direito com a mão vazia: aceitar, agachar + botão direito: recusar.",
-  "mcfriend.repair.skill": "O Borya podia consertar a casa depois de uma explosão, mas ainda não sabe. Ensina-lhe: habilidade \"Construção\" no ramo \"Borya\" (%s).",
+  "mcfriend.repair.skill": "O Borya podia reparar a casa depois de uma explosão, mas ainda não sabe. Ensina-lhe: habilidade \"Construção\" no ramo \"Borya\" (%s).",
   "mcfriend.repair.declined": "O Borya deixou este estrago como está.",
   "mcfriend.repair.paused": "O Borya parou a reparação. Blocos restantes: %s. Botão direito: continuar.",
   "mcfriend.repair.paused_away": "O Borya pôs a reparação em pausa: afastaste-te mais de 12 blocos do estrago. Blocos restantes: %s. Botão direito nele: continuar.",
