@@ -157,7 +157,7 @@ marked *(1.20.1 only)*.
 - **Bug reports:** `/borya report` (with your words after it, if you like) or "Report a bug" in his settings opens
   this repository's bug form already filled in: your text, the versions, how Borya is and which of the mods he knows
   are installed. No player names, coordinates, worlds or server addresses are added. GitHub sees the form as soon as
-  it opens; nothing is published until you press Submit.
+  it opens; nothing is published until you press Submit. You need a GitHub account for it.
 - **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
   his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
   your language must be installed there). On the Behavior page, "AI chat replies" sets how close you must be for him to
