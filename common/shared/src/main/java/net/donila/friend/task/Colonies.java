@@ -200,12 +200,13 @@ public final class Colonies implements FriendModule {
         return !contains(own.current(), chest) && (half == null || !contains(own.current(), half));
     }
 
-    // Привал - его дом, только если его дал хозяин постоянного дома: иначе гость привалом открыл бы сундуки колонии.
+    // Привал - его дом, только если его дал хозяин постоянного дома и земля тому открыта: иначе гость привалом открыл бы
+    // сундуки колонии.
     private static boolean inHisHome(BoryaEntity who, BlockPos pos) {
         HomeMemory.Home primary = who.home().primaryHome();
         HomeMemory.Home temporary = who.home().temporaryHome();
         return primary != null && BoryaBed.inHome(primary, pos)
-            || ColonyPerson.ownCamp(primary, temporary) && BoryaBed.inHome(temporary, pos);
+            || ColonyPerson.ownCamp(primary, temporary) && BoryaBed.inHome(temporary, pos) && !closedTo(who, null, pos);
     }
 
     private static boolean contains(LongSet closed, BlockPos pos) {
