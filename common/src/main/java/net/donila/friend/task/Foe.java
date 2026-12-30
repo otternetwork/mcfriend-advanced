@@ -4,11 +4,15 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.debug.FromWhere;
 import net.donila.friend.diary.Where;
@@ -17,6 +21,7 @@ import net.donila.friend.face.Aim;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
 import net.donila.friend.move.Danger;
+import net.donila.friend.move.Heat;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.perception.Ears;
@@ -167,6 +172,13 @@ public final class Foe implements Task {
     // Последний тик, когда дорога была, и сколько тиков подряд она есть.
     private long roadIn = -4611686018427387904L;
     private int roadTicks;
+    // Место у игрока (behind), обычное место за спиной, для которого оно выбрано, и когда выбирал.
+    private BlockPos behindPlace;
+    private BlockPos behindUsual;
+    private long behindIn = -4611686018427387904L;
+    // Горячо ли в клетке (cold) и с какого тика ответы собраны.
+    private final Map<BlockPos, Boolean> hot = new HashMap<>();
+    private long hotIn = -4611686018427387904L;
     private long lookedAroundIn = -1L;
     private long lookedAroundIn2;
     private Mob look;
@@ -647,6 +659,9 @@ public final class Foe implements Task {
         this.notSteppedTo = 0;
         this.aside = null;
         this.asideTimes = 0;
+        this.behindPlace = null;
+        this.behindUsual = null;
+        this.behindIn = -4611686018427387904L;
         this.closesDoor = false;
         this.door = null;
         this.byDoor = null;
@@ -1167,7 +1182,7 @@ public final class Foe implements Task {
         }
     }
 
-    private static BlockPos goAround(BoryaEntity who, Player you, BlockPos goals2) {
+    private BlockPos goAround(BoryaEntity who, Player you, BlockPos goals2) {
         List<Mob> nearby = new ArrayList<>();
 
         for (Mob m : who.enemy().angry2()) {
@@ -1208,10 +1223,29 @@ public final class Foe implements Task {
         }
     }
 
-    private static BlockPos groundBy(BoryaEntity who, Player you, Vec3 where) {
+    private BlockPos groundBy(BoryaEntity who, Player you, Vec3 where) {
         int x = Mth.floor(where.x);
         int z = Mth.floor(where.z);
-        return Spots.ground(who.level(), x, z, you.getBlockY(), 1, 1, who.getBbHeight());
+        return this.cold(who, Spots.ground(who.level(), x, z, you.getBlockY(), 1, 1, who.getBbHeight()));
+    }
+
+    // Клетку у огня и ту, где больно, ходок молча меняет на другую (cooler), и он никогда бы не "дошёл": не место.
+    // Ответ помнит до десяти тиков: спрашивают по нескольку раз за тик, а жар вокруг считается долго.
+    private BlockPos cold(BoryaEntity who, BlockPos cell) {
+        if (cell == null) {
+            return null;
+        }
+
+        long now2 = who.level().getGameTime();
+        if (now2 - this.hotIn >= 10L) {
+            this.hot.clear();
+            this.hotIn = now2;
+        }
+
+        boolean isHot = this.hot.computeIfAbsent(
+            cell, c -> Heat.of(who.level()).body(c) < Heat.REACH || Terrain.painStands(who.level(), c)
+        );
+        return isHot ? null : cell;
     }
 
     // Дороги ещё нет или в ней отказано, а злой уже рядом: отбегает на пару шагов и просит дорогу оттуда.
@@ -1239,9 +1273,9 @@ public final class Foe implements Task {
             angry = hit;
         }
 
-        // Встав у берега рядом с игроком в воде, он дошёл: дальше byYouDat ставит его за спину, отбегать не от чего.
+        // Рядом с игроком и не на стороне злого он дошёл: дальше byYouDat, отбегать не от чего.
         Player you = this.step2 == Foe.Step.TOWARD_YOU_DAT ? player(who, 64.0) : null;
-        boolean besideYou = you != null && ranTo(who, you);
+        boolean besideYou = you != null && mayStay(who, you);
         double toGoal = this.whereTo == null ? 0.0 : who.position().distanceTo(Vec3.atBottomCenterOf(this.whereTo));
         if (angry == null || Aside.arrived(toGoal, this.go2(who), besideYou) || !who.onGround()
             || who.fleeing() || who.getsOut() || this.home.contains(who.blockPosition())
@@ -1251,10 +1285,25 @@ public final class Foe implements Task {
 
         long waited = Aside.waited(now2, this.sentOffIn, this.asideIn, this.roadIn);
         Aside.Choice choice = Aside.choice(hasRoad, this.go2(who), waited, angry.distanceTo(who), this.asideTimes);
+        boolean choose = you != null && choice == Aside.Choice.STEP && this.behindBackN(who, you, angry) == null;
+        BlockPos place = choose ? this.behind(who, you, angry) : null;
+        if (choose && place == null && you.isInWater()) {
+            // Игрок в воде, и суши рядом с ним нет: дороги и не будет, сразу домой или в нору.
+            choice = Aside.Choice.GIVE_UP;
+        }
+
         if (choice == Aside.Choice.STEP) {
             this.asideTimes++;
             this.asideIn = now2;
-            Route road = Aside.road(world3, who.whereStands(), who.body(), angryAround(who, angry));
+            Danger around = angryAround(who, angry);
+            // Уже рядом с игроком - не прочь от него, а на место у него, если туда можно пройти.
+            Route road = place != null && ranTo(who, you)
+                ? Aside.roadTo(world3, who.whereStands(), who.body(), around, place)
+                : Route.NONE;
+            if (road.isEmpty() && (you == null || !ranTo(who, you))) {
+                road = Aside.road(world3, who.whereStands(), who.body(), around);
+            }
+
             // Дорога уже есть: через поиск она ждала бы его занятый поток, и он снова стоял бы под ударами.
             if (who.goBy(road)) {
                 this.asideBack = this.whereTo;
@@ -1353,7 +1402,7 @@ public final class Foe implements Task {
         return false;
     }
 
-    private static BlockPos behindBackN(BoryaEntity who, Player you, Mob m) {
+    private BlockPos behindBackN(BoryaEntity who, Player you, Mob m) {
         Vec3 offFrom = m != null && m.isAlive() ? m.position() : who.position();
         double dx = you.getX() - offFrom.x;
         double dz = you.getZ() - offFrom.z;
@@ -1370,11 +1419,80 @@ public final class Foe implements Task {
 
         int x = Mth.floor(you.getX() + dx / length * 2.0);
         int z = Mth.floor(you.getZ() + dz / length * 2.0);
-        return Spots.ground(who.level(), x, z, you.getBlockY(), 1, 1, who.getBbHeight());
+        return this.cold(who, Spots.ground(who.level(), x, z, you.getBlockY(), 1, 1, who.getBbHeight()));
+    }
+
+    // За спиной у игрока, и только если там не встать - сухое место рядом с ним (Aside.place).
+    private BlockPos behind(BoryaEntity who, Player you, Mob angry) {
+        BlockPos usual = this.behindBackN(who, you, angry);
+        if (angry == null || !angry.isAlive() || usual != null) {
+            this.behindPlace = usual;
+            this.behindUsual = usual;
+            this.behindIn = -4611686018427387904L;
+            return usual;
+        }
+
+        long now2 = who.level().getGameTime();
+        if (now2 - this.behindIn < 10L) {
+            return this.behindPlace;
+        }
+
+        BlockPos feet = you.blockPosition();
+        // Издали проверить нечем: дорогу ищет ходок, а ближе место выбирается заново.
+        boolean nearby = Math.hypot(who.getX() - you.getX(), who.getZ() - you.getZ()) <= 8.0;
+        Set<BlockPos> dry = nearby
+            ? Aside.dryAround(
+                who.whereStands(), feet, 8, (x, z, y) -> Spots.ground(who.level(), x, z, y, 3, 1, who.getBbHeight())
+            )
+            : Set.of();
+        Predicate<BlockPos> reach = cell -> !nearby || dry.contains(cell);
+        Danger around = angryAround(who, angry);
+        this.behindPlace = Aside.place(null, this.behindPlace, dryBy(who, feet), reach, feet, around);
+        this.behindUsual = null;
+        this.behindIn = now2;
+        return this.behindPlace;
+    }
+
+    // Сухие клетки не дальше четырёх от игрока; если он в воде - у её поверхности, а не у дна.
+    private static List<BlockPos> dryBy(BoryaEntity who, BlockPos feet) {
+        BlockPos top = feet;
+        while (Terrain.wet(who.level(), top) && Terrain.wet(who.level(), top.above())) {
+            top = top.above();
+        }
+
+        Predicate<BlockPos> bad = Aside.bad(who.level());
+        List<BlockPos> dry = new ArrayList<>();
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                int flat = dx * dx + dz * dz;
+                if (flat >= 1 && flat <= 16) {
+                    BlockPos cell = Spots.ground(
+                        who.level(), top.getX() + dx, top.getZ() + dz, top.getY(), 2, 2, who.getBbHeight()
+                    );
+                    if (cell != null && !bad.test(cell)) {
+                        dry.add(cell);
+                    }
+                }
+            }
+        }
+
+        return dry;
+    }
+
+    // Рядом с игроком; если за спиной у того не встать, то ещё и злой не достаёт его раньше, чем игрока.
+    private boolean mayStay(BoryaEntity who, Player you) {
+        Mob angry = who.enemy().aim(who);
+        return ranTo(who, you)
+            && (angry == null || Aside.mayStay(
+                Math.hypot(angry.getX() - who.getX(), angry.getZ() - who.getZ()),
+                Math.hypot(angry.getX() - you.getX(), angry.getZ() - you.getZ())
+            ) || this.behindBackN(who, you, this.fearN(who, you)) != null);
     }
 
     private void towardYouDat(BoryaEntity who, Player you, boolean atOnceNow) {
-        BlockPos goals2 = this.youByRun(who) ? nearbyWithYou(who, you, 2.0) : behindBackN(who, you, this.fearN(who, you));
+        BlockPos goals2 = this.youByRun(who)
+            ? nearbyWithYou(who, you, 2.0)
+            : this.behind(who, you, this.fearN(who, you));
         if (goals2 == null) {
             goals2 = you.blockPosition();
         }
@@ -1517,7 +1635,7 @@ public final class Foe implements Task {
                             }
 
                             if (this.notSteppedTo >= 3) {
-                                if (ranTo(who, you)) {
+                                if (mayStay(who, you)) {
                                     McFriend.LOGGER
                                         .info(
                                             "Боря: на место не встать, но я рядом с тобой, в {} бл — за спину",
@@ -1537,14 +1655,7 @@ public final class Foe implements Task {
                                     this.fromGiveMob(who, you);
                                 } else {
                                     McFriend.LOGGER.info("Боря: к тебе не пройти — бегу без тебя");
-                                    this.towardYouDatCannotTo = now2 + 600L;
-                                    this.notSteppedTo = 0;
-                                    Mob m = this.fearN(who, null);
-                                    if (m != null) {
-                                        this.run(who, m, null);
-                                    } else {
-                                        this.escaped(who);
-                                    }
+                                    this.withoutYou(who);
                                 }
                             } else {
                                 if (toPlace2 <= 1.6) {
@@ -1554,7 +1665,7 @@ public final class Foe implements Task {
                                 if (this.step2 == Foe.Step.TOWARD_YOU_DAT
                                     && this.acrossPrep == null
                                     && !this.youByRun(who)
-                                    && (toPlace2 <= 1.6 || !this.go2(who) && this.tick2 > 20 && ranTo(who, you))) {
+                                    && (toPlace2 <= 1.6 || !this.go2(who) && this.tick2 > 20 && mayStay(who, you))) {
                                     this.onPrepStep(Foe.Step.BEHIND_BACK_N);
                                     this.tick2 = 0;
                                     this.behindWhom = you;
@@ -1573,9 +1684,27 @@ public final class Foe implements Task {
                                     }
 
                                     Entity offFromWhomGen = fearN;
-                                    BlockPos place3 = fearN != null ? behindBackN(who, you, fearN) : null;
+                                    BlockPos place3 = fearN != null ? this.behind(who, you, fearN) : null;
+                                    if (fearN != null && !this.youByRun(who) && !this.mayStay(who, you)
+                                        && this.behindBackN(who, you, fearN) == null) {
+                                        Danger around = angryAround(who, fearN);
+                                        BlockPos feet = you.blockPosition();
+                                        if (place3 == null || !Aside.away(place3, feet, around)) {
+                                            // Место выбрано до десяти тиков назад, злой уже сдвинулся: выбирает заново.
+                                            this.behindIn = -4611686018427387904L;
+                                            place3 = this.behind(who, you, fearN);
+                                        }
+
+                                        if (place3 == null || !Aside.away(place3, feet, around)) {
+                                            McFriend.LOGGER.info("Боря: за тобой не встать, злой рядом: бегу один");
+                                            this.withoutYou(who);
+                                            return;
+                                        }
+                                    }
+
                                     double toHim = place3 == null ? toPlace2 : who.position().distanceTo(Vec3.atBottomCenterOf(place3));
-                                    boolean droveOff = toHim > 3.0;
+                                    // Место сбоку, а не за спиной: пятясь туда не попасть, идёт сразу.
+                                    boolean droveOff = toHim > (Objects.equals(place3, this.behindUsual) ? 3.0 : 1.6);
                                     boolean place3BehindUs = place3 != null && toHim > (this.backsAwayBehindByYou ? 0.5 : 1.0) && behindUs(who, offFromWhomGen, place3);
                                     boolean mustBack = fearN != null && (you.distanceTo(who) < (this.backsAwayBehindByYou ? 1.3 : 1.0) || place3BehindUs);
                                     if (mustBack
@@ -1621,6 +1750,17 @@ public final class Foe implements Task {
                     }
                 }
             }
+        }
+    }
+
+    private void withoutYou(BoryaEntity who) {
+        this.towardYouDatCannotTo = who.level().getGameTime() + 600L;
+        this.notSteppedTo = 0;
+        Mob m = this.fearN(who, null);
+        if (m != null) {
+            this.run(who, m, null);
+        } else {
+            this.escaped(who);
         }
     }
 
