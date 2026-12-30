@@ -3,6 +3,7 @@ package net.donila.friend.settings;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.donila.friend.mind.Settings;
+import net.donila.friend.talk.BoryaChat;
 
 /** Reads and writes the AI block of mcfriend.json without logging the API key. */
 public final class AiSettings {
@@ -45,6 +46,7 @@ public final class AiSettings {
     public static void toggleEnabled() {
         Settings settings = Settings.get();
         settings.enabled = !settings.enabled;
+        if (!settings.enabled) BoryaChat.forgetAll();
         settings.save();
     }
 
