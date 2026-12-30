@@ -78,7 +78,7 @@ public final class FriendsAndFoes implements FriendModule {
     @Override
     public void tick(BoryaEntity borya) {
         if (borya.tickCount % 40 != 0 || borya.perished() || borya.inFaint() || borya.isSleeping()
-            || borya.bubble().say() || !borya.tasks().withoutDoes() || borya.runsAwayNow()) {
+            || borya.warmSpot().sits(borya) || borya.bubble().say() || !borya.tasks().withoutDoes() || borya.runsAwayNow()) {
             return;
         }
 

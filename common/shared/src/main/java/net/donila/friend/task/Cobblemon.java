@@ -54,7 +54,8 @@ public final class Cobblemon implements FriendModule {
     @Override
     public void tick(BoryaEntity borya) {
         if (borya.tickCount % 40 != 0 || borya.perished() || borya.inFaint() || borya.isSleeping() || borya.bubble().say()
-            || !borya.tasks().withoutDoes() || borya.runsAwayNow() || borya.level().getNearestPlayer(borya, 16.0) == null) {
+            || borya.warmSpot().sits(borya) || !borya.tasks().withoutDoes() || borya.runsAwayNow()
+            || borya.level().getNearestPlayer(borya, 16.0) == null) {
             return;
         }
 
