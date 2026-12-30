@@ -625,6 +625,11 @@ public class WalkerEntity extends PathfinderMob {
         return this.mode;
     }
 
+    /** Кто послал его туда, куда он идёт; null - идёт сам. */
+    public UUID orderedBy() {
+        return this.orderedBy;
+    }
+
     public boolean sendTo(BlockPos destination) {
         return this.sendTo(destination, null);
     }

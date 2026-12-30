@@ -4005,6 +4005,9 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             this.upWaitWith = -1L;
             this.trip++;
             this.crouch = false;
+            if (owner != null) {
+                net.donila.friend.task.Colonies.judgeForOrder(this, owner);
+            }
             return super.sendTo(destination, owner);
         } else {
             McFriend.LOGGER.info("Боря: приказ не беру — сил нет");

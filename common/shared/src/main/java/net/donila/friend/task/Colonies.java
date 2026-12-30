@@ -25,6 +25,7 @@ import net.donila.friend.move.Snapshot;
 import net.donila.friend.wood.Request;
 import net.donila.friend.wood.Trees;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -149,7 +150,24 @@ public final class Colonies implements FriendModule {
     /** То же для этого Бори в его нынешнем деле, без наборов других Борь. */
     public static boolean closed(BoryaEntity who, BlockPos pos) {
         ClosedChunks own = OWN.get(who);
-        return own != null && contains(own.current(), pos);
+        return own != null && contains(own.current(), pos) && !ownWall(who, pos);
+    }
+
+    /** Выбираясь из своей шахты, он и на закрытой земле ломает то, чем сам заложил проход. */
+    static boolean ownWayOut(BoryaEntity who, BlockPos pos) {
+        ClosedChunks own = OWN.get(who);
+        return own != null && contains(own.current(), pos) && ownWall(who, pos);
+    }
+
+    private static boolean ownWall(BoryaEntity who, BlockPos pos) {
+        OwnMine.Expedition trip = who.ownMine().trip();
+        return trip != null && trip.step2 == OwnMine.Step.UP && who.ownMine().wall2().contains(pos);
+    }
+
+    /** Закрыто там, где он стоит, или рядом с ним: выйти отсюда копая он не может. */
+    static boolean closedAround(BoryaEntity who) {
+        BlockPos there = who.blockPosition();
+        return closed(who, there) || Direction.Plane.HORIZONTAL.stream().anyMatch(side -> closed(who, there.relative(side)));
     }
 
     /** Клетка, где нельзя работать для giver (null - своё дело), каким бы делом Боря сейчас ни был занят. */
@@ -205,12 +223,21 @@ public final class Colonies implements FriendModule {
 
     /** Дальше землю судить с правами того, для кого это дело; null - без дела, своё. */
     static void judgeFor(BoryaEntity who, Task task) {
+        judge(who, giver(who, task));
+    }
+
+    /** Игрок послал его куда-то сам, без дела: землю судим для этого игрока ещё до поиска пути. */
+    public static void judgeForOrder(BoryaEntity who, Player owner) {
+        judge(who, owner.getUUID());
+    }
+
+    private static void judge(BoryaEntity who, UUID giver) {
         ClosedChunks own = OWN.get(who);
         if (own == null || !own.matters() || !(who.level() instanceof ServerLevel world)) {
             return;
         }
 
-        UUID person = person(who, task);
+        UUID person = person(who, giver);
         LongSet was = own.current();
         boolean met = !own.knows(person);
         if (met) {
@@ -251,11 +278,11 @@ public final class Colonies implements FriendModule {
     /**
      * Дрова или камень ради заказа на вещь. Его дом может стоять на земле, закрытой давшему заказ, а нужное расти
      * снаружи: за такое дело он берётся и отсюда. Деревья, блоки, путь и столб на закрытой земле отсеяны и так.
-     * Заказ на блоки - любой: он сам кончится, если вокруг всё закрыто, и не держит очередь.
+     * Заказ игрока на дрова и блоки - тоже: он сам кончится, если вокруг всё закрыто, и не держит очередь.
      */
     private static boolean supply(BoryaEntity who, Task task) {
         Request wood = who.firewood();
-        return task instanceof Wood && wood != null && wood.forOrder
+        return task instanceof Wood && wood != null && (wood.forOrder || !wood.oneself && !wood.help)
             || task instanceof MineOrderTask && who.mineOrder().active();
     }
 
@@ -355,7 +382,12 @@ public final class Colonies implements FriendModule {
     }
 
     private static UUID person(BoryaEntity who, Task task) {
-        return person(who, task == null ? null : task.doneFor(who));
+        return person(who, giver(who, task));
+    }
+
+    /** Без дела он идёт, куда послал игрок (WalkerEntity.orderedBy), или стоит сам по себе. */
+    private static UUID giver(BoryaEntity who, Task task) {
+        return task != null ? task.doneFor(who) : who.ordered() ? who.orderedBy() : null;
     }
 
     private static UUID person(BoryaEntity who, UUID giver) {
@@ -369,6 +401,7 @@ public final class Colonies implements FriendModule {
     private static Set<UUID> persons(BoryaEntity who) {
         Set<UUID> persons = new HashSet<>();
         persons.add(person(who, (Task) null));
+        persons.add(person(who, (UUID) null));
         for (Task task : who.tasks().all()) {
             persons.add(person(who, task));
         }

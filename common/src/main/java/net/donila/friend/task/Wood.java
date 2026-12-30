@@ -1409,6 +1409,16 @@ public final class Wood implements Task {
 
     private void noTree(BoryaEntity who, ServerLevel world3, Request r2) {
         boolean oneselfWithoutHome2 = r2.oneself && who.home().home() == null;
+        // Просили на земле колонии, где просившему нельзя, а открытых ему деревьев рядом нет: в дальний лес не идёт.
+        if (!r2.oneself && !r2.help && Colonies.closed(who, r2.fromWhere)) {
+            McFriend.LOGGER.info("Боря: дрова — земля колонии закрыта, бросаю ({}/{})", r2.chopped, r2.howMany);
+            who.said().forgets(Lines.COLONY_CLOSED);
+            Remark.say2(who, Lines.COLONY_CLOSED, this);
+            r2.throwName = "колония";
+            r2.step2 = Request.Step.FROM_GIVE;
+            return;
+        }
+
         // «Руби тут»: в показанном месте деревьев больше нет - в другой лес не идёт.
         if (!r2.far && !oneselfWithoutHome2 && r2.area == null) {
             BlockPos forest = forestAlongMap(world3, r2.fromWhere);
@@ -3036,6 +3046,11 @@ public final class Wood implements Task {
 
         if ("топор".equals(r2.throwName)) {
             return Lines.FIREWOOD_AXE_BROKE;
+        }
+
+        // Почему без дров, уже сказал (noTree).
+        if ("колония".equals(r2.throwName) && r2.chopped == 0) {
+            return null;
         }
 
         if (this.fromAfar) {
