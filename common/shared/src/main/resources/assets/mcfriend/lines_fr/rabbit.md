@@ -7,4 +7,4 @@
 5. Trop mignon. Dommage que je puisse pas m'approcher.
 6. Un lapin. Overdose de mignonnerie.
 7. Un lapin ! Rapide, la sale bête.
-8. Il adore les carottes, je le sais. Attends, non. Moi, non.
+8. Il adore les carottes, j'en suis sûr. Attends, non. J'en sais rien.

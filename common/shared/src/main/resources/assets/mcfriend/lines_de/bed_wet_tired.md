@@ -3,7 +3,7 @@
 голос ворчит
 1. Keine Kraft mehr, das Bett zu schleppen. Ich schlafe nass.
 2. Würde es unters Dach schieben… aber ich kipp gleich um.
-3. Es ist nass. Keine Energie. Also bleibt es nass.
+3. Es ist nass. Aber ich hab keine Kraft. Also bleibt's nass.
 4. Soll es doch nass werden. Ich werde auch nass.
 5. Ich stell es morgen um. Falls ich aufwache.
 6. Dach wird jetzt nichts. Hauptsache, ich komme bis zum Kissen.

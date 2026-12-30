@@ -21,7 +21,7 @@
 19. Tem cheiro de pinheiro. Gostei. [деревня в тайге] [смотрит на вещи]
 20. O dono não vai voltar pelas coisas dele? [взгляд вопрос] [деревня в тайге] [смотрит на вещи]
 21. Tá, eu admito. É quase aconchegante... se não pensar nas armadilhas. [взгляд прищур] [храм в джунглях] [смотрит на вещи]
-22. Templo é templo. O principal é que as flechas pararam de voar. [храм в джунглях] [смотрит на вещи]
+22. Que seja um templo. O principal é que as flechas pararam de voar. [храм в джунглях] [смотрит на вещи]
 23. Você decidiu mesmo morar aqui. [взгляд прищур] Bom... [взгляд радость] então acho que eu também fico. [храм в джунглях]
 24. Os faraós aprovariam. Eu aprovo. [пирамида в пустыне] [смотрит на вещи]
 25. [взгляд вопрос] Você tirou mesmo a dinamite? [взгляд обычный] Então eu gosto daqui. [пирамида в пустыне]

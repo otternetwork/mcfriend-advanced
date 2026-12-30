@@ -6,4 +6,4 @@
 5. Qu'elle est costaude. Je me demande combien de viande elle va donner ?
 6. Qu'est-ce que tu fais toute seule ici ? [нет других]
 7. Une vache ! J'adore les vaches.
-8. Intéressant ! On peut seulement devenir ami avec une vache ? Mais après, on pourrait plus la manger. zut.
+8. Intéressant ! On peut devenir ami avec une vache ? Mais après, on pourrait plus la manger. zut.

@@ -8,7 +8,7 @@
 6. Je me demande s'il y a du poisson sur la Lune ?
 7. Les loups hurlent après elle. Moi non.
 8. Je regarde la Lune, et la Lune me regarde.
-9. La Lune. Unique en son genre.
+9. La Lune. Quantité : une.
 10. C'est calme, hein...
 11. La Lune nous suit. J'ai vérifié.
 12. On dirait une soucoupe de lait.

@@ -9,7 +9,7 @@
 6. Das Bett ist da. Die Nacht nicht. Gemein.
 7. Wie lange noch bis zum Abend?
 8. Ich bin hier, am Bett. Nur für alle Fälle.
-9. Ich warte auf die Nacht wie auf einen Feiertag.
+9. Ich warte auf die Nacht wie auf Weihnachten.
 10. Die Zeit zieht sich. Vor allem, wenn man schlafen will.
 11. Ich bewache dieses Bett. Bis es dunkel wird.
 12. Wird's bald dunkel? Bald?

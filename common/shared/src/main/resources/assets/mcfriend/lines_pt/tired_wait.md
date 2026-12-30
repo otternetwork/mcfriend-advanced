@@ -9,7 +9,7 @@
 6. A cama tá bem aqui. A noite, não. Que injustiça.
 7. Quanto falta pra anoitecer?
 8. Tô aqui, do lado da cama. Por via das dúvidas.
-9. Esperando a noite como se fosse feriado.
+9. Esperando a noite como quem espera o Natal.
 10. O tempo se arrasta. Principalmente quando a gente quer dormir.
 11. Vou vigiar essa cama. Até anoitecer.
 12. Vai escurecer logo? Logo?

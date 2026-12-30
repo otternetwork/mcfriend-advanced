@@ -16,7 +16,7 @@
 53. Spot's taken! I'm drying off here. [мокрый]
 54. Can live here. While the rain lasts. [не дома]
 55. I like it here. [пауза 1] Don't wander off far. [тебе] [не дома]
-56. Hid myself. Victory.
+56. Hidden. Victory.
 57. Now that's a downpour...
 58. We'll wait it out here! [тебе]
 59. Gonna sit here. Think about fish.

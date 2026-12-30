@@ -8,7 +8,7 @@
 5. Zeit zu schlafen. Du solltest auch nicht so lange aufbleiben. [тебе]
 6. Das Bett ruft.
 7. Nachts schlafe ich. Na ja, normalerweise.
-8. Die Monster kommen raus. Und ich geh rein. Schlafen.
+8. Die Monster sind los. Und ich zieh los. Ins Bett.
 9. Genug für heute. Ich leg mich hin.
 10. Die Augen fallen mir von allein zu. Ich geh dann.
 11. Zeit zu schlafen. Kommst du? [тебе]

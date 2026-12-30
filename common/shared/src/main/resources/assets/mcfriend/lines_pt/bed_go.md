@@ -8,7 +8,7 @@
 5. Hora de dormir. Você também não devia ficar acordado até tarde. [тебе]
 6. A cama tá chamando.
 7. Eu durmo de noite. Bom, geralmente.
-8. Os monstros saíram. E eu saio. Pra dormir.
+8. Os monstros saíram. E eu já vou. Dormir.
 9. Chega por hoje. Vou deitar.
 10. Os olhos tão fechando sozinhos. Fui.
 11. Hora de dormir. Você vem? [тебе]

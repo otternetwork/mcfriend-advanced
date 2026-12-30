@@ -4,7 +4,7 @@
 51. Tulip! Red! [взгляд радость] [тебе]
 52. Red! I like it. [взгляд радость] [тебе]
 53. A real tulip? For me? [взгляд удивление] [тебе]
-54. Look at this slender thing! Standing tall like a little soldier. [взгляд радость] [тебе]
+54. What posture! Like a little guard in a red hat. [взгляд радость] [тебе]
 55. I got a tulip! [взгляд радость] [тебе]
 56. Thanks! Taking it with me. [взгляд радость] [тебе]
 57. Look at those huge leaves! Gorgeous. [взгляд радость] [тебе]

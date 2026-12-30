@@ -4,7 +4,7 @@
 51. Une tulipe ! Rouge ! [взгляд радость] [тебе]
 52. Rouge ! Ça me plaît. [взгляд радость] [тебе]
 53. Une vraie tulipe ? Pour moi ? [взгляд удивление] [тебе]
-54. Regarde comme elle est élancée ! Droite comme un petit soldat. [взгляд радость] [тебе]
+54. Quelle allure ! On dirait un petit garde au chapeau rouge. [взгляд радость] [тебе]
 55. J'ai une tulipe ! [взгляд радость] [тебе]
 56. Merci ! Je l'emporte avec moi. [взгляд радость] [тебе]
 57. Regarde ces grandes feuilles ! Magnifique. [взгляд радость] [тебе]

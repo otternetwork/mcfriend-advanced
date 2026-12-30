@@ -5,5 +5,5 @@
 4. Il lui faudrait une carotte, quand même.
 5. Un cochon ! Content de te voir.
 6. Voilà un gros bonnet. Enfin, un gros cochonnet.
-7. J'adore les cochons, ils mentent pas. Pas à moi, en tout cas. Pas que je parle cochon. Mais celle-là ? Je lui fais confiance !
+7. Les cochons, j'aime bien, ça ment pas. À moi, en tout cas, jamais. Bon, je les comprends pas. Mais celui-là, je le crois !
 8. Qu'est-ce que tu fabriques ? C'est quoi cette porcherie ?

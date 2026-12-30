@@ -7,7 +7,7 @@
 4. Je coupe encore à coups de poing. Tiens. [взгляд обычный] [деревянный] [тебе]
 5. Je sais même pas me servir d'une en bois, tu imagines. Tiens. [взгляд грусть] [деревянный] [тебе]
 6. En pierre ? Un peu lourde pour moi. Tiens. [взгляд удивление] [каменный] [тебе]
-7. Je donnerais un coup avec une hache en pierre et je m'envolerais avec. Tiens. [взгляд испуг] [каменный] [тебе]
+7. Un coup avec une hache en pierre, et je m'envole avec. Tiens. [взгляд испуг] [каменный] [тебе]
 8. En fer ? C'est pour les vrais bûcherons. Tiens. [взгляд обычный] [железный] [тебе]
 9. Belle hache. Mais comme bûcheron, je vaux encore rien. Tiens. [взгляд грусть] [железный] [тебе]
 10. En or ? Ça me gêne de couper des arbres avec ça. Tiens. [взгляд прищур] [золотой] [тебе]
