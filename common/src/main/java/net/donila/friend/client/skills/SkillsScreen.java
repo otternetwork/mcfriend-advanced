@@ -371,6 +371,17 @@ public class SkillsScreen extends Screen {
         return Math.hypot(mX - m.x(), mY - m.y()) <= 19 + z2 || Math.abs(mX - m.x()) <= floor2 && mY >= m.y() && mY <= m.y() + 15 + 16 + z2;
     }
 
+    /** Мышь над веткой прямо сейчас: щелчок бывает между кадрами, а above помнит прошлый кадр. */
+    private boolean aboveNow(String id, double[] mouse) {
+        for (SkillsScreen.Place m : this.arrangement().place2()) {
+            if (m.branch().id().equals(id)) {
+                return !this.hidden(m) && this.aboveBranch(m, this.aim.get(id), mouse[0], mouse[1]);
+            }
+        }
+
+        return false;
+    }
+
     private static List<SkillsScreen.Point> ringShape2(int growth) {
         SkillsScreen.Circle stroke = new SkillsScreen.Circle(15.5 + growth);
         SkillsScreen.Circle edge = new SkillsScreen.Circle(18 + growth);
@@ -529,23 +540,23 @@ public class SkillsScreen extends Screen {
             }
 
             if (!this.locked2()) {
-                if (Boolean.TRUE.equals(this.above.get("fight")) && OpenSkills.fight() && !this.darker(this.aim.get("fight"))) {
+                if (this.aboveNow("fight", mouse) && OpenSkills.fight() && !this.darker(this.aim.get("fight"))) {
                     this.behindUs = true;
                     this.minecraft.setScreen(new FightScreen(this));
                     return true;
                 }
 
-                if (Boolean.TRUE.equals(this.above.get("mine")) && !locked("mine") && !this.darker(this.aim.get("mine"))) {
+                if (this.aboveNow("mine", mouse) && !locked("mine") && !this.darker(this.aim.get("mine"))) {
                     this.behindUs = true;
                     this.minecraft.setScreen(new MineScreen(this));
                     return true;
                 }
 
-                Branches.Branch window = Boolean.TRUE.equals(this.above.get("borya")) ? Branches.BORYA : null;
+                Branches.Branch window = this.aboveNow("borya", mouse) ? Branches.BORYA : null;
                 if (window == null) {
                     for (SkillBranches.Branch in : SkillBranches.ALL) {
                         if ((BuildingProgress.BRANCH.equals(in.id()) || BranchPoints.own2(in.id()))
-                            && Boolean.TRUE.equals(this.above.get(in.id()))
+                            && this.aboveNow(in.id(), mouse)
                             && !locked(in.id())
                             && !this.darker(this.aim.get(in.id()))) {
                             window = BuildingProgress.BRANCH.equals(in.id()) ? Branches.BUILDING : branchFor(in);
@@ -580,7 +591,7 @@ public class SkillsScreen extends Screen {
 
     private boolean hidden(SkillsScreen.Place m) {
         double[] d3 = this.shift.get(m.branch().id());
-        return d3 != null && d3[2] != 0.0;
+        return d3 == null || d3[2] != 0.0;
     }
 
     private void mug(GuiGraphics g, SkillsScreen.Place m, long now) {
