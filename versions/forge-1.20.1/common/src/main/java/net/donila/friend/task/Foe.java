@@ -16,6 +16,7 @@ import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.face.Aim;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.meter.Tiredness;
+import net.donila.friend.move.Danger;
 import net.donila.friend.move.Terrain;
 import net.donila.friend.perception.Ears;
 import net.donila.friend.talk.Lines;
@@ -157,6 +158,11 @@ public final class Foe implements Task {
     private String fromWhereStep;
     private BlockPos acrossPrep;
     private boolean withoutGoAround;
+    // Куда отбегает, пока дороги нет (Aside); куда шёл до этого; когда и сколько раз отбегал за этот приказ.
+    private BlockPos aside;
+    private BlockPos asideBack;
+    private long asideIn = -4611686018427387904L;
+    private int asideTimes;
     private long lookedAroundIn = -1L;
     private long lookedAroundIn2;
     private Mob look;
@@ -488,11 +494,19 @@ public final class Foe implements Task {
                             this.backsAway(who);
                             break;
                         case TOWARD_YOU_DAT:
+                            if (!this.stepsAside(who, world3)) {
+                                this.byYouDat(who);
+                            }
+
+                            break;
                         case BEHIND_BACK_N:
                             this.byYouDat(who);
                             break;
                         case HOME2:
-                            this.runHome(who);
+                            if (!this.stepsAside(who, world3)) {
+                                this.runHome(who);
+                            }
+
                             break;
                         case HOME:
                             this.home2(who);
@@ -627,6 +641,8 @@ public final class Foe implements Task {
         this.home = Set.of();
         this.calmWith = -1L;
         this.notSteppedTo = 0;
+        this.aside = null;
+        this.asideTimes = 0;
         this.closesDoor = false;
         this.door = null;
         this.byDoor = null;
@@ -1059,6 +1075,8 @@ public final class Foe implements Task {
     private void run(BoryaEntity who, Mob m, ResourceLocation first) {
         this.mob = m;
         this.calmWith = -1L;
+        this.aside = null;
+        this.asideTimes = 0;
         ServerLevel world3 = (ServerLevel)who.level();
         boolean homeMay = world3.getGameTime() >= this.homeNotTrustsTo;
         boolean say2 = true;
@@ -1179,10 +1197,112 @@ public final class Foe implements Task {
             Vec3 right = new Vec3(you.getX() + dz * 3.0, you.getY(), you.getZ() - dx * 3.0);
             double l = Math.min(farOffFromAngry(offFrom, left, nearby), farOffFromAngry(left, to, nearby));
             double p = Math.min(farOffFromAngry(offFrom, right, nearby), farOffFromAngry(right, to, nearby));
-            return Math.max(l, p) <= straight ? null : BlockPos.containing(l >= p ? left : right);
+            // Обход только через сушу рядом: точка в озере сбоку от игрока искалась секундами, а он стоял под ударами.
+            return Aside.side(straight, l, groundBy(who, you, left), p, groundBy(who, you, right));
         } else {
             return null;
         }
+    }
+
+    private static BlockPos groundBy(BoryaEntity who, Player you, Vec3 where) {
+        int x = Mth.floor(where.x);
+        int z = Mth.floor(where.z);
+        return Spots.ground(who.level(), x, z, you.getBlockY(), 1, 1, who.getBbHeight());
+    }
+
+    // Дороги ещё нет или в ней отказано, а злой уже рядом: отбегает на пару шагов и просит дорогу оттуда.
+    // true - в этот тик он занят этим.
+    private boolean stepsAside(BoryaEntity who, ServerLevel world3) {
+        long now2 = world3.getGameTime();
+        boolean hasRoad = this.go2(who) && !who.getRoute().isEmpty();
+        if (this.aside != null) {
+            boolean there = who.position().distanceTo(Vec3.atBottomCenterOf(this.aside)) <= 1.0;
+            long run = now2 - this.sentOffIn;
+            if (!there && (hasRoad && run < Aside.TICKS || this.go2(who) && run < Aside.WAIT)) {
+                return true;
+            }
+
+            this.aside = null;
+            return this.afterAside(who);
+        }
+
+        Mob angry = who.enemy().aim(who);
+        if (angry == null && who.hurtTime > 0 && who.getLastHurtByMob() instanceof Mob hit && hit.isAlive()) {
+            angry = hit;
+        }
+
+        boolean cameTo = this.whereTo == null || who.position().distanceTo(Vec3.atBottomCenterOf(this.whereTo)) <= 1.6;
+        if (angry == null || cameTo || !who.onGround() || this.home.contains(who.blockPosition())
+            || who.inPathHome() || AngryInMine.own(who) || who.enemy().arrow2(who) != null) {
+            return false;
+        }
+
+        long waited = now2 - Math.max(this.sentOffIn, this.asideIn);
+        Aside.Choice choice = Aside.choice(hasRoad, this.go2(who), waited, angry.distanceTo(who), this.asideTimes);
+        if (choice == Aside.Choice.STEP) {
+            this.asideTimes++;
+            this.asideIn = now2;
+            BlockPos back = this.whereTo;
+            BlockPos cell = Aside.cell(world3, who.whereStands(), who.body(), angryAround(who, angry));
+            if (cell == null) {
+                return false;
+            }
+
+            McFriend.LOGGER.info("Боря: дороги ещё нет, а злой рядом — отбегаю в {}", cell.toShortString());
+            this.asideBack = back;
+            if (this.sentOff2(who, cell)) {
+                this.aside = cell;
+                return true;
+            }
+
+            this.whereTo = back;
+        } else if (choice == Aside.Choice.GIVE_UP) {
+            McFriend.LOGGER.info("Боря: дороги всё нет, а злой рядом — дальше по порядку");
+            if (this.go2(who)) {
+                who.stop();
+            }
+
+            if (this.step2 == Foe.Step.TOWARD_YOU_DAT) {
+                this.acrossPrep = null;
+                this.withoutGoAround = true;
+                this.notSteppedTo = NOT_PASSED;
+            }
+        }
+
+        return false;
+    }
+
+    // Отбежал: снова прежняя цель. Точку обхода за всё время поиска не нашли - дальше прямо к игроку.
+    private boolean afterAside(BoryaEntity who) {
+        if (this.step2 == Foe.Step.HOME2) {
+            this.sentOff2(who, this.asideBack);
+            return true;
+        }
+
+        this.acrossPrep = null;
+        this.withoutGoAround = true;
+        this.whereTo = this.asideBack;
+        Player you = player(who, 64.0);
+        if (you == null) {
+            return false;
+        }
+
+        this.towardYouDat(who, you, true);
+        return true;
+    }
+
+    private static Danger angryAround(BoryaEntity who, Mob angry) {
+        List<Vec3> where = new ArrayList<>();
+        where.add(angry.position());
+
+        for (Mob m : who.enemy().angry2()) {
+            boolean counts = who.enemy().know(m) || m.getTarget() == who;
+            if (m != angry && counts && m.isAlive() && m.distanceTo(who) <= Danger.RADIUS) {
+                where.add(m.position());
+            }
+        }
+
+        return new Danger(List.copyOf(where));
     }
 
     private static double farOffFromAngry(Vec3 a, Vec3 b, List<Mob> angry2) {
