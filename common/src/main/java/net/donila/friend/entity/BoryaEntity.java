@@ -892,9 +892,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     }
 
     // Горящему дождь нужен: под крышей он иначе отказывался бы идти под него и горел дальше (GoesOut).
+    // fleeing() - только от жара. Удирая от врага (runsAway), он тоже бежит под дождь: иначе край навеса держал его,
+    // как стена, и зомби забивал его на месте.
     private boolean keepsDry() {
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger() && !this.isOnFire()
-            && !this.fleeing() && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
+            && !this.fleeing() && !this.runsAway && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
             && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
     }
 
@@ -2579,7 +2581,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
             return;
         }
 
-        if (!this.isAlive() || this.isSleeping() || this.inFaint() || this.fightHim || this.bubble.say()) {
+        if (!this.isAlive() || this.isSleeping() || this.inFaint() || this.fightHim || this.bubble.say()
+            || Foe.nearbyDangerous(this)) {
             return;
         }
 
