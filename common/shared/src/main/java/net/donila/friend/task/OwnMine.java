@@ -26,8 +26,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class OwnMine {
@@ -63,6 +65,8 @@ public final class OwnMine {
     static final int DANGEROUS_GO_AROUND = 14;
     static final int DANGEROUS_PRICE = 150;
     private final List<BlockPos> wall2 = new ArrayList<>();
+    // Какой блок он туда поставил. Не сохраняется: после перезапуска неизвестно, его ли там блок.
+    private final Map<BlockPos, Block> wallBlocks = new HashMap<>();
     private OwnMine.DroveOff droveAway2;
     private boolean upSelf;
     private final Set<BlockPos> notDig = new HashSet<>();
@@ -211,11 +215,18 @@ public final class OwnMine {
         return price;
     }
 
-    public void wall(BlockPos where) {
+    void wall(BlockPos where, Block block) {
         this.wall2.add(where.immutable());
+        this.wallBlocks.put(where.immutable(), block);
         if (this.wall2.size() > 64) {
-            this.wall2.remove(0);
+            this.wallBlocks.remove(this.wall2.remove(0));
         }
+    }
+
+    /** Тут стоит тот же блок, которым он сам заложил проход, а не поставленный потом игроком. */
+    boolean ownWall(BlockPos where, BlockState now) {
+        Block own = this.wallBlocks.get(where);
+        return own != null && now.is(own);
     }
 
     public List<BlockPos> wall2() {
@@ -447,6 +458,7 @@ public final class OwnMine {
         this.crumbs2.clear();
         this.danger.clear();
         this.wall2.clear();
+        this.wallBlocks.clear();
 
         for (OwnMine.Storey eh : this.floorN) {
             eh.load(new CompoundTag());

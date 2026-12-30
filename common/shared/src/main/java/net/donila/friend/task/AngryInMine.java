@@ -322,7 +322,7 @@ public final class AngryInMine {
             }
 
             your.noteDown(with);
-            who.ownMine().wall(with);
+            who.ownMine().wall(with, world3.getBlockState(with).getBlock());
             setDown.add(with);
         }
 

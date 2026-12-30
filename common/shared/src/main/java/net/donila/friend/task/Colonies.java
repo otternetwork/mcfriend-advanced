@@ -161,7 +161,8 @@ public final class Colonies implements FriendModule {
 
     private static boolean ownWall(BoryaEntity who, BlockPos pos) {
         OwnMine.Expedition trip = who.ownMine().trip();
-        return trip != null && trip.step2 == OwnMine.Step.UP && who.ownMine().wall2().contains(pos);
+        return trip != null && trip.step2 == OwnMine.Step.UP
+            && who.ownMine().ownWall(pos, who.level().getBlockState(pos));
     }
 
     /** Закрыто там, где он стоит, или рядом с ним: выйти отсюда копая он не может. */
