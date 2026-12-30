@@ -109,7 +109,7 @@ public final class OreIntoChest implements Task {
         }
 
         exists.replaceAll((what, n) -> n - who.underGround().your(what));
-        exists.values().removeIf(n -> n <= 0);
+        holdBack(exists, who.craftOrder().toReturn());
         IronThings.leftBehindOneself(who, exists);
         // Находки из шахты (MiningFinds) несёт в сундук вместе с рудой, но только те, что сам выкопал.
         for (Item find : MiningFinds.ITEMS) {
@@ -120,6 +120,12 @@ public final class OreIntoChest implements Task {
         }
 
         return exists;
+    }
+
+    // Взятое или сделанное заказом на вещь (held) остаётся у него: иначе, пока заказ ждёт, он нёс бы его в сундук.
+    static void holdBack(Map<Item, Integer> ore, Map<Item, Integer> held) {
+        ore.replaceAll((what, n) -> n - held.getOrDefault(what, 0));
+        ore.values().removeIf(n -> n <= 0);
     }
 
     // Хранилище дома, кроме того, до которого недавно не дошёл зря: другое подойдёт, а нет - как будто хранилища нет.
