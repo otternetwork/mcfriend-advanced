@@ -147,6 +147,7 @@ public class NothingToDo implements Task {
     private Vec3 youLook;
     private int youLookTick;
     private int notThereToSameTo;
+    private boolean warmAgain;
     static final double LISTEN = 12.0;
     static final int LOOKED_AROUND2 = 30;
     static final int NOT_LOOKED_AROUND = 160;
@@ -231,6 +232,10 @@ public class NothingToDo implements Task {
         if (this.company) {
             ResourceLocation ordered2 = who.ordered2();
             if (ordered2 != null) {
+                if (this.warm()) {
+                    this.leavesFire(who);
+                }
+
                 this.alongRequestWord(who, ordered2);
             }
 
@@ -240,8 +245,12 @@ public class NothingToDo implements Task {
                 || this.phase == NothingToDo.Phase.WANDER
                 || this.phase == NothingToDo.Phase.TURN
                 || this.phase == NothingToDo.Phase.LOOK_GO;
-            this.track.tick(who, this.player, eyeMy && this.phase != NothingToDo.Phase.TURN && this.mayDistract(who), eyeMy);
-            if (this.track.sits()) {
+            // У огня за тобой не следит: иначе встал бы посмотреть, как ты строишь.
+            if (!this.warm()) {
+                this.track.tick(who, this.player, eyeMy && this.phase != NothingToDo.Phase.TURN && this.mayDistract(who), eyeMy);
+            }
+
+            if (!this.warm() && this.track.sits()) {
                 if (this.walking(who)) {
                     who.stop();
                 }
@@ -341,6 +350,14 @@ public class NothingToDo implements Task {
                         this.arrive(who, this.walk(who, 900));
                     }
                     break;
+                case WARM_GO:
+                    this.goesToFire(who);
+                    break;
+                case WARM:
+                    if (!who.warmSpot().warms(who, this.masterN)) {
+                        this.leavesFire(who);
+                    }
+                    break;
                 case PAUSE:
                     this.idle.tick(who, false);
                     if (!who.aboutRain().holdGaze() && !this.track.occupied()) {
@@ -364,6 +381,7 @@ public class NothingToDo implements Task {
     @Override
     public void end(BoryaEntity who) {
         who.diary().summary();
+        who.warmSpot().over(who);
         if (this.walking(who)) {
             who.stop();
         }
@@ -428,8 +446,55 @@ public class NothingToDo implements Task {
         this.idle.reset(who, this.columns(who));
     }
 
+    private boolean warm() {
+        return this.phase == NothingToDo.Phase.WARM_GO || this.phase == NothingToDo.Phase.WARM;
+    }
+
+    private void goesToFire(BoryaEntity who) {
+        if (!who.warmSpot().goesOn(who)) {
+            this.leavesFire(who);
+            return;
+        }
+
+        NothingToDo.Walk walk = this.walk(who, 600);
+        if (walk == NothingToDo.Walk.GOING) {
+            return;
+        }
+
+        // Рядом не считается: сел бы перед печкой, под дождём или за стеной.
+        if (who.blockPosition().equals(this.target)) {
+            this.fails = 0;
+            this.phase = NothingToDo.Phase.WARM;
+            who.warmSpot().sitDown(who);
+        } else if (walk == NothingToDo.Walk.ARRIVED && !this.warmAgain) {
+            this.warmAgain = true;
+            this.iWillGo(who, this.target, NothingToDo.Phase.WARM_GO);
+        } else {
+            who.warmSpot().over(who);
+            this.pause(who, "не дошёл до огня");
+        }
+    }
+
+    private void leavesFire(BoryaEntity who) {
+        who.warmSpot().over(who);
+        if (this.walking(who)) {
+            who.stop();
+        }
+
+        this.trip = -1;
+        who.eyes().release2();
+        this.rest(who);
+    }
+
     private void afterRest(BoryaEntity who) {
         this.notLook(who);
+        BlockPos byFire = this.track.occupied() ? null : who.warmSpot().find(who);
+        if (byFire != null) {
+            this.warmAgain = false;
+            this.iWillGo(who, byFire, NothingToDo.Phase.WARM_GO);
+            return;
+        }
+
         Vec3 anchor = this.anchor(who);
         NothingToDo.Visit beast = anchor == null ? null : this.beastNearby(who, anchor);
         if (beast != null && !this.waitsForAnswer(who, beast)) {
@@ -769,6 +834,7 @@ public class NothingToDo implements Task {
                     what = "смотрел на тебя";
                     break;
                 case WANDER:
+                case WARM_GO:
                     what = "гулял";
             }
 
@@ -1653,7 +1719,9 @@ public class NothingToDo implements Task {
         TURN("поворачивается"),
         EYE("смотрит в ответ"),
         WANDER("бродит"),
-        PAUSE("передышка");
+        PAUSE("передышка"),
+        WARM_GO("идёт греться"),
+        WARM("греется у огня");
 
         final String label;
 

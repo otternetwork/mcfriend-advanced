@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 
 @ClientOnly
@@ -35,6 +36,11 @@ public class BoryaRenderer extends WalkerRenderer {
     }
 
     public Vec3 getRenderOffset(WalkerEntity who, float share2Frame) {
+        // Сидит у огня: ноги вперёд (BoryaModel), сам на полу.
+        if (who.hasPose(Pose.SITTING)) {
+            return new Vec3(0.0, -0.6, 0.0);
+        }
+
         return who.isCrouching() ? new Vec3(0.0, -0.125, 0.0) : super.getRenderOffset(who, share2Frame);
     }
 

@@ -628,6 +628,11 @@ public final class Eyes {
 
     private float dreamEyelid() {
         if (this.who instanceof BoryaEntity borya) {
+            float byFire = borya.warmSpot().eyelid(borya);
+            if (byFire > 0.0F) {
+                return byFire;
+            }
+
             double strength = borya.meters().value("энергия");
             if (strength >= 5.0) {
                 return 0.0F;
