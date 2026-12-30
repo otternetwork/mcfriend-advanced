@@ -872,7 +872,8 @@ public final class OwnMine {
         return moved;
     }
 
-    private static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
+    /** Сделанное - в мешок, что не влезло - ему под ноги. Влезло ли всё. */
+    static boolean storeCrafted(BoryaEntity who, BoryaSack sack, ItemStack output) {
         ItemStack remainder = sack.addItem(output);
         if (remainder.isEmpty()) {
             return true;

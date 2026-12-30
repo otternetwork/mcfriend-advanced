@@ -3377,7 +3377,7 @@ public final class HimselfIntoMine implements Task {
                             who.bag().setItem(i, ItemStack.EMPTY);
                         }
                         if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                            m.addItem(new ItemStack(Items.OAK_PLANKS, 4));
+                            OwnMine.storeCrafted(who, m, new ItemStack(Items.OAK_PLANKS, 4));
                         }
                         for (int j = 0; j < 27; j++) {
                             if (who.bag().getItem(j).is(ItemTags.PLANKS) && who.bag().getItem(j).getCount() >= 2) {
@@ -3396,7 +3396,7 @@ public final class HimselfIntoMine implements Task {
                     who.bag().setItem(planksSlot, ItemStack.EMPTY);
                 }
                 if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-                    m.addItem(new ItemStack(Items.STICK, 4));
+                    OwnMine.storeCrafted(who, m, new ItemStack(Items.STICK, 4));
                 }
                 stickSlot = findStick(who);
             }
@@ -3417,7 +3417,7 @@ public final class HimselfIntoMine implements Task {
             who.bag().setItem(stickSlot, ItemStack.EMPTY);
         }
         if (who.bag() instanceof net.donila.friend.entity.BoryaSack m) {
-            m.addItem(new ItemStack(Items.TORCH, 3));
+            OwnMine.storeCrafted(who, m, new ItemStack(Items.TORCH, 3));
         }
         who.bag().setChanged();
         return true;
