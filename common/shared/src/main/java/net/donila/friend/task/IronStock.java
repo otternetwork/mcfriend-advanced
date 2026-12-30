@@ -451,15 +451,21 @@ public final class IronStock {
         }
     }
 
+    /**
+     * Сколько слитков он получает: только за железо, которое на деле взял из печки и у игрока. За весь долг нельзя:
+     * убранное игроком в сундук осталось бы и там, и у него.
+     */
+    static int compensation(IronStock.What debtWhat, int fromFurnace, int tookAway) {
+        return fromFurnace + (debtWhat == IronStock.What.FUEL ? 0 : tookAway);
+    }
+
     void punish(BoryaEntity who, ServerLevel world3, ServerPlayer who2) {
         int tookAway = who2 == null ? 0 : Furnace.tookFrom(who2, this.debtWhat, this.debtThing, this.debt);
         // Из запертой печки взять нельзя: своё в ней он помнит дальше, а слитков за него не получает.
         boolean waits = Furnace.waits(who, world3);
         int my2 = waits ? 0 : this.myInFurnace();
-        int ingot = my2 + (this.debtWhat == IronStock.What.FUEL ? 0 : this.debt);
-        if (this.smelter2 != null && my2 > 0) {
-            Furnace.byTakeMy(world3, this.smelter2, my2);
-        }
+        int fromFurnace = this.smelter2 != null && my2 > 0 ? Furnace.byTakeMy(world3, this.smelter2, my2) : 0;
+        int ingot = compensation(this.debtWhat, fromFurnace, tookAway);
 
         McFriend.LOGGER
             .info(
@@ -710,7 +716,9 @@ public final class IronStock {
                         went--;
                     }
 
-                    ServerPlayer who2 = went > 0 ? Furnace.whoFurnace(world3, this.smelter2) : null;
+                    // Пустое ведро из-под лавы - не топливо: кто его убрал, ничего у него не забрал.
+                    boolean wasBurnable = AbstractFurnaceBlockEntity.isFuel(new ItemStack(this.wasFuel2));
+                    ServerPlayer who2 = went > 0 && wasBurnable ? Furnace.whoFurnace(world3, this.smelter2) : null;
                     if (who2 != null) {
                         this.fuelTookAway += went;
                         this.fuelWho = who2.getUUID();

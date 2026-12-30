@@ -420,24 +420,30 @@ public final class Furnace {
         }
     }
 
-    static void byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
+    /** Берёт из печки его железо и отвечает, сколько взято на деле. */
+    static int byTakeMy(ServerLevel world3, BlockPos where, int howMany) {
         Container furnace2 = there(world3, where);
-        if (furnace2 != null) {
-            int remained = howMany;
-            ItemStack exit = furnace2.getItem(2);
-            if (IronThings.ingot(exit)) {
-                int n = Math.min(remained, exit.getCount());
-                exit.shrink(n);
-                remained -= n;
-            }
-
-            ItemStack entrance = furnace2.getItem(0);
-            if (remained > 0 && IronThings.raw(entrance)) {
-                entrance.shrink(Math.min(remained, entrance.getCount()));
-            }
-
-            furnace2.setChanged();
+        if (furnace2 == null) {
+            return 0;
         }
+
+        int remained = howMany;
+        ItemStack exit = furnace2.getItem(2);
+        if (IronThings.ingot(exit)) {
+            int n = Math.min(remained, exit.getCount());
+            exit.shrink(n);
+            remained -= n;
+        }
+
+        ItemStack entrance = furnace2.getItem(0);
+        if (remained > 0 && IronThings.raw(entrance)) {
+            int n = Math.min(remained, entrance.getCount());
+            entrance.shrink(n);
+            remained -= n;
+        }
+
+        furnace2.setChanged();
+        return howMany - remained;
     }
 
     static ServerPlayer whoFurnace(ServerLevel world3, BlockPos p) {
