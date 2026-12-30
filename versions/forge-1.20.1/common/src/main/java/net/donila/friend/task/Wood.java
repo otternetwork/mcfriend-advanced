@@ -425,7 +425,11 @@ public final class Wood implements Task {
         this.choppedWood2 = null;
         this.jumpWith = null;
         this.stepWhereTo = null;
-        this.climbTo = null;
+        if (this.climbTo != null) {
+            this.landNow(who);
+            this.climbTo = null;
+        }
+
         this.sid = false;
         this.treeDrops.stop(who, "дрова прерваны");
         if (this.trip >= 0 && who.trip() == this.trip || this.upTripWire >= 0 && who.trip() == this.upTripWire) {
@@ -2656,6 +2660,18 @@ public final class Wood implements Task {
         }
 
         return true;
+    }
+
+    // Прервали, пока сползал (приказ, жар, отмена): сразу в проверенную клетку внизу, иначе упал бы с этой высоты.
+    private void landNow(BoryaEntity who) {
+        double x = this.climbTo.getX() + 0.5;
+        double z = this.climbTo.getZ() + 0.5;
+        // Перенесённого или погибшего не трогать.
+        if (who.isAlive() && Math.hypot(who.getX() - x, who.getZ() - z) <= 2.0 && who.getY() >= this.climbTo.getY() - 1.0) {
+            who.setDeltaMovement(Vec3.ZERO);
+            who.resetFallDistance();
+            who.setPos(x, this.climbTo.getY(), z);
+        }
     }
 
     private void step2(BoryaEntity who, ServerLevel world3, Vec3 whereTo, boolean faceSkin) {
