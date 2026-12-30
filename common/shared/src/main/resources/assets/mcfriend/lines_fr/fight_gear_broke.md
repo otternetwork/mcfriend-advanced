@@ -5,7 +5,7 @@
 3. Quoi ?! Elle est où, mon épée ?! [взгляд удивление] [меч]
 4. Non-non-non, pas maintenant ! [взгляд испуг] [меч]
 5. Oh non. Je commençais juste à m'y habituer. [взгляд грусть] [меч]
-6. Quelque chose est tombé de moi ! [взгляд удивление] [броня]
+6. J'ai perdu un morceau ! [взгляд удивление] [броня]
 7. Mon armure s'est cassée ! [взгляд испуг] [броня]
 8. Hé ! Elle est où, mon armure ?! [взгляд удивление] [броня]
 9. Oups ! Mon armure ! [взгляд испуг] [броня]

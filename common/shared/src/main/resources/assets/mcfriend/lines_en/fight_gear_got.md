@@ -2,7 +2,7 @@
 взгляд радость
 1. Thanks! Now I've got something to hit with. [взгляд радость] [тебе] [деревянный]
 2. Wooden? Well... thanks. [взгляд прищур] [тебе] [деревянный] [умеет алмазный]
-3. Wooden. At least no splinters. [взгляд прищур] [тебе] [деревянный]
+3. Wooden. As long as there are no splinters. [взгляд прищур] [тебе] [деревянный]
 4. A real sword. Almost. [взгляд радость] [тебе] [деревянный]
 5. Stone! Thanks, that's serious now. [взгляд радость] [тебе] [каменный]
 6. Stone? Okay, fine, I guess. [взгляд вопрос] [тебе] [каменный] [умеет алмазный]

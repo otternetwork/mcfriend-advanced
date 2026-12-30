@@ -11,4 +11,4 @@
 7. No‑no‑no. Don’t even ask.
 8. I’m angry. Angry cats don’t go anywhere.
 9. You hit me. I’m not going with you.
-10. Think about it. Thought about it. No.
+10. I'll think about it. Thought about it. No.

@@ -12,7 +12,7 @@
 9. You're lookin' peaky. Here, eat. [тебе] [взгляд настороженный] [голос спокойно]
 10. Here, hold this. Got it myself. [тебе]
 11. Help yourself. [тебе]
-12. Right, nobody walks on an empty stomach. Here. [тебе] [взгляд удивление] [голос радость]
+12. Right, nobody leaves on an empty stomach. Here. [тебе] [взгляд удивление] [голос радость]
 13. Here. We'll settle up later. [тебе]
 14. I've got a little stashed away. Take it. [тебе]
 15. Take it, you need it more. [тебе]

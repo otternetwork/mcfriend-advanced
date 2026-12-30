@@ -12,6 +12,6 @@
 10. Ei! Eu tô aqui, sabia?! [взгляд недовольный] [тебе]
 11. Pois é, foi embora... [взгляд грусть] [тебе]
 12. Eu sabia... [взгляд обида] [тебе]
-13. Passou direto. Valeu. [взгляд обида] [тебе]
+13. Passou direto por mim. Valeu, hein. [взгляд обида] [тебе]
 14. Tá. Eu saio sozinho. Depois. [взгляд обида] [тебе]
 15. Tem alguém aí...? [взгляд грусть] [тебе]

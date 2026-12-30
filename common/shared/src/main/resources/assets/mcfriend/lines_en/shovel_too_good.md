@@ -12,6 +12,6 @@
 10. Gold? Feels wrong digging dirt with that. Here. [взгляд прищур] [тебе] [золотая]
 11. It's so shiny! Afraid I'll scratch it. Take it back. [взгляд испуг] [тебе] [золотая]
 12. Diamond? Too early for me to use that. Here. [взгляд удивление] [тебе] [алмазная]
-13. Are you nuts? Diamond's for treasure only. Here. [взгляд удивление] [тебе] [алмазная]
+13. Are you nuts? A diamond shovel's for treasure, not dirt. Here, have it back. [взгляд удивление] [тебе] [алмазная]
 14. A shovel from the Nether? Scares me. Here. [взгляд испуг] [тебе] [незеритовая]
 15. Only masters dig with that. Here. [взгляд прищур] [тебе] [незеритовая]

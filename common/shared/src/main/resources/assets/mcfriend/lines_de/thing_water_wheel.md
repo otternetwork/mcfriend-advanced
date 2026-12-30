@@ -5,4 +5,4 @@
 4. Wird den ganzen Tag nass. Freiwillig. Versteh ich nicht. [взгляд недовольный]
 5. Das Wasser arbeitet, das Rad arbeitet. Einer muss ja auch liegen.
 6. Rollt und rollt und bleibt, wo es ist. Sieht aber beschäftigt aus. [взгляд прищур]
-7. Wenn es mich nass spritzt, verzeih ich das nicht. Es weiß Bescheid. [взгляд настороженный]
+7. Wenn das Rad mich nass macht, verzeih ich ihm das nicht. Es weiß Bescheid. [взгляд настороженный]

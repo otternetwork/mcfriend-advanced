@@ -11,4 +11,4 @@
 7. Nein-nein-nein. Frag gar nicht erst.
 8. Ich bin wütend. Wütende Kater gehen nirgendwohin.
 9. Du hast mich geschlagen. Ich geh nicht mit dir.
-10. Nachgedacht. Fertig nachgedacht. Nein.
+10. Ich überleg's mir. Hab überlegt. Nein.

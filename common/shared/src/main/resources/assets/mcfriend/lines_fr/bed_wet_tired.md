@@ -4,7 +4,7 @@
 1. Pas même la force de porter le lit. Je dors mouillé.
 2. Je le pousserais bien sous un toit… mais je vais m'écrouler.
 3. C'est mouillé. Pas d'énergie. Donc ça reste mouillé.
-4. Qu'il trempe. Je tremperai aussi.
+4. Tant pis, le lit prend l'eau. Moi avec.
 5. Je le déplacerai demain. Si je me réveille.
 6. Le toit, ce sera pas pour maintenant. Faut juste que j'atteigne l'oreiller.
 7. Même dans une flaque, du moment que je peux m'allonger.

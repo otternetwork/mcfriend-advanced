@@ -15,4 +15,4 @@
 12. Você me deu outra enxada? Valeu, vou guardar de reserva. [взгляд вопрос] [тебе]
 13. Minha antiga humana também tinha duas enxadas. Valeu! [взгляд радость] [тебе]
 14. Valeu! Quando a minha quebrar, pego a sua. [взгляд обычный] [тебе]
-15. Uma enxada reserva, isso que é planejamento! Valeu. [взгляд радость] [тебе]
+15. Uma enxada reserva, isso que é casa bem equipada! Valeu. [взгляд радость] [тебе]

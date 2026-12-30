@@ -7,7 +7,7 @@
 3. Você errou de cama. A sua é outra.
 4. Tá. Vou pra outra.
 5. Eu arrumei ela sem você, aliás.
-6. O quê, invasão de cama?
+6. O que é isso, tão invadindo minha cama?
 7. Deita, deita. Eu não sou orgulhoso. Só vou lembrar.
 8. Esse travesseiro com marca de patinha é meu! E a cama também, aliás.
 9. Tá, hoje ela é sua. Mas só hoje!

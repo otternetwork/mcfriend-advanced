@@ -10,7 +10,7 @@
 168. Tudo branco. E no meio, um gato preto: eu. Bonito, né? [тебе]
 169. Brrr.
 170. Neve é melhor que chuva. Pelo menos não escorre.
-172. Será que meus ancestrais viviam na neve? [пауза 1] [взгляд вопрос] Quem quer que fossem.
+172. Será que meus ancestrais viviam na neve? [пауза 1] [взгляд вопрос] Vai saber quem eram.
 174. A neve cai quietinha. Diferente da chuva.
 175. Nariz congelado. [пауза 1] E as orelhas. E a cauda.
 177. O inverno chegou e nem me perguntou.

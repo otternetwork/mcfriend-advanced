@@ -4,7 +4,7 @@
 1. Na schön. Dann geh ich eben selbst! [взгляд обида]
 2. Toller Freund bist du! [взгляд обида]
 3. Das merk ich mir. [взгляд обида]
-4. Wer schlecht baut, dem bricht's leicht! [взгляд прищур]
+4. Schlecht gebaut! Das kriegt ja jedes Kätzchen kaputt! [взгляд прищур]
 5. Und komm später nicht an und bitte um Hilfe! [взгляд обида]
 6. Ich bin noch lange sauer, nur damit du's weißt! [взгляд обида]
 7. Dann rette ich mich eben selbst, wenn du nicht willst! [взгляд обида]

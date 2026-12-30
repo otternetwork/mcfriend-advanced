@@ -12,7 +12,7 @@
 9. Morning's for adventure. After breakfast.
 10. Woke up. Still alive, apparently.
 11. Mmph. Morning. Hey.
-12. Night went quiet. Well, for me.
+12. Quiet night. Well, for me.
 13. Dreamed about something. Can't remember what, but it was good.
 14. Mornin'!
 15. Getting up.

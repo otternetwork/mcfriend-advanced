@@ -4,7 +4,7 @@
 1. Regarde, c'est le moment pour eux ! [тебе]
 2. Je vais en nourrir deux. [взгляд радость]
 3. Tiens, je vais te nourrir... [взгляд обычный]
-4. Des petits vont bientôt arriver, regarde. [тебе]
+4. Y aura bientôt d'autres petits, tu vas voir. [тебе]
 5. Ils se sont trouvés — je vais les aider. [взгляд радость]
 6. T'inquiète, je m'occupe du troupeau. [тебе]
 7. Voilà de quoi grignoter pour vous deux, d'accord ? [взгляд прищур]

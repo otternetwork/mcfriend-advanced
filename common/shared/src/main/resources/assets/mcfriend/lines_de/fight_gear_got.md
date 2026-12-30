@@ -2,7 +2,7 @@
 взгляд радость
 1. Danke! Jetzt hab ich was zum Zuschlagen. [взгляд радость] [тебе] [деревянный]
 2. Aus Holz? Na ja... danke. [взгляд прищур] [тебе] [деревянный] [умеет алмазный]
-3. Aus Holz. Wenigstens keine Splitter. [взгляд прищур] [тебе] [деревянный]
+3. Aus Holz. Hauptsache, keine Splitter. [взгляд прищур] [тебе] [деревянный]
 4. Ein echtes Schwert. Fast. [взгляд радость] [тебе] [деревянный]
 5. Aus Stein! Danke, jetzt wird's ernst. [взгляд радость] [тебе] [каменный]
 6. Aus Stein? Okay, na gut, schätze ich. [взгляд вопрос] [тебе] [каменный] [умеет алмазный]

@@ -7,7 +7,7 @@
 4. Não esqueci. Quero comer. [тебе]
 5. Tá me ouvindo? Queria comer. [тебе]
 6. Lembrete: o gato não foi alimentado. [тебе]
-7. Nem um pedacinho de pão, vai? [тебе]
+7. Nem uma casquinha de pão, vai? [тебе]
 8. Ainda tô esperando a comida. [тебе]
 9. A barriga tá roncando cada vez mais alto. [тебе]
 10. Você prometeu... bom, quase. Me dá de comer. [тебе]

@@ -2,9 +2,9 @@
 взгляд обида
 голос злой
 1. Então tá. Eu mesmo saio! [взгляд обида]
-2. Belo amigo você é! [взгляд обида]
+2. Belo amigo, hein! [взгляд обида]
 3. Vou lembrar disso. [взгляд обида]
-4. Você constrói mal, quebra fácil! [взгляд прищур]
+4. Mal construído, quebra à toa! [взгляд прищур]
 5. E depois não vem pedir ajuda! [взгляд обида]
 6. Vou ficar bravo por muito tempo, só pra você saber! [взгляд обида]
 7. Então eu me salvo sozinho, já que você não quer! [взгляд обида]

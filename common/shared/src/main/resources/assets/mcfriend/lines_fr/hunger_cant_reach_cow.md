@@ -4,7 +4,7 @@
 1. La vache, comment t'es montée là-haut ? [выше]
 2. J'arrive pas à atteindre la vache. Dommage.
 3. Hé, la vache ! Descends ! [выше]
-4. La vache est perchée haut, elle voit loin. [выше]
+4. Elle est là-haut, la vache, elle admire la vue. Mon dîner. [выше]
 5. Comment elle a grimpé là-haut ? Les vaches grimpent pas. [выше] [взгляд удивление] [голос вопрос]
 6. Bon, reste là-haut alors, la vache.
 7. Le lait et la viande sont là-bas, et moi ici.

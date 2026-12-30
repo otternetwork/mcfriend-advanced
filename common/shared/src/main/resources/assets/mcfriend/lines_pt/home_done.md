@@ -2,10 +2,10 @@
 взгляд обычный
 1. Que aconchego isso aqui. [взгляд радость] [строит сам] [смотрит на вещи]
 2. Pronto. [пауза 1] [взгляд радость] Agora isso é uma casa de verdade! [строит сам] [смотрит на вещи]
-3. Você construiu, eu assisti. [пауза 1] [взгляд радость] Ficou um cantinho e tanto! [строит сам]
+3. Você construiu, eu assisti. [пауза 1] [взгляд радость] Que casa linda a gente fez! [строит сам]
 4. Quem diria... [пауза 1] [взгляд радость] Uma caverna virou casa. E eu disse que ia ficar legal! [пещера] [смотрит на вещи]
 5. [взгляд обычный] Parei de resmungar. [пауза 1] [взгляд прищур] Quase. [взгляд обычный] Tá, a casa ficou boa [пещера] [смотрит на вещи]
-6. Acho que meus antepassados também moravam em cavernas. [пауза 1] [взгляд вопрос] Seja lá quem eles eram. [взгляд обычный] Mas a caverna deles não era... tão bonita [пещера]
+6. Acho que meus antepassados também moravam em caverna. [пауза 1] [взгляд вопрос] Vai saber quem eram. [взгляд обычный] Só que a deles não era tão... bonita [пещера]
 7. O aldeão nunca voltou. [пауза 1] [взгляд радость] Quer dizer que a casa é nossa! [деревня на равнине] [смотрит на вещи]
 8. Pronto, agora somos moradores. [взгляд радость] [деревня на равнине] [смотрит на вещи]
 9. Os vizinhos já me respondem com um "hmm". [пауза 1] [взгляд радость] Fui aceito! [деревня на равнине]

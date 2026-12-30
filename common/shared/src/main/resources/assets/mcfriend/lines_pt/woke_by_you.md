@@ -41,7 +41,7 @@
 38. Tive um sonho bom. Depois te conto. [вена] [энергия 7-9]
 39. Eu praticamente já tava acordando sozinho. Você só chegou antes. [вена] [энергия 7-9]
 40. Pronto. Bom, quase pronto. [вена] [энергия 7-9]
-41. Tô bem descansado. Mas acordar os outros ainda é falta de educação. [энергия 9-10]
+41. Tô bem descansado. Mas acordar os outros continua sendo falta de educação. [энергия 9-10]
 42. Eu podia ter acordado sozinho. Tá, tanto faz. [энергия 9-10]
 43. Disposto. Novinho em folha. Um pouquinho bravo. [энергия 9-10]
 44. Bom dia! Mesmo que não seja de manhã. [энергия 9-10]

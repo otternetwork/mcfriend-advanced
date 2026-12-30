@@ -10,4 +10,4 @@
 196. Não consigo escolher uma favorita! Todas são bonitas. [взгляд радость] [тебе]
 197. Agora eu tenho um canteiro inteiro! [взгляд радость] [тебе]
 198. Meu bolso vai ficar cheio de flores! [взгляд радость] [тебе]
-199. Tá querendo me enterrar em flores? [взгляд прищур] [голос спокойно] [тебе]
+199. Tá querendo me soterrar de flores? [взгляд прищур] [голос спокойно] [тебе]

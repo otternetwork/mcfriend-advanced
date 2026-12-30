@@ -13,7 +13,7 @@
 10. Et tout ça, c'est moi, {item} ! [взгляд радость] [тебе]
 11. Et {item} en plus. Pas mal. [взгляд обычный] [тебе]
 12. Je me suis fait {item}. [взгляд обычный] [тебе]
-13. Toc-toc-toc, et {item} ! [взгляд радость] [тебе]
+13. Tac, tac, tac, et voilà : {item} ! [взгляд радость] [тебе]
 14. Tout frais, {item}. [взгляд радость] [тебе]
 15. Encore tout chaud, {item}. [взгляд радость] [тебе]
 16. Bon, j'ai {item} maintenant. [взгляд обычный] [тебе]

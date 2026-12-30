@@ -3,7 +3,7 @@
 1. Wow, da sind noch mehr! [взгляд испуг] [ещё]
 2. So war das nicht abgemacht! [взгляд недовольный] [ещё]
 3. Wo kommt ihr alle her?! [взгляд испуг] [ещё]
-4. Einer gegen einen, hab ich gesagt! [взгляд испуг] [ещё]
+4. Eins gegen eins, hab ich gesagt! [взгляд испуг] [ещё]
 5. Euch alle schaff ich nicht! [взгляд испуг] [ещё]
 6. Das war's, ich kann nicht mehr! [взгляд испуг] [ранен]
 7. Au! Mir reicht's! [взгляд испуг] [ранен]

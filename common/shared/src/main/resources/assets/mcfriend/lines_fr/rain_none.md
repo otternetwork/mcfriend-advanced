@@ -8,7 +8,7 @@
 85. Je vais être trempé. Avec fierté.
 86. Même pas un buisson ici.
 87. Si je tombe malade, c'est ta faute. [тебе]
-88. Je me fais tremper. [пауза 1] Regarde-moi me faire tremper. [тебе]
+88. Je suis trempé. [пауза 1] Regarde comme je suis trempé. [тебе]
 89. Si seulement j'étais à la maison...
 90. Je suis plus un chat. Je suis une flaque avec des oreilles.
 91. Bon. [пауза 1] Ça peut pas être pire.

@@ -5,7 +5,7 @@
 2. Mmm... no... five more minutes... or five hours... [вена] [энергия 0-3]
 3. You kiddin'? I'm barely alive. [вена] [энергия 0-3]
 4. I was sleeping. I. Was. Sleeping. [вена] [энергия 0-3]
-5. Woke me up. Good job. Now I'm sleeping again. [вена] [энергия 0-3]
+5. Woke me up. Good job. Now I'm going back to sleep. [вена] [энергия 0-3]
 6. What happened? Nothing? Then I'm sleeping. [вена] [энергия 0-3]
 7. Eyes won't open. At all. [вена] [энергия 0-3]
 8. Wake me up again and I... I... will fall asleep. [вена] [энергия 0-3]

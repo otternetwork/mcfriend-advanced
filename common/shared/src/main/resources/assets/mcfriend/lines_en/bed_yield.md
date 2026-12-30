@@ -28,5 +28,5 @@
 24. You can have it. I'm kind today. Sleepy, but kind. [ничья]
 25. Ugh. Just fell asleep. [ничья]
 26. Fine, take it. Don't mind. [ничья]
-27. You woke me up for this bed? It's like any other. [ничья]
+27. You woke me up for this bed? It's a bed like any other. [ничья]
 28. Fine. I'll go find a free one. [ничья]

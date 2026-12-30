@@ -2,7 +2,7 @@
 взгляд обычный
 1. So nice and cozy in here. [взгляд радость] [строит сам] [смотрит на вещи]
 2. There you go. [пауза 1] [взгляд радость] Now this is a real home! [строит сам] [смотрит на вещи]
-3. You built, I watched. [пауза 1] [взгляд радость] Turned out a sweet pad! [строит сам]
+3. You built, I watched. [пауза 1] [взгляд радость] What a great house we made! [строит сам]
 4. Who would've thought... [пауза 1] [взгляд радость] A cave turned into a home. And I said it'd turn out cool! [пещера] [смотрит на вещи]
 5. [взгляд обычный] I'm done grumbling. [пауза 1] [взгляд прищур] Almost. [взгляд обычный] Fine, the house turned out good [пещера] [смотрит на вещи]
 6. Guess my ancestors lived in caves too. [пауза 1] [взгляд вопрос] Whoever they were. [взгляд обычный] Though their cave wasn't... this pretty [пещера]

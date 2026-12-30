@@ -11,4 +11,4 @@
 7. Não-não-não. Nem pede.
 8. Tô bravo. Gato bravo não vai a lugar nenhum.
 9. Você me bateu. Não vou com você.
-10. Pensei bem. Pensei. Não.
+10. Vou pensar. Pensei. Não.

@@ -4,7 +4,7 @@
 1. Olha, chegou a hora deles! [тебе]
 2. Deixa eu alimentar uns dois. [взгляд радость]
 3. Toma, deixa eu te dar comida... [взгляд обычный]
-4. Vem mais filhote por aí, olha. [тебе]
+4. Olha, vem mais filhote por aí. [тебе]
 5. Eles se encontraram — eu ajudo. [взгляд радость]
 6. Relaxa, eu cuido do rebanho. [тебе]
 7. Um petisco pra vocês dois, tá? [взгляд прищур]

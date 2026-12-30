@@ -12,6 +12,6 @@
 10. En or ? Ça me paraît mal de creuser la terre avec ça. Tiens. [взгляд прищур] [тебе] [золотая]
 11. Elle brille tellement ! J'ai peur de la rayer. Reprends-la. [взгляд испуг] [тебе] [золотая]
 12. En diamant ? C'est trop tôt pour moi. Tiens. [взгляд удивление] [тебе] [алмазная]
-13. T'es fou ? Le diamant, c'est que pour les trésors. Tiens. [взгляд удивление] [тебе] [алмазная]
+13. T'es fou ? Une pelle en diamant, c'est que pour déterrer des trésors. Tiens. [взгляд удивление] [тебе] [алмазная]
 14. Une pelle du Nether ? Elle me fait peur. Tiens. [взгляд испуг] [тебе] [незеритовая]
 15. Seuls les maîtres creusent avec ça. Tiens. [взгляд прищур] [тебе] [незеритовая]

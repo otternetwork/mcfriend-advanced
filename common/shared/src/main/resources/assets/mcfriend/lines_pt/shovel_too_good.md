@@ -12,6 +12,6 @@
 10. De ouro? Parece errado cavar terra com isso. Toma. [взгляд прищур] [тебе] [золотая]
 11. Brilha tanto! Tenho medo de arranhar. Pega de volta. [взгляд испуг] [тебе] [золотая]
 12. De diamante? Cedo demais pra eu usar isso. Toma. [взгляд удивление] [тебе] [алмазная]
-13. Tá doido? Diamante é só pra tesouro. Toma. [взгляд удивление] [тебе] [алмазная]
+13. Que isso! Pá de diamante é só pra desenterrar tesouro. Toma de volta. [взгляд удивление] [тебе] [алмазная]
 14. Uma pá do Nether? Me dá medo. Toma. [взгляд испуг] [тебе] [незеритовая]
 15. Só mestre cava com isso. Toma. [взгляд прищур] [тебе] [незеритовая]

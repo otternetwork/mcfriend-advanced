@@ -16,7 +16,7 @@
 14. De diamante? Ainda sou pequeno pra isso. [взгляд удивление] [тебе] [алмазный]
 15. Pega. Eu só vou deixar ela cega. [взгляд грусть] [тебе] [алмазный]
 16. Isso é do inferno! Eu nem consigo levantar. [взгляд удивление] [тебе] [незеритовый]
-17. O que você tá fazendo! Vou fatiar todo mundo com isso. [взгляд испуг] [тебе] [незеритовый]
+17. Que isso! Com uma dessas eu fatio todo mundo. Toma de volta. [взгляд испуг] [тебе] [незеритовый]
 18. Essa espada é chique demais pra mim. Pega de volta. [взгляд прищур] [тебе] [незеритовый]
 19. Gato não usa roupa. A gente tem pelo. [взгляд прищур] [тебе] [кожаная]
 20. Como é que veste isso? Pega de volta. [взгляд вопрос] [тебе] [кожаная]

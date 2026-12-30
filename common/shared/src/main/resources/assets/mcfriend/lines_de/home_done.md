@@ -2,10 +2,10 @@
 взгляд обычный
 1. Richtig schön gemütlich hier. [взгляд радость] [строит сам] [смотрит на вещи]
 2. Na bitte. [пауза 1] [взгляд радость] Jetzt ist das ein richtiges Zuhause! [строит сам] [смотрит на вещи]
-3. Du hast gebaut, ich hab zugeschaut. [пауза 1] [взгляд радость] Ist eine tolle Bude geworden! [строит сам]
+3. Du hast gebaut, ich hab zugeschaut. [пауза 1] [взгляд радость] Ein tolles Haus haben wir da hingestellt! [строит сам]
 4. Wer hätte das gedacht... [пауза 1] [взгляд радость] Aus einer Höhle wurde ein Zuhause. Und ich hab gesagt, das wird cool! [пещера] [смотрит на вещи]
 5. [взгляд обычный] Ich hör auf zu meckern. [пауза 1] [взгляд прищур] Fast. [взгляд обычный] Na gut, das Haus ist gut geworden [пещера] [смотрит на вещи]
-6. Meine Vorfahren haben bestimmt auch in Höhlen gewohnt. [пауза 1] [взгляд вопрос] Wer auch immer sie waren. [взгляд обычный] Auch wenn ihre Höhle nicht... so hübsch war [пещера]
+6. Meine Vorfahren haben bestimmt auch in Höhlen gewohnt. [пауза 1] [взгляд вопрос] Wer auch immer sie waren. [взгляд обычный] Nur war ihre Höhle nicht so... hübsch [пещера]
 7. Der Dorfbewohner ist nie zurückgekommen. [пауза 1] [взгляд радость] Also gehört das Haus uns! [деревня на равнине] [смотрит на вещи]
 8. Das war's, jetzt sind wir Einheimische. [взгляд радость] [деревня на равнине] [смотрит на вещи]
 9. Die Nachbarn machen schon "Hmm" zurück. [пауза 1] [взгляд радость] Ich gehör dazu! [деревня на равнине]

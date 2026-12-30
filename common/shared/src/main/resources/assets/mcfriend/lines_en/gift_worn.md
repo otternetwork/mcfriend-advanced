@@ -15,4 +15,4 @@
 12. It's on its last legs, but we'll see it through together. Thanks! [взгляд радость] [тебе]
 13. Oh, it's totally spent. Thanks anyway! [взгляд грусть] [тебе]
 14. Hardly any durability left. But thanks! [взгляд обычный] [тебе]
-15. Thanks! Let it labor one last time. [взгляд радость] [тебе]
+15. Thanks! It's got one last job in it. [взгляд радость] [тебе]

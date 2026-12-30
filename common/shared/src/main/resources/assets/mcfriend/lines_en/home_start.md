@@ -13,7 +13,7 @@
 50. Own house in the village. Convenient, everything's close. [взгляд обычный] [свой в деревне] [смотрит на вещи]
 51. Settling among the villagers? Bold. [взгляд прищур] [свой в деревне] [смотрит на вещи]
 52. Neighbors here, everything handy. Good spot. [взгляд радость] [свой в деревне] [смотрит на вещи]
-53. Going native in the village? I'm not against it. [взгляд радость] [свой в деревне] [смотрит на вещи]
+53. So we're village folk now? I don't mind. [взгляд радость] [свой в деревне] [смотрит на вещи]
 54. Building next to villagers? Interesting, think they mind? [взгляд настороженный] [свой в деревне] [смотрит на вещи]
 55. Own little house in the village. Sounds cozy. [взгляд радость] [свой в деревне] [смотрит на вещи]
 56. Live in the village, but in our own house? Perfect. [взгляд радость] [свой в деревне] [смотрит на вещи]

@@ -6,7 +6,7 @@
 4. Fixer les gens, c'est impoli, tu sais
 5. J'ai du lait sur les moustaches ? Pourquoi tu me fixes comme ça ?
 6. Quoi ? Un problème ?
-7. Vas-y, fixe. Je sais le faire aussi
+7. Vas-y, regarde, regarde. Moi aussi, je sais faire
 8. Le premier qui cligne a perdu. [пауза 2] [моргнуть] Aïe ! J'ai cligné [не моргает]
 9. J'ai rien pris. Promis
 10. C'était pas moi. [пауза 1] Qu'est-ce qui s'est passé ? Et pourquoi tu me regardes comme ça ?

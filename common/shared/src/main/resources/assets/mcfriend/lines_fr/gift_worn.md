@@ -15,4 +15,4 @@
 12. Cet outil vit ses derniers jours, mais on ira au bout ensemble. Merci ! [взгляд радость] [тебе]
 13. Oh, il est complètement usé. Merci quand même ! [взгляд грусть] [тебе]
 14. Il reste presque plus de durabilité. Mais merci ! [взгляд обычный] [тебе]
-15. Merci ! Qu'il travaille une dernière fois. [взгляд радость] [тебе]
+15. Merci ! Allez, un dernier petit boulot, et à la retraite. [взгляд радость] [тебе]

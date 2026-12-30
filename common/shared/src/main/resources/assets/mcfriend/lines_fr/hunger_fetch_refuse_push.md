@@ -5,7 +5,7 @@
 2. j'ai pas envie. je suis encore mouillé. [тебе]
 3. tu m'as poussé, et maintenant tu me demandes à manger ? [тебе] [взгляд злость] [голос злой]
 4. non. je suis vexé. [тебе]
-5. vas-y toi-même. tu pêcheras peut-être un poisson dans l'eau. [тебе] [взгляд прищур]
+5. vas-y toi-même. saute à l'eau, t'attraperas peut-être un poisson. [тебе] [взгляд прищур]
 6. à manger ? après un bain ? non. [тебе]
 7. chasse toi-même. je suis en train de sécher. [тебе]
 8. excuse-toi d'abord pour l'eau. [тебе]

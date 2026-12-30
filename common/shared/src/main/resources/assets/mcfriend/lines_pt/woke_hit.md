@@ -35,7 +35,7 @@
 31. Ai! E eu que deitei do seu lado! [лёг с тобой]
 32. Ai! Eu tô dormindo bem do seu lado! [лёг с тобой]
 33. Que isso? A gente deitou pra dormir! [лёг с тобой]
-34. Ai! Me chamou pra dormir e agora bate! [лёг с тобой]
+34. Ai! Me manda dormir e depois me bate! [лёг с тобой]
 35. Ai! Isso é no lugar de “boa noite”? [лёг с тобой]
 36. Ai! Achei que a gente era amigo! [лёг с тобой]
 37. Deitei do lado, apanhei. Entendi. [лёг с тобой]

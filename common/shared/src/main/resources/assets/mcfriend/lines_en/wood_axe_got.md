@@ -9,4 +9,4 @@
 6. Everything's better with an axe. [взгляд радость] [тебе]
 7. Got it! Going to chop. [взгляд радость] [тебе]
 8. Thanks! But I'm not giving it back. [взгляд прищур] [тебе]
-9. Ever so grateful! [взгляд радость] [тебе]
+9. Much obliged! [взгляд радость] [тебе]

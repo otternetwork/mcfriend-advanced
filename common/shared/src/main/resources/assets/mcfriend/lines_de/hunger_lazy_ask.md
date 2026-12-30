@@ -12,7 +12,7 @@
 9. Komm schon, füttere den Kater. Bitte. [тебе] [взгляд радость] [голос спокойно]
 10. Wie wär's heute ohne Jagd? Gib mir einfach Essen. [тебе]
 11. Ich bin's leid zu rennen. Hast du was zum Kauen? [тебе]
-12. Du bist ein Guter. Gib mir Essen. [тебе] [взгляд радость] [голос спокойно]
+12. Du bist doch so lieb. Gib mir Essen. [тебе] [взгляд радость] [голос спокойно]
 13. Ein Snack wär gut, aber laufen ist anstrengend. [тебе]
 14. Von Freund zu Freund: Hast du Essen? [тебе]
 15. Wär ja selbst gegangen, aber was, wenn du was hast? Du würdest doch nicht Nein sagen, oder? [тебе]

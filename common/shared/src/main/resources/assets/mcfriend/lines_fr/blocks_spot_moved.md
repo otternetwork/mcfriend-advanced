@@ -1,7 +1,7 @@
 # Son coin s'est retrouvé juste à côté de la maison
 взгляд обычный
 голос спокойно
-1. La maison s'est agrandie ! Je vais creuser plus loin. [тебе]
+1. La maison a grandi ! Je vais creuser plus loin. [тебе]
 2. Mon coin est juste à côté de la maison maintenant. Je vais en trouver un autre. [тебе]
 3. T'as construit une extension ? Alors je creuserai ailleurs. [тебе]
 4. Là où je creusais, c'est presque la maison maintenant. Je vais plus loin. [тебе]

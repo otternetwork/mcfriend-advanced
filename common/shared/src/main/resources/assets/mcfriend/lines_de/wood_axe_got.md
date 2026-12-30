@@ -9,4 +9,4 @@
 6. Mit Axt ist alles besser. [взгляд радость] [тебе]
 7. Hab sie! Ich geh hacken. [взгляд радость] [тебе]
 8. Danke! Aber zurück kriegst du sie nicht. [взгляд прищур] [тебе]
-9. Ganz herzlichen Dank! [взгляд радость] [тебе]
+9. Verbindlichsten Dank! [взгляд радость] [тебе]

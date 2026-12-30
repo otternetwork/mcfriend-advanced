@@ -5,9 +5,9 @@
 2. Não. Não-não-não. Tudo menos isso.
 3. Céu, o que foi que eu te fiz?
 4. Chuva! Adoro, droga.
-5. Pelo, aguenta. [пауза 1] Vai ficar feio. [голос злой]
+5. Meu pelo lindo, aguenta. [пауза 1] A coisa vai ficar feia. [голос злой]
 6. Alguém lá em cima derramou água. E nem pediu desculpa.
-7. Chuva. [пауза 1] Claro. Como não ia ter.
+7. Chuva. [пауза 1] Claro. Tava demorando.
 8. Por que tão de repente?! [пауза 1] Molhado.
 9. Dá pra mandar a chuva pra outro lugar? [тебе]
 10. Meu pelo lindo! Vou ter que secar... de novo...

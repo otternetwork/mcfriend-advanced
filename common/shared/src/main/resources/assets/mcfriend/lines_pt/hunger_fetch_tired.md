@@ -15,4 +15,4 @@
 12. Eu ia caçar, mas não tenho força nenhuma. [тебе]
 13. Caçador, eu? Agora não pego nem mosca. [охота] [тебе]
 14. Me deixa tomar fôlego, depois eu caço. [охота] [тебе] [взгляд обычный]
-15. Sem força eu não pego nem galinha. [охота] [тебе] [взгляд прищур]
+15. Sem força eu não caço nem galinha. [охота] [тебе] [взгляд прищур]

@@ -8,7 +8,7 @@
 5. I'm not some pampered pet, you know. I don't need a bath. [взгляд прищур] [тебе]
 6. That's cold! Why?! [взгляд злость] [тебе]
 7. I'm not talking to you. You pushed me in the water. [тебе]
-8. Real funny. Right in the drink. [взгляд прищур] [тебе]
+8. Real funny. Straight into the water. [взгляд прищур] [тебе]
 9. Now I'm gonna stink. All thanks to you! [взгляд недовольный] [тебе]
 10. I'm gonna hold this against you. [взгляд прищур] [тебе]
 11. Me?! In the water?! Fine, I'm offended. [тебе]

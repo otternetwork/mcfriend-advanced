@@ -11,4 +11,4 @@
 8. Not now. I'm mad at you. [взгляд злость]
 9. Chop it yourself. You've got hands. [взгляд злость]
 10. Don't even ask. [взгляд злость]
-11. You've got hands to hit me. Means you can chop your own wood. [взгляд злость]
+11. Your hands work fine for hitting me. So chop your own wood. [взгляд злость]

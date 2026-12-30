@@ -1,5 +1,5 @@
 # Horse
-1. Horse. Weird feeling. Hurts [взгляд прищур] [голос ворчит] [тебе]
+1. A horse. One of those kicked me once. It hurt [взгляд прищур] [голос ворчит] [тебе]
 2. Could go for a ride. Don't know how. Don't wanna either. Ah, screw it.
 3. Strong. Real strong.
 4. Ain't riding that thing. [взгляд прищур] [голос ворчит]

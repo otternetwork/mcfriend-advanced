@@ -11,7 +11,7 @@
 8. Ach, die Pfoten sind nicht mehr die alten.
 9. Halt! Ach...
 10. Na gut, ich find einen anderen. [взгляд прищур] [голос спокойно]
-11. Na bitte.
+11. Dann eben nicht!
 12. Ganz schön flink, dieses Abendessen.
 13. Verpasst.
 14. So ein Mist.

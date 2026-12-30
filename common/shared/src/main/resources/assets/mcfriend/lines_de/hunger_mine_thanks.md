@@ -13,6 +13,6 @@
 10. Danke! Nichts für ungut. [тебе]
 11. Na dann, gut. [тебе]
 12. Du bist der Beste, echt. [тебе]
-13. Stellt sich raus, du bist ehrlich. [тебе]
+13. Du bist ja doch ehrlich. [тебе]
 14. Danke! Ich ess es gleich. [тебе]
 15. Puh. Dachte, es ist für immer weg. [тебе]

@@ -14,4 +14,4 @@
 11. Tá bom. Vou lembrar disso. [тебе] [взгляд злость] [голос злой]
 12. Injusto. [тебе]
 13. Bela amizade. [тебе]
-14. Pois então tá. [тебе]
+14. Tá bom, também nem queria! [тебе]

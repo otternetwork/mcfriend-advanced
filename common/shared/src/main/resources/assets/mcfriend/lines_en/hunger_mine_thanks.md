@@ -13,6 +13,6 @@
 10. Thanks! No hard feelings. [тебе]
 11. Well, alright then. [тебе]
 12. You're the best, really. [тебе]
-13. Turns out you're honest. [тебе]
+13. So you're honest after all. [тебе]
 14. Thanks! Eating it now. [тебе]
 15. Phew. Thought it was gone for good. [тебе]

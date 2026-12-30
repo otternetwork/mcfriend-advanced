@@ -7,7 +7,7 @@
 4. didn't forget. wanna eat. [тебе]
 5. you hear me? food. now. [тебе]
 6. reminder: cat not fed. [тебе]
-7. c'mon, even a scrap? [тебе]
+7. c'mon, just a crust? [тебе]
 8. still waiting on food. [тебе]
 9. stomach's growling louder. [тебе]
 10. you promised... okay, almost promised. lemme eat. [тебе]

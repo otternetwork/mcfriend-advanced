@@ -13,7 +13,7 @@
 10. Und das alles ich: {item}! [взгляд радость] [тебе]
 11. Und dazu noch {item}. Nicht schlecht. [взгляд обычный] [тебе]
 12. Hab mir eins gemacht: {item}. [взгляд обычный] [тебе]
-13. Klopf-klopf-klopf, und {item}! [взгляд радость] [тебе]
+13. Hier gehämmert, da gehämmert, fertig: {item}! [взгляд радость] [тебе]
 14. Frische Arbeit: {item}. [взгляд радость] [тебе]
 15. Frisch aus der Werkstatt: {item}. [взгляд радость] [тебе]
 16. So, jetzt hab ich {item}. [взгляд обычный] [тебе]

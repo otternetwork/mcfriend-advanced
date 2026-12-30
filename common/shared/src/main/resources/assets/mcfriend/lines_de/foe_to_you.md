@@ -50,7 +50,7 @@
 47. Flieger, zurück! [взгляд злость] [фантом]
 48. Räuber sind hinter mir her! [взгляд испуг] [разбойник]
 49. Der hat eine Axt! [взгляд испуг] [разбойник] [топор]
-50. Ich bin kein Dorfbewohner, lass mich in Ruhe! [взгляд злость] [разбойник]
+50. Ich bin kein Dorfbewohner, lasst mich in Ruhe! [взгляд злость] [разбойник]
 51. Nicht schießen! [взгляд испуг] [разбойник] [арбалет]
 52. Eine Hexe wirft Tränke! [взгляд испуг] [ведьма]
 53. Keine Fläschchen auf mich! [взгляд испуг] [ведьма]

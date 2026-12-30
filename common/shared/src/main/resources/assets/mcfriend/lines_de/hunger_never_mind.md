@@ -8,7 +8,7 @@
 5. Na ja, dann eben nicht. [тебе]
 6. Na gut, wollte ich eh nicht. Wollte ich doch. [тебе] [взгляд прищур] [голос ворчит]
 7. Gut, ich überleb's. [тебе]
-8. Genau. Magen, halt durch. [тебе]
+8. Verstehe. Halt durch, Magen. [тебе]
 9. Dann hol ich's mir selbst. [тебе] [взгляд обычный] [голос спокойно]
 10. Na gut. Das merk ich mir. Spaß. [тебе] [взгляд прищур] [голос ворчит]
 11. Egal. Ich regel das selbst. [тебе] [взгляд обычный] [голос спокойно]

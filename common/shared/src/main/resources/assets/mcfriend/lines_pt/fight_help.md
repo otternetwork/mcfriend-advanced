@@ -3,7 +3,7 @@
 1. A aranha tá indo atrás de você, eu... eu tô com você! [взгляд испуг] [тебе] [неуверенный] [паук]
 2. Ai, a aranha tá indo atrás de você, tô indo! [взгляд испуг] [тебе] [неуверенный] [паук]
 3. A aranha tá rastejando até você, vou tentar ajudar! [взгляд испуг] [тебе] [неуверенный] [паук]
-4. A aranha tá correndo pra você, tô indo, acho! [взгляд испуг] [тебе] [неуверенный] [паук]
+4. Tem aranha correndo atrás de você! Tô indo, eu acho! [взгляд испуг] [тебе] [неуверенный] [паук]
 5. A aranha tá indo atrás de você, tô com medo mas tô indo! [взгляд испуг] [тебе] [неуверенный] [паук]
 6. A aranha tá indo atrás de você, tô indo agora! [взгляд настороженный] [тебе] [нейтральный] [паук]
 7. A aranha tá indo atrás de você, eu ajudo! [взгляд настороженный] [тебе] [нейтральный] [паук]

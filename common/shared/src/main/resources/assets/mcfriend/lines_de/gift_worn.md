@@ -15,4 +15,4 @@
 12. Das Ding macht's nicht mehr lang, aber die letzten Meter gehen wir zusammen. Danke! [взгляд радость] [тебе]
 13. Oh, das ist völlig hinüber. Trotzdem danke! [взгляд грусть] [тебе]
 14. Kaum noch Haltbarkeit übrig. Aber danke! [взгляд обычный] [тебе]
-15. Danke! Soll es ein letztes Mal schuften. [взгляд радость] [тебе]
+15. Danke! Einen letzten Einsatz schafft das Ding noch. [взгляд радость] [тебе]

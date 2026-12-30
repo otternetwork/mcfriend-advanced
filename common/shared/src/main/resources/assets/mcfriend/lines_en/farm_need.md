@@ -12,4 +12,4 @@
 9. Everything's harvested and planted — let it grow. [нечего] [тебе]
 10. There's more ripe stuff further out. Go stand over there, and I might be so kind as to follow. [взгляд прищур] [спелое дальше] [тебе]
 11. My paws don't reach the far beds. Go closer to them. [спелое дальше] [тебе]
-12. More ripe stuff over there. Too lazy to go alone. Come with me. [спелое дальше] [тебе]
+12. There's more ripe stuff over there. I'm too lazy to go alone. Let's go together. [спелое дальше] [тебе]

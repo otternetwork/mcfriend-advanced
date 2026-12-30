@@ -13,7 +13,7 @@
 10. E fui eu que fiz: {item}! [взгляд радость] [тебе]
 11. E também {item}. Nada mal. [взгляд обычный] [тебе]
 12. Fiz pra mim: {item}. [взгляд обычный] [тебе]
-13. Toc-toc-toc, e {item}! [взгляд радость] [тебе]
+13. Pá, pum, e pronto: {item}! [взгляд радость] [тебе]
 14. Trabalho fresquinho: {item}. [взгляд радость] [тебе]
 15. Saindo do forno: {item}. [взгляд радость] [тебе]
 16. Pronto, agora eu tenho {item}. [взгляд обычный] [тебе]
