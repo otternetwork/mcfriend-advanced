@@ -2,6 +2,7 @@ package net.donila.friend.talk;
 
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -28,7 +29,15 @@ public final class BoryaChat {
     /** The latest question asked while he was still thinking, one per Borya. Server thread only. */
     private static final Map<BoryaEntity, Runnable> WAITING = new WeakHashMap<>();
 
+    /** Everyone who was here since the server started: players also ask about those who left. Server thread only. */
+    private static final Set<String> SEEN_NAMES = new HashSet<>();
+
     private BoryaChat() {
+    }
+
+    public static void register() {
+        Platform.get().events().playerJoin((player, server) -> SEEN_NAMES.add(player.getGameProfile().getName()));
+        Platform.get().events().serverStopped(server -> SEEN_NAMES.clear());
     }
 
     public static void onMessage(ServerPlayer from, String message) {
@@ -61,9 +70,12 @@ public final class BoryaChat {
         }
 
         Llm.Settings provider = settings.forRequest();
+        Set<String> names = playerNames(server);
+        String asked = ChatPrompt.withoutNames(question, names);
+        String language = PlayerLanguage.code(from);
         CompletableFuture<String> response;
         try {
-            response = Llm.ask(provider, ChatPrompt.of(borya, from), question);
+            response = Llm.ask(provider, ChatPrompt.of(borya, language, names), asked);
         } catch (RejectedExecutionException full) {
             PENDING.remove(borya);
             return;
@@ -90,6 +102,16 @@ public final class BoryaChat {
                 borya.bubble().say2(text, "спокойно", BoryaChat.class);
                 Platform.get().sendToPlayer(from, new ChatReply(borya.getName().getString(), text));
             }));
+    }
+
+    /** The names that must not leave the server ({@link ChatPrompt#withoutNames}). */
+    private static Set<String> playerNames(MinecraftServer server) {
+        Set<String> names = new HashSet<>(SEEN_NAMES);
+        for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+            names.add(online.getGameProfile().getName());
+        }
+        Collections.addAll(names, server.getPlayerList().getWhiteListNames());
+        return names;
     }
 
     private static boolean canAnswer(ServerPlayer from, BoryaEntity borya, double maxDistance) {

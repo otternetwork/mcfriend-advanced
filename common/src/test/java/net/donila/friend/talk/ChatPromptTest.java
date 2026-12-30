@@ -76,6 +76,15 @@ class ChatPromptTest {
     }
 
     @Test
+    void aLatinNameIsFoundInsideOtherScripts() {
+        List<String> names = List.of("Steve", "Otter_1");
+        assertEquals("Скажи …у привет", ChatPrompt.withoutNames("Скажи Steveу привет", names));
+        assertEquals("…はどこ？", ChatPrompt.withoutNames("otter_1はどこ？", names));
+        assertEquals("Is … or … here, …?", ChatPrompt.withoutNames("Is STEVE or Otter_1 here, steve?", names));
+        assertEquals("Steven, Otter_12", ChatPrompt.withoutNames("Steven, Otter_12", names));
+    }
+
+    @Test
     void aFullBagStaysShort() {
         Map<String, Integer> bag = new LinkedHashMap<>();
         for (int item = 1; item <= 40; item++) bag.put("Thing " + item + " x".repeat(200), item);
