@@ -775,10 +775,13 @@ public final class OwnMine {
             UUID whose = this.pickaxeRequester;
             OwnMine.Goal goals2 = this.pickaxeWaitTarget;
             this.pickaxeRequester = null;
-            this.followedBeforePickaxe = false;
             McFriend.LOGGER.info("Боря: своя шахта — железная кирка готова! Иду в шахту ({})", goals2);
             // Пока делал кирку, мог начаться дождь, а факелы - кончиться: те же проверки, что из колеса
             Wheel.setOff(who, whose, near(who, world3, whose), goals2);
+            if (this.trip == null && !this.preparing()) {
+                this.followAgain(who);
+            }
+            this.followedBeforePickaxe = false;
         }
     }
 
