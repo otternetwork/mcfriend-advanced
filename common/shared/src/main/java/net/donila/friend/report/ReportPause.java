@@ -1,13 +1,13 @@
 package net.donila.friend.report;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** One report per player in {@link #MILLIS}. Server thread only. */
+/** One report per player in {@link #MILLIS}. A dropped connection can be forgotten from another thread. */
 final class ReportPause {
     static final long MILLIS = 10_000L;
-    private final Map<UUID, Long> lastReport = new HashMap<>();
+    private final Map<UUID, Long> lastReport = new ConcurrentHashMap<>();
 
     boolean allows(UUID player, long nowMillis) {
         Long before = this.lastReport.get(player);
