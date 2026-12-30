@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class LlmRequestTest {
     private static JsonArray messages(String url, List<Llm.Exchange> earlier, String user) {
         Llm.Settings settings = new Llm.Settings(url, "friend", 0.7, 120, 60, "");
-        JsonObject body = JsonParser.parseString(Llm.buildBody(settings, "You are Borya", earlier, user)).getAsJsonObject();
+        String json = Llm.buildBody(settings, "You are Borya", earlier, user, false);
+        JsonObject body = JsonParser.parseString(json).getAsJsonObject();
         return body.getAsJsonArray("messages");
     }
 

@@ -105,8 +105,12 @@ public final class BoryaChat {
                     McFriend.LOGGER.warn("Боря: модель не ответила на обращение в чате");
                     return;
                 }
+                if (answer == null || answer.isBlank()) {
+                    McFriend.LOGGER.warn("Боря: модель вернула пустой ответ на обращение в чате");
+                    return;
+                }
                 Settings current = Settings.get();
-                if (answer == null || answer.isBlank() || !current.enabled || !provider.equals(current.forRequest())
+                if (!current.enabled || !provider.equals(current.forRequest())
                         || server.getPlayerList().getPlayer(from.getUUID()) != from || !canAnswer(from, borya, maxDistance)) return;
 
                 String text = answer.strip().replaceAll("\\s+", " ");

@@ -9,8 +9,10 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -19,6 +21,12 @@ import net.donila.friend.settings.Secrets;
 public final class Llm {
     private static final int MAX_PENDING_REQUESTS = 8;
     private static final int MAX_RESPONSE_BYTES = 256 * 1024;
+    private static final int CONNECT_MILLIS = 5000;
+    /** In the newer form the limit also counts the model's hidden reasoning, a short one would leave no answer. */
+    private static final int LEAST_NEWER_TOKENS = 2000;
+
+    /** Address and model that refused the usual form and answered to the newer one, until the game closes. */
+    private static final Set<String> NEWER_FORM = ConcurrentHashMap.newKeySet();
 
     private static final ExecutorService POOL = new ThreadPoolExecutor(
         1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(MAX_PENDING_REQUESTS),
@@ -40,16 +48,37 @@ public final class Llm {
     }
 
     private static String call(Llm.Settings settings, String system, List<Llm.Exchange> earlier, String user) {
-        byte[] body = buildBody(settings, system, earlier, user).getBytes(StandardCharsets.UTF_8);
+        // 1..600 с, как проверяет AiChecks: 0 ждал бы вечно, большое число переполнило бы миллисекунды
+        int timeoutMillis = Math.max(1, Math.min(600, settings.timeoutSeconds())) * 1000;
+        long started = System.nanoTime();
+        String service = settings.url() + '\n' + settings.model();
+        boolean newerForm = NEWER_FORM.contains(service);
+        try {
+            String body = buildBody(settings, system, earlier, user, newerForm);
+            return extractText(send(settings, body, CONNECT_MILLIS, timeoutMillis));
+        } catch (Llm.ParametersRefused refused) {
+            int millisLeft = timeoutMillis - (int)((System.nanoTime() - started) / 1_000_000L);
+            // Половина на соединение, а 0 мс значило бы ждать вечно
+            if (newerForm || millisLeft < 2) throw refused;
+            int connectMillis = Math.min(CONNECT_MILLIS, millisLeft / 2);
+            String body = buildBody(settings, system, earlier, user, true);
+            String response = send(settings, body, connectMillis, millisLeft - connectMillis);
+            NEWER_FORM.add(service);
+            return extractText(response);
+        }
+    }
+
+    /** The response of the model as it came; anything but code 200 is an exception. */
+    private static String send(Llm.Settings settings, String json, int connectMillis, int readMillis) {
+        byte[] body = json.getBytes(StandardCharsets.UTF_8);
         HttpURLConnection connection = null;
 
         try {
             connection = (HttpURLConnection)URI.create(settings.url()).toURL().openConnection();
             connection.setRequestMethod("POST");
             connection.setDoOutput(true);
-            connection.setConnectTimeout(5000);
-            // 1..600 с, как проверяет AiChecks: 0 ждал бы вечно, большое число переполнило бы миллисекунды
-            connection.setReadTimeout(Math.max(1, Math.min(600, settings.timeoutSeconds())) * 1000);
+            connection.setConnectTimeout(connectMillis);
+            connection.setReadTimeout(readMillis);
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             String apiKey = settings.apiKey();
             if (apiKey != null && !apiKey.isBlank()) {
@@ -63,9 +92,14 @@ public final class Llm {
 
             int code = connection.getResponseCode();
             if (code != 200) {
-                throw new Llm.LlmUnavailable("модель ответила кодом " + code + ": " + Secrets.redact(shorten(read(connection.getErrorStream()))));
+                String error = read(connection.getErrorStream());
+                String message = "модель ответила кодом " + code + ": " + Secrets.redact(shorten(error));
+                if (code == 400 && (error.contains("max_tokens") || error.contains("temperature"))) {
+                    throw new Llm.ParametersRefused(message);
+                }
+                throw new Llm.LlmUnavailable(message);
             } else {
-                return extractText(read(connection.getInputStream()));
+                return read(connection.getInputStream());
             }
         } catch (Llm.LlmUnavailable e) {
             throw e;
@@ -92,8 +126,12 @@ public final class Llm {
         }
     }
 
-    /** The OpenAI chat format, the same for every provider. Whole exchanges keep the roles alternating. */
-    static String buildBody(Llm.Settings settings, String system, List<Llm.Exchange> earlier, String user) {
+    /**
+     * The OpenAI chat format, the same for every provider. Whole exchanges keep the roles alternating. The newer form
+     * is for OpenAI's reasoning models, which refuse {@code max_tokens} and a temperature of one's own.
+     */
+    static String buildBody(Llm.Settings settings, String system, List<Llm.Exchange> earlier, String user,
+                            boolean newerForm) {
         JsonArray messages = new JsonArray();
         messages.add(message("system", system));
         for (Llm.Exchange exchange : earlier) {
@@ -103,8 +141,12 @@ public final class Llm {
         messages.add(message("user", user));
         JsonObject root = new JsonObject();
         root.addProperty("model", settings.model());
-        root.addProperty("temperature", settings.temperature());
-        root.addProperty("max_tokens", settings.maxTokens());
+        if (newerForm) {
+            root.addProperty("max_completion_tokens", Math.max(settings.maxTokens(), LEAST_NEWER_TOKENS));
+        } else {
+            root.addProperty("temperature", settings.temperature());
+            root.addProperty("max_tokens", settings.maxTokens());
+        }
         root.addProperty("stream", false);
         root.add("messages", messages);
         return root.toString();
@@ -163,6 +205,13 @@ public final class Llm {
 
         public LlmUnavailable(String message, Throwable cause) {
             super(message, cause);
+        }
+    }
+
+    /** Code 400 that names a parameter the newer form does without. */
+    private static final class ParametersRefused extends LlmUnavailable {
+        ParametersRefused(String message) {
+            super(message);
         }
     }
 
