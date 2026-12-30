@@ -385,6 +385,7 @@ public class WalkerEntity extends PathfinderMob {
         this.applyDefaultSpeed();
         this.readBag(nbt);
         this.keepUnreadEquipment(nbt);
+        this.takeOldCurios(nbt);
         if (nbt.contains("Режим")) {
             this.mode = nbt.getBoolean("Режим") ? WalkerEntity.Mode.DIRECTION : WalkerEntity.Mode.FULL;
         }
@@ -514,6 +515,28 @@ public class WalkerEntity extends PathfinderMob {
         if (!unread.isEmpty()) {
             McFriend.LOGGER.warn("{}: {} вещей в руках и броне не прочитано (предмет неизвестен) - "
                 + "сохраню в мешке как есть", this.getName().getString(), unread.size());
+        }
+    }
+
+    // Украшения Curios из мира 1.20.1 сами в слоты не вернутся: кладём в мешок, не прочитанное и не влезшее храним.
+    private void takeOldCurios(CompoundTag tag) {
+        List<CompoundTag> worn = StoredItems.oldCurios(tag);
+        for (CompoundTag stored : worn) {
+            ItemStack stack = StoredItems.read(this.registryAccess(), stored);
+            if (stack.isEmpty()) {
+                this.bagUnread.add(stored);
+                continue;
+            }
+
+            ItemStack rest = this.bag.addItem(stack);
+            if (!rest.isEmpty()) {
+                this.bagUnread.add(rest.save(this.registryAccess()));
+            }
+        }
+
+        if (!worn.isEmpty()) {
+            McFriend.LOGGER.info("{}: {} украшений из мира 1.20.1 переложил в мешок",
+                this.getName().getString(), worn.size());
         }
     }
 

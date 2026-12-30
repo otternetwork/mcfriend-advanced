@@ -30,6 +30,8 @@ public final class StoredItems {
     private static final int MOST_IN_STACK = 99;
     /** Slots of a mob: vanilla keys, but the game's upgrade does not know our entity types and leaves them old. */
     private static final String[] EQUIPMENT = {"HandItems", "ArmorItems"};
+    /** What Curios keeps for one slot type. */
+    private static final String[] CURIO_STACKS = {"Stacks", "Cosmetics"};
 
     private StoredItems() {
     }
@@ -98,6 +100,32 @@ public final class StoredItems {
         }
 
         return unread;
+    }
+
+    /**
+     * Jewelry worn on 1.20.1, as it was saved. Curios kept it in the entity's Forge capabilities, which nobody reads on
+     * 1.21.1: they are gone with the next save, so the caller takes each item once.
+     */
+    public static List<CompoundTag> oldCurios(CompoundTag entity) {
+        List<CompoundTag> worn = new ArrayList<>();
+        ListTag types = entity.getCompound("ForgeCaps").getCompound("curios:inventory")
+            .getList("Curios", Tag.TAG_COMPOUND);
+        for (int type = 0; type < types.size(); type++) {
+            CompoundTag handler = types.getCompound(type).getCompound("StacksHandler");
+            for (String key : CURIO_STACKS) {
+                ListTag slots = handler.getCompound(key).getList("Items", Tag.TAG_COMPOUND);
+                for (int slot = 0; slot < slots.size(); slot++) {
+                    CompoundTag stored = slots.getCompound(slot);
+                    if (isOldForm(stored) && holdsItem(stored)) {
+                        CompoundTag item = stored.copy();
+                        item.remove("Slot");
+                        worn.add(item);
+                    }
+                }
+            }
+        }
+
+        return worn;
     }
 
     /** An old entry in the new form. If the game's upgrade fails, id, count and the whole tag are carried over. */
