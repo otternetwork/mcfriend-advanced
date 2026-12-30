@@ -131,6 +131,22 @@ class SmallStackStorageTest {
         }
     }
 
+    @Test
+    void aStorageThatHandsOutCopiesLosesNothing() {
+        for (PutsIn way : WAYS) {
+            Container storage = new SimpleContainer(2) {
+                @Override
+                public ItemStack getItem(int slot) {
+                    return super.getItem(slot).copy();
+                }
+            };
+            storage.setItem(0, new ItemStack(Items.RAW_IRON, 10));
+            assertTrue(way.put(storage, new ItemStack(Items.RAW_IRON, 8)).isEmpty());
+            assertEquals(18, storage.getItem(0).getCount());
+            assertTrue(storage.getItem(1).isEmpty());
+        }
+    }
+
     private static Container bag(Item... items) {
         Container bag = new SimpleContainer(27);
         for (int slot = 0; slot < items.length; slot++) {
