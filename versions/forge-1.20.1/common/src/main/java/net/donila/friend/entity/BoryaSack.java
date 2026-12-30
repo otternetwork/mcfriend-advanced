@@ -235,12 +235,17 @@ public final class BoryaSack extends SimpleContainer {
         for (int i = 0; i < 44; i++) {
             if (!availableSlot(i)) continue;
             ItemStack there2 = this.getItem(i);
-            if (there2.isEmpty() ? fit(i, stack) : ItemStack.isSameItemSameTags(there2, stack) && there2.getCount() < there2.getMaxStackSize()) {
+            if (there2.isEmpty() ? fit(i, stack) : ItemStack.isSameItemSameTags(there2, stack) && there2.getCount() < this.most(there2)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /** Сколько таких влезает в ячейку: лишнее сверх предела мешка setItem молча обрежет. */
+    private int most(ItemStack s) {
+        return Math.min(s.getMaxStackSize(), this.getMaxStackSize());
     }
 
     private ItemStack layOut(ItemStack s) {
@@ -430,10 +435,10 @@ public final class BoryaSack extends SimpleContainer {
         for (int ya : BLOCK) {
             ItemStack there2 = (ItemStack)this.getItem(ya);
             if (block(there2)) {
-                for (int i = 0; i < 27 && there2.getCount() < there2.getMaxStackSize(); i++) {
+                for (int i = 0; i < 27 && there2.getCount() < this.most(there2); i++) {
                     ItemStack s = (ItemStack)this.getItem(i);
                     if (!s.isEmpty() && ItemStack.isSameItemSameTags(there2, s) && !this.reserved.test(s)) {
-                        int n = Math.min(there2.getMaxStackSize() - there2.getCount(), s.getCount());
+                        int n = Math.min(this.most(there2) - there2.getCount(), s.getCount());
                         there2.grow(n);
                         s.shrink(n);
                         if (s.isEmpty()) {
