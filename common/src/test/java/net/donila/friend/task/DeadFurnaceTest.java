@@ -1,0 +1,76 @@
+package net.donila.friend.task;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class DeadFurnaceTest {
+    private static final String BUCKET = "minecraft:bucket";
+    private static final String EMPTY = "minecraft:air";
+
+    // A bucket in the fuel slot, 3 ore left, coal in the bag and in the chest.
+    private static DeadFurnace.Seen bucket() {
+        return new DeadFurnace.Seen(BUCKET, 1, 3, 0, 0, false, 2, true, true);
+    }
+
+    // An empty fuel slot, 3 ore left, no fuel anywhere.
+    private static DeadFurnace.Seen noFuel() {
+        return new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 0, false, true);
+    }
+
+    @Test
+    void anEmptyFurnaceIsForgottenBurningOrNot() {
+        assertEquals(DeadFurnace.FORGET, DeadFurnace.decide(0, 0, 0, 3, true));
+        assertEquals(DeadFurnace.FORGET, DeadFurnace.decide(500, 0, 0, 3, true));
+    }
+
+    @Test
+    void aBurningFurnaceIsLeftToTheNormalBatch() {
+        assertEquals(DeadFurnace.BURNS, DeadFurnace.decide(1, 3, 2, 5, true));
+    }
+
+    @Test
+    void readyIngotsAreTakenOnlyWhenHisAndTheBagHasRoom() {
+        assertEquals(DeadFurnace.TAKE, DeadFurnace.decide(0, 5, 1, 6, true));
+        assertEquals(DeadFurnace.WAIT, DeadFurnace.decide(0, 5, 1, 6, false));
+        assertEquals(DeadFurnace.WAIT, DeadFurnace.decide(0, 5, 4, 0, true));
+    }
+
+    @Test
+    void oreAloneStaysInside() {
+        assertEquals(DeadFurnace.WAIT, DeadFurnace.decide(0, 3, 0, 3, true));
+    }
+
+    @Test
+    void nothingChangedMeansNoNewTry() {
+        assertFalse(DeadFurnace.retry(bucket(), bucket()));
+        assertFalse(DeadFurnace.retry(noFuel(), noFuel()));
+    }
+
+    @Test
+    void moreFuelDoesNotHelpWhileTheSlotIsBlocked() {
+        assertFalse(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 3, 0, 0, false, 64, true, true)));
+    }
+
+    @Test
+    void aChangedSlotOrContentIsANewTry() {
+        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 2, true, true)));
+        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 2, 0, 0, false, 2, true, true)));
+        assertTrue(DeadFurnace.retry(bucket(), new DeadFurnace.Seen(BUCKET, 1, 3, 1, 0, false, 2, true, true)));
+    }
+
+    @Test
+    void newFuelInTheBagOrTheChestIsANewTry() {
+        assertTrue(DeadFurnace.retry(noFuel(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 1, false, true)));
+        assertTrue(DeadFurnace.retry(noFuel(), new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, 0, true, true)));
+    }
+
+    @Test
+    void aFullBagWaitsForRoomAndNotForMoreIngots() {
+        DeadFurnace.Seen full = new DeadFurnace.Seen(BUCKET, 1, 3, 2, 2, false, 0, false, false);
+        assertFalse(DeadFurnace.retry(full, new DeadFurnace.Seen(BUCKET, 1, 2, 3, 3, false, 0, false, false)));
+        assertTrue(DeadFurnace.retry(full, new DeadFurnace.Seen(BUCKET, 1, 3, 2, 2, false, 0, false, true)));
+    }
+}

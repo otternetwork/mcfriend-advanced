@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.talk.PlayerLanguage;
@@ -62,6 +63,9 @@ public final class IronStock {
     private int withGroundFuel;
     private int withGroundWas;
     private long sawTo = Long.MIN_VALUE;
+    // Огонь погас, топить нечем: до какого тика к печке не подходить и что он тогда видел. Не сохраняется.
+    private long deadTo = -1L;
+    private DeadFurnace.Seen deadSeen;
 
     public IronThings.Spread spread(BoryaEntity who, ServerLevel world3) {
         long now2 = world3.getGameTime();
@@ -204,7 +208,80 @@ public final class IronStock {
         this.wasOre = -1;
         this.willSayFurnace = false;
         this.fuelTookAway = 0;
+        this.deadTo = -1L;
         this.recount();
+    }
+
+    /** У печки сейчас делать нечего: 5 минут не подходить, если ничего не изменится (DeadFurnace.retry). */
+    void pauseDead(BoryaEntity who, ServerLevel world3) {
+        Container furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
+        if (furnace2 != null) {
+            this.deadTo = world3.getGameTime() + DeadFurnace.PAUSE;
+            this.deadSeen = this.seen(who, world3, furnace2);
+        }
+    }
+
+    boolean deadWaits(BoryaEntity who, ServerLevel world3) {
+        if (this.deadTo < 0L || this.smelter2 == null) {
+            return false;
+        }
+
+        Container furnace2 = Furnace.there(world3, this.smelter2);
+        if (furnace2 == null) {
+            return false;
+        }
+
+        if (world3.getGameTime() < this.deadTo && !DeadFurnace.retry(this.deadSeen, this.seen(who, world3, furnace2))) {
+            return true;
+        }
+
+        this.deadTo = -1L;
+        return false;
+    }
+
+    private DeadFurnace.Seen seen(BoryaEntity who, ServerLevel world3, Container furnace2) {
+        ItemStack firebox = furnace2.getItem(Furnace.FUEL);
+        int ingots = Furnace.ingot(furnace2);
+        boolean fuelFits = Furnace.fuelFits(furnace2);
+        return new DeadFurnace.Seen(
+            BuiltInRegistries.ITEM.getKey(firebox.getItem()).toString(),
+            firebox.getCount(),
+            Furnace.ore(furnace2),
+            ingots,
+            Math.min(ingots, this.myInFurnace()),
+            fuelFits,
+            IronThings.cornerByHim(who) + WoodenThings.inSack(who).inPlank(),
+            fuelFits && fuelInChest(who, world3),
+            Furnace.bagTakesIngot(who)
+        );
+    }
+
+    private static boolean fuelInChest(BoryaEntity who, ServerLevel world3) {
+        return who.bag() instanceof BoryaSack sack
+            && WoodenThings.chestWith(
+                    who, world3, s -> (IronThings.coal(s) || WoodenThings.log(s) || WoodenThings.plank(s)) && sack.canAddItem(s)
+                )
+                != null;
+    }
+
+    /** Его руда в погасшей печке, которую можно разжечь: топливо на неё из мешка в сундук не уносить. */
+    int coldOre(ServerLevel world3) {
+        if (this.myInFurnace() <= 0 || this.deadTo >= 0L || !OtherWorld.top(world3) || !world3.isLoaded(this.smelter2)) {
+            return 0;
+        }
+
+        Container furnace2 = Furnace.there(world3, this.smelter2);
+        return furnace2 != null && Furnace.fire(world3, furnace2) <= 0 && Furnace.fuelFits(furnace2) ? Furnace.ore(furnace2) : 0;
+    }
+
+    // Записано, что в печке его железо, а там пусто: плавку забыть. Сперва track - вдруг это только что забрал игрок.
+    private void forgetEmpty(BoryaEntity who, ServerLevel world3) {
+        this.track(who, world3);
+        Container furnace2 = this.smelter2 == null ? null : Furnace.there(world3, this.smelter2);
+        if (furnace2 != null && this.debt <= 0 && Furnace.ore(furnace2) <= 0 && Furnace.ingot(furnace2) <= 0) {
+            McFriend.LOGGER.info("Боря: железо — печка {} пустая, моего в ней нет", this.smelter2.toShortString());
+            this.ended();
+        }
     }
 
     private void tookOff(ServerLevel world3) {
@@ -547,7 +624,12 @@ public final class IronStock {
 
         boolean own = this.myInFurnace() > 0 || this.debt > 0;
         boolean leftBehind = leftBehind(who, this.smelter2);
-        if (SmelterWait.decide(loaded, locked, own, leftBehind, this.lockedTicks) != SmelterWait.FORGET) {
+        SmelterWait wait = SmelterWait.decide(loaded, locked, own, leftBehind, this.lockedTicks);
+        if (wait != SmelterWait.FORGET) {
+            if (wait == SmelterWait.USE) {
+                this.forgetEmpty(who, world3);
+            }
+
             return;
         }
 
@@ -719,6 +801,7 @@ public final class IronStock {
         this.foreign = t.getInt("ЖелезоЧужого");
         this.willSayFurnace = t.getBoolean("ЖелезоСказалУПечки");
         this.wasOre = -1;
+        this.deadTo = -1L;
         this.debt = t.hasUUID("ЖелезоДолгКто") ? t.getInt("ЖелезоДолг") : 0;
         this.debtWhat = IronStock.What.values()[Math.floorMod(t.getInt("ЖелезоДолгЧто"), IronStock.What.values().length)];
         this.debtWho = t.hasUUID("ЖелезоДолгКто") ? t.getUUID("ЖелезоДолгКто") : null;

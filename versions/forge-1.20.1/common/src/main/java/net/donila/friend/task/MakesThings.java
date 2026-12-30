@@ -244,7 +244,10 @@ public final class MakesThings implements Task, Crafts {
                 return this.tree(who, world3, z2, home, inSack);
             } else if (!WoodenThings.setFull(who) && setFits(who) && this.setMayTry(who, world3)) {
                 return inSack.inPlank() >= WoodenThings.plankOnPrepSet(who) ? MakesThings.Step.SET : this.tree(who, world3, z2, home, inSack);
-            } else if (home != null && who.stockBlock().byOwnHome(who) && SpareTree.of(who.bag()).worthTrip()) {
+            } else if (home != null
+                && who.stockBlock().byOwnHome(who)
+                && who.stockIron().coldOre(world3) <= 0
+                && SpareTree.of(who.bag()).worthTrip()) {
                 SpareTree spare = SpareTree.of(who.bag());
                 this.chest = WoodenThings.chestWhereTo(who, world3, spare::gives, this.chestNoRoad(world3));
                 if (this.chest != null) {
@@ -1151,7 +1154,7 @@ public final class MakesThings implements Task, Crafts {
         }
 
         int smelter3 = smelter3(r2);
-        if (smelter3 <= 0 || Furnace.waits(who, world3)) {
+        if (smelter3 <= 0 || Furnace.waits(who, world3) || who.stockIron().deadWaits(who, world3)) {
             return null;
         }
 
@@ -1165,7 +1168,11 @@ public final class MakesThings implements Task, Crafts {
         }
 
         Container furnace2 = Furnace.there(world3, furnace);
-        if (furnace2 != null && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200 && !Furnace.existsThanHeatIt(who)) {
+        // Слот занят не топливом - за углём к сундуку не идти: положить его будет некуда.
+        if (furnace2 != null
+            && Furnace.fire(world3, furnace2) < (Furnace.ore(furnace2) + smelter3) * 200
+            && !Furnace.existsThanHeatIt(who)
+            && Furnace.fuelFits(furnace2)) {
             BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
             if (with == null) {
                 return null;
@@ -1204,7 +1211,7 @@ public final class MakesThings implements Task, Crafts {
 
     private MakesThings.Step ironThen(BoryaEntity who, ServerLevel world3, IronThings.Spread r2, HomeMemory.Home home) {
         IronStock emph = who.stockIron();
-        if (emph.smelter2() != null && home != null && world3.isLoaded(emph.smelter2())) {
+        if (emph.smelter2() != null && home != null && world3.isLoaded(emph.smelter2()) && !emph.deadWaits(who, world3)) {
             Container furnace2 = Furnace.there(world3, emph.smelter2());
             if (furnace2 != null && !underRain(who, world3, home, emph.smelter2()) && !ingotNowhere(who, furnace2, emph)) {
                 boolean READY = Math.min(Furnace.ingot(furnace2), emph.myInFurnace()) > 0;
@@ -1213,7 +1220,9 @@ public final class MakesThings implements Task, Crafts {
                     return MakesThings.Step.SMELTER;
                 }
 
-                BlockPos with = WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3));
+                BlockPos with = Furnace.fuelFits(furnace2)
+                    ? WoodenThings.chestWith(who, world3, s -> fuel(s) && bagTakes(who, s), this.chestNoRoad(world3))
+                    : null;
                 if (with != null) {
                     this.chest = with;
                     this.ironMust = Math.max(1, Furnace.ore(furnace2));

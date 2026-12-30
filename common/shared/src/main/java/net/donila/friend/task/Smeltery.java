@@ -109,9 +109,10 @@ final class Smeltery {
                         if (!grip2 && Furnace.fire(world3, furnace2) <= 0) {
                             if (emph.myInFurnace() <= 0) {
                                 emph.ended();
+                                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "топить нечем");
                             }
 
-                            return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "топить нечем");
+                            return this.dead(who, world3, furnace2, emph);
                         }
 
                         int lay = Furnace.placedOre(who, furnace2, put);
@@ -164,20 +165,15 @@ final class Smeltery {
 
                     int ore = Furnace.ore(furnace2);
                     int ready = Math.min(Furnace.ingot(furnace2), emph.myInFurnace());
-                    if (ore > 0 && Furnace.fire(world3, furnace2) <= 0 && !Furnace.heatIt(who, world3, furnace2, ore) && Furnace.fire(world3, furnace2) <= 0 && ready <= 0) {
-                        return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "огонь погас, топить нечем");
+                    if (ore > 0 && Furnace.fire(world3, furnace2) <= 0 && !Furnace.heatIt(who, world3, furnace2, ore) && Furnace.fire(world3, furnace2) <= 0) {
+                        return this.dead(who, world3, furnace2, emph);
                     }
 
                     IronThings.Spread secondResult = emph.spread(who, world3);
                     boolean grip = secondResult.firstWait > 0 && ready + secondResult.ingotUnderHerAcc >= secondResult.firstWait;
                     boolean all = ore <= 0 || emph.myInFurnace() <= ready;
                     if (ready > 0 && (grip || all)) {
-                        int take = Furnace.takeIngot(who, furnace2, ready);
-                        emph.tookAwayIngot(world3, take);
-                        who.swing(InteractionHand.MAIN_HAND);
-                        world3.playSound(null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.2F);
-                        McFriend.LOGGER.info("Боря: железо — взял из печки {} слитков, в печке моего ещё {}", take, emph.myInFurnace());
-                        return this.ended(who, Smeltery.Step.READY, "");
+                        return this.takes(who, world3, furnace2, emph, ready);
                     }
 
                     if (ready <= 0 && all) {
@@ -193,6 +189,44 @@ final class Smeltery {
             return false;
         } else {
             return true;
+        }
+    }
+
+    private boolean takes(BoryaEntity who, ServerLevel world3, Container furnace2, IronStock emph, int ready) {
+        int take = Furnace.takeIngot(who, furnace2, ready);
+        emph.tookAwayIngot(world3, take);
+        // Мешок полон: не ходить сюда каждые 2 с, пока в нём нет места.
+        if (take <= 0) {
+            emph.pauseDead(who, world3);
+            return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "мешок полон, слитки пока в печке");
+        }
+
+        who.swing(InteractionHand.MAIN_HAND);
+        world3.playSound(null, who.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3F, 1.2F);
+        McFriend.LOGGER.info("Боря: железо — взял из печки {} слитков, в печке моего ещё {}", take, emph.myInFurnace());
+        return this.ended(who, Smeltery.Step.READY, "");
+    }
+
+    // Огонь погас, топливо не положить: готовое забрать сразу, руду оставить и помнить (DeadFurnace).
+    private boolean dead(BoryaEntity who, ServerLevel world3, Container furnace2, IronStock emph) {
+        int mine = emph.myInFurnace();
+        int ingots = Furnace.ingot(furnace2);
+        boolean bagTakes = Furnace.bagTakesIngot(who);
+        switch (DeadFurnace.decide(Furnace.fire(world3, furnace2), Furnace.ore(furnace2), ingots, mine, bagTakes)) {
+            case TAKE:
+                this.takes(who, world3, furnace2, emph, Math.min(ingots, mine));
+                // Слот занят не топливом: за оставшейся рудой сразу не возвращаться.
+                if (emph.smelter2() != null && !Furnace.fuelFits(furnace2)) {
+                    emph.pauseDead(who, world3);
+                }
+
+                return true;
+            case WAIT:
+                emph.pauseDead(who, world3);
+                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "огонь погас, топить нечем");
+            default:
+                // Пустую печку забудет IronStock.waitSmelter: он сперва сверит, не игрок ли забрал.
+                return this.ended(who, Smeltery.Step.NOT_LEFT_PLACE, "в печке моего нет");
         }
     }
 

@@ -9,6 +9,7 @@ import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -67,6 +68,20 @@ public final class Furnace {
 
     static boolean lastsFullBatch(int fire) {
         return fire >= Smelting.BATCH * FurnaceWork.PER_ITEM;
+    }
+
+    // Примет ли слот топлива прямо сейчас уголь или доски - то, чем топит он сам (heatIt).
+    static boolean fuelFits(Container furnace2) {
+        ItemStack firebox = furnace2.getItem(FUEL);
+        if (firebox.isEmpty()) {
+            return furnace2.canPlaceItem(FUEL, new ItemStack(Items.COAL));
+        }
+
+        return (IronThings.coal(firebox) || WoodenThings.plank(firebox)) && room(furnace2, FUEL, firebox.getItem()) > 0;
+    }
+
+    static boolean bagTakesIngot(BoryaEntity who) {
+        return who.bag() instanceof BoryaSack sack && sack.canAddItem(new ItemStack(Items.IRON_INGOT));
     }
 
     // Печка для железа: обычная или модовая, если плавит как обычная (AnyFurnace).

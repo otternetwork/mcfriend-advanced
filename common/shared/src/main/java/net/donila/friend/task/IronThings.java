@@ -250,6 +250,8 @@ public final class IronThings {
 
             int rawAll = Math.min(Math.max(0, r2.need - r2.ingot - r2.inFurnace), r2.raw);
             int coalMust = rawLeftBehind <= 0 && rawAll <= 0 ? 0 : cornerOnPrep(Math.max(rawLeftBehind, rawAll));
+            // И на руду в погасшей печке: иначе уголь, взятый для неё из сундука, он тут же нёс обратно.
+            coalMust += cornerOnPrep(who.stockIron().coldOre(world3));
 
             for (Entry<Item, Integer> e : GIVES.entrySet()) {
                 if (coalMust <= 0) {
