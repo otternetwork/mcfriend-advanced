@@ -3,7 +3,6 @@ package net.donila.friend.task;
 import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.drop.ItemsInside;
-import net.donila.friend.drop.Toss;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.talk.Lines;
 import net.donila.friend.wood.Axes;
@@ -119,7 +118,7 @@ public final class Inventory {
                 ItemStack threwOut = Excess.tossed(who);
                 if (threwOut.isEmpty() && itemsInside && e.getOwner() instanceof Player giver && giver.isAlive()) {
                     // Взять некуда и выкинуть нечего: рюкзак - обратно тому, кто его дал, а не пропадать на земле.
-                    Toss.underFeet(who, e.getItem(), giver.position());
+                    HandOver.underFeet(who, e.getItem(), giver);
                     e.discard();
                     McFriend.LOGGER.info("Боря: инвентарь забит, {} не влезает, выкинуть нечего — вернул {}", what, giver.getName().getString());
                 } else if (threwOut.isEmpty()) {

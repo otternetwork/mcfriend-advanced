@@ -12,6 +12,7 @@ import net.donila.friend.item.StoredItems;
 import net.donila.friend.module.FriendModules;
 import net.donila.friend.platform.Platform;
 import net.donila.friend.talk.PlayerLanguage;
+import net.donila.friend.task.HandOver;
 import net.donila.friend.task.Inventory;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wheel.WheelShow;
@@ -199,7 +200,7 @@ public final class DiaryBook {
         }
 
         who.eyes().lookedAround2(to.getEyePosition(), 30);
-        Toss.underFeet(who, back, to.position());
+        HandOver.underFeet(who, back, to);
         who.bubble().say2(lines[who.getRandom().nextInt(lines.length)]);
         McFriend.LOGGER.info("Боря: дневник — книгу от {} отдал обратно: {}", to.getName().getString(), why);
     }
@@ -287,7 +288,8 @@ public final class DiaryBook {
         }
 
         Player near = Inventory.you(who);
-        if (near != null) {
+        // Бросить нельзя, а места у игрока нет: книга остаётся у Бори до следующего раза.
+        if (near != null && !HandOver.full(who, near, new ItemStack(Items.WRITTEN_BOOK))) {
             this.handOver(who, near, FULL);
         }
     }
@@ -321,7 +323,7 @@ public final class DiaryBook {
         int written = this.pages.size();
         this.clear();
         who.eyes().lookedAround2(to.getEyePosition(), 30);
-        Toss.underFeet(who, out, to.position());
+        HandOver.underFeet(who, out, to);
         who.bubble().say2(lines[who.getRandom().nextInt(lines.length)]);
         McFriend.LOGGER.info("Боря: дневник — отдал {}, его страниц {}", to.getName().getString(), written);
     }
@@ -350,6 +352,11 @@ public final class DiaryBook {
     public static boolean giveBack(BoryaEntity who, Player to) {
         DiaryBook diary = who.diaryBook();
         if (!diary.has()) {
+            return false;
+        }
+
+        if (HandOver.full(who, to, new ItemStack(Items.WRITTEN_BOOK))) {
+            McFriend.LOGGER.info("Боря: дневник — не отдал: у {} нет места", to.getName().getString());
             return false;
         }
 
