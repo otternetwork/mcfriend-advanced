@@ -459,8 +459,14 @@ public final class IronStock {
         return fromFurnace + (debtWhat == IronStock.What.FUEL ? 0 : tookAway);
     }
 
+    /** Отнятые вещи, которые он оставляет себе: только топливо, за железо он получает слитки (compensation). */
+    static List<ItemStack> keeps(IronStock.What debtWhat, List<ItemStack> took) {
+        return debtWhat == IronStock.What.FUEL ? took : List.of();
+    }
+
     void punish(BoryaEntity who, ServerLevel world3, ServerPlayer who2) {
-        int tookAway = who2 == null ? 0 : Furnace.tookFrom(who2, this.debtWhat, this.debtThing, this.debt);
+        List<ItemStack> took = who2 == null ? List.of() : Furnace.tookFrom(who2, this.debtWhat, this.debtThing, this.debt);
+        int tookAway = took.stream().mapToInt(ItemStack::getCount).sum();
         // Из запертой печки взять нельзя: своё в ней он помнит дальше, а слитков за него не получает.
         boolean waits = Furnace.waits(who, world3);
         int my2 = waits ? 0 : this.myInFurnace();
@@ -472,6 +478,13 @@ public final class IronStock {
                 "Боря: железо — не вернул: долг {} {}, отнял у тебя {}, беру всё сплавленное: {} слитков",
                 new Object[]{this.debt, this.debtWhat, tookAway, ingot}
             );
+        for (ItemStack own : keeps(this.debtWhat, took)) {
+            ItemStack remainder = who.stow(own);
+            if (!remainder.isEmpty()) {
+                who.spawnAtLocation(remainder);
+            }
+        }
+
         int remained = ingot;
 
         while (remained > 0) {
