@@ -6,4 +6,4 @@
 5. Golem de neve.
 6. Afinal, por que um boneco de neve tá Vivo?
 7. Bom, olhando bem... você até que é... ah, não. Continua um bandidinho frio.
-8. Ele tem um olhar frio e morto.
+8. Ele tem um olhar meio frio.

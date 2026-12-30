@@ -9,6 +9,6 @@
 7. Gegähnt - und schon ausgeruht. Praktisch gebaut, ich.
 8. Die Schnurrhaare jucken. Heißt, bald gibt's Mittag, sagt man.
 9. Katzen langweilen sich nicht. Katzen beobachten.
-10. Eine Grille zirpt. Fressen, oder... nein. Zu klein.
+10. Eine Grille zirpt. Ob ich die fresse... nein. Zu klein.
 11. Sitzen. Gucken. An Fisch denken.
 12. Langer Tag. Abend ist besser. Abends gibt's Essen. [взгляд радость]

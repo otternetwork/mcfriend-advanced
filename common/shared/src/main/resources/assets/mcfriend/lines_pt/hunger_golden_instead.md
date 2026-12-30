@@ -5,7 +5,7 @@
 2. Uau, dourada! Vou guardar. Mas tem algo pra comer de verdade? [тебе]
 3. Acho que vou esconder pra emergências. Mas tem uma comida comum por aí? [тебе]
 4. Valeu, mas isso não é almoço. Tem algo mais simples? [тебе]
-5. Vou guardar como um tesouro. Mas e eu, tem alguma coisa? [тебе]
+5. Vou guardar como um tesouro. Mas e eu, como o quê? [тебе]
 6. Ouro não se come assim. Tem algo normal? [тебе]
 7. Isso é pra uma catástrofe, e eu só tô com fome. Tem algo mais simples? [тебе]
 8. Valeu! Vou esconder. Mas tem carne ou pão? [тебе]

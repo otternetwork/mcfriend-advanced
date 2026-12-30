@@ -8,4 +8,4 @@
 5. Stone icicles! Now that's something. [впервые]
 6. It's even dripping in here. Hear that? Drip-drip. [тебе] [впервые] [взгляд радость]
 7. Wonder how long these took to grow? [впервые] [взгляд вопрос] [голос вопрос]
-8. No kidding! Feels like the cave's melting. [впервые]
+8. Whoa! It's like the cave's melting. [впервые]

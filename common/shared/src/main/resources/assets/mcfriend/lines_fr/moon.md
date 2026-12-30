@@ -5,10 +5,10 @@
 3. La nuit. J'ai pas envie de dormir. Je suis un chat, après tout. Sûrement.
 4. La Lune brille mais réchauffe pas. À quoi elle sert, alors ?
 5. Le Soleil le jour, la Lune la nuit. Qui actionne l'interrupteur ?
-6. Je me demande s'il y a du poisson sur la Lune ?
+6. Je me demande s'il y a du poisson sur la Lune.
 7. Les loups hurlent après elle. Moi non.
 8. Je regarde la Lune, et la Lune me regarde.
-9. La Lune. Unique en son genre.
+9. La Lune. Quantité : une.
 10. C'est calme, hein...
 11. La Lune nous suit. J'ai vérifié.
 12. On dirait une soucoupe de lait.

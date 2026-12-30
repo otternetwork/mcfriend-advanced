@@ -7,7 +7,7 @@
 4. Primeiro a gente sai, depois eu caço. [охота] [тебе]
 5. Aqui só tem rato. Na verdade, nem rato. [тебе] [взгляд прищур] [голос спокойно]
 6. Lá em cima eu arrumo comida pra gente, prometo. [тебе]
-7. Comida não anda debaixo da terra. [тебе]
+7. Debaixo da terra não tem comida correndo por aí. [тебе]
 8. Vamos pra superfície, que eu vou buscar. [тебе]
 9. Escuro e vazio aqui embaixo. Depois. [тебе]
 10. A gente sobe, eu te alimento. [тебе]

@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. J'arrive pas à atteindre le mouton.
-2. Le mouton, qu'est-ce que tu fais là-haut ?
+2. Le mouton, qu'est-ce que tu fabriques là-bas ?
 3. Le frisé, comment t'es monté là-haut ? [выше]
 4. Descends, le laineux ! [выше]
 5. Les moutons escaladent les montagnes maintenant ? [выше] [взгляд прищур] [голос спокойно]

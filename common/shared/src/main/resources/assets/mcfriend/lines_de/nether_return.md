@@ -3,5 +3,5 @@
 голос радость
 1. Puh. Luft! Und der Himmel ist wieder da. [тебе]
 2. Wir sind zurück! Das war ein schöner Ausflug. [тебе]
-3. Jetzt kann ich endlich meinen Schwanz abkühlen. [тебе]
+3. Jetzt kann ich mir endlich das Fell auslüften. [тебе]
 4. Juhu, wieder unsere Welt! [тебе]

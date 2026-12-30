@@ -8,7 +8,7 @@
 5. Ei, onde é o incêndio? [тебе] [взгляд удивление]
 6. Fugindo de alguma coisa ou indo atrás de alguma coisa? [тебе]
 7. Tamos correndo há séculos. O que tem lá na frente? [тебе]
-8. As patas tão formigando. Falta muito? [тебе] [взгляд недовольный] [голос ворчит]
+8. Minhas patas já tão doendo. Falta muito? [тебе] [взгляд недовольный] [голос ворчит]
 9. Você sabe mesmo pra onde a gente tá indo? [тебе] [взгляд прищур]
 10. Hora da pausa? A gente tá correndo faz uma eternidade. [тебе] [взгляд грусть]
 11. Quanto falta ainda? Pra onde a gente tá indo, afinal? [тебе] [взгляд недовольный] [голос ворчит]

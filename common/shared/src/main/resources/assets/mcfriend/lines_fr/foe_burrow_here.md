@@ -11,6 +11,6 @@
 8. Je me suis caché ! Viens par ici ! [взгляд обычный] [тебе]
 9. Suis ma voix ! [взгляд обычный] [тебе]
 10. Passe pas à côté de moi ! [взгляд вопрос] [тебе]
-11. Tiède ! Ça chauffe ! [взгляд прищур] [тебе]
+11. Tu chauffes ! Tu brûles ! [взгляд прищур] [тебе]
 12. Bien caché, hein ? [взгляд прищур] [тебе]
 13. Approche-toi, je vais sortir ! [взгляд радость] [тебе]

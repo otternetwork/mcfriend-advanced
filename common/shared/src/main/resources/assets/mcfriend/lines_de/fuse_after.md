@@ -10,4 +10,4 @@
 7. Das war's, ich rede nicht mehr mit dir. [пауза 2] ...na gut, ich rede. Aber ich bin beleidigt. [тебе]
 8. Warum hast du überhaupt den Boden gesprengt? Was hat er dir getan? [тебе]
 9. Mach das noch mal, und ich zieh zu den Hühnern. Und ich hasse Hühner. [тебе]
-10. Hättest wenigstens ein paar Fische betäuben können. Wäre nützlich gewesen. [тебе]
+10. Hättest wenigstens ein paar Fische erwischen können. Wäre nützlich gewesen. [тебе]

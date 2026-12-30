@@ -10,4 +10,4 @@
 7. Na dann, gut. [взгляд радость] [тебе]
 8. Wusste, dass du nicht geizig bist. [взгляд радость] [тебе]
 9. So, jetzt ist es besser. [взгляд радость] [тебе]
-10. Waffenstillstand. [взгляд радость] [тебе]
+10. So, wir vertragen uns wieder. [взгляд радость] [тебе]

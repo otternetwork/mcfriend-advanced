@@ -15,4 +15,4 @@
 12. Ei, a gente vai pra mina hoje? [тебе]
 13. Não paro de pensar na mina. Vamos? [тебе]
 14. Me ensina a minerar. Vamos? [тебе]
-15. Minhas patas tão coçando pela mina. Vamos? [тебе] [взгляд радость]
+15. Minhas patas tão pedindo pra ir pra mina. Vamos? [тебе] [взгляд радость]

@@ -13,5 +13,5 @@
 10. Je la range dans mon inventaire, au cas où. Merci ! [взгляд обычный] [тебе]
 11. Une deuxième hache, ça sert toujours. Merci ! [взгляд радость] [тебе]
 12. Tu m'as donné une autre hache ? Merci, je la garde pour les mauvais jours. [взгляд вопрос] [тебе]
-13. Une hache de rechange, regarde-moi ça ! Merci. [взгляд радость] [тебе]
+13. Une hache de rechange ! Là, on est parés. Merci. [взгляд радость] [тебе]
 14. Merci ! Quand la mienne cassera, je prendrai la tienne. [взгляд обычный] [тебе]

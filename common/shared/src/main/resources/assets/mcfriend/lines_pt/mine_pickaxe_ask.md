@@ -14,5 +14,5 @@
 11. Me dá uma picareta? Vou cuidar bem dela! [тебе]
 12. Faz uma picareta e eu volto a cavar! [тебе] [взгляд радость] [голос радость]
 13. Preciso de uma picareta... Vai fabricar uma? [тебе]
-14. Sem picareta eu não sirvo pra nada. Uma nova? [тебе]
+14. Sem picareta é como ficar sem patas. Me dá uma nova? [тебе]
 15. Qualquer picareta velha serve, né? [тебе]

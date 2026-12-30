@@ -9,7 +9,7 @@
 6. Olha essa generosidade! Valeu! [взгляд радость] [тебе]
 7. Nossa, quanta coisa! Valeu! [взгляд радость] [тебе]
 8. Valeu! Nem sei pra onde olhar. [взгляд радость] [тебе]
-9. Você acabou de me dar um baú inteiro? Valeu! [взгляд удивление] [тебе]
+9. Você me deu o baú inteiro? Valeu! [взгляд удивление] [тебе]
 10. Valeu! Deixa eu organizar isso. [взгляд обычный] [тебе]
 11. Valeu! Parece até feriado. [взгляд радость] [тебе]
 12. Valeu! Vou trabalhar por três. [взгляд радость] [тебе]

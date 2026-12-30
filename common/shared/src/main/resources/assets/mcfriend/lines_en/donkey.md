@@ -6,4 +6,4 @@
 5. Donkey. A hard worker.
 6. Just don't yell.
 7. Slow, but reliable.
-8. A horse too, just in its own way.
+8. That's a horse too. In its own way.

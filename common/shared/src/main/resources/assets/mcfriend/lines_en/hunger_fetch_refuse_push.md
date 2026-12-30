@@ -5,7 +5,7 @@
 2. don't wanna. I'm still wet. [тебе]
 3. pushed me, and now you're asking for food? [тебе] [взгляд злость] [голос злой]
 4. nope. I'm offended. [тебе]
-5. go yourself. maybe you'll catch a fish in the water. [тебе] [взгляд прищур]
+5. get it yourself. maybe you'll catch a fish in the water. [тебе] [взгляд прищур]
 6. food? after a bath? no. [тебе]
 7. hunt yourself. I'm drying off. [тебе]
 8. apologize for the water first. [тебе]

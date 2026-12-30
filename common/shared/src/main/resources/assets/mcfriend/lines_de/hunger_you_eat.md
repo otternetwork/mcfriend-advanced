@@ -8,7 +8,7 @@
 5. Mmm, riecht gut... gibst du mir ein bisschen? [тебе]
 6. Ein winziges Stück, ja? [тебе]
 7. Ich will auch was. [тебе]
-8. Du kaust so lecker. [тебе]
+8. Du kaust, und mir läuft das Wasser im Mund zusammen. [тебе]
 9. Und ich? [тебе]
 10. Das würde ich auch probieren. [тебе]
 11. Sei nicht geizig, gib ein Stück. [тебе]

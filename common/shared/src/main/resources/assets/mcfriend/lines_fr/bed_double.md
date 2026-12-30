@@ -7,7 +7,7 @@
 4. À deux, on a plus chaud. [тебе]
 5. Ne ronfle pas dans mon oreille. [тебе]
 6. Si tu continues à pousser, je dors par terre. [тебе]
-7. Bonne nuit. Ta moitié est à toi, la mienne est à moi. [тебе]
+7. Bonne nuit. Toi, c'est ton côté, moi, c'est le mien. [тебе]
 8. C'est serré... mais douillet. [тебе]
 9. Heureusement que le lit est grand. [тебе]
 10. C'est plus rassurant de dormir côte à côte. [тебе]

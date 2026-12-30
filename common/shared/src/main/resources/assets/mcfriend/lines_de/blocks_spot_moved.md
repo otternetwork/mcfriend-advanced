@@ -1,7 +1,7 @@
 # His spot ended up right by the house
 взгляд обычный
 голос спокойно
-1. Das Haus ist größer geworden! Ich grab weiter weg. [тебе]
+1. Das Haus ist gewachsen! Ich grab lieber weiter weg. [тебе]
 2. Meine Stelle ist jetzt direkt neben dem Haus. Ich such mir eine andere. [тебе]
 3. Du hast angebaut? Dann grab ich woanders. [тебе]
 4. Wo ich gegraben hab, ist jetzt fast Haus. Ich geh weiter weg. [тебе]

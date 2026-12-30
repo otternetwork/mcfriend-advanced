@@ -10,7 +10,7 @@
 7. Night. Wake me if you need to. Actually, don't. [тебе]
 8. Good night. Dibs on getting up last tomorrow. [тебе]
 9. Eyes are closing on their own... night. [тебе]
-10. Nighty night. [тебе]
+10. Nighty night, sleep tight. [тебе]
 11. First one to fall asleep wins. [тебе]
 12. Night. Hope it doesn't rain tomorrow. [тебе]
 13. Good ni... [тебе]

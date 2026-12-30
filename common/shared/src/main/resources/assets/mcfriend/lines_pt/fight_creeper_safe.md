@@ -11,6 +11,6 @@
 9. [пауза 1] Foi por pouco. [взгляд настороженный]
 10. [пауза 1] Não me pegou! [взгляд прищур]
 11. [пауза 1] Ué, cadê o creeper? Ah, deixa pra lá. [взгляд вопрос]
-12. [пауза 1] Pelo inteiro. Rabo ainda no lugar. [взгляд радость]
+12. [пауза 1] Meu pelo tá intacto. A cauda ainda tá no lugar. [взгляд радость]
 13. [пауза 1] E o creeper sumiu. [взгляд обычный]
 14. [пауза 1] Corri bem na hora! [взгляд радость]

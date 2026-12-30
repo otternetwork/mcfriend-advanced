@@ -6,5 +6,5 @@
 4. Amanheceu! Agora me viro sozinho, valeu! [взгляд радость] [тебе]
 5. Bom dia! Você me salvou essa noite. [взгляд радость] [тебе]
 6. Eba, luz! Não precisa ter medo. [взгляд радость]
-7. Certo, manhã. Valeu pela noite! [взгляд радость] [тебе]
+7. Pronto, amanheceu. Valeu por cuidar de mim! [взгляд радость] [тебе]
 8. A noite acabou! [взгляд радость] [тебе]

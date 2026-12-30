@@ -8,7 +8,7 @@
 5. Elle brille ! Merci, mon pote. [тебе]
 6. Je la mangerai seulement si ça va vraiment mal. [тебе]
 7. Ça, c'est un cadeau ! [тебе]
-8. C'est de l'or, pas une pomme. [тебе]
+8. C'est plus une pomme, c'est de l'or pur. [тебе]
 9. T'es sûr que tu me la donnes ? Merci ! [тебе] [взгляд удивление] [голос радость]
 10. Je la garde comme un trésor. [тебе]
 11. Mmm, mais je la mange pas. Pas encore. [тебе]

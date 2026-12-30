@@ -17,6 +17,6 @@
 75. Genau dafür sind Häuser da!
 76. Ich lieg am warmen Ofen. Falls was ist: Ich bin beschäftigt. [тебе] [есть печка] [печка горит]
 77. Trocken und warm. Mehr braucht ein Kater nicht.
-78. Zum Glück stecken wir nicht auf einem Feld fest.
+78. Zum Glück sind wir nicht draußen auf freiem Feld.
 79. Und am Ofen riecht's nach... [пауза 1] [взгляд вопрос] Hast du was gekocht? [тебе]
 80. Zuhause ist der Regen nicht schlimm.

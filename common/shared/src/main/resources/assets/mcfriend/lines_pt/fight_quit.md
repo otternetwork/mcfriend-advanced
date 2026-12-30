@@ -3,7 +3,7 @@
 1. Uau, tem mais deles! [взгляд испуг] [ещё]
 2. Não foi isso que a gente combinou! [взгляд недовольный] [ещё]
 3. De onde vocês tão saindo?! [взгляд испуг] [ещё]
-4. Um contra um, eu disse! [взгляд испуг] [ещё]
+4. Eu falei um contra um! [взгляд испуг] [ещё]
 5. Não dou conta de todos vocês! [взгляд испуг] [ещё]
 6. Pronto, não aguento mais! [взгляд испуг] [ранен]
 7. Ai! Pra mim chega! [взгляд испуг] [ранен]

@@ -13,7 +13,7 @@
 10. Avec plaisir ! [взгляд обычный] [тебе]
 11. J'arrive, j'arrive. [взгляд обычный] [тебе]
 12. Le bûcheron Borya au rapport. [взгляд радость] [тебе]
-13. Une patte ici, une patte là. [взгляд прищур] [тебе]
+13. Le temps de dire miaou, et je suis revenu. [взгляд прищур] [тебе]
 14. Bon, attends les bûches. [взгляд обычный] [тебе]
 15. Je m'en charge. [взгляд прищур] [тебе]
 16. J'y vais dans un miaou-ment ! [взгляд прищур] [тебе]

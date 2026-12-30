@@ -5,4 +5,4 @@
 4. Lavando bem, dava uma bela tigela. Pra dois.
 5. No caldeirão da minha antiga humana boiavam sapos. Mesmo assim era mais aconchegante.
 6. Normalmente eu olho pra tigela com fome. Essa aí olha pra mim. [взгляд прищур]
-7. Você tem o que fazer aqui, eu espero. Ali na esquina.
+7. Você tem coisa pra resolver aqui, eu fico esperando. Lá atrás da parede.

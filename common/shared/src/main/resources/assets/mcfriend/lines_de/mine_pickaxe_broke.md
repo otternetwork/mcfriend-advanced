@@ -4,7 +4,7 @@
 1. Ups! Spitzhacke kaputt. [взгляд удивление]
 2. Das war's, die Spitzhacke ist zerfallen.
 3. Tja, das war's mit der Spitzhacke.
-4. Spitzhacke kaputt! Und ich hatte gerade erst angefangen.
+4. Spitzhacke kaputt! Und ich war gerade so schön in Fahrt.
 5. Tja, kaputt gemacht.
 6. Knack! Und keine Spitzhacke mehr. [взгляд удивление]
 7. Die Spitzhacke hat's nicht ausgehalten.

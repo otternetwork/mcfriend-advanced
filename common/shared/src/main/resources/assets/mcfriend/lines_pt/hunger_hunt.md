@@ -10,7 +10,7 @@
 7. Vou procurar alguma coisa pra comer.
 8. Vou pegar alguém agora mesmo. [взгляд прищур] [голос радость]
 9. A grande caçada! Bom, quase grande. [взгляд прищур] [голос радость]
-10. Então, quem é gostoso aqui? [взгляд прищур] [голос радость]
+10. Então, quem aqui daria um bom jantar? [взгляд прищур] [голос радость]
 11. Vou ser rápido. Vou e volto.
 12. Ninguém vai me dar comida. Bom... só eu mesmo.
 13. Indo caçar.

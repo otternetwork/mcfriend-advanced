@@ -12,4 +12,4 @@
 9. Tout est récolté et planté — laissons pousser. [нечего] [тебе]
 10. Y a des récoltes mûres plus loin. Va là-bas, et je te ferai l'honneur de te suivre. [взгляд прищур] [спелое дальше] [тебе]
 11. Mes pattes vont pas jusqu'aux parcelles du fond. Approche-toi d'elles. [спелое дальше] [тебе]
-12. Y a encore du mûr là-bas. Tout seul, la flemme. Viens avec moi. [спелое дальше] [тебе]
+12. Y a encore à récolter là-bas. Tout seul, la flemme. On y va ensemble. [спелое дальше] [тебе]

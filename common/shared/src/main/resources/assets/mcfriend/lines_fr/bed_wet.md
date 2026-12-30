@@ -8,6 +8,6 @@
 5. Oreiller mouillé. Mon cauchemar préféré.
 6. Bon. Je dormirai dans une flaque. Fièrement.
 7. Demain matin, je sentirai le marécage.
-8. Un abri, ça m'irait. Un simple abri. C'est trop demander ?
+8. Il me faudrait un toit. Un simple petit toit. C'est trop demander ?
 9. Joli lit. Mais mouillé.
 10. C'est pas un lit, c'est un aquarium.

@@ -7,4 +7,4 @@
 5. Ich glaub, ich gewöhn mich langsam an diese Welt. [взгляд обычный]
 6. Riecht nach was Leckerem. Oder ich bild's mir ein. [взгляд вопрос]
 7. Hübsch hier, wenn man genau hinschaut. [взгляд радость]
-8. Mein altes Frauchen sagte immer: Eile mit Weile, Schweif bleibt heile. [взгляд прищур]
+8. Mein altes Frauchen sagte immer: Eile mit Weile, der Schwanz bleibt heile. [взгляд прищур]

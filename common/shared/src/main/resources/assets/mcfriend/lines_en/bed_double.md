@@ -7,7 +7,7 @@
 4. Warmer together. [тебе]
 5. Don't snore in my ear. [тебе]
 6. If you keep shoving, I'm sleeping on the floor. [тебе]
-7. Night. Your half is yours, mine is mine. [тебе]
+7. Night. That's your half, this is mine. [тебе]
 8. Tight... but cozy. [тебе]
 9. Good thing the bed's big. [тебе]
 10. It's calmer sleeping side by side. [тебе]

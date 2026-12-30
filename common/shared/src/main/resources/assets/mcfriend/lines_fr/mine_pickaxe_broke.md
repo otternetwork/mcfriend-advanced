@@ -4,7 +4,7 @@
 1. Oups ! La pioche s'est cassée. [взгляд удивление]
 2. Voilà, la pioche est tombée en morceaux.
 3. Bon, c'est la fin de la pioche.
-4. La pioche s'est cassée ! Et je venais de commencer.
+4. La pioche s'est cassée ! Et moi qui prenais enfin le rythme.
 5. Bon, je l'ai cassée.
 6. Crac ! Et plus de pioche. [взгляд удивление]
 7. La pioche a pas tenu le coup.

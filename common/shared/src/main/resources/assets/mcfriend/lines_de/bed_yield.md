@@ -28,5 +28,5 @@
 24. Kannst es haben. Ich bin heute großzügig. Müde, aber großzügig. [ничья]
 25. Mann. Bin gerade eingeschlafen. [ничья]
 26. Na gut, nimm's. Macht mir nichts. [ничья]
-27. Du hast mich für dieses Bett geweckt? Das ist wie jedes andere. [ничья]
+27. Du hast mich für dieses Bett geweckt? Das ist doch ein Bett wie jedes andere. [ничья]
 28. Na gut. Ich such mir ein freies. [ничья]

@@ -9,7 +9,7 @@
 46. Viens ici, ça goutte pas ! [тебе] [ты под дождём]
 47. Je bouge plus d'ici.
 48. Bon toit. Respect. [не под деревом]
-49. Les feuilles, merci les gars. [под деревом]
+49. Merci, les petites feuilles. [под деревом]
 50. Au sec sous l'arbre. L'arbre est un ami. [под деревом]
 51. Il fait froid maintenant.
 52. Je reste ici jusqu'à ce que ça s'arrête. Jusqu'au soir s'il le faut.

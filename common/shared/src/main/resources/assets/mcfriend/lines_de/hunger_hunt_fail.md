@@ -9,6 +9,6 @@
 6. Das Viech war schneller als ich. Teilst du Essen? [тебе]
 7. Die Jagd hat nicht geklappt. Hast du was? [тебе]
 8. Echt flinke Viecher hier. Essen wär gut. [тебе] [взгляд недовольный] [голос ворчит]
-9. Verfehlt, falsche Pfoten. Was zu essen? [тебе]
+9. Nicht erwischt, die Pfoten sind nicht mehr die alten. Hast du was zu essen? [тебе]
 10. Die Jagd ist gescheitert. Lädst du mich ein? [тебе]
 11. Das war's, ich geb auf. Lass mich essen, bitte. [тебе]

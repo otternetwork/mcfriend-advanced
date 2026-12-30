@@ -16,5 +16,5 @@
 14. Je règle ça d'abord. L'arbre va pas s'envoler. [взгляд прищур] [тебе] [уверенный]
 15. Je règle ça, et après je m'occupe de l'arbre. [взгляд прищур] [тебе] [уверенный]
 16. L'arbre attend. Les affaires d'abord. [взгляд прищур] [тебе] [уверенный]
-17. Une minute. J'ai un nuisible en trop ici. [взгляд прищур] [тебе] [уверенный]
+17. Une minute. Y a quelqu'un de trop ici. [взгляд прищур] [тебе] [уверенный]
 18. Occupé ici. L'arbre, plus tard. [взгляд прищур] [тебе] [уверенный]

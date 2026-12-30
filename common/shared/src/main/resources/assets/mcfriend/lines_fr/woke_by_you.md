@@ -15,7 +15,7 @@
 12. Je suis debout. J'ai pas assez dormi. Je suis fâché. Un peu. [вена] [энергия 3-5]
 13. T'es un réveil ? J'en ai pas commandé. [вена] [энергия 3-5]
 14. Bon, je suis debout. Mais seulement parce que tu l'as demandé. [вена] [энергия 3-5]
-15. Je rêvais de poisson. Énorme. Tu l'as fait fuir. [вена] [энергия 3-5]
+15. Je rêvais d'un poisson. Énorme. Tu l'as fait fuir. [вена] [энергия 3-5]
 16. Cinq minutes ! Il me fallait encore cinq minutes ! [вена] [энергия 3-5]
 17. Quoi, c'est déjà le matin ? Je m'en fiche ! Je veux dormir. [вена] [энергия 3-5]
 18. Je suis debout. Planté là. Aucune idée de pourquoi je me suis levé. [вена] [энергия 3-5]

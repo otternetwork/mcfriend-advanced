@@ -6,7 +6,7 @@
 3. Não. Corta você mesmo. [взгляд обида] [тебе]
 4. Não quero. Você pegou o meu. [взгляд обида] [тебе]
 5. Primeiro você pega, depois pede? [взгляд обида] [тебе]
-6. Você se vira. [взгляд обида] [тебе]
+6. Vai ficar sem. [взгляд обида] [тебе]
 7. Primeiro pede desculpa. Depois a gente fala de madeira. [взгляд обида] [тебе]
 8. A madeira pode esperar. Tô ofendido. [взгляд обида] [тебе]
 9. Não quero. Meus sentimentos foram feridos. [взгляд обида] [тебе]

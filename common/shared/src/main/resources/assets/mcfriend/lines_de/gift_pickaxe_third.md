@@ -6,7 +6,7 @@
 3. Ich hab schon zwei Spitzhacken. Die hier gehört dir. Hier. [взгляд обычный] [тебе]
 4. Was soll ich mit so vielen? Behalt sie, du brauchst sie dringender. [взгляд вопрос] [тебе]
 5. Eine zum Arbeiten, eine als Ersatz. Die dritte ist nur Ballast. Hier. [взгляд обычный] [тебе]
-6. Danke, aber mein Inventar ist kein Fass ohne Boden. Hier. [взгляд прищур] [тебе]
+6. Danke, aber mein Inventar wächst nicht mit. Hier. [взгляд прищур] [тебе]
 7. Behalt die hier. Ich hab schon zwei. [взгляд обычный] [тебе]
 8. Noch eine Spitzhacke? Nee, passt schon. Hier. [взгляд обычный] [тебе]
 9. Ich hab schon eine für die Arbeit und eine für unterwegs. Hier. [взгляд обычный] [тебе]

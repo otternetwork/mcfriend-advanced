@@ -6,7 +6,7 @@
 3. The new one's the spare now, old one's yours. Here. [взгляд обычный] [тебе]
 4. Swapping my spare for yours. Keep the old one. [взгляд обычный] [тебе]
 5. Thanks! Yours is better, keep my old spare. [взгляд радость] [тебе]
-6. Nice hoe. Taking it for a spare, giving the old one back. Here. [взгляд обычный] [тебе]
+6. Yours is better than my spare. Let's swap: here's my old one. [взгляд обычный] [тебе]
 7. Now that's a trade! Keep my old one. [взгляд радость] [тебе]
 8. Yours is better. It's the new spare, you keep the old one. [взгляд обычный] [тебе]
 9. Thanks! Don't need my old spare anymore. Keep it. [взгляд обычный] [тебе]

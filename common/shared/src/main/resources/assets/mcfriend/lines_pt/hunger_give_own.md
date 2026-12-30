@@ -12,7 +12,7 @@
 9. Você tá com uma cara abatida. Toma, come. [тебе] [взгляд настороженный] [голос спокойно]
 10. Toma, segura isso. Eu mesmo peguei. [тебе]
 11. Pode se servir. [тебе]
-12. Certo, ninguém anda de barriga vazia. Toma. [тебе] [взгляд удивление] [голос радость]
+12. Opa, ninguém sai de barriga vazia. Toma. [тебе] [взгляд удивление] [голос радость]
 13. Toma. A gente acerta depois. [тебе]
 14. Tenho um pouquinho guardado. Pega. [тебе]
 15. Pega, você precisa mais. [тебе]

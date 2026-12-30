@@ -8,7 +8,7 @@
 5. Besser als meine! Die probier ich gleich aus. [взгляд радость] [тебе]
 6. Mit so einer Axt ist jeder Baum erledigt. Danke! [взгляд радость] [тебе]
 7. Die neue ist besser. Die alte ist jetzt Ersatz. [взгляд обычный] [тебе]
-8. Mensch, ich war so stolz auf meine. Danke! [взгляд радость] [тебе]
+8. Ach, und ich war so stolz auf meine. Danke! [взгляд радость] [тебе]
 9. Tolle Axt, besser als meine! [взгляд радость] [тебе]
 10. Danke! Damit hacken ist ein Traum. [взгляд радость] [тебе]
 11. Du schenkst mir eine Axt, die besser ist als meine? Danke! [взгляд вопрос] [тебе]

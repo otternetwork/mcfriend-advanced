@@ -1,13 +1,13 @@
 # Just a reminder
 взгляд обычный
 голос спокойно
-1. gib mir was zu essen, Mann. [тебе]
+1. gib mir bitte was zu essen, Mann. [тебе]
 2. also... was zu essen? [тебе]
 3. hey, ich hab immer noch Hunger. [тебе]
 4. nicht vergessen. will essen. [тебе]
 5. hörst du mich? Essen. jetzt. [тебе]
 6. Erinnerung: Kater nicht gefüttert. [тебе]
-7. komm schon, wenigstens ein Krümel? [тебе]
+7. komm schon, wenigstens ein Krüstchen? [тебе]
 8. ich warte immer noch aufs Essen. [тебе]
 9. der Magen knurrt immer lauter. [тебе]
 10. du hast's versprochen... okay, fast versprochen. lass mich essen. [тебе]

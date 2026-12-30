@@ -14,5 +14,5 @@
 11. Night. Still wanna learn to fight, though. [тебе] [взгляд обычный]
 12. Let's practice fighting tomorrow. I really want to. [тебе] [взгляд обычный]
 13. Oh well. Guess I won't learn to fight today. [тебе]
-14. Claws went to waste. And I wanted to fight. [тебе] [взгляд обида]
+14. Never got to use my claws. And I really wanted to fight. [тебе] [взгляд обида]
 15. The mobs are out there strolling without me. And I really wanted to fight. [тебе] [взгляд обида]

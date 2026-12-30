@@ -9,7 +9,7 @@
 6. Je prends un peu de terre et je reviens. [тебе]
 7. Je peux pas me passer de blocs. Je fais vite. [тебе]
 8. Je vais chercher de la terre, sinon j'aurai rien pour construire. [тебе]
-9. Il reste trois fois rien comme blocs. Je vais en ramasser. [тебе]
+9. Côté blocs, il me reste trois fois rien. Je vais en chercher. [тебе]
 10. Un peu de terre, ça me ferait du bien. Je reviens en un éclair. [тебе]
 11. Je vais creuser. C'est pas loin. [тебе]
 12. La terre s'épuise. Je file en chercher. [тебе]

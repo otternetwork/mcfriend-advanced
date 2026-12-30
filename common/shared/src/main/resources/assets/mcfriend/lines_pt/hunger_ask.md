@@ -14,5 +14,5 @@
 11. Com uma fome de lobo. Bom, de gato. [тебе]
 12. Posso comer alguma coisa? [тебе]
 13. Nada comestível nos seus bolsos? [тебе]
-14. Mais uns minutos e eu começo a comer grama. Me ajuda aí, vai? [тебе]
+14. Mais um pouco e eu começo a pastar. Me dá comida, vai? [тебе]
 15. Comida. Pra mim. Já. [тебе]

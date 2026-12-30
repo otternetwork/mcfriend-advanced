@@ -1,7 +1,7 @@
 # Venceu
 взгляд радость
 1. Ufa, dei conta! [взгляд радость] [неуверенный]
-2. Eu ganhei dele mesmo? [взгляд удивление] [неуверенный] [один злой]
+2. Ué, eu ganhei mesmo dele? [взгляд удивление] [неуверенный] [один злой]
 3. Você viu isso?! [взгляд удивление] [тебе] [неуверенный]
 4. Isso, tô vivo! [взгляд радость] [неуверенный]
 5. Achei que já era. [взгляд испуг] [неуверенный]
@@ -32,12 +32,12 @@
 30. Nenhum bum! [взгляд радость] [крипер]
 31. Venci um creeper! Você viu?! [взгляд радость] [тебе] [крипер] [один злой]
 32. Bum cancelado. [взгляд прищур] [крипер]
-33. Patas inteiras, rabo inteiro, creeper sumiu. [взгляд радость] [крипер] [один злой]
+33. Patas inteiras, cauda inteira, creeper sumiu. [взгляд радость] [крипер] [один злой]
 34. Não deu tempo de explodir! [взгляд радость] [крипер] [один злой]
 35. É assim que se faz! [взгляд прищур] [крипер]
 36. Não chia mais. [взгляд обычный] [крипер] [один злой]
 37. Acabou o tiro pra você! [взгляд прищур] [скелет] [один злой]
-38. Ossos num montinho! [взгляд радость] [скелет]
+38. Virou um monte de osso! [взгляд радость] [скелет]
 39. Venci um esqueleto! Sozinho! [взгляд радость] [скелет] [один злой]
 40. Sabe atirar, mas não sabe desviar. [взгляд прищур] [скелет] [один злой]
 41. Errou feio! [взгляд прищур] [скелет] [один злой]

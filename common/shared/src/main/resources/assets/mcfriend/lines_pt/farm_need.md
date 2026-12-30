@@ -12,4 +12,4 @@
 9. Tudo colhido e plantado — agora é deixar crescer. [нечего] [тебе]
 10. Mais pra lá também tem coisa madura. Vai na frente, que eu faço o favor de te seguir. [взгляд прищур] [спелое дальше] [тебе]
 11. Minhas patas não alcançam os canteiros de longe. Chega mais perto deles. [спелое дальше] [тебе]
-12. Ali ainda tem coisa madura. Sozinho dá preguiça. Vem comigo. [спелое дальше] [тебе]
+12. Ali ainda tem coisa pra colher. Sozinho dá preguiça. Vamos juntos. [спелое дальше] [тебе]

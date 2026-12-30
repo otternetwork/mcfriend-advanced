@@ -2,7 +2,7 @@
 взгляд радость
 1. Merci ! Maintenant, j'ai de quoi taper. [взгляд радость] [тебе] [деревянный]
 2. En bois ? Bon... merci. [взгляд прищур] [тебе] [деревянный] [умеет алмазный]
-3. En bois. Au moins, pas d'échardes. [взгляд прищур] [тебе] [деревянный]
+3. En bois. Tant qu'y a pas d'échardes... [взгляд прищур] [тебе] [деревянный]
 4. Une vraie épée. Presque. [взгляд радость] [тебе] [деревянный]
 5. En pierre ! Merci, là ça devient sérieux. [взгляд радость] [тебе] [каменный]
 6. En pierre ? Bon, d'accord, j'imagine. [взгляд вопрос] [тебе] [каменный] [умеет алмазный]

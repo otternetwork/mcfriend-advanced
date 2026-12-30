@@ -8,14 +8,14 @@
 105. Assis. J'attends. Je sèche.
 106. Écoute comme ça tambourine. C'est même joli. Un petit peu. [тебе]
 107. Ennuyeux... [пауза 1] Mais au moins, c'est sec.
-108. Je me demande si les poissons s'amusent bien en ce moment ?
+108. Je me demande si les poissons s'amusent bien en ce moment.
 109. Si ça dure jusqu'au matin, je m'endors ici même.
 110. Mon poil est presque sec. Presque.
 111. Quelque part là-bas, le soleil brille...
 112. Je ferais bien une sieste. On dort bien quand il pleut.
 113. Tu te mouilles pas là-bas ? [тебе]
 114. Les flaques grandissent. [пауза 1] Je marche pas dedans.
-115. Bien installé.
+115. On est bien, là, non ?
 116. La pluie, c'est pour réfléchir. Au poisson, par exemple.
 117. Que quelqu'un ferme le robinet là-haut.
 118. J'attends encore un peu... et encore un peu...

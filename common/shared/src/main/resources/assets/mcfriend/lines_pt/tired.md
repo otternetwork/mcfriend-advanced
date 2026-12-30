@@ -9,7 +9,7 @@
 6. Eu deitava. Só um pouquinho.
 7. Cansado. Mas aguentando.
 8. Queria que já fosse noite.
-9. Ai, minhas patas tão formigando.
+9. Ai, minhas patas tão me matando.
 10. Acho que vou dormir em pé.
 11. Se eu ficar quieto, é que apaguei.
 12. Quero minha cama.

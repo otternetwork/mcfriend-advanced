@@ -7,5 +7,5 @@
 4. Winzig...
 5. Was glotzt du so? Frisch geschlüpft?
 6. Huhn. Na ja, Huhn ist Huhn.
-7. Fällt von ganz oben und geht nicht kaputt. Hab's getestet. Frag nicht, warum... [тебе]
+7. Fällt von ganz oben und tut sich nichts. Hab's getestet. Frag nicht, warum... [тебе]
 8. Federn.

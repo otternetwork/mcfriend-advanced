@@ -8,4 +8,4 @@
 5. Des stalactites de pierre ! Ça, c'est quelque chose. [впервые]
 6. Ça goutte même ici. T'entends ? Plic-ploc. [тебе] [впервые] [взгляд радость]
 7. Je me demande combien de temps elles ont mis à pousser ? [впервые] [взгляд вопрос] [голос вопрос]
-8. Sans blague ! On dirait que la grotte fond. [впервые]
+8. Ça alors ! On dirait que la grotte fond. [впервые]

@@ -2,7 +2,7 @@
 взгляд недовольный
 голос ворчит
 1. Não consigo chegar na ovelha.
-2. Ovelha, o que você tá fazendo aí em cima?
+2. Ovelha, o que você foi fazer aí?
 3. Cacheada, como você foi parar aí em cima? [выше]
 4. Desce, lanuda! [выше]
 5. Agora ovelha escala montanha? [выше] [взгляд прищур] [голос спокойно]

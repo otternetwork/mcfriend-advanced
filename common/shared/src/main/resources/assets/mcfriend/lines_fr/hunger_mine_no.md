@@ -14,4 +14,4 @@
 11. bien. je m'en souviendrai. [тебе] [взгляд злость] [голос злой]
 12. c'est pas juste. [тебе]
 13. belle amitié. [тебе]
-14. bah de rien, hein. [тебе]
+14. bah, j'en voulais même pas ! [тебе]

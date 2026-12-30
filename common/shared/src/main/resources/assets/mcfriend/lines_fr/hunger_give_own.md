@@ -1,7 +1,7 @@
 # Il te donne la sienne.
 взгляд радость
 голос спокойно
-1. Attends ! Attends ! Je crois que j'ai quelque chose dans les poches. [тебе] [взгляд удивление] [голос радость]
+1. Attends ! Deux secondes ! Je crois que j'ai quelque chose dans les poches. [тебе] [взгляд удивление] [голос радость]
 2. T'as faim ? Tiens, j'en ai. [тебе]
 3. Tiens, mange. Ça me dérange pas. [тебе]
 4. Ton ventre gargouille plus fort que le mien. Tiens. [тебе]
@@ -12,7 +12,7 @@
 9. T'as une petite mine. Tiens, mange. [тебе] [взгляд настороженный] [голос спокойно]
 10. Tiens, prends ça. Je l'ai trouvé moi-même. [тебе]
 11. Sers-toi. [тебе]
-12. Bon, personne marche le ventre vide. Tiens. [тебе] [взгляд удивление] [голос радость]
+12. Bon, on part pas le ventre vide. Tiens. [тебе] [взгляд удивление] [голос радость]
 13. Tiens. On fera les comptes plus tard. [тебе]
 14. J'ai une petite réserve. Prends. [тебе]
 15. Prends, t'en as plus besoin que moi. [тебе]

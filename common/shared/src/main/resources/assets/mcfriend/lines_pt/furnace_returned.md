@@ -10,4 +10,4 @@
 7. Bom, então tá. [взгляд радость] [тебе]
 8. Sabia que você não era pão-duro. [взгляд радость] [тебе]
 9. Pronto, agora tá melhor. [взгляд радость] [тебе]
-10. Trégua. [взгляд радость] [тебе]
+10. Pronto, tamo de bem. [взгляд радость] [тебе]

@@ -3,4 +3,4 @@
 2. Sempre o primeiro a deitar perto do fogo. Aquele lugar é de gato, viu. [взгляд недовольный]
 3. Metade raposa, metade brasa. Carinho, só pelas beiradas.
 4. Veio direto do inferno e se derrete por um osso. [взгляд прищур]
-5. Não abana o rabo, vai soltar faísca. Eu sou peludo. [взгляд настороженный]
+5. Não abana a cauda, vai soltar faísca. Eu sou peludo. [взгляд настороженный]

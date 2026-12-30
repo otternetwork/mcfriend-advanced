@@ -15,4 +15,4 @@
 12. Tu m'as donné une autre houe ? Merci, je la garde en réserve. [взгляд вопрос] [тебе]
 13. Mon ancienne humaine aussi avait deux houes. Merci ! [взгляд радость] [тебе]
 14. Merci ! Quand la mienne cassera, je prendrai la tienne. [взгляд обычный] [тебе]
-15. Une houe de rechange, ça, c'est prévoir ! Merci. [взгляд радость] [тебе]
+15. Une houe de rechange ! Là, on est parés. Merci. [взгляд радость] [тебе]

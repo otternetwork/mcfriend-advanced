@@ -4,10 +4,10 @@
 1. Kuh, wie bist du überhaupt da hochgekommen? [выше]
 2. Ich komm nicht an die Kuh. Schade.
 3. Hey, Kuh! Komm runter! [выше]
-4. Die Kuh sitzt hoch und sieht weit. [выше]
+4. Da oben steht sie, die Kuh, und genießt die Aussicht. Mein Abendessen. [выше]
 5. Wie ist die da hochgeklettert? Kühe klettern nicht. [выше] [взгляд удивление] [голос вопрос]
 6. Na gut, dann bleib eben oben, Kuh.
-7. Milch und Fleisch da oben, ich hier unten.
+7. Milch und Fleisch sind da drüben, und ich bin hier.
 8. Komm nicht an diese Kuh. Ich such eine andere.
 9. Muuuh. Das war ich, zur Kuh. Hat nichts genützt. [взгляд прищур] [голос спокойно]
 10. Kuh, willst du mich veräppeln? [взгляд удивление] [голос вопрос]

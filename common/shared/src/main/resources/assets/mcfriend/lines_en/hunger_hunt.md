@@ -10,7 +10,7 @@
 7. Off to find something to eat.
 8. Gonna catch someone right now. [взгляд прищур] [голос радость]
 9. The great hunt! Well, almost great. [взгляд прищур] [голос радость]
-10. So, who's tasty here? [взгляд прищур] [голос радость]
+10. So, which of you would make a good dinner? [взгляд прищур] [голос радость]
 11. I'll be quick. There and back.
 12. Nobody's going to feed me. Well... I will.
 13. Going hunting.

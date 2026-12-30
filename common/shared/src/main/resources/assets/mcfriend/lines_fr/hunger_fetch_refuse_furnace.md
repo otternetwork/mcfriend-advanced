@@ -5,7 +5,7 @@
 2. J'y vais pas. Trouve-le toi-même. [взгляд обида] [тебе]
 3. J'ai pas envie. T'as pris mes affaires. [взгляд обида] [тебе]
 4. D'abord tu prends mes affaires, et après tu me demandes à manger ? [взгляд обида] [тебе]
-5. Tu te débrouilleras. [взгляд обида] [тебе]
+5. Tu t'en passeras. [взгляд обида] [тебе]
 6. Non. Je suis vexé. [взгляд обида] [тебе]
 7. Excuse-toi d'abord pour le four. [взгляд обида] [тебе]
 8. Pas de nourriture tant que tu t'es pas excusé. [взгляд обида] [тебе]

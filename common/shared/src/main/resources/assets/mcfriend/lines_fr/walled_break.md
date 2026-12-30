@@ -2,7 +2,7 @@
 взгляд обида
 голос злой
 1. Très bien. Je vais sortir moi-même ! [взгляд обида]
-2. Bel ami que t'es ! [взгляд обида]
+2. Tu parles d'un ami ! [взгляд обида]
 3. Je m'en souviendrai. [взгляд обида]
 4. Tu construis mal, ça se casse facilement ! [взгляд прищур]
 5. Et viens pas me demander de l'aide après ! [взгляд обида]

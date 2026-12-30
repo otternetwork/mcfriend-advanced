@@ -10,7 +10,7 @@
 168. Tout est blanc. Et au milieu, un chat noir : moi. C'est beau, hein ? [тебе]
 169. Brrr.
 170. La neige, c'est mieux que la pluie. Au moins, ça dégouline pas.
-172. Je me demande si mes ancêtres vivaient dans la neige ? [пауза 1] [взгляд вопрос] Qui qu'ils soient.
+172. Peut-être que mes ancêtres vivaient dans la neige. [пауза 1] [взгляд вопрос] Enfin, je sais pas qui c'était.
 174. La neige tombe en silence. Pas comme la pluie.
 175. Le nez gelé. [пауза 1] Et les oreilles. Et la queue.
 177. L'hiver est arrivé et il m'a même pas demandé mon avis.

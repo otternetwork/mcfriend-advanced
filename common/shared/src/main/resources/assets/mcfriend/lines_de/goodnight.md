@@ -10,7 +10,7 @@
 7. Nacht. Weck mich, wenn's sein muss. Lieber doch nicht. [тебе]
 8. Nacht. Morgen steh ich als Letzter auf, abgemacht? [тебе]
 9. Die Augen fallen mir von allein zu... Nacht. [тебе]
-10. Gute Nacht, schlaf schön. [тебе]
+10. Nachti-Nacht, ab in die Heia. [тебе]
 11. Wer zuerst einschläft, hat gewonnen. [тебе]
 12. Nacht. Hoffentlich regnet es morgen nicht. [тебе]
 13. Gute Na... [тебе]

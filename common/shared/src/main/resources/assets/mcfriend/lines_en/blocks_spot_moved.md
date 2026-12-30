@@ -1,7 +1,7 @@
 # His spot ended up right by the house
 взгляд обычный
 голос спокойно
-1. The house got bigger! I'll dig farther away. [тебе]
+1. The house has grown! I'll dig farther away. [тебе]
 2. My spot's right next to the house now. I'll find another one. [тебе]
 3. You built an extension? Then I'll dig somewhere else. [тебе]
 4. Where I dug is almost house now. I'll go farther. [тебе]

@@ -5,9 +5,9 @@
 1. Oh, really?! Take this!
 2. That's it! I'm out of patience! Take it!
 3. Third time?! Just you wait!
-4. You asked for it! Here!
+4. You asked for it! Take that!
 5. I put up with you long enough! Take it!
-6. Alright! Keep the change!
+6. That's it! Payback!
 7. Enough! My turn now!
 8. Oh, you're like that?! Well, I'm like this!
 9. How much longer?! Take it!

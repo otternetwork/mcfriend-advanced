@@ -7,7 +7,7 @@
 4. Zusammen ist es wärmer. [тебе]
 5. Schnarch mir nicht ins Ohr. [тебе]
 6. Wenn du weiter schubst, schlafe ich auf dem Boden. [тебе]
-7. Gute Nacht. Deine Hälfte ist deine, meine ist meine. [тебе]
+7. Gute Nacht. Das ist deine Hälfte, das ist meine. [тебе]
 8. Eng... aber gemütlich. [тебе]
 9. Gut, dass das Bett groß ist. [тебе]
 10. Nebeneinander schläft es sich ruhiger. [тебе]

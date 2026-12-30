@@ -4,7 +4,7 @@
 1. Nach Hause... Aber langsam. [взгляд грусть] [тебе]
 2. Ich geh nach Hause. Schlepp mich kaum, aber ich geh. [взгляд грусть] [тебе]
 3. Nach Hause? Ja, hinlegen wär gut. [взгляд грусть] [тебе]
-4. Ich geh nach Hause. Die Pfoten gehorchen nicht. [взгляд грусть] [тебе]
+4. Ich geh nach Hause. Die Pfoten wollen nicht mehr. [взгляд грусть] [тебе]
 5. Na gut, nach Hause. Irgendwie kriech ich schon hin. [взгляд грусть] [тебе]
 6. Ich geh nach Hause, mich ausruhen. [взгляд обычный] [голос спокойно] [тебе]
 7. Ich geh nach Hause. Hetz mich bloß nicht. [взгляд недовольный] [тебе]

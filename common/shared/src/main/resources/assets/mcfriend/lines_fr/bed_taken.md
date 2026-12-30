@@ -7,7 +7,7 @@
 3. Tu t'es trompé. Ton lit, c'est l'autre.
 4. Bon. Je vais aller dans un autre.
 5. Je l'ai fait sans toi, au passage.
-6. Quoi, une prise de lit ?
+6. Quoi, on prend mon lit d'assaut ?
 7. Allonge-toi, allonge-toi. Je ne suis pas rancunier. Je vais juste m'en souvenir.
 8. C'est mon oreiller, celui avec la patte dessinée ! Et le lit aussi est à moi, en fait.
 9. Bon, il est à toi aujourd'hui. Mais seulement aujourd'hui !

@@ -9,5 +9,5 @@
 6. [пауза 1] Hate storms. Wet and loud. [голос ворчит]
 8. [пауза 1] They say lightning never strikes twice. Not testing it.
 9. [пауза 1] My fur's all staticky. Don't touch, you'll get zapped. [тебе]
-12. Mrow! [прячется] [есть укрытие]
+12. Crap! [прячется] [есть укрытие]
 14. [пауза 1] What if it hits a fish? Instant grilled fish?

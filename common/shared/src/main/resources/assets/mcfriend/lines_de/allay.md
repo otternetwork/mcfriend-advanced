@@ -7,4 +7,4 @@
 5. So was sieht man selten.
 6. Bläulich.
 7. Ganz schön schick.
-8. Man sagt, es ist nützlich. Aber ich bin nützlicher.
+8. Der soll ja nützlich sein. Aber ich bin nützlicher.

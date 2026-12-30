@@ -5,7 +5,7 @@
 2. Oh, une dorée ! Je la mets de côté. Mais t'as quelque chose à vraiment manger ? [тебе]
 3. Je vais la cacher pour les urgences. Mais t'as de la bouffe normale ? [тебе]
 4. Merci, mais c'est pas un déjeuner. T'as plus simple ? [тебе]
-5. Je la garde comme un trésor. Mais et moi, t'as quelque chose ? [тебе]
+5. Je la garde comme un trésor. Mais moi, je mange quoi ? [тебе]
 6. L'or, ça se mange pas comme ça. T'as quelque chose de normal ? [тебе]
 7. C'est pour une catastrophe, mais là j'ai juste faim. T'as plus simple ? [тебе]
 8. Merci ! Je la cache. Mais t'as de la viande ou du pain ? [тебе]
