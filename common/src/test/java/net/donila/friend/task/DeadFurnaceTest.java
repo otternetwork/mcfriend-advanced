@@ -87,6 +87,21 @@ class DeadFurnaceTest {
         assertFalse(DeadFurnace.retry(before, before));
     }
 
+    // Logs are the only fuel and their planks do not fit into the full bag; the same logs are there later.
+    @Test
+    void logsHeCannotSawWaitForRoomInTheBag() {
+        DeadFurnace.Seen logs = new DeadFurnace.Seen(EMPTY, 0, 0, 0, 0, false, true, 128, true, false);
+        assertFalse(DeadFurnace.retry(logs, logs));
+        assertFalse(DeadFurnace.sawsAgain(logs, false));
+        assertTrue(DeadFurnace.sawsAgain(logs, true));
+    }
+
+    @Test
+    void roomForPlanksDoesNotHelpABlockedOrBurningFurnace() {
+        assertFalse(DeadFurnace.sawsAgain(bucket(), true));
+        assertFalse(DeadFurnace.sawsAgain(new DeadFurnace.Seen(EMPTY, 0, 3, 0, 0, true, true, 4, false, true), true));
+    }
+
     @Test
     void whileTheFireBurnsAFullBagIsNotHelpedByFuel() {
         DeadFurnace.Seen full = new DeadFurnace.Seen(EMPTY, 0, 3, 2, 2, true, true, 0, true, false);

@@ -378,6 +378,23 @@ public final class Furnace {
         return Box.count(who.bag(), Furnace::logBurns) * 4 + Box.count(who.bag(), Furnace::plankBurns);
     }
 
+    // Есть ли бревно, которое sawFuel распилит на топливо: доскам из него есть место в мешке.
+    static boolean sawsFuel(BoryaEntity who, ServerLevel world3) {
+        Container sack = who.bag();
+
+        for (int i = 0; i < sack.getContainerSize(); i++) {
+            ItemStack log = sack.getItem(i);
+            if (logBurns(log)) {
+                ItemStack planks = WoodenThings.plankFrom(world3, log);
+                if (plankBurns(planks) && OwnMine.roomForCrafted(sack, planks, i, 1)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     // Распилить горючие брёвна, пока горючих досок в мешке меньше must.
     private static void sawFuel(BoryaEntity who, ServerLevel world3, int must) {
         Container sack = who.bag();
@@ -386,7 +403,8 @@ public final class Furnace {
             while (logBurns(sack.getItem(i)) && Box.count(sack, Furnace::plankBurns) < must) {
                 ItemStack log = sack.getItem(i);
                 ItemStack planks = WoodenThings.plankFrom(world3, log);
-                if (!plankBurns(planks)) {
+                // Доскам нет места - бревно остаётся целым (как в WoodenThings.inPlank).
+                if (!plankBurns(planks) || !OwnMine.roomForCrafted(sack, planks, i, 1)) {
                     break;
                 }
 

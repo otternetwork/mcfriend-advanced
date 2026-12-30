@@ -315,6 +315,8 @@ public final class Cooking implements Task {
 
         boolean hot = FurnaceWork.heat(who, world3, furnace2, this.put);
         if (!hot && FurnaceWork.fire(furnace2) <= 0) {
+            // Брёвна есть, а доскам нет места в мешке: через 5 с он положил бы сырое в печку снова.
+            this.lookTo = now2 + NOTHING_AGAIN;
             this.end2("топить нечем");
             return;
         }
