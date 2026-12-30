@@ -760,18 +760,20 @@ public final class WoodenThings {
         for (int i = 0; i < sack.getContainerSize() && Box.count(sack, WoodenThings::plank) < must; i++) {
             for (ItemStack s = sack.getItem(i); log(s) && Box.count(sack, WoodenThings::plank) < must; went++) {
                 ItemStack planks = plankFrom(world3, s);
-                if (!planks.isEmpty()) {
-                    s.shrink(1);
-                    if (s.isEmpty()) {
-                        sack.setItem(i, ItemStack.EMPTY);
-                    }
+                // Модовое бревно без рецепта досок не распилить: без выхода отсюда цикл не кончался и сервер вставал.
+                if (planks.isEmpty()) {
+                    break;
+                }
 
-                    sack.setChanged();
-                    ItemStack remainder = who.stow(planks);
-                    if (!remainder.isEmpty()) {
-                        who.spawnAtLocation(remainder);
-                    }
-                    continue;
+                s.shrink(1);
+                if (s.isEmpty()) {
+                    sack.setItem(i, ItemStack.EMPTY);
+                }
+
+                sack.setChanged();
+                ItemStack remainder = who.stow(planks);
+                if (!remainder.isEmpty()) {
+                    who.spawnAtLocation(remainder);
                 }
             }
         }
