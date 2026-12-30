@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.donila.friend.McFriend;
 import net.donila.friend.box.Box;
 import net.donila.friend.box.SlotStore;
@@ -886,6 +887,29 @@ public final class OwnMine {
         }
         int room = 0;
         for (int i = 0; i < openSlots; i++) {
+            room += Box.roomInSlot(sack, i, output);
+        }
+        return room >= output.getCount();
+    }
+
+    /** То же, когда на вещь уйдёт howMany штук spent из скольких угодно клеток, по порядку (WoodenThings.takeOut). */
+    static boolean roomAfterTaking(Container sack, ItemStack output, Predicate<ItemStack> spent, int howMany) {
+        return roomAfterTaking(sack, BoryaSkills.bagSlots(), output, spent, howMany);
+    }
+
+    static boolean roomAfterTaking(
+        Container sack, int openSlots, ItemStack output, Predicate<ItemStack> spent, int howMany
+    ) {
+        int remained = howMany;
+        int room = 0;
+        for (int i = 0; i < openSlots; i++) {
+            ItemStack s = sack.getItem(i);
+            if (remained > 0 && spent.test(s)) {
+                if (s.getCount() <= remained) {
+                    return true;
+                }
+                remained = 0;
+            }
             room += Box.roomInSlot(sack, i, output);
         }
         return room >= output.getCount();

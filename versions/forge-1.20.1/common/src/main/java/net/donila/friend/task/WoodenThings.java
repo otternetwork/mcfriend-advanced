@@ -769,6 +769,11 @@ public final class WoodenThings {
                     break;
                 }
 
+                // Доскам нет места - бревно остаётся целым. Дальше смотрит другие: последнее освободит свою клетку.
+                if (!OwnMine.roomForCrafted(sack, planks, i, 1)) {
+                    break;
+                }
+
                 s.shrink(1);
                 if (s.isEmpty()) {
                     sack.setItem(i, ItemStack.EMPTY);
@@ -814,7 +819,9 @@ public final class WoodenThings {
     static boolean inStick(BoryaEntity who, ServerLevel world3, int must, int plankLeftBehind) {
         while (Box.count(who.bag(), WoodenThings::stick) < must) {
             inPlank(who, world3, plankLeftBehind + 2);
-            if (!takeOut(who, WoodenThings::plank, 2)) {
+            // Палкам нет места - доски остаются целыми.
+            if (!OwnMine.roomAfterTaking(who.bag(), new ItemStack(Items.STICK, 4), WoodenThings::plank, 2)
+                || !takeOut(who, WoodenThings::plank, 2)) {
                 return false;
             }
 
@@ -870,7 +877,9 @@ public final class WoodenThings {
 
     public static boolean withDoesCraftingTable(BoryaEntity who, ServerLevel world3) {
         inPlank(who, world3, 4);
-        if (!takeOut(who, WoodenThings::plank, 4)) {
+        // Верстаку нет места (доски после распила остались в клетке) - доски остаются целыми.
+        if (!OwnMine.roomAfterTaking(who.bag(), new ItemStack(Items.CRAFTING_TABLE), WoodenThings::plank, 4)
+            || !takeOut(who, WoodenThings::plank, 4)) {
             return false;
         }
 
