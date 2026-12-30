@@ -62,4 +62,4 @@
 59. Desculpa! Desculpa! [взгляд испуг] [зверь]
 60. Eu não fiz nada! [взгляд испуг] [зверь]
 61. Não morde! [взгляд испуг] [зверь]
-62. Sai pra lá, eu sou amigo! [взгляд испуг] [зверь]
+62. Me larga, eu sou dos seus! [взгляд испуг] [зверь]

@@ -25,7 +25,7 @@
 23. Smells like cow. [взгляд недовольный] [тебе] [кожаная]
 24. Chainmail! It jingles. [взгляд радость] [тебе] [кольчужная]
 25. It's all holey. But thanks. [взгляд прищур] [тебе] [кольчужная]
-26. Now they can hear me from far away. [взгляд прищур] [тебе] [кольчужная]
+26. It jingles. Now they'll hear me coming from far away. [взгляд прищур] [тебе] [кольчужная]
 27. Iron! Now that's protection. [взгляд радость] [тебе] [железная]
 28. Heavy, but at least it doesn't hurt. [взгляд обычный] [тебе] [железная]
 29. Now let them bite. [взгляд прищур] [тебе] [железная]

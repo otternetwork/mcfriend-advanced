@@ -8,7 +8,7 @@
 6. Tô me acostumando aos poucos. Só é úmido aqui. [взгляд прищур] [пещера] [смотрит на вещи]
 7. O dono não vai voltar pelas coisas dele? [взгляд вопрос] [деревня на равнине] [смотрит на вещи]
 8. Pronto. Agora essa é com certeza a nossa casa. [деревня на равнине] [смотрит на вещи]
-9. Os vizinhos nem ligam, aliás. [деревня на равнине]
+9. Os vizinhos nem reclamam da gente, aliás. [деревня на равнине]
 10. O dono não vai voltar pelas coisas dele? [взгляд вопрос] [деревня в пустыне] [смотрит на вещи]
 11. Areia pra todo lado... mas a casa é quase nossa. [взгляд прищур] [деревня в пустыне] [смотрит на вещи]
 12. Pronto. Agora essa é com certeza a nossa casa. [деревня в пустыне] [смотрит на вещи]

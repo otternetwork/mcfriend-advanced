@@ -8,7 +8,7 @@
 6. Acho que meus antepassados também moravam em cavernas. [пауза 1] [взгляд вопрос] Seja lá quem eles eram. [взгляд обычный] Mas a caverna deles não era... tão bonita [пещера]
 7. O aldeão nunca voltou. [пауза 1] [взгляд радость] Quer dizer que a casa é nossa! [деревня на равнине] [смотрит на вещи]
 8. Pronto, agora somos moradores. [взгляд радость] [деревня на равнине] [смотрит на вещи]
-9. Os vizinhos já me cumprimentam de volta. [пауза 1] [взгляд радость] Fui aceito! [деревня на равнине]
+9. Os vizinhos já me respondem com um "hmm". [пауза 1] [взгляд радость] Fui aceito! [деревня на равнине]
 10. O aldeão nunca voltou. [пауза 1] [взгляд радость] Quer dizer que a casa é nossa! [деревня в пустыне] [смотрит на вещи]
 11. [взгляд прищур] Areia em todo canto... [взгляд радость] Mas é a nossa casa. [деревня в пустыне] [смотрит на вещи]
 12. Quente, seco, areia... [пауза 1] [взгляд радость] Mesmo assim é bom estar em casa. [деревня в пустыне]

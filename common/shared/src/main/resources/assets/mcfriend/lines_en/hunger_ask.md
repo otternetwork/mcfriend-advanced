@@ -10,7 +10,7 @@
 7. I could really go for a snack right now. [тебе]
 8. Starving. No energy left. [тебе]
 9. You wouldn't happen to have any bread? [тебе]
-10. Feed the cat, huh? [тебе]
+10. Feed the cat, will you? [тебе]
 11. Hungry as a wolf. Well, a cat. [тебе]
 12. Can I get something to eat? [тебе]
 13. Nothing edible in your pockets? [тебе]

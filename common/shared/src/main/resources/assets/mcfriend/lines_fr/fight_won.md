@@ -32,7 +32,7 @@
 30. Pas un seul boum ! [взгляд радость] [крипер]
 31. J'ai battu un creeper ! T'as vu ?! [взгляд радость] [тебе] [крипер] [один злой]
 32. Boum annulé. [взгляд прищур] [крипер]
-33. Pattes intactes, queue intacte, plus de creeper. [взгляд радость] [крипер] [один злой]
+33. Pattes intactes, moustaches intactes, plus de creeper. [взгляд радость] [крипер] [один злой]
 34. Il a pas eu le temps d'exploser ! [взгляд радость] [крипер] [один злой]
 35. Voilà comment on les traite ! [взгляд прищур] [крипер]
 36. Il siffle plus. [взгляд обычный] [крипер] [один злой]

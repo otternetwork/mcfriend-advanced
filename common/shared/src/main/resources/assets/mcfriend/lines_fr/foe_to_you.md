@@ -63,4 +63,4 @@
 60. Pardon ! Pardon ! [взгляд испуг] [зверь]
 61. J'ai rien fait ! [взгляд испуг] [зверь]
 62. Mords pas ! [взгляд испуг] [зверь]
-63. Recule, je suis gentil ! [взгляд испуг] [зверь]
+63. Laisse-moi, je suis des vôtres ! [взгляд испуг] [зверь]

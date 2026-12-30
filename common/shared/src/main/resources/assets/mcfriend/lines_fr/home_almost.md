@@ -8,7 +8,7 @@
 6. Je m'habitue petit à petit. C'est juste humide ici. [взгляд прищур] [пещера] [смотрит на вещи]
 7. Le proprio revient pas chercher ses affaires ? [взгляд вопрос] [деревня на равнине] [смотрит на вещи]
 8. Ça y est. Maintenant, c'est vraiment notre maison. [деревня на равнине] [смотрит на вещи]
-9. Les voisins s'en fichent, d'ailleurs. [деревня на равнине]
+9. Au fait, les voisins râlent même pas. [деревня на равнине]
 10. Le proprio revient pas chercher ses affaires ? [взгляд вопрос] [деревня в пустыне] [смотрит на вещи]
 11. Du sable partout... mais la maison est presque à nous. [взгляд прищур] [деревня в пустыне] [смотрит на вещи]
 12. Ça y est. Maintenant, c'est vraiment notre maison. [деревня в пустыне] [смотрит на вещи]

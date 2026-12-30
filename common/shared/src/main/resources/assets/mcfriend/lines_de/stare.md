@@ -9,7 +9,7 @@
 7. Na guck, guck nur. Kann ich auch
 8. Wer zuerst blinzelt, hat verloren. [пауза 2] [моргнуть] Mist! Ich hab geblinzelt [не моргает]
 9. Ich hab nichts genommen. Ehrlich
-10. Ich war's nicht. [пауза 1] Was ist denn passiert? Oder warum guckst du mich so an?
+10. Ich war's nicht. [пауза 1] Was ist denn passiert? Und warum guckst du mich so an?
 11. Du guckst, als hätt ich den letzten Fisch gefressen. Na ja... kann schon sein. Aber du wusstest es nicht
 12. Na, was guckst du? Bin ich so schön?
 13. Magst mich, was? Versteh ich

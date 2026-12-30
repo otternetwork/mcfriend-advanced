@@ -9,6 +9,6 @@
 6. La bête était plus rapide que moi. Tu partages ? [тебе]
 7. La chasse a rien donné. T'en as ? [тебе]
 8. Elles sont vives, les bestioles ici. J'aurais besoin de manger. [тебе] [взгляд недовольный] [голос ворчит]
-9. Raté, pas les bonnes pattes. T'as à manger ? [тебе]
+9. Pas attrapé, mes pattes sont plus ce qu'elles étaient. T'as à manger ? [тебе]
 10. La chasse a foiré. Tu me régales ? [тебе]
 11. C'est bon, j'abandonne. Laisse-moi manger, s'il te plaît. [тебе]

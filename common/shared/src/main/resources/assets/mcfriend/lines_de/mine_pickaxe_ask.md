@@ -14,5 +14,5 @@
 11. Gibst du mir eine Spitzhacke? Ich pass gut auf sie auf! [тебе]
 12. Mach eine Spitzhacke, und ich grab weiter! [тебе] [взгляд радость] [голос радость]
 13. Ich brauch eine Spitzhacke... Craftest du eine? [тебе]
-14. Ohne Spitzhacke bin ich nutzlos. Eine neue? [тебе]
+14. Ohne Spitzhacke bin ich wie ohne Pfoten. Gibst du mir eine neue? [тебе]
 15. Irgendeine alte Spitzhacke reicht, oder? [тебе]

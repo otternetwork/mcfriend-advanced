@@ -3,7 +3,7 @@
 голос испуг
 1. [пауза 1] Raio! Bem do nosso lado! [близко]
 2. Ai! [пауза 1] O céu tá bravo com a gente?
-3. [пауза 1] O trovão foi tão alto que meu rabo arrepiou.
+3. [пауза 1] O trovão foi tão alto que minha cauda arrepiou.
 4. [пауза 1] Vamos esperar passar debaixo de um telhado. [тебе] [не под крышей]
 5. [пауза 1] Um pouquinho mais perto e eu virava gato grelhado. [рядом]
 6. [пауза 1] Odeio tempestade. Molha e faz barulho. [голос ворчит]

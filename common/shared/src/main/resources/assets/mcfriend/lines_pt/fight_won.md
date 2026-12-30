@@ -32,7 +32,7 @@
 30. Nenhum bum! [взгляд радость] [крипер]
 31. Venci um creeper! Você viu?! [взгляд радость] [тебе] [крипер] [один злой]
 32. Bum cancelado. [взгляд прищур] [крипер]
-33. Patas inteiras, rabo inteiro, creeper sumiu. [взгляд радость] [крипер] [один злой]
+33. Patas inteiras, cauda inteira, creeper sumiu. [взгляд радость] [крипер] [один злой]
 34. Não deu tempo de explodir! [взгляд радость] [крипер] [один злой]
 35. É assim que se faz! [взгляд прищур] [крипер]
 36. Não chia mais. [взгляд обычный] [крипер] [один злой]

@@ -5,7 +5,7 @@
 22. Sous le toit ! Vite !
 23. M'attends pas ! [пауза 1] Ou si. [тебе]
 24. C'est sec là-bas ! Je le vois !
-25. Mes pattes, au travail !
+25. Allez, les pattes, au boulot !
 26. Le dernier sous le toit est un chat mouillé !
 27. Fais comme tu veux, moi j'y vais. [тебе]
 28. Chaque chat pour soi !

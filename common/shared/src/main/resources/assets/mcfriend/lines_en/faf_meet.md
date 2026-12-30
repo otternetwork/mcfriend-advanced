@@ -1,6 +1,6 @@
 # Friends & Foes: meeting a new creature for the first time (once per species)
 1. Hovers there and grumbles at the dark. Excuse me, I'm the grump around here. [остроликий]
-2. A flying bush. A grumpy one. We'll get along. [остроликий]
+2. A flying shrub. A grumpy one. We'll get along. [остроликий]
 3. A bird. Can't fly, but smells of fish. Respect. [пингвин]
 4. By the water all day, up to his ears in fish. Living the good life. [пингвин]
 5. Walks sideways and stares at my tail. I don't like it. [взгляд прищур] [краб]

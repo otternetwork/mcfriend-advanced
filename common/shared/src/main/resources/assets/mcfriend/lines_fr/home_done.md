@@ -8,7 +8,7 @@
 6. Mes ancêtres vivaient sûrement dans des grottes aussi. [пауза 1] [взгляд вопрос] Qui qu'ils soient. [взгляд обычный] Mais leur grotte était pas... aussi jolie [пещера]
 7. Le villageois est jamais revenu. [пауза 1] [взгляд радость] Donc la maison est à nous ! [деревня на равнине] [смотрит на вещи]
 8. Ça y est, on est des gens du coin maintenant. [взгляд радость] [деревня на равнине] [смотрит на вещи]
-9. Les voisins me rendent déjà mes saluts. [пауза 1] [взгляд радость] Adopté ! [деревня на равнине]
+9. Les voisins me répondent déjà "hmm". [пауза 1] [взгляд радость] Adopté ! [деревня на равнине]
 10. Le villageois est jamais revenu. [пауза 1] [взгляд радость] Donc la maison est à nous ! [деревня в пустыне] [смотрит на вещи]
 11. [взгляд прищур] Du sable dans tous les coins... [взгляд радость] Mais c'est notre maison à nous. [деревня в пустыне] [смотрит на вещи]
 12. Chaud, sec, du sable... [пауза 1] [взгляд радость] Ça fait quand même du bien d'être chez soi. [деревня в пустыне]

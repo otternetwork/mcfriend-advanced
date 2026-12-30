@@ -12,6 +12,6 @@
 10. Still, nicht wahr...
 11. Der Mond folgt uns. Hab's überprüft.
 12. Sieht aus wie eine Untertasse Milch.
-13. Wenigstens muss man bei ihm nicht blinzeln.
+13. Beim Mond muss man wenigstens nicht die Augen zusammenkneifen.
 14. So rund! [полнолуние]
 15. Vollmond... mein Fell sträubt sich [полнолуние]

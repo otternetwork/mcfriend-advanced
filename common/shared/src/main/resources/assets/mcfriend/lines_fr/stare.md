@@ -9,7 +9,7 @@
 7. Vas-y, fixe. Je sais le faire aussi
 8. Le premier qui cligne a perdu. [пауза 2] [моргнуть] Aïe ! J'ai cligné [не моргает]
 9. J'ai rien pris. Promis
-10. C'était pas moi. [пауза 1] Qu'est-ce qui s'est passé ? Ou pourquoi tu me regardes comme ça ?
+10. C'était pas moi. [пауза 1] Qu'est-ce qui s'est passé ? Et pourquoi tu me regardes comme ça ?
 11. Tu me regardes comme si j'avais mangé le dernier poisson. Bon... c'est peut-être le cas. Mais tu le savais pas
 12. Quoi, je suis si beau que ça ?
 13. Je te plais, hein ? Je comprends

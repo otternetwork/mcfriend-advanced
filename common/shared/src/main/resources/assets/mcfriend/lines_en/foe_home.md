@@ -62,4 +62,4 @@
 59. Sorry! Sorry! [взгляд испуг] [зверь]
 60. I didn't do anything! [взгляд испуг] [зверь]
 61. Don't bite! [взгляд испуг] [зверь]
-62. Back off, I'm friendly! [взгляд испуг] [зверь]
+62. Back off, I'm one of you! [взгляд испуг] [зверь]

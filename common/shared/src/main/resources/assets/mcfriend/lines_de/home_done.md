@@ -8,7 +8,7 @@
 6. Meine Vorfahren haben bestimmt auch in Höhlen gewohnt. [пауза 1] [взгляд вопрос] Wer auch immer sie waren. [взгляд обычный] Auch wenn ihre Höhle nicht... so hübsch war [пещера]
 7. Der Dorfbewohner ist nie zurückgekommen. [пауза 1] [взгляд радость] Also gehört das Haus uns! [деревня на равнине] [смотрит на вещи]
 8. Das war's, jetzt sind wir Einheimische. [взгляд радость] [деревня на равнине] [смотрит на вещи]
-9. Die Nachbarn nicken mir schon zurück. [пауза 1] [взгляд радость] Aufgenommen! [деревня на равнине]
+9. Die Nachbarn machen schon "Hmm" zurück. [пауза 1] [взгляд радость] Ich gehör dazu! [деревня на равнине]
 10. Der Dorfbewohner ist nie zurückgekommen. [пауза 1] [взгляд радость] Also gehört das Haus uns! [деревня в пустыне] [смотрит на вещи]
 11. [взгляд прищур] Sand in jeder Ecke... [взгляд радость] Aber es ist unser eigenes Zuhause. [деревня в пустыне] [смотрит на вещи]
 12. Heiß, trocken, Sand... [пауза 1] [взгляд радость] Trotzdem schön, zu Hause zu sein. [деревня в пустыне]

@@ -12,6 +12,6 @@
 10. Quiet, isn't it...
 11. The Moon follows us. I checked.
 12. Looks like a saucer of milk.
-13. At least you don't have to squint at it.
+13. At least you don't have to squint, like with the sun.
 14. So round! [полнолуние]
 15. Full moon... fur standing on end [полнолуние]

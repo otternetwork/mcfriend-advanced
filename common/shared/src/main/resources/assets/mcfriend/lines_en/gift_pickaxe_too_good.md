@@ -15,4 +15,4 @@
 12. Whoa, iron! I've got a long way to go before that. Here. [взгляд удивление] [железная] [тебе]
 13. Gold? Waste of good stone to dig with that. Here. [взгляд прищур] [золотая] [тебе]
 14. Diamond? I'm afraid to even hold it. Here. [взгляд испуг] [алмазная] [тебе]
-15. Whoa, heavy much! Not for these paws. Here. [взгляд удивление] [незеритовая] [тебе]
+15. Whoa, that's heavy! Not for these paws. Here. [взгляд удивление] [незеритовая] [тебе]

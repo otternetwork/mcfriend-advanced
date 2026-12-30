@@ -62,4 +62,4 @@
 59. Entschuldigung! Entschuldigung! [взгляд испуг] [зверь]
 60. Ich hab nichts gemacht! [взгляд испуг] [зверь]
 61. Nicht beißen! [взгляд испуг] [зверь]
-62. Zurück, ich bin freundlich! [взгляд испуг] [зверь]
+62. Lass das, ich bin einer von euch! [взгляд испуг] [зверь]

@@ -5,7 +5,7 @@
 22. Pra debaixo do telhado! Rápido!
 23. Não me espera! [пауза 1] Ou espera. [тебе]
 24. Lá tá seco! Tô vendo!
-25. Patas, ao trabalho!
+25. Bora, patas, força!
 26. O último a chegar no telhado é gato molhado!
 27. Faz o que quiser, eu vou pra lá. [тебе]
 28. Cada gato por si!

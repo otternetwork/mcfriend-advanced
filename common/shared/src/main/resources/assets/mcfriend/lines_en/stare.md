@@ -8,8 +8,8 @@
 6. What? Something wrong?
 7. Go on, stare. I can do it too
 8. First to blink loses. [пауза 2] [моргнуть] Aw! I blinked [не моргает]
-9. I didn't take nothing. Honest
-10. Wasn't me. [пауза 1] What happened? Or why you looking at me like that?
+9. I didn't take anything. Honest
+10. Wasn't me. [пауза 1] What happened, anyway? And why are you looking at me like that?
 11. You look at me like I ate the last fish. Well... maybe I did. But you didn't know that
 12. What? Am I that handsome?
 13. Like me, huh? I get it

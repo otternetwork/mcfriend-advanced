@@ -1,5 +1,5 @@
 # Globo: primeira olhada e opiniões
-1. Uma bola num pé! Por que ela tá presa? [новое] [взгляд радость]
+1. Uma bolinha num suporte! Por que prenderam ela? [новое] [взгляд радость]
 2. Isso é o mundo inteiro? Achei que fosse maior. [новое] [взгляд удивление]
 3. Um empurrão com a pata, e ela gira. Segurem-se, aldeões. [взгляд прищур]
 4. Pintaram água demais. Quem pediu isso? [взгляд недовольный]

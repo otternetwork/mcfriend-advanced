@@ -3,7 +3,7 @@
 2. Um arbusto voador. Mal-humorado. A gente vai se dar bem. [остроликий]
 3. Um pássaro. Não voa, mas tem cheiro de peixe. Respeito. [пингвин]
 4. O dia todo na beira d'água, cercado de peixe. Que vida boa. [пингвин]
-5. Anda de lado e fica olhando pro meu rabo. Não gostei. [взгляд прищур] [краб]
+5. Anda de lado e fica olhando pra minha cauda. Não gostei. [взгляд прищур] [краб]
 6. Um caranguejo. Parece gostoso. As garras, nem tanto. [краб]
 7. Só dente. Nesse aí a gente não faz carinho. [взгляд прищур] [прожора]
 8. Uma boca com pernas. E eu achando que comia muito. [прожора]

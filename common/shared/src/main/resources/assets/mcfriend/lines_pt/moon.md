@@ -12,6 +12,6 @@
 10. Tranquilo, né...
 11. A Lua segue a gente. Eu conferi.
 12. Parece um pires de leite.
-13. Pelo menos não precisa apertar os olhos pra ela.
+13. Pelo menos pra Lua dá pra olhar sem apertar os olhos.
 14. Tão redondinha! [полнолуние]
 15. Lua cheia... pelo arrepiado [полнолуние]

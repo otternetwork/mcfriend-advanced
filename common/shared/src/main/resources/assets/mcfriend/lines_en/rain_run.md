@@ -5,7 +5,7 @@
 22. Under the roof! Fast!
 23. Don't wait for me! [пауза 1] Or do. [тебе]
 24. It's dry there! I see it!
-25. Paws, get to work!
+25. Come on, paws, let's go!
 26. Last one under the roof is a wet cat!
 27. Suit yourself, I'm going there. [тебе]
 28. Every cat for themselves!

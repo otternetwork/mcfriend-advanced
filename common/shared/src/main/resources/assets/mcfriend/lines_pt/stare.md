@@ -9,7 +9,7 @@
 7. Pode encarar. Eu também sei fazer isso
 8. Quem piscar primeiro perde. [пауза 2] [моргнуть] Ai! Pisquei [не моргает]
 9. Eu não peguei nada. Juro
-10. Não fui eu. [пауза 1] O que aconteceu? Ou por que você tá me olhando assim?
+10. Não fui eu. [пауза 1] O que foi que aconteceu? E por que você tá me olhando assim?
 11. Você me olha como se eu tivesse comido o último peixe. Bom... talvez eu tenha comido. Mas você não sabia
 12. Que foi? Eu sou bonito, né?
 13. Gostou de mim, né? Entendo

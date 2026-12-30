@@ -25,7 +25,7 @@
 23. Tem cheiro de vaca. [взгляд недовольный] [тебе] [кожаная]
 24. Cota de malha! Ela tilinta. [взгляд радость] [тебе] [кольчужная]
 25. É toda furada. Mas valeu. [взгляд прищур] [тебе] [кольчужная]
-26. Agora me ouvem de longe. [взгляд прищур] [тебе] [кольчужная]
+26. Isso faz barulho. Agora vão me ouvir de longe. [взгляд прищур] [тебе] [кольчужная]
 27. De ferro! Isso sim é proteção. [взгляд радость] [тебе] [железная]
 28. Pesada, mas pelo menos não dói. [взгляд обычный] [тебе] [железная]
 29. Agora podem morder. [взгляд прищур] [тебе] [железная]

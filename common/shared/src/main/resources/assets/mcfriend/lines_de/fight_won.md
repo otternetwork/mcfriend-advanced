@@ -32,7 +32,7 @@
 30. Kein einziger Knall! [взгляд радость] [крипер]
 31. Ich hab einen Creeper besiegt! Hast du's gesehen?! [взгляд радость] [тебе] [крипер] [один злой]
 32. Bumm abgesagt. [взгляд прищур] [крипер]
-33. Pfoten heil, Schwanz heil, Creeper weg. [взгляд радость] [крипер] [один злой]
+33. Pfoten ganz, Ohren ganz, Creeper weg. [взгляд радость] [крипер] [один злой]
 34. Nicht zum Explodieren gekommen! [взгляд радость] [крипер] [один злой]
 35. So macht man das mit denen! [взгляд прищур] [крипер]
 36. Zischt nicht mehr. [взгляд обычный] [крипер] [один злой]

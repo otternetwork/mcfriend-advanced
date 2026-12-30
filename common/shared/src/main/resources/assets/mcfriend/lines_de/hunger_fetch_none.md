@@ -13,6 +13,6 @@
 10. die Viecher haben sich in Luft aufgelöst. [тебе]
 11. überall leer. vielleicht später mehr Glück. [тебе]
 12. nichts. absolut nichts. [тебе] [взгляд недовольный] [голос ворчит]
-13. mit leeren Pfoten zurückgekommen. [тебе]
+13. bin wieder da. mit leeren Pfoten. [тебе]
 14. sorry, kein Glück. [тебе]
 15. nächstes Mal ganz bestimmt. [тебе]

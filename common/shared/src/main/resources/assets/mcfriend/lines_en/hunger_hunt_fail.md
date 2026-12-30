@@ -9,6 +9,6 @@
 6. Beast was faster than me. Sharing food? [тебе]
 7. Hunt didn't pan out. You got any? [тебе]
 8. Real spry critters here. Could use food. [тебе] [взгляд недовольный] [голос ворчит]
-9. Missed it, wrong paws. Any food? [тебе]
+9. Didn't catch it, my paws aren't what they used to be. Got food? [тебе]
 10. Hunt flopped. Gonna treat me? [тебе]
 11. That's it, I give up. Lemme eat, please. [тебе]

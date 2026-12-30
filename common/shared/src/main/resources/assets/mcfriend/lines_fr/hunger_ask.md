@@ -10,7 +10,7 @@
 7. Un petit casse-croûte, ça me ferait vraiment du bien là. [тебе]
 8. Je meurs de faim. J'ai plus d'énergie. [тебе]
 9. T'aurais pas du pain, par hasard ? [тебе]
-10. Nourris le chat, hein ? [тебе]
+10. Tu donnes à manger au chat, hein ? [тебе]
 11. J'ai une faim de loup. Enfin, de chat. [тебе]
 12. Je peux avoir quelque chose à manger ? [тебе]
 13. Rien de mangeable dans tes poches ? [тебе]

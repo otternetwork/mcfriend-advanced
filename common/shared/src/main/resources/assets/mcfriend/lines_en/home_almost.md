@@ -8,7 +8,7 @@
 6. Getting used to it slowly. Just damp in here. [взгляд прищур] [пещера] [смотрит на вещи]
 7. Owner not coming back for their stuff? [взгляд вопрос] [деревня на равнине] [смотрит на вещи]
 8. That's it. Now this is definitely our home. [деревня на равнине] [смотрит на вещи]
-9. Neighbors don't even mind, by the way. [деревня на равнине]
+9. The neighbors aren't even complaining about us, by the way. [деревня на равнине]
 10. Owner not coming back for their stuff? [взгляд вопрос] [деревня в пустыне] [смотрит на вещи]
 11. Sand everywhere... but the home's almost ours. [взгляд прищур] [деревня в пустыне] [смотрит на вещи]
 12. That's it. Now this is definitely our home. [деревня в пустыне] [смотрит на вещи]

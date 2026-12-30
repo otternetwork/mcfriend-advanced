@@ -15,4 +15,4 @@
 12. Hé, on va à la mine aujourd'hui ? [тебе]
 13. J'arrête pas de penser à la mine. On y va ? [тебе]
 14. Apprends-moi à miner. On y va ? [тебе]
-15. Mes pattes me démangent, je veux aller à la mine. On y va ? [тебе] [взгляд радость]
+15. Mes pattes réclament la mine. On y va ? [тебе] [взгляд радость]

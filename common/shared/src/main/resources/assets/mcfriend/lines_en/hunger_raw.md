@@ -9,7 +9,7 @@
 6. Mmm... well, almost tasty. [взгляд радость] [голос спокойно]
 7. Next time I'll fry it. Maybe.
 8. Takes forever to chew.
-9. Am I a cat or not? I'll eat it raw. [взгляд обычный] [голос спокойно]
+9. Am I a cat or not? Raw will do. [взгляд обычный] [голос спокойно]
 10. Better than nothing. [взгляд обычный] [голос спокойно]
 11. Ew. But tasty. But ew.
 12. Oh, for a campfire right here.

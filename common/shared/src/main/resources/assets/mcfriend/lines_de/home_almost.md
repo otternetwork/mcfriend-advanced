@@ -8,7 +8,7 @@
 6. Ich gewöhn mich langsam dran. Nur feucht ist es hier. [взгляд прищур] [пещера] [смотрит на вещи]
 7. Kommt der Besitzer nicht mehr zurück, um seine Sachen zu holen? [взгляд вопрос] [деревня на равнине] [смотрит на вещи]
 8. Das war's. Jetzt ist das ganz bestimmt unser Zuhause. [деревня на равнине] [смотрит на вещи]
-9. Die Nachbarn haben übrigens nichts dagegen. [деревня на равнине]
+9. Und die Nachbarn haben sich noch kein einziges Mal beschwert. [деревня на равнине]
 10. Kommt der Besitzer nicht mehr zurück, um seine Sachen zu holen? [взгляд вопрос] [деревня в пустыне] [смотрит на вещи]
 11. Überall Sand... aber das Zuhause gehört fast uns. [взгляд прищур] [деревня в пустыне] [смотрит на вещи]
 12. Das war's. Jetzt ist das ganz bestimmt unser Zuhause. [деревня в пустыне] [смотрит на вещи]

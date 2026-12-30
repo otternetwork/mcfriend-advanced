@@ -2,5 +2,5 @@
 1. O rabo é maior que ele. Respeito. [взгляд радость]
 2. Sempre com pressa. Senta, fofinho, senão o rabo cai. [взгляд прищур]
 3. Adora ouro. E nem dá pra mastigar.
-4. Pequeno e carrega por três. Não vai comparar a gente. [взгляд прищур]
+4. Pequeno e carrega por três. Nem vem me comparar com ele. [взгляд прищур]
 5. Tudo pro baú, sempre pro baú. E deitar dentro, nunca?

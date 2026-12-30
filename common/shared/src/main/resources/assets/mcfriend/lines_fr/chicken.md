@@ -7,5 +7,5 @@
 4. Toute petite...
 5. Pourquoi tu me fixes ? Tu viens d'éclore ?
 6. Une poule. Bon, une poule, c'est une poule.
-7. Elle tombe de haut et ne se casse pas. J'ai vérifié. Ne demande pas pourquoi... [тебе]
+7. Elle tombe de haut et ne se fait pas mal. J'ai vérifié. Ne demande pas pourquoi... [тебе]
 8. Des plumes.

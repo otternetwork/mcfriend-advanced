@@ -8,7 +8,7 @@
 5. Gone, you pest.
 6. Too slow.
 7. Next time I'll catch it. [взгляд прищур] [голос спокойно]
-8. Oof, wrong paws.
+8. Oof, these paws aren't what they used to be.
 9. Stay! Ugh...
 10. Whatever, I'll find another. [взгляд прищур] [голос спокойно]
 11. Fine, suit yourself.

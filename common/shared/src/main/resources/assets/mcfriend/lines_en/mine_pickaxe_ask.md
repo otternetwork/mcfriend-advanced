@@ -14,5 +14,5 @@
 11. Gimme a pickaxe? I'll take good care of it! [тебе]
 12. Make a pickaxe and I'll get back to digging! [тебе] [взгляд радость] [голос радость]
 13. Need a pickaxe... You crafting one? [тебе]
-14. Without a pickaxe I'm useless. New one? [тебе]
+14. Without a pickaxe, it's like I've got no paws. Got a new one for me? [тебе]
 15. Any old pickaxe will do, right? [тебе]
