@@ -10,6 +10,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -17,6 +19,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -81,6 +85,25 @@ class OldItemsTest {
         assertEquals(17, components.getInt("minecraft:damage"));
         assertTrue(components.getString("minecraft:custom_name").contains("Old friend"));
         assertEquals(namedPickaxe(), stored);
+    }
+
+    /** Enchantments are in a data pack since 1.21, so this one reads with the game's built-in data registries. */
+    @Test
+    void anEnchantedWornNamedToolIsReadWhole() {
+        HolderLookup.Provider withEnchantments = VanillaRegistries.createLookup();
+        ItemStack stack = StoredItems.read(withEnchantments, namedPickaxe());
+        assertTrue(stack.is(Items.IRON_PICKAXE));
+        assertEquals(17, stack.getDamageValue());
+        assertEquals("Old friend", stack.getHoverName().getString());
+        ItemEnchantments enchantments = stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        assertEquals(1, enchantments.size());
+        assertEquals(4, enchantments.getLevel(
+            withEnchantments.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY)));
+        // Read whole: nothing had to be carried along as the old tag.
+        assertFalse(stack.has(DataComponents.CUSTOM_DATA));
+
+        CompoundTag newForm = (CompoundTag)stack.save(withEnchantments);
+        assertTrue(ItemStack.matches(stack, StoredItems.read(withEnchantments, newForm)));
     }
 
     @Test
