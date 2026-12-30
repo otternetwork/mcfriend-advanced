@@ -13,7 +13,7 @@
 10. Gern geschehen! [взгляд обычный] [тебе]
 11. Ich komm, ich komm. [взгляд обычный] [тебе]
 12. Holzfäller Borja meldet sich zum Dienst. [взгляд радость] [тебе]
-13. Eine Pfote hier, eine Pfote da. [взгляд прищур] [тебе]
+13. Bin zurück, bevor du miau sagen kannst. [взгляд прищур] [тебе]
 14. Na gut, wart auf die Stämme. [взгляд обычный] [тебе]
 15. Wird erledigt. [взгляд прищур] [тебе]
 16. Mi-au-genblick! [взгляд прищур] [тебе]

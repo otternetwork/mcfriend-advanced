@@ -3,7 +3,7 @@
 голос ворчит
 1. Sem força nem pra carregar a cama. Vou dormir molhado.
 2. Eu levaria pra debaixo do telhado… mas tô quase desabando.
-3. Tá molhada. Sem energia. Então fica molhada.
+3. Tá molhada. Mas tô sem força. Então fica molhada.
 4. Deixa chover nela. Em mim também.
 5. Amanhã eu mudo de lugar. Se eu acordar.
 6. Telhado agora não rola. Só preciso chegar no travesseiro.

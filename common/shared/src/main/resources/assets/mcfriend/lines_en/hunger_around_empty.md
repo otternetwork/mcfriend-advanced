@@ -2,7 +2,7 @@
 взгляд грусть
 голос вопрос
 1. Scoured the place. Nobody. You got food? [тебе]
-2. Mobs vanished into thin air. Gonna feed me? [тебе]
+2. The animals have vanished into thin air. Gonna feed me? [тебе]
 3. Empty all around. Maybe you got something? [тебе]
 4. Full circle done, no dinner. [тебе] [взгляд грусть] [голос ворчит]
 5. Found nobody. Bail me out. [тебе]

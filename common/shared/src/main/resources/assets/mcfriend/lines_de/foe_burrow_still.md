@@ -10,7 +10,7 @@
 8. Ich komm nicht raus, die sind da! [взгляд испуг] [тебе] [много злых]
 9. Vorsicht, der ist in der Nähe! [взгляд настороженный] [тебе] [один злой]
 10. Vorsicht, die sind in der Nähe! [взгляд настороженный] [тебе] [много злых]
-11. Pass auf deinen Rücken auf! [взгляд настороженный] [тебе]
+11. Halt die Augen offen! [взгляд настороженный] [тебе]
 12. Ich bleib noch ein bisschen hier sitzen! [взгляд испуг] [тебе]
 13. Verjag ihn, dann komm ich raus! [взгляд вопрос] [тебе] [один злой]
 14. Verjag sie, dann komm ich raus! [взгляд вопрос] [тебе] [много злых]

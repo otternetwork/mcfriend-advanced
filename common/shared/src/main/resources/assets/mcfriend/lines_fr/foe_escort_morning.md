@@ -6,5 +6,5 @@
 4. Le jour se lève ! Ça va aller tout seul maintenant, merci ! [взгляд радость] [тебе]
 5. C'est le matin ! Tu m'as sauvé cette nuit. [взгляд радость] [тебе]
 6. Youpi, la lumière ! Plus besoin d'avoir peur. [взгляд радость]
-7. Bon, c'est le matin. Merci pour la nuit ! [взгляд радость] [тебе]
+7. Bon, c'est le matin. Merci d'avoir veillé sur moi ! [взгляд радость] [тебе]
 8. La nuit est finie ! [взгляд радость] [тебе]

@@ -8,5 +8,5 @@
 5. Quelqu'un m'a arrosé avec un seau cette nuit ?
 6. Un toit au-dessus du lit, ce serait bien.
 7. Le poil mouillé. Le matin, c'est nul.
-8. J'ai rien entendu. J'ai tout compris.
+8. J'ai rien entendu. Mais mon poil m'a tout raconté.
 9. La pluie est venue sans invitation. En plein dans mon lit.

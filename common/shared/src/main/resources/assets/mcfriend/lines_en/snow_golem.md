@@ -6,4 +6,4 @@
 5. Snow Golem.
 6. Why is a snowman Alive anyway?
 7. Well, actually. If you look closely... you're kinda... nah. Still an ice-cold thug.
-8. He's got this cold, dead stare.
+8. There's something cold about the way he looks.

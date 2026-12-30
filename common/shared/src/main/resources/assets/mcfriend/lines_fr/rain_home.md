@@ -17,6 +17,6 @@
 75. C'est exactement pour ça qu'on a des maisons !
 76. Je suis au coin du feu. Si on me cherche, je suis occupé. [тебе] [есть печка] [печка горит]
 77. Au sec et au chaud. Un chat a besoin de rien d'autre.
-78. Content qu'on soit pas coincés dans un champ.
+78. Heureusement qu'on est pas dehors, en rase campagne.
 79. Et près du feu, ça sent... [пауза 1] [взгляд вопрос] T'as cuisiné quelque chose ? [тебе]
 80. À la maison, la pluie fait pas peur.

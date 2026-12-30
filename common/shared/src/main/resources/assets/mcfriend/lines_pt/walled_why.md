@@ -10,6 +10,6 @@
 7. O que eu fiz pra merecer isso?! [взгляд обида] [тебе]
 8. Me tira daqui neste instante! [взгляд злость] [тебе]
 9. Então por que você fez isso? Por que me enterrou? [взгляд недовольный] [тебе]
-10. Me tira daqui com calma. [взгляд прищур] [тебе]
+10. Me tira daqui enquanto eu tô pedindo numa boa. [взгляд прищур] [тебе]
 11. Acha engraçado? Eu não. Me tira daqui! [взгляд недовольный] [тебе]
 12. Não tem graça! Me tira daqui! [взгляд злость] [тебе]

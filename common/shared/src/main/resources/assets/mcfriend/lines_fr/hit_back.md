@@ -7,7 +7,7 @@
 3. Une troisième fois ?! Attends un peu !
 4. Tu l'as cherché ! Tiens !
 5. Je t'ai supporté assez longtemps ! Prends ça !
-6. D'accord ! Garde la monnaie !
+6. Ça suffit ! Je te rends la monnaie de ta pièce !
 7. Assez ! À mon tour !
 8. Ah, c'est comme ça ?! Eh bien, moi, c'est comme ça !
 9. Jusqu'à quand ?! Prends ça !

@@ -10,6 +10,6 @@
 7. Womit hab ich das verdient?! [взгляд обида] [тебе]
 8. Lass mich auf der Stelle raus! [взгляд злость] [тебе]
 9. Also, warum hast du das gemacht? Warum hast du mich eingemauert? [взгляд недовольный] [тебе]
-10. Lass mich schön ruhig raus. [взгляд прищур] [тебе]
+10. Lass mich raus, solange ich noch nett frage. [взгляд прищур] [тебе]
 11. Findest du das witzig? Ich nicht. Lass mich raus! [взгляд недовольный] [тебе]
 12. Das ist nicht witzig! Lass mich raus! [взгляд злость] [тебе]

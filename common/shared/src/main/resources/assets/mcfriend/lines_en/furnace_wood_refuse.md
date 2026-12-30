@@ -6,7 +6,7 @@
 3. No. Chop it yourself. [взгляд обида] [тебе]
 4. Don't wanna. You took mine. [взгляд обида] [тебе]
 5. You take first, then ask? [взгляд обида] [тебе]
-6. You'll manage. [взгляд обида] [тебе]
+6. You'll live. [взгляд обида] [тебе]
 7. Apologize first. Then we'll talk wood. [взгляд обида] [тебе]
 8. The wood can wait. I'm offended. [взгляд обида] [тебе]
 9. Don't wanna. My feelings are hurt. [взгляд обида] [тебе]

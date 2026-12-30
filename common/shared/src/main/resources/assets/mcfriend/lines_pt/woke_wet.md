@@ -8,5 +8,5 @@
 5. Alguém me regou com um balde de noite?
 6. Um telhado em cima da cama ia bem.
 7. Pelo molhado. Que manhã horrível.
-8. Não ouvi nada. Mas entendi tudo.
+8. Não ouvi nada. Mas meu pelo me contou tudo.
 9. A chuva apareceu sem ser convidada. Bem na minha cama.

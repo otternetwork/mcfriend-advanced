@@ -7,7 +7,7 @@
 4. Eu seco dormindo. Provavelmente.
 5. Não tenho força nem pra reclamar da chuva. Tá, um restinho eu tenho.
 6. Pelo molhado é um péssimo travesseiro. Mas quem não tem cão caça com gato.
-7. Nunca tentei dormir na chuva. Nunca quis.
+7. Nunca tentei dormir na chuva. E nem queria.
 8. Dormir-dormir-dormir.
 9. Tão cansado que nem a água me assusta. Quase.
 10. Que chova. Não tô nem aí.

@@ -93,7 +93,7 @@
 91. Oh, there's a vindicator, I'm coming! [взгляд испуг] [тебе] [неуверенный] [топор]
 92. Vindicator! With an axe! [взгляд испуг] [тебе] [неуверенный] [топор]
 93. Vindicator, I'll try to help! [взгляд испуг] [тебе] [неуверенный] [топор]
-94. Vindicator! Oh dear... [взгляд испуг] [неуверенный] [топор]
+94. Vindicator! Mommy... [взгляд испуг] [неуверенный] [топор]
 95. Vindicator's right here, I... I'm with you! [взгляд испуг] [тебе] [неуверенный] [топор]
 96. Vindicator! Back off, I'll help! [взгляд настороженный] [тебе] [нейтральный] [топор]
 97. Vindicator over there, coming now! [взгляд настороженный] [тебе] [нейтральный] [топор]

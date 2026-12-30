@@ -30,4 +30,4 @@
 27. Esse é meu, já aviso: {item}. [взгляд прищур] [тебе]
 28. Agora eu tenho {item}. Prático. [взгляд обычный] [тебе]
 29. Ficou legal: {item}. [взгляд обычный] [тебе]
-30. Ainda tenho lenha pra queimar: {item}! [взгляд прищур] [тебе]
+30. Ainda levo jeito: {item}! [взгляд прищур] [тебе]

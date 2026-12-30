@@ -10,7 +10,7 @@
 8. Não vou sair, eles tão aqui! [взгляд испуг] [тебе] [много злых]
 9. Cuidado, ele tá por perto! [взгляд настороженный] [тебе] [один злой]
 10. Cuidado, eles tão por perto! [взгляд настороженный] [тебе] [много злых]
-11. Olha as costas! [взгляд настороженный] [тебе]
+11. Fica de olho aberto! [взгляд настороженный] [тебе]
 12. Vou ficar aqui mais um pouquinho! [взгляд испуг] [тебе]
 13. Espanta ele, aí eu saio! [взгляд вопрос] [тебе] [один злой]
 14. Espanta eles, aí eu saio! [взгляд вопрос] [тебе] [много злых]

@@ -8,7 +8,7 @@
 25. Come on, paws, let's go!
 26. Last one under the roof is a wet cat!
 27. Suit yourself, I'm going there. [тебе]
-28. Every cat for themselves!
+28. Every cat for himself!
 29. Let the wet cat through!
 30. There! Dry there! Follow me! [тебе]
 31. Just so you know, I'm not running away. I'm retreating.

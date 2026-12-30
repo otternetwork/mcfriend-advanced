@@ -6,7 +6,7 @@
 43. Own house right in the village? Nice thinking. [взгляд радость] [свой в деревне] [смотрит на вещи]
 44. We livin' next to villagers? I like it. [взгляд радость] [свой в деревне] [смотрит на вещи]
 45. Building right in the village? We'll have neighbors. [взгляд удивление] [свой в деревне] [смотрит на вещи]
-46. House in the village! Villagers will love it. [взгляд радость] [свой в деревне] [смотрит на вещи]
+46. A little house in the village! The villagers will love it. [взгляд радость] [свой в деревне] [смотрит на вещи]
 47. Own house, neighbors all around. We livin' here? [взгляд вопрос] [свой в деревне] [смотрит на вещи]
 48. Neighbors with the villagers? Alright! [взгляд радость] [свой в деревне] [смотрит на вещи]
 49. Building in the village? Means we're livin' here. [взгляд вопрос] [свой в деревне] [смотрит на вещи]

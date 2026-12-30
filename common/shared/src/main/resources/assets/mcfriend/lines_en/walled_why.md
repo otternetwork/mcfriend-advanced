@@ -10,6 +10,6 @@
 7. What did I do to deserve this?! [взгляд обида] [тебе]
 8. Let me out this instant! [взгляд злость] [тебе]
 9. So why'd you do it? Why'd you bury me? [взгляд недовольный] [тебе]
-10. Let me out nice and easy. [взгляд прищур] [тебе]
+10. Let me out while I'm still asking nicely. [взгляд прищур] [тебе]
 11. You think this is funny? I don't. Let me out! [взгляд недовольный] [тебе]
 12. This isn't funny! Let me out! [взгляд злость] [тебе]

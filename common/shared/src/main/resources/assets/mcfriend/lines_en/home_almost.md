@@ -21,7 +21,7 @@
 19. Smells like pine trees. I like it. [деревня в тайге] [смотрит на вещи]
 20. Owner not coming back for their stuff? [взгляд вопрос] [деревня в тайге] [смотрит на вещи]
 21. Alright, I'll admit it. It's almost cozy... if you don't think about the traps. [взгляд прищур] [храм в джунглях] [смотрит на вещи]
-22. A temple's a temple. Main thing is arrows aren't flying anymore. [храм в джунглях] [смотрит на вещи]
+22. A temple it is, then. Main thing is, the arrows have stopped flying. [храм в джунглях] [смотрит на вещи]
 23. You really decided to live here. [взгляд прищур] Well... [взгляд радость] then I guess I'm staying too. [храм в джунглях]
 24. The pharaohs would approve. And I approve. [пирамида в пустыне] [смотрит на вещи]
 25. [взгляд вопрос] You definitely got rid of the TNT? [взгляд обычный] Then I like it here. [пирамида в пустыне]

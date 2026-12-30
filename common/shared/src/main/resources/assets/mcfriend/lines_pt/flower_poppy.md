@@ -2,7 +2,7 @@
 взгляд радость
 голос радость
 11. Papoula! Olha que vermelha. [взгляд радость] [тебе]
-12. Os golens de ferro dão dessas! [взгляд удивление] [тебе]
+12. Os golens de ferro dão flores assim de presente! [взгляд удивление] [тебе]
 13. Virou golem, é? Dando papoula por aí. [взгляд прищур] [голос спокойно] [тебе]
 14. Vermelha que nem o pôr do sol. [взгляд радость] [тебе]
 15. Valeu! É frágil, vou cuidar bem. [взгляд радость] [тебе]

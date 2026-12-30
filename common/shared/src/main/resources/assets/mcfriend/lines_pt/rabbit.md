@@ -6,5 +6,5 @@
 4. Orelhudo.
 5. Que fofo. Pena que não dá pra chegar perto.
 6. Coelho. Fofura demais.
-7. Coelho! Pestinha rápido.
+7. Coelho! Rápido, o danado.
 8. Adora cenoura, eu sei. Pera, não. Não sei.

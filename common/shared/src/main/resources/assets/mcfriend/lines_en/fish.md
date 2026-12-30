@@ -5,5 +5,5 @@
 4. Blub!
 5. Could go for some fried.
 6. How do they breathe underwater? I tried once. Didn't work. Though I tried real hard. [тебе]
-7. I'll eat you. The second you let your guard down.
+7. You'll be my dinner. The second you let your guard down.
 8. Bucket that bad boy.

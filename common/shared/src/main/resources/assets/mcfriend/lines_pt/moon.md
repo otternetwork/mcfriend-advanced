@@ -8,7 +8,7 @@
 6. Será que tem peixe na Lua?
 7. Os lobos uivam pra ela. Eu não vou.
 8. Tô olhando pra Lua, e ela tá olhando pra mim.
-9. A Lua. Única.
+9. A Lua. Uma unidade.
 10. Tranquilo, né...
 11. A Lua segue a gente. Eu conferi.
 12. Parece um pires de leite.

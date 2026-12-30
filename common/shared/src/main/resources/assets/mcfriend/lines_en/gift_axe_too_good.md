@@ -7,7 +7,7 @@
 4. I still chop with my fists. Here. [взгляд обычный] [деревянный] [тебе]
 5. Can't even use a wooden one, imagine that. Here. [взгляд грусть] [деревянный] [тебе]
 6. Stone? Bit heavy for me. Here. [взгляд удивление] [каменный] [тебе]
-7. I'd swing a stone one and fly off with it. Here. [взгляд испуг] [каменный] [тебе]
+7. One swing of a stone axe and I'd go flying after it. Here. [взгляд испуг] [каменный] [тебе]
 8. Iron? That's for real lumberjacks. Here. [взгляд обычный] [железный] [тебе]
 9. A fine axe. But I'm not much of a lumberjack yet. Here. [взгляд грусть] [железный] [тебе]
 10. Gold? Feels wrong chopping trees with that. Here. [взгляд прищур] [золотой] [тебе]

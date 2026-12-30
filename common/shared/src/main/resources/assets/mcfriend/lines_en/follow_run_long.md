@@ -8,7 +8,7 @@
 5. Hey, where's the fire? [тебе] [взгляд удивление]
 6. Running from something or to something? [тебе]
 7. Been running ages. What's up ahead? [тебе]
-8. Paws are buzzing. Much further? [тебе] [взгляд недовольный] [голос ворчит]
+8. My paws are killing me. Much further? [тебе] [взгляд недовольный] [голос ворчит]
 9. You actually know where we're going? [тебе] [взгляд прищур]
 10. Break time? We've been running forever. [тебе] [взгляд грусть]
 11. How much longer? Where are we even going? [тебе] [взгляд недовольный] [голос ворчит]

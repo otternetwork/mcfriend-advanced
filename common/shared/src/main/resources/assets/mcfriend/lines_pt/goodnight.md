@@ -19,5 +19,5 @@
 16. Já dormiu? [тебе]
 17. Finalmente, um soninho
 18. Shh... dormindo. [тебе]
-19. Boa noitinha. [тебе]
+19. Hora da naninha. [тебе]
 20. Boa noite. Que bom que você existe. [тебе]

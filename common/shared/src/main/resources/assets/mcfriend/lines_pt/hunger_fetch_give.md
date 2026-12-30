@@ -4,7 +4,7 @@
 1. Toma, trouxe. [тебе]
 2. Toma. Tem pra dois. [тебе]
 3. Toma, isso é seu. [тебе]
-4. Toma, come. [тебе]
+4. Toma, come que faz bem. [тебе]
 5. Toma sua comida. Eu já comi a minha. [ел сам] [тебе]
 6. Trouxe! Toma. [тебе]
 7. Toma, do jeito que você pediu. [тебе]

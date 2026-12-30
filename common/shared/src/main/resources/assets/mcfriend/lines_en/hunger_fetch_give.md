@@ -4,7 +4,7 @@
 1. Here, brought it. [тебе]
 2. Here. Got enough for two. [тебе]
 3. Here, this is yours. [тебе]
-4. Here, eat up. [тебе]
+4. Here, eat up, it's good for you. [тебе]
 5. Here's your food. I already ate mine. [ел сам] [тебе]
 6. Brought it! Here. [тебе]
 7. Here, just like you asked. [тебе]

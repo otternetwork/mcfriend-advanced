@@ -8,7 +8,7 @@
 5. C'est l'heure de dormir. Toi non plus, ne veille pas trop tard. [тебе]
 6. Le lit m'appelle.
 7. La nuit, je dors. Enfin, d'habitude.
-8. Les monstres sortent. Et moi, je sors. Pour dormir.
+8. Les monstres sont de sortie. Et moi, j'y vais. Me coucher.
 9. Ça suffit pour aujourd'hui. Je vais m'allonger.
 10. Mes yeux se ferment tout seuls. J'y vais.
 11. C'est l'heure de dormir. Tu viens ? [тебе]

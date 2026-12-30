@@ -9,5 +9,5 @@
 6. [пауза 1] Je déteste les orages. C'est mouillé et ça fait du bruit. [голос ворчит]
 8. [пауза 1] On dit que la foudre tombe jamais deux fois au même endroit. Je vais pas vérifier.
 9. [пауза 1] Mon poil est plein d'électricité statique. Touche pas, tu vas prendre une décharge. [тебе]
-12. Miaou ! [прячется] [есть укрытие]
+12. Mince ! [прячется] [есть укрытие]
 14. [пауза 1] Et si elle tombe sur un poisson ? Poisson grillé direct ?

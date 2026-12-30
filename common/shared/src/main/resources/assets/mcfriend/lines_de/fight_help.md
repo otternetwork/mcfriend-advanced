@@ -93,7 +93,7 @@
 91. Oh, da ist ein Diener, ich komme! [взгляд испуг] [тебе] [неуверенный] [топор]
 92. Diener! Mit einer Axt! [взгляд испуг] [тебе] [неуверенный] [топор]
 93. Diener, ich versuch zu helfen! [взгляд испуг] [тебе] [неуверенный] [топор]
-94. Diener! Oh je... [взгляд испуг] [неуверенный] [топор]
+94. Ein Diener mit Axt! Mami... [взгляд испуг] [неуверенный] [топор]
 95. Der Diener ist direkt hier, ich... ich bin bei dir! [взгляд испуг] [тебе] [неуверенный] [топор]
 96. Diener! Zurück, ich helfe! [взгляд настороженный] [тебе] [нейтральный] [топор]
 97. Da drüben ein Diener, ich komme! [взгляд настороженный] [тебе] [нейтральный] [топор]

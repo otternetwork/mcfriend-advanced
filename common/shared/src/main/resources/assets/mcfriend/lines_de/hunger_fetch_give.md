@@ -4,7 +4,7 @@
 1. Hier, mitgebracht. [тебе]
 2. Hier. Reicht für zwei. [тебе]
 3. Hier, das gehört dir. [тебе]
-4. Hier, iss. [тебе]
+4. Hier, lass es dir schmecken. [тебе]
 5. Hier ist dein Essen. Meins hab ich schon gegessen. [ел сам] [тебе]
 6. Mitgebracht! Hier. [тебе]
 7. Hier, wie bestellt. [тебе]

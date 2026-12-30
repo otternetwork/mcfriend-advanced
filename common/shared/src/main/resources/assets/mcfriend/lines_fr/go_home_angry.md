@@ -12,7 +12,7 @@
 8. Je rentre. Et me parle pas. [взгляд злость] [тебе]
 9. À la maison ? Très bien. Là-bas, je réfléchirai à ton comportement à toi. [взгляд прищур] [голос ворчит] [тебе]
 10. Je rentre. Et m'appelle pas ! [взгляд злость] [тебе]
-11. À la maison ? Au bout du monde même, tant que t'y es pas. [взгляд злость] [тебе]
+11. À la maison ? J'irais au bout du monde, tant que t'y es pas. [взгляд злость] [тебе]
 12. Je rentre. Je vais bouder là-bas. [взгляд обида] [голос ворчит] [тебе]
 13. Parfait. À la maison, et sans toi. [взгляд недовольный] [голос ворчит] [тебе]
 14. À la maison ? J'allais justement y aller moi-même ! [взгляд недовольный] [голос ворчит] [тебе]

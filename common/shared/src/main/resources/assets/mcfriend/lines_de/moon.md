@@ -8,7 +8,7 @@
 6. Ob's auf dem Mond Fisch gibt?
 7. Wölfe heulen ihn an. Ich nicht.
 8. Ich schau den Mond an, und der Mond schaut mich an.
-9. Der Mond. Einzigartig.
+9. Der Mond. Anzahl: eins.
 10. Still, nicht wahr...
 11. Der Mond folgt uns. Hab's überprüft.
 12. Sieht aus wie eine Untertasse Milch.

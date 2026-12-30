@@ -2,7 +2,7 @@
 взгляд злость
 голос злой
 значок вена
-1. Attends un peu ! Tu retomberas sur moi.
+1. Toi, tu perds rien pour attendre !
 2. Tu t'es sauvé ? Je me souviens de tout.
 3. T'es revenu ? Courageux. J'ai pas oublié.
 4. Je t'ai pas rattrapé. Mais j'ai retenu.

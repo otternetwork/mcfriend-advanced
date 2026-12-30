@@ -15,7 +15,7 @@
 12. Hab mir eins gemacht: {item}. [взгляд обычный] [тебе]
 13. Hier gehämmert, da gehämmert, fertig: {item}! [взгляд радость] [тебе]
 14. Frische Arbeit: {item}. [взгляд радость] [тебе]
-15. Frisch aus der Werkstatt: {item}. [взгляд радость] [тебе]
+15. Frisch aus dem Ofen: {item}. [взгляд радость] [тебе]
 16. So, jetzt hab ich {item}. [взгляд обычный] [тебе]
 17. Da hast du's: {item}! [взгляд радость] [тебе]
 18. Na also, {item} ist im Einsatz. [взгляд обычный] [тебе]

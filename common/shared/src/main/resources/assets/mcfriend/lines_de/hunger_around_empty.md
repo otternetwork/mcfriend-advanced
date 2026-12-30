@@ -2,7 +2,7 @@
 взгляд грусть
 голос вопрос
 1. Alles abgesucht. Niemand. Hast du was zu essen? [тебе]
-2. Die Mobs haben sich in Luft aufgelöst. Fütterst du mich? [тебе]
+2. Die Tiere sind wie vom Erdboden verschluckt. Fütterst du mich? [тебе]
 3. Ringsum leer. Hast du vielleicht was? [тебе]
 4. Eine ganze Runde gedreht, kein Abendessen. [тебе] [взгляд грусть] [голос ворчит]
 5. Niemanden gefunden. Rette mich. [тебе]

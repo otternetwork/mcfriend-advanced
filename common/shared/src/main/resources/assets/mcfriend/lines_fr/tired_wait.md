@@ -9,7 +9,7 @@
 6. Le lit est juste là. La nuit, non. C'est pas juste.
 7. Encore combien de temps jusqu'au soir ?
 8. Je suis là, près du lit. Au cas où.
-9. J'attends la nuit comme une fête.
+9. J'attends la nuit comme on attend Noël.
 10. Le temps traîne. Surtout quand on a sommeil.
 11. Je vais garder ce lit. Jusqu'à la tombée de la nuit.
 12. Il va bientôt faire noir ? Bientôt ?

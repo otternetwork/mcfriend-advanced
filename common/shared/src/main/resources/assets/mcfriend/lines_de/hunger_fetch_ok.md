@@ -3,7 +3,7 @@
 голос спокойно
 1. Na gut, ich hol was. [тебе]
 2. Ich geh jetzt. Warte hier. [тебе]
-3. Essen? Bin dran. [тебе] [взгляд радость] [голос радость]
+3. Essen? Wird sofort organisiert. [тебе] [взгляд радость] [голос радость]
 4. Na gut, ich geh jagen. [охота] [тебе]
 5. Ich fang gleich was. [охота] [тебе]
 6. Ja, ich mach schnell. [тебе]

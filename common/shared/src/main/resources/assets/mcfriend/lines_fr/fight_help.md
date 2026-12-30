@@ -93,7 +93,7 @@
 91. Oh, un vindicateur, j'arrive ! [взгляд испуг] [тебе] [неуверенный] [топор]
 92. Un vindicateur ! Avec une hache ! [взгляд испуг] [тебе] [неуверенный] [топор]
 93. Un vindicateur, je vais essayer d'aider ! [взгляд испуг] [тебе] [неуверенный] [топор]
-94. Un vindicateur ! Oh là là... [взгляд испуг] [неуверенный] [топор]
+94. Un vindicateur ! Maman... [взгляд испуг] [неуверенный] [топор]
 95. Un vindicateur juste là, je... je suis avec toi ! [взгляд испуг] [тебе] [неуверенный] [топор]
 96. Un vindicateur ! Recule, je t'aide ! [взгляд настороженный] [тебе] [нейтральный] [топор]
 97. Un vindicateur là-bas, j'arrive ! [взгляд настороженный] [тебе] [нейтральный] [топор]

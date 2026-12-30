@@ -10,7 +10,7 @@
 7. Bonne nuit. Réveille-moi si t'as besoin. En fait, non. [тебе]
 8. Bonne nuit. Demain, prem's pour me lever dernier. [тебе]
 9. Mes yeux se ferment tout seuls... bonne nuit. [тебе]
-10. Bonne nuit, dors bien. [тебе]
+10. Bonne nunuit, gros dodo. [тебе]
 11. Le premier qui s'endort a gagné. [тебе]
 12. Bonne nuit. Pourvu qu'il pleuve pas demain. [тебе]
 13. Bonne... [тебе]
@@ -19,5 +19,5 @@
 16. Tu dors déjà ? [тебе]
 17. Enfin, un peu de sommeil
 18. Chut... je dors. [тебе]
-19. Bonne nuit, dors bien. [тебе]
+19. Allez, dodo, dodo. [тебе]
 20. Bonne nuit. Heureusement que tu existes. [тебе]

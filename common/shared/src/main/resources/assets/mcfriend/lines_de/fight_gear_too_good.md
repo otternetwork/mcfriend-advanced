@@ -35,7 +35,7 @@
 33. Zu teuer für mich. Hier. [взгляд испуг] [тебе] [алмазная]
 34. Aus dem Nether?! Das ist eine Nummer zu groß für mich. [взгляд удивление] [тебе] [незеритовая]
 35. Das kann ich nicht mal heben. [взгляд удивление] [тебе] [незеритовая]
-36. Da setz ich erst mal aus. Nimm's zurück. [взгляд обычный] [тебе] [незеритовая]
+36. Da pass ich erst mal. Nimm's zurück. [взгляд обычный] [тебе] [незеритовая]
 37. Ich weiß noch nicht, wie man das benutzt. Hier. [взгляд вопрос] [тебе]
 38. Ich bin nicht so weit. Nimm's zurück. [взгляд вопрос] [тебе]
 39. Auf welches Ende kommt der Pfeil? [взгляд вопрос] [тебе] [лук]

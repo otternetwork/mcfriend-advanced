@@ -12,6 +12,6 @@
 9. So, das Mittagessen ist serviert.
 10. Ich bin ein verdammt guter Jäger, oder?
 11. Puh. Erwischt.
-12. Gut, wir erleben noch einen Tag.
+12. So, jetzt lässt sich's leben.
 13. Sorry. Aber ein Kater muss fressen. [взгляд грусть] [голос спокойно]
 14. Meine Beute!

@@ -3,7 +3,7 @@
 голос спокойно
 1. Merci, même s'il tient à peine. [взгляд обычный] [тебе]
 2. Merci ! Ça durera pas longtemps, mais ça ira. [взгляд обычный] [тебе]
-3. Ouf, il est à bout de souffle. Mais merci ! [взгляд удивление] [тебе]
+3. Oh, ça tient plus qu'à un fil. Mais merci ! [взгляд удивление] [тебе]
 4. Merci ! Il va encore pouvoir bosser un peu. [взгляд радость] [тебе]
 5. Il va bientôt casser. Mais merci ! [взгляд обычный] [тебе]
 6. Un outil qui a de l'expérience ! Merci. [взгляд радость] [тебе]

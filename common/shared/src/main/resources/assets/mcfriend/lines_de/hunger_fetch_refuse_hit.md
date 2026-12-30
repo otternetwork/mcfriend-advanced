@@ -7,7 +7,7 @@
 4. erst entschuldigen. [тебе]
 5. nein. tut immer noch weh. [тебе]
 6. für Leute, die schlagen, hol ich kein Essen. [тебе]
-7. hol's dir selbst. du hast eine schwere Hand. [тебе]
+7. hol's dir selbst. du haust ganz schön fest zu. [тебе]
 8. meine Gefühle sind verletzt. ich geh nicht. [тебе]
 9. du hast mich beleidigt. kein Essen für dich. [тебе]
 10. erst schlagen, und jetzt hast du Hunger? [тебе] [взгляд злость] [голос злой]

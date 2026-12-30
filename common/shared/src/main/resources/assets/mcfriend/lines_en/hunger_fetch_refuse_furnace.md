@@ -5,7 +5,7 @@
 2. Not going. Find it yourself. [взгляд обида] [тебе]
 3. Don't wanna. You took mine. [взгляд обида] [тебе]
 4. You take my stuff first, then ask for food? [взгляд обида] [тебе]
-5. You'll manage. [взгляд обида] [тебе]
+5. You'll live. [взгляд обида] [тебе]
 6. Nope. I'm offended. [взгляд обида] [тебе]
 7. Apologize for the furnace first. [взгляд обида] [тебе]
 8. No food 'til you apologize. [взгляд обида] [тебе]

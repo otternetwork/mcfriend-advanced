@@ -1,5 +1,5 @@
 # Sniffer
-1. Was zum Teufel ist das für ein Kerl?
+1. Was zum Teufel ist das für ein Vieh?
 2. Ganz schön kräftig, der Bursche.
 3. Die halten dich für den Süßen? Bitte. Ich bin der Süße.
 4. Der ist wie dieses Ding. Wie heißt das noch? Ein Cappuccibara?

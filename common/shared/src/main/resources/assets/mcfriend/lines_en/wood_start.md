@@ -13,7 +13,7 @@
 10. My pleasure! [взгляд обычный] [тебе]
 11. Coming, coming. [взгляд обычный] [тебе]
 12. Lumberjack Borya reporting for duty. [взгляд радость] [тебе]
-13. One paw here, one paw there. [взгляд прищур] [тебе]
+13. Back in two shakes of a tail. [взгляд прищур] [тебе]
 14. Fine, wait for the logs. [взгляд обычный] [тебе]
 15. Getting it done. [взгляд прищур] [тебе]
 16. Just a meow-ment! [взгляд прищур] [тебе]

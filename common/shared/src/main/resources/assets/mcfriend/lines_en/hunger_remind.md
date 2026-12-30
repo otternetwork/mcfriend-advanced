@@ -1,7 +1,7 @@
 # Just a reminder
 взгляд обычный
 голос спокойно
-1. gimme some food, dude. [тебе]
+1. gimme some food, please, dude. [тебе]
 2. so... any food? [тебе]
 3. hey, I'm still hungry. [тебе]
 4. didn't forget. wanna eat. [тебе]

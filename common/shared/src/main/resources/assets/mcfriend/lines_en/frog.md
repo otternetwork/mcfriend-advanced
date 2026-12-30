@@ -6,4 +6,4 @@
 5. Frog. Funny one.
 6. Swamp's crawling with 'em.
 7. Frogs eat bugs. Not fish...
-8. Sure, ribbit.
+8. Let's say... ribbit.

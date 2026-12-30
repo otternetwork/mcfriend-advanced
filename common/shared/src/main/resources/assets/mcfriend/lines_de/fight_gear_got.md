@@ -30,7 +30,7 @@
 28. Schwer, aber wenigstens tut's nicht weh. [взгляд обычный] [тебе] [железная]
 29. Jetzt sollen sie ruhig beißen. [взгляд прищур] [тебе] [железная]
 30. Gold! Seh ich schick aus? [взгляд радость] [тебе] [золотая]
-31. Die glänzt! Jetzt sieht man mich meilenweit. [взгляд радость] [тебе] [золотая]
+31. Das glänzt! Jetzt sieht man mich meilenweit. [взгляд радость] [тебе] [золотая]
 32. Hübsch. Aber wirkt nicht sehr stabil. [взгляд вопрос] [тебе] [золотая]
 33. Diamant?! Echt jetzt! [взгляд удивление] [тебе] [алмазная]
 34. Jetzt bin ich der teuerste Kater weit und breit. [взгляд прищур] [тебе] [алмазная]

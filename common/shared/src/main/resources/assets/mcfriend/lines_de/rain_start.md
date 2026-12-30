@@ -4,7 +4,7 @@
 1. Es regnet!
 2. Nein. Nein-nein-nein. Alles, nur das nicht.
 3. Himmel, was hab ich dir je getan?
-4. Regen! Ich lieb ihn, verdammt.
+4. Verdammt, Regen! Na toll.
 5. Fell, halt durch. [пауза 1] Jetzt kommen schwere Zeiten. [голос злой]
 6. Da oben hat jemand Wasser verschüttet. Und sich nicht mal entschuldigt.
 7. Regen. [пауза 1] War ja klar. Ohne geht's ja nicht.

@@ -35,7 +35,7 @@
 33. Trop cher pour moi. Tiens. [взгляд испуг] [тебе] [алмазная]
 34. De l'enfer ?! Ça me dépasse. [взгляд удивление] [тебе] [незеритовая]
 35. Je peux même pas soulever ça. [взгляд удивление] [тебе] [незеритовая]
-36. Je passe mon tour pour l'instant. Reprends-la. [взгляд обычный] [тебе] [незеритовая]
+36. Je passe mon tour pour l'instant. Tiens, reprends. [взгляд обычный] [тебе] [незеритовая]
 37. Je sais pas encore me servir de ça. Tiens. [взгляд вопрос] [тебе]
 38. Je suis pas prêt. Reprends-le. [взгляд вопрос] [тебе]
 39. La flèche, elle se met de quel côté ? [взгляд вопрос] [тебе] [лук]

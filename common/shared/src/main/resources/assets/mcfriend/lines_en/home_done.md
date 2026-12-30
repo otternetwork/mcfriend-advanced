@@ -42,6 +42,6 @@
 40. Miner's house ready! [взгляд радость] [заброшенная шахта] [смотрит на вещи]
 41. Underground, but cozy. [пауза 1] [взгляд обычный] Who would've thought. [заброшенная шахта] [смотрит на вещи]
 42. [взгляд прищур] No spiders in sight. [взгляд радость] Means it's our house now. [заброшенная шахта]
-43. House by the portal. [пауза 1] [взгляд радость] Coolest address in the district! [разрушенный портал] [смотрит на вещи]
+43. House by the portal. [пауза 1] [взгляд радость] Coolest address in the neighborhood! [разрушенный портал] [смотрит на вещи]
 44. If anything - portal's right there. [пауза 1] [взгляд обычный] But I like it here just fine. [разрушенный портал] [смотрит на вещи]
 45. You hit the portal, I'll guard the house. [взгляд вопрос] Deal? [разрушенный портал]

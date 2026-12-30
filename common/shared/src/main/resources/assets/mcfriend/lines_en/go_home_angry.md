@@ -12,7 +12,7 @@
 8. Going home. And don't talk to me. [взгляд злость] [тебе]
 9. Home? Good. I'll think about your behavior there. [взгляд прищур] [голос ворчит] [тебе]
 10. Going home. And don't call me! [взгляд злость] [тебе]
-11. Home? Might as well be the ends of the earth, long as you're not there. [взгляд злость] [тебе]
+11. Home? I'd go to the ends of the earth, long as you're not there. [взгляд злость] [тебе]
 12. Going home. Gonna be mad there. [взгляд обида] [голос ворчит] [тебе]
 13. Perfect. Home, and without you. [взгляд недовольный] [голос ворчит] [тебе]
 14. Home? I was just about to go myself! [взгляд недовольный] [голос ворчит] [тебе]

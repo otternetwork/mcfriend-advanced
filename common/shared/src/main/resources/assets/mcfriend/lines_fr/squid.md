@@ -5,5 +5,5 @@
 4. Ces tentacules sont plutôt sympas.
 5. Un poulpe. Ça s'appelle un poulpe ! Un marchand ambulant me l'a dit. [первой] [встречал торговца] [тебе]
 6. C'est bon ? J'en ai jamais goûté.
-7. Tant de monstres sous l'eau. C'est pour ça que je déteste l'eau !
+7. C'est plein de monstres, sous l'eau. Voilà pourquoi je déteste ça !
 8. Un calamar au four, en fait, c'est pas dur. Faut juste trouver comment le caser dedans.

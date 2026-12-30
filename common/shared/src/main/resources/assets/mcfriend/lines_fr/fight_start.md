@@ -87,6 +87,6 @@
 85. Ça sent la vase. Brr. [взгляд недовольный] [утопленник] [на суше]
 86. T'es couvert d'algues ! [взгляд удивление] [утопленник] [на суше]
 87. Encore quelqu'un qui est sorti de la rivière. [взгляд недовольный] [утопленник] [на суше]
-88. Au sec, t'as rien d'effrayant. [взгляд прищур] [утопленник] [на суше]
+88. Hors de l'eau, tu me fais pas peur. [взгляд прищур] [утопленник] [на суше]
 89. Avec un trident ? Ça, c'est le pompon. [взгляд прищур] [утопленник] [трезубец]
 90. Surtout pas le trident. [взгляд испуг] [утопленник] [трезубец]

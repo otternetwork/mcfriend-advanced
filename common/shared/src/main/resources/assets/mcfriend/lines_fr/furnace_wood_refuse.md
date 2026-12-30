@@ -6,7 +6,7 @@
 3. Non. Coupe-le toi-même. [взгляд обида] [тебе]
 4. J'ai pas envie. T'as pris mes affaires. [взгляд обида] [тебе]
 5. D'abord tu prends, et après tu demandes ? [взгляд обида] [тебе]
-6. Tu te débrouilleras. [взгляд обида] [тебе]
+6. Tu t'en passeras. [взгляд обида] [тебе]
 7. Excuse-toi d'abord. Après, on parlera du bois. [взгляд обида] [тебе]
 8. Le bois peut attendre. Je suis vexé. [взгляд обида] [тебе]
 9. J'ai pas envie. Je suis blessé. [взгляд обида] [тебе]
