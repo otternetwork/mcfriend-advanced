@@ -6,4 +6,4 @@
 5. Lula. Chama lula! Um vendedor ambulante me contou. [первой] [встречал торговца] [тебе]
 6. É gostosa? Nunca provei.
 7. Tanta aberração debaixo d'água. É por isso que eu odeio água!
-8. Pensando bem, assar não é difícil. Só tem que descobrir como enfiar na fornalha
+8. Pensando bem, assar esse bicho é fácil. Difícil é fazer ele caber na fornalha.

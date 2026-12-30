@@ -5,5 +5,5 @@
 2. Hier, das hab ich dir gestern nicht mehr gegeben. [взгляд обычный] [тебе]
 3. Brennholzlieferung. Ich bin wieder im Geschäft. [взгляд радость] [тебе]
 4. Ich bin wach. Und das ist für dich. [взгляд радость] [тебе]
-5. Hab ein Nickerchen gemacht, dich nicht vergessen. Fang. [взгляд радость] [тебе]
+5. Hab geschlafen und dich trotzdem nicht vergessen. Hier. [взгляд радость] [тебе]
 6. Hier ist, was ich vorm Schlafen gehackt hab. [взгляд обычный] [тебе]

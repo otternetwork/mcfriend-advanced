@@ -38,7 +38,7 @@
 35. Well, alright, slept pretty good. [вена] [энергия 7-9]
 36. What, already time? [вена] [энергия 7-9]
 37. Woke me up — means there's a job? [вена] [энергия 7-9]
-38. Good nap. I'll tell you later. [вена] [энергия 7-9]
+38. That was a good dream. I'll tell you later. [вена] [энергия 7-9]
 39. I was practically waking up myself. You just beat me to it. [вена] [энергия 7-9]
 40. Ready. Well, almost ready. [вена] [энергия 7-9]
 41. I'm well-rested. But waking me up is still rude. [энергия 9-10]

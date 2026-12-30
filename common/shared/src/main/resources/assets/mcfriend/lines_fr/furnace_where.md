@@ -11,7 +11,7 @@
 8. Ça te dérange si je pose un four ? Le meilleur endroit ? [взгляд вопрос] [тебе]
 9. C'est ta maison, c'est toi qui décides. Il va où, le four ? [взгляд обычный] [тебе]
 10. Tu choisis un endroit pour le four ? [взгляд вопрос] [тебе]
-11. Où caser le four ? [взгляд вопрос] [тебе]
+11. On le met où, ce four ? Faut lui trouver une petite place. [взгляд вопрос] [тебе]
 12. Il me faut un coin pour le four. Où ça ? [взгляд вопрос] [тебе]
 13. J'ai un four. C'est où sa place ? [взгляд вопрос] [тебе]
 14. Je vais faire fondre du fer. Je mets le four où ? [взгляд вопрос] [тебе]

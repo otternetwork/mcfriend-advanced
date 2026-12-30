@@ -4,7 +4,7 @@
 1. Bonne nuit. [тебе]
 2. Bonne nuit. Ronfle pas. [тебе]
 3. Bon, j'y vais. Bonne nuit. [тебе]
-4. Dors. Moi aussi, je vais roupiller. [тебе]
+4. Dors. Moi aussi, je vais dormir un peu. [тебе]
 5. Bonne nuit. Demain sera une belle journée. [тебе]
 6. Fais de beaux rêves. Les miens parleront de poisson. [тебе]
 7. Bonne nuit. Réveille-moi si t'as besoin. En fait, non. [тебе]

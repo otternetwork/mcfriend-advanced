@@ -1,6 +1,6 @@
 # Home: became home
 взгляд обычный
-1. Cozy in here. [взгляд радость] [строит сам] [смотрит на вещи]
+1. So nice and cozy in here. [взгляд радость] [строит сам] [смотрит на вещи]
 2. There you go. [пауза 1] [взгляд радость] Now this is a real home! [строит сам] [смотрит на вещи]
 3. You built, I watched. [пауза 1] [взгляд радость] Turned out a sweet pad! [строит сам]
 4. Who would've thought... [пауза 1] [взгляд радость] A cave turned into a home. And I said it'd turn out cool! [пещера] [смотрит на вещи]
@@ -17,7 +17,7 @@
 15. We're locals now. Gonna go bask in the sun. [взгляд радость] [деревня в саванне]
 16. [взгляд прищур] [голос ворчит] Cold? It's cold. [взгляд радость] [голос спокойно] But home is home. [деревня в снегах] [смотрит на вещи]
 17. [взгляд вопрос] Got the fire going? [пауза 1] [взгляд радость] Then that's it. This is our home. [деревня в снегах] [смотрит на вещи]
-18. [взгляд обычный] Still hate snow. [пауза 1] [взгляд радость] But this house? I like it. [деревня в снегах]
+18. [взгляд обычный] I never did learn to love snow. [пауза 1] [взгляд радость] But this house, I love. [деревня в снегах]
 19. Smells like pine and home. [пауза 1] [взгляд радость] Best smell ever! [деревня в тайге] [смотрит на вещи]
 20. The villager never came back. [пауза 1] [взгляд радость] Means the house is ours! [деревня в тайге] [смотрит на вещи]
 21. Forest, pines, own home... [пауза 1] [взгляд радость] I'm not going anywhere. [деревня в тайге]

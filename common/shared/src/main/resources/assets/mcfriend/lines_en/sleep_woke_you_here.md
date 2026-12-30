@@ -11,7 +11,7 @@
 8. You waited for me? Thanks! [тебе]
 9. Mmm... slept like a log. [тебе]
 10. I'm rested! Where to now? [тебе] [взгляд вопрос] [голос вопрос]
-11. Good thing you didn't leave. [тебе]
+11. I'm so glad you didn't leave. [тебе]
 12. Ready to keep working! [тебе]
 13. Mmm... was I out long? [тебе] [взгляд вопрос] [голос вопрос]
 14. Thanks for the bed! Slept great. [тебе]

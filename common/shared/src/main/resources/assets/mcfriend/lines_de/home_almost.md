@@ -13,7 +13,7 @@
 11. Überall Sand... aber das Zuhause gehört fast uns. [взгляд прищур] [деревня в пустыне] [смотрит на вещи]
 12. Das war's. Jetzt ist das ganz bestimmt unser Zuhause. [деревня в пустыне] [смотрит на вещи]
 13. Kommt der Besitzer nicht mehr zurück, um seine Sachen zu holen? [взгляд вопрос] [деревня в саванне] [смотрит на вещи]
-14. Warm, trocken... Man kann hier wohnen! [взгляд радость] [деревня в саванне] [смотрит на вещи]
+14. Warm, trocken... Hier lässt sich's leben! [взгляд радость] [деревня в саванне] [смотрит на вещи]
 15. Das war's. Jetzt ist das ganz bestimmt unser Zuhause. [деревня в саванне] [смотрит на вещи]
 16. [взгляд прищур] [голос ворчит] Kalt ist es trotzdem... [взгляд обычный] [голос спокойно] Aber es fühlt sich wie Zuhause an. [деревня в снегах] [смотрит на вещи]
 17. Ein fremdes Haus, ein kaltes Biom... [взгляд прищур] [голос ворчит] Und trotzdem fast ein Zuhause. [деревня в снегах] [смотрит на вещи]

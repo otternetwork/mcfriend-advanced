@@ -6,12 +6,12 @@
 63. Gut, dass wir ein Haus haben. [тебе]
 64. Wenn dieser Regen doch endlich aufhören würde
 65. Soll's draußen ruhig schütten. Wir sind drinnen.
-66. Häuschen
+66. Mein Häuschen...
 68. Ich trockne mich gleich hier. [мокрый]
 69. Bester Platz der Welt. Vor allem jetzt.
 70. Das Fell trocknet, die Pfoten wärmen sich. Das Leben ist schön.
 71. Komm an den Ofen, hier ist's schön! [тебе]
-72. Haus. Warm. Trocken. Meins.
+72. Häuschen. Warm. Trocken. Meins.
 73. Der Regen trommelt aufs Dach.
 74. Hier rühr ich mich nicht weg. Nicht mal für Fisch. [пауза 1] Okay, vielleicht für Fisch.
 75. Genau dafür sind Häuser da!

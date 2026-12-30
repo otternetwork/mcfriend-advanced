@@ -4,7 +4,7 @@
 1. Gute Nacht. [тебе]
 2. Nacht. Schnarch nicht. [тебе]
 3. So, ich bin weg. Nacht. [тебе]
-4. Schlaf. Ich ratz auch ein bisschen. [тебе]
+4. Schlaf. Ich schlaf auch ein bisschen. [тебе]
 5. Nacht. Morgen wird ein guter Tag. [тебе]
 6. Süße Träume. Meine handeln von Fisch. [тебе]
 7. Nacht. Weck mich, wenn's sein muss. Lieber doch nicht. [тебе]

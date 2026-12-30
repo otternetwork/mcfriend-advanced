@@ -10,7 +10,7 @@
 6. Tá, dorme. Eu durmo em outro lugar. Talvez. [своя]
 7. Você sabe que é minha. Você sabe. E mesmo assim. [своя]
 8. Tô cedendo. Mas vou lembrar. [своя]
-9. Quentinha. Esquentei pra você. De nada. [своя]
+9. Quentinha. Esquentei pra você. Vê se dá valor. [своя]
 10. Ah. É sua? Eu não sabia. Quase. [твоя]
 11. Tá bom, tá bom, tô saindo. É que aqui é mais confortável. [твоя]
 12. Só queria tirar um cochilo. [твоя]

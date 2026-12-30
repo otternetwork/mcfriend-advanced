@@ -5,7 +5,7 @@
 3. Hey! Und was ist mit mir?! [взгляд обида] [тебе]
 4. Komm zurück! [взгляд грусть] [тебе]
 5. Warte auf mich! [взгляд испуг] [тебе]
-6. Lass mich nicht im Stich! [взгляд испуг] [тебе]
+6. Lass mich nicht allein! [взгляд испуг] [тебе]
 7. Du hast mich nicht bemerkt?! [взгляд обида] [тебе]
 8. Ich sitz doch direkt hier! [взгляд обида] [тебе]
 9. Was, hörst du mich nicht?! [взгляд недовольный] [тебе]

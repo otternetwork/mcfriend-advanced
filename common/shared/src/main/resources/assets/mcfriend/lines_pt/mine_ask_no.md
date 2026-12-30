@@ -13,6 +13,6 @@
 10. Magoei. Eu queria aprender a andar na mina. [тебе] [взгляд обида] [голос ворчит]
 11. Tá bom, tá bom, tô indo. [тебе] [взгляд недовольный] [голос ворчит]
 12. Tá. Mina pra mim, por enquanto, não. [тебе]
-13. Ai... Volta logo! [тебе]
+13. Ah... Volta logo! [тебе]
 14. Então tá. Vou subir. [тебе] [взгляд обычный]
 15. Ai. A mina pode esperar. [тебе] [взгляд обычный]

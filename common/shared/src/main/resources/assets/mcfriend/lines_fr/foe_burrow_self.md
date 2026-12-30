@@ -14,4 +14,4 @@
 12. Assez traîné dans le terrier, je rentre ! [тебе]
 13. Je cours à la maison ! Merci d'être venu ! [тебе]
 14. T'inquiète, la maison est pas loin. [тебе]
-15. Je rentre ! Et toi non plus, traîne pas trop. [тебе]
+15. Je rentre ! Et toi, traîne pas trop dehors non plus. [тебе]

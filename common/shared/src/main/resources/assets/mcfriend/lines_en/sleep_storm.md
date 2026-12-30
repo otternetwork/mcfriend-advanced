@@ -2,7 +2,7 @@
 взгляд обычный
 голос спокойно
 1. Thunderstorm. Sleeping by day is the best idea anyone ever had.
-2. You lay down? I'll join you. Under the covers, thunder's not scary. [тебе]
+2. You're in bed? Then so am I. Thunder's not scary under a blanket. [тебе]
 3. Let it rumble. We're sleeping.
 4. Daytime napping is weird. But during a storm? Fair game.
 5. We'll sleep through the storm. Solid plan.

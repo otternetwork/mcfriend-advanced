@@ -19,5 +19,5 @@
 16. Un nouveau lit ! Je le réserve, il est à moi ! [сам]
 17. Je savais que tu ne m'oublierais pas. [тебе] [сам]
 18. Bel endroit. Je vais dormir ici. [сам]
-19. Merci pour le lit. J'ai remarqué. [тебе] [сам]
+19. Merci pour le lit. Je l'oublierai pas. [тебе] [сам]
 20. Maintenant, j'ai un endroit où dormir. [сам]

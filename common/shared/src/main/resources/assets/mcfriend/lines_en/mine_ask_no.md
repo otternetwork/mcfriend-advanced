@@ -13,6 +13,6 @@
 10. Hurtful. I wanted to learn to walk in the mine. [тебе] [взгляд обида] [голос ворчит]
 11. Okay, okay, I'm leaving. [тебе] [взгляд недовольный] [голос ворчит]
 12. Understood. Mine's a no-go for me for now. [тебе]
-13. Sigh... Come back soon! [тебе]
+13. Oh well... Come back soon! [тебе]
 14. Alright then. I'm heading up. [тебе] [взгляд обычный]
 15. Sigh. The mine can wait. [тебе] [взгляд обычный]

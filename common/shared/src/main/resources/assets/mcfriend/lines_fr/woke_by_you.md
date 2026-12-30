@@ -38,7 +38,7 @@
 35. Bon, d'accord, j'ai plutôt bien dormi. [вена] [энергия 7-9]
 36. Quoi, c'est déjà l'heure ? [вена] [энергия 7-9]
 37. Tu m'as réveillé, donc il y a du boulot ? [вена] [энергия 7-9]
-38. Bonne sieste. Je te raconterai plus tard. [вена] [энергия 7-9]
+38. C'était un beau rêve. Je te raconterai plus tard. [вена] [энергия 7-9]
 39. J'étais presque en train de me réveiller tout seul. T'as juste été plus rapide. [вена] [энергия 7-9]
 40. Prêt. Enfin, presque prêt. [вена] [энергия 7-9]
 41. Je suis bien reposé. Mais réveiller quelqu'un, ça reste impoli. [энергия 9-10]

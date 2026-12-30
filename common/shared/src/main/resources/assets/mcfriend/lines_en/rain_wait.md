@@ -13,7 +13,7 @@
 110. Fur's almost dry. Almost.
 111. Somewhere out there, the sun's shining...
 112. I could nap. Sleep's good when it's raining.
-113. You not getting wet over there? [тебе]
+113. You're not getting wet out there, are you? [тебе]
 114. Puddles are growing. [пауза 1] Not stepping in those.
 115. Sitting pretty.
 116. Rain's for thinking. About fish, for example.

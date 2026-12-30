@@ -4,7 +4,7 @@
 1. Merci ! Je dors un peu. [тебе]
 2. Un lit ! T'es le meilleur. Je vais dormir. [тебе]
 3. Oh, merci... Mes yeux se ferment tout seuls. [тебе]
-4. Ça, c'est de l'attention ! Je pique un petit somme. [тебе]
+4. Tu prends drôlement soin de moi ! Je pique un petit somme. [тебе]
 5. Merci, je fais vite ! Juste me reposer. [тебе]
 6. Comment t'as deviné ? J'suis tellement fatigué... Merci ! [тебе] [взгляд удивление]
 7. Merci. Réveille-moi s'il y a quoi que ce soit. [тебе]

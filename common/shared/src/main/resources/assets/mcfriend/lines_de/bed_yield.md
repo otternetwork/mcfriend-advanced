@@ -10,7 +10,7 @@
 6. Na gut, schlaf. Ich schlafe woanders. Vielleicht. [своя]
 7. Du weißt, dass es meins ist. Du weißt es. Und trotzdem. [своя]
 8. Ich geb's ab. Aber ich merk's mir. [своя]
-9. Warm. Hab's dir vorgewärmt. Weiß zu schätzen. [своя]
+9. Schön warm. Hab ich dir vorgewärmt. Kannst ruhig dankbar sein. [своя]
 10. Oh. Deins? Wusste ich nicht. Fast. [твоя]
 11. Schon gut, schon gut, ich geh ja. Hier ist es nur gemütlicher. [твоя]
 12. Wollte nur kurz ein Nickerchen machen. [твоя]

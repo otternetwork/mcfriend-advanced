@@ -5,7 +5,7 @@
 3. Hé ! Et moi alors ?! [взгляд обида] [тебе]
 4. Reviens ! [взгляд грусть] [тебе]
 5. Attends-moi ! [взгляд испуг] [тебе]
-6. M'abandonne pas ! [взгляд испуг] [тебе]
+6. Me laisse pas tout seul ! [взгляд испуг] [тебе]
 7. Tu m'as pas remarqué ?! [взгляд обида] [тебе]
 8. Je suis assis juste là ! [взгляд обида] [тебе]
 9. Quoi, tu m'entends pas ?! [взгляд недовольный] [тебе]

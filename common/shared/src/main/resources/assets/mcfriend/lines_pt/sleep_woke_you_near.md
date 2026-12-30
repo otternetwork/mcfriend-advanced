@@ -15,4 +15,4 @@
 12. Descansei! Pega sua cama. [тебе]
 13. Não dá pra largar cama numa mina! Toma. [тебе]
 14. Tô aqui! A cama tá aqui. Pega. [тебе]
-15. Valeu pelo cochilo! Devolvendo a cama. [тебе]
+15. Valeu, dormi bem demais! Toma sua cama de volta. [тебе]

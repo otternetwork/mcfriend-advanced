@@ -15,4 +15,4 @@
 12. Rested! Catch your bed. [тебе]
 13. Can't just leave a bed in a mine! Here. [тебе]
 14. I'm here! Bed's here. Take it. [тебе]
-15. Thanks for the nap! Returning the bed. [тебе]
+15. Thanks, I slept so well! Here's your bed back. [тебе]

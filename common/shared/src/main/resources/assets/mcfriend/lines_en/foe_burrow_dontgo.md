@@ -5,7 +5,7 @@
 3. Hey! What about me?! [взгляд обида] [тебе]
 4. Come back! [взгляд грусть] [тебе]
 5. Wait for me! [взгляд испуг] [тебе]
-6. Don't abandon me! [взгляд испуг] [тебе]
+6. Don't leave me! [взгляд испуг] [тебе]
 7. You didn't notice me?! [взгляд обида] [тебе]
 8. I'm sitting right here! [взгляд обида] [тебе]
 9. What, can't you hear me?! [взгляд недовольный] [тебе]

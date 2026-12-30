@@ -10,7 +10,7 @@
 6. Fine, sleep. I'll sleep somewhere else. Maybe. [своя]
 7. You know it's mine. You know. And you take it anyway. [своя]
 8. Giving it up. But I'll remember. [своя]
-9. Warm. Warmed it up for you. Appreciate it. [своя]
+9. It's warm. I warmed it just for you. Be grateful. [своя]
 10. Oh. Yours? I didn't know. Almost. [твоя]
 11. Alright, alright, leaving. It's just comfier. [твоя]
 12. Just wanted a quick nap. [твоя]

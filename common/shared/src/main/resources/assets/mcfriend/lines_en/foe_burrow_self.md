@@ -14,4 +14,4 @@
 12. Enough sitting in the burrow, I'm going home! [тебе]
 13. I'm running home! Thanks for coming! [тебе]
 14. Don't worry, home's not far. [тебе]
-15. I'm off home! And you don't wander too long either. [тебе]
+15. I'm off home! And don't you stay out too late either. [тебе]

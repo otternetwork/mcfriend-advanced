@@ -6,4 +6,4 @@
 5. Un poulpe. Ça s'appelle un poulpe ! Un marchand ambulant me l'a dit. [первой] [встречал торговца] [тебе]
 6. C'est bon ? J'en ai jamais goûté.
 7. Tant de monstres sous l'eau. C'est pour ça que je déteste l'eau !
-8. À bien y penser, le faire griller, c'est pas dur. Faut juste trouver comment le fourrer dans le four
+8. En fait, le cuire au four, c'est pas dur. Faut juste trouver comment le fourrer dedans.

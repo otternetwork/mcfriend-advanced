@@ -6,12 +6,12 @@
 63. Ainda bem que a gente tem casa. [тебе]
 64. Bem que essa chuva podia parar logo
 65. Que chova lá fora. A gente tá aqui dentro.
-66. Casinha
+66. Ah, minha casinha...
 68. Vou me secar aqui mesmo. [мокрый]
 69. Melhor lugar do mundo. Principalmente agora.
 70. O pelo secando, as patas esquentando. A vida é boa.
 71. Vem pra perto do fogo, tá gostoso aqui! [тебе]
-72. Casa. Quente. Seca. Minha.
+72. Casinha. Quente. Seca. Minha.
 73. A chuva tá batucando no telhado.
 74. Daqui não saio. Nem por peixe. [пауза 1] Tá, talvez por peixe.
 75. É exatamente pra isso que servem as casas!

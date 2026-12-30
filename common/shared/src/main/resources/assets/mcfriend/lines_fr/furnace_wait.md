@@ -9,7 +9,7 @@
 6. J'attends. Rien ne presse. [взгляд обычный]
 7. Ce sera bientôt prêt. [взгляд обычный]
 8. J'adore regarder le feu. [взгляд радость]
-9. Le feu crépite. C'est agréable. [взгляд радость]
+9. Le feu crépite. On est bien. [взгляд радость]
 10. Je reste là jusqu'à ce que ce soit fini. [взгляд обычный]
 11. Le fer est au feu. J'attends. [взгляд обычный]
 12. Je me réchauffe en attendant le fer. [взгляд радость]

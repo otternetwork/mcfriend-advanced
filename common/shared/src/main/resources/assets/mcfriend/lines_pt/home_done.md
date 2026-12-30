@@ -1,6 +1,6 @@
 # Casa: virou casa
 взгляд обычный
-1. Aconchegante aqui. [взгляд радость] [строит сам] [смотрит на вещи]
+1. Que aconchego isso aqui. [взгляд радость] [строит сам] [смотрит на вещи]
 2. Pronto. [пауза 1] [взгляд радость] Agora isso é uma casa de verdade! [строит сам] [смотрит на вещи]
 3. Você construiu, eu assisti. [пауза 1] [взгляд радость] Ficou um cantinho e tanto! [строит сам]
 4. Quem diria... [пауза 1] [взгляд радость] Uma caverna virou casa. E eu disse que ia ficar legal! [пещера] [смотрит на вещи]
@@ -17,7 +17,7 @@
 15. Agora somos moradores. Vou tomar um solzinho. [взгляд радость] [деревня в саванне]
 16. [взгляд прищур] [голос ворчит] Frio? Tá frio. [взгляд радость] [голос спокойно] Mas casa é casa. [деревня в снегах] [смотрит на вещи]
 17. [взгляд вопрос] Acendeu o fogo? [пауза 1] [взгляд радость] Então pronto. Essa é a nossa casa. [деревня в снегах] [смотрит на вещи]
-18. [взгляд обычный] Ainda odeio neve. [пауза 1] [взгляд радость] Mas essa casa? Gostei. [деревня в снегах]
+18. [взгляд обычный] De neve eu nunca aprendi a gostar. [пауза 1] [взгляд радость] Mas dessa casa, sim. [деревня в снегах]
 19. Cheiro de pinheiro e de casa. [пауза 1] [взгляд радость] O melhor cheiro do mundo! [деревня в тайге] [смотрит на вещи]
 20. O aldeão nunca voltou. [пауза 1] [взгляд радость] Quer dizer que a casa é nossa! [деревня в тайге] [смотрит на вещи]
 21. Floresta, pinheiros, casa própria... [пауза 1] [взгляд радость] Não saio daqui. [деревня в тайге]

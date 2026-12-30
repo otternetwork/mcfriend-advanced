@@ -12,4 +12,4 @@
 9. Gut, dass das Bett groß ist. [тебе]
 10. Nebeneinander schläft es sich ruhiger. [тебе]
 11. Hör auf, dich zu wälzen, sonst weckst du mich. [тебе]
-12. Schlaf. Ich bin direkt hier. [тебе]
+12. Schlaf. Ich bin ja bei dir. [тебе]

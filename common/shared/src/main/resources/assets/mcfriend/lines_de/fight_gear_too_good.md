@@ -27,7 +27,7 @@
 25. Eisen? Darin komm ich keinen Schritt weit. [взгляд удивление] [тебе] [железная]
 26. Danke, aber ich bin noch klein. [взгляд грусть] [тебе] [железная]
 27. Dafür bin ich noch nicht groß genug. Hier. [взгляд грусть] [тебе] [железная]
-28. Gold? Die mach ich nur dreckig. [взгляд испуг] [тебе] [золотая]
+28. Gold? Das mach ich nur dreckig. [взгляд испуг] [тебе] [золотая]
 29. Hübsch, aber noch nicht für mich. [взгляд прищур] [тебе] [золотая]
 30. Dafür bin ich nicht so weit. Nimm's zurück. [взгляд обычный] [тебе] [золотая]
 31. Diamant?! Dafür bin ich noch nicht so weit. [взгляд удивление] [тебе] [алмазная]

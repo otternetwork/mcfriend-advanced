@@ -6,4 +6,4 @@
 5. Tintenfisch. Das heißt Tintenfisch! Hat mir ein fahrender Händler erzählt. [первой] [встречал торговца] [тебе]
 6. Lecker? Nie probiert.
 7. So viele Freaks unter Wasser. Deshalb hasse ich Wasser!
-8. Wenn ich so drüber nachdenke, braten ist nicht schwer. Muss nur rausfinden, wie man den in den Ofen stopft
+8. Eigentlich wär der im Ofen schnell gebraten. Muss nur rausfinden, wie man ihn da reinstopft.

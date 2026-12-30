@@ -13,6 +13,6 @@
 10. Tout s'est renversé ! Pourquoi ?! [взгляд недовольный] [тебе]
 11. Pas cool. Je m'en servais ! [взгляд недовольный] [тебе]
 12. Ça va pas ? Le feu brûlait ! [взгляд недовольный] [тебе]
-13. Hé-hé-hé ! Qu'est-ce qu'il t'a fait, le four ? [взгляд недовольный] [тебе]
+13. Eh oh ! Qu'est-ce qu'il t'a fait, ce pauvre four ? [взгляд недовольный] [тебе]
 14. Cassé ? Et je suis censé faire fondre où, maintenant ? [взгляд недовольный] [тебе]
 15. Moi je fais fondre, et toi tu casses tout ! [взгляд злость] [голос злой] [тебе]

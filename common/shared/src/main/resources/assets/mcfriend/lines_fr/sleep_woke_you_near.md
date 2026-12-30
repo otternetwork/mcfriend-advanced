@@ -15,4 +15,4 @@
 12. Reposé ! Attrape ton lit. [тебе]
 13. On peut pas laisser un lit dans une mine ! Tiens. [тебе]
 14. Je suis là ! Le lit aussi. Prends-le. [тебе]
-15. Merci pour la sieste ! Je te rends le lit. [тебе]
+15. Merci, j'ai super bien dormi ! Je te rends le lit. [тебе]

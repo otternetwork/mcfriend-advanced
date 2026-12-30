@@ -19,5 +19,5 @@
 16. New bed! Dibs, it's mine! [сам]
 17. Knew you wouldn't forget about me. [тебе] [сам]
 18. Nice spot. Gonna sleep here. [сам]
-19. Thanks for the bed. I noticed. [тебе] [сам]
+19. Thanks for the bed. That was kind. I noticed. [тебе] [сам]
 20. Now I got a place to sleep. [сам]

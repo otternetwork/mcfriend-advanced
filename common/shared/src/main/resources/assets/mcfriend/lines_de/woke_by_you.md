@@ -38,7 +38,7 @@
 35. Na gut, hab ganz gut geschlafen. [вена] [энергия 7-9]
 36. Was, schon Zeit? [вена] [энергия 7-9]
 37. Du hast mich geweckt, also gibt's Arbeit? [вена] [энергия 7-9]
-38. Gutes Nickerchen. Erzähl ich dir später. [вена] [энергия 7-9]
+38. Das war ein schöner Traum. Erzähl ich dir später. [вена] [энергия 7-9]
 39. Ich bin praktisch selbst aufgewacht. Du warst nur schneller. [вена] [энергия 7-9]
 40. Bereit. Na ja, fast bereit. [вена] [энергия 7-9]
 41. Ich bin gut ausgeruht. Aber jemanden zu wecken ist trotzdem unhöflich. [энергия 9-10]

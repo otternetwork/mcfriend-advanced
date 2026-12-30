@@ -11,7 +11,7 @@
 8. Posso colocar uma fornalha? Qual o melhor lugar? [взгляд вопрос] [тебе]
 9. A casa é sua, você decide. Onde vai a fornalha? [взгляд обычный] [тебе]
 10. Vai escolher um lugar pra fornalha? [взгляд вопрос] [тебе]
-11. Onde eu enfio a fornalha? [взгляд вопрос] [тебе]
+11. Onde a gente arruma um cantinho pra fornalha? [взгляд вопрос] [тебе]
 12. Preciso de um canto pra fornalha. Onde? [взгляд вопрос] [тебе]
 13. Tenho uma fornalha. Qual é o lugar dela? [взгляд вопрос] [тебе]
 14. Vou fundir um pouco de ferro. Onde coloco a fornalha? [взгляд вопрос] [тебе]

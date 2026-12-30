@@ -9,5 +9,5 @@
 6. Ossos dentro da rocha... Tão aqui há séculos. [впервые]
 7. Ainda bem que esse bicho não tá mais vivo. [впервые] [взгляд настороженный]
 8. Isso sim é esqueleto! [впервые]
-9. Será que ele era amigável? [впервые] [взгляд вопрос] [голос вопрос]
+9. Será que ele era bonzinho? [впервые] [взгляд вопрос] [голос вопрос]
 10. Nunca vi ossos tão grandes! [впервые]

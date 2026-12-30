@@ -14,5 +14,5 @@
 11. Wenn du mich brauchst, ich bin im Wäldchen. [тебе] [роща есть]
 12. Ich geh ins Wäldchen. Ich pflanz alles, was ich hab. [тебе] [роща есть]
 13. Ich geh im Wäldchen arbeiten. [тебе] [роща есть]
-14. Ab ins Wäldchen. Vermisst du mich? Komm vorbei. [взгляд радость] [тебе] [роща есть]
+14. Ab ins Wäldchen. Wenn du mich vermisst, komm vorbei. [взгляд радость] [тебе] [роща есть]
 15. So, genug Setzlinge. Ich pflanz mein eigenes Wäldchen! [взгляд радость] [тебе] [рощи нет]
