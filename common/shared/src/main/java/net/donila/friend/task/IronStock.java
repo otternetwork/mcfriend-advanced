@@ -69,9 +69,9 @@ public final class IronStock {
     // Огонь погас, топить нечем: до какого тика к печке не подходить и что он тогда видел. Не сохраняется.
     private long deadTo = -1L;
     private DeadFurnace.Seen deadSeen;
-    // У какой печки и мог ли он тогда распилить бревно на топливо (доскам есть место в мешке).
+    // У какой печки и было ли тогда в мешке, чем топить (Furnace.heatsNow).
     private BlockPos deadWhere;
-    private boolean deadSaws;
+    private boolean deadHeats;
 
     public IronThings.Spread spread(BoryaEntity who, ServerLevel world3) {
         long now2 = world3.getGameTime();
@@ -233,7 +233,7 @@ public final class IronStock {
             this.deadWhere = where.immutable();
             this.deadTo = world3.getGameTime() + DeadFurnace.PAUSE;
             this.deadSeen = this.seen(who, world3, furnace2, null);
-            this.deadSaws = Furnace.sawsFuel(who, world3);
+            this.deadHeats = Furnace.heatsNow(who, world3);
         }
     }
 
@@ -251,8 +251,8 @@ public final class IronStock {
 
         if (world3.getGameTime() < this.deadTo) {
             DeadFurnace.Seen now = this.seen(who, world3, furnace2, noRoad);
-            boolean sawsNow = !this.deadSaws && Furnace.sawsFuel(who, world3);
-            if (!DeadFurnace.retry(this.deadSeen, now) && !DeadFurnace.sawsAgain(now, sawsNow)) {
+            boolean heatsNow = Furnace.heatsNow(who, world3);
+            if (!DeadFurnace.retry(this.deadSeen, now) && !DeadFurnace.heatsAgain(this.deadHeats, heatsNow, now)) {
                 return true;
             }
         }

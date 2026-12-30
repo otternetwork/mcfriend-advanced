@@ -49,9 +49,12 @@ enum DeadFurnace {
         return !now.burns && now.fuelFits && (now.bagFuel > before.bagFuel || chestHelps);
     }
 
-    /** Брёвна в мешке были и тогда, но доскам не было места; место появилось (sawsNow) - есть чем топить. */
-    static boolean sawsAgain(Seen now, boolean sawsNow) {
-        return sawsNow && !now.burns && now.fuelFits;
+    /**
+     * Тогда топить из мешка было нечем (heated), а теперь есть чем (heatsNow): доскам из брёвен нашлось место, или
+     * вместо брёвен дали уголь. Числом bagFuel это не видно: брёвен было 128 в досках, угля стало 16.
+     */
+    static boolean heatsAgain(boolean heated, boolean heatsNow, Seen now) {
+        return !heated && heatsNow && !now.burns && now.fuelFits;
     }
 
     /**

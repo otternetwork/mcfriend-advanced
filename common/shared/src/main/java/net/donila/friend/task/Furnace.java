@@ -378,6 +378,11 @@ public final class Furnace {
         return Box.count(who.bag(), Furnace::logBurns) * 4 + Box.count(who.bag(), Furnace::plankBurns);
     }
 
+    // Есть ли в мешке, чем топить прямо сейчас: уголь, горючие доски или бревно, которое можно распилить.
+    static boolean heatsNow(BoryaEntity who, ServerLevel world3) {
+        return IronThings.cornerByHim(who) > 0 || Box.has(who.bag(), Furnace::plankBurns) || sawsFuel(who, world3);
+    }
+
     // Есть ли бревно, которое sawFuel распилит на топливо: доскам из него есть место в мешке.
     static boolean sawsFuel(BoryaEntity who, ServerLevel world3) {
         Container sack = who.bag();
