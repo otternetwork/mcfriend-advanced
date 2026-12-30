@@ -87,6 +87,11 @@ public final class BoryaModel extends PlayerModel<WalkerEntity> {
             : who.getUseItem().is(Items.CROSSBOW) ? ArmPose.CROSSBOW_CHARGE : ArmPose.EMPTY;
         this.leftArmPose = who.isUsingItem() && who.getUsedItemHand() == InteractionHand.OFF_HAND && who.getUseItem().is(Items.SHIELD) ? ArmPose.BLOCK : ArmPose.EMPTY;
         super.prepareMobModel(who, step2, span, share2);
+        // Сидит у огня: ноги вперёд, как у ездока. Рендерер ставит riding до этого вызова, каждый кадр заново.
+        if (who.hasPose(Pose.SITTING)) {
+            this.riding = true;
+        }
+
         float raw = who.tailTuckAmount(share2);
         this.tailBlend = raw * raw * (3.0F - 2.0F * raw);
     }

@@ -123,6 +123,7 @@ import net.donila.friend.task.Valuables;
 import net.donila.friend.task.Mine;
 import net.donila.friend.task.PlayerSpells;
 import net.donila.friend.task.ThingMemory;
+import net.donila.friend.task.WarmSpot;
 import net.donila.friend.wheel.Wheel;
 import net.donila.friend.wood.Request;
 import net.minecraft.ChatFormatting;
@@ -223,6 +224,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
     private final Said said = new Said();
     private final Met met = new Met();
     private final ThingMemory modThings = new ThingMemory();
+    private final WarmSpot warmSpot = new WarmSpot();
     private ResourceLocation ordered2;
     private long orderedWhen;
     private boolean crouch;
@@ -779,6 +781,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     public ThingMemory modThings() {
         return this.modThings;
+    }
+
+    public WarmSpot warmSpot() {
+        return this.warmSpot;
+    }
+
+    @Override
+    protected boolean sitsByFire() {
+        return this.warmSpot.sits(this);
     }
 
     public void crouch(boolean must) {
@@ -3723,6 +3734,7 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
         this.water.tick(this);
         this.aboutRain.tick(this);
+        this.warmSpot.tick(this);
         this.aboutTired.tick(this);
         if (Panel.running() && ++this.sinceShown >= 5) {
             this.sinceShown = 0;

@@ -70,6 +70,11 @@ public final class Said {
                 return 20L;
             }
 
+            // Раз за вечер или непогоду считает WarmTimes.
+            if (kind.getPath().startsWith("warm_")) {
+                return 20L;
+            }
+
             // Дороги к игроку нет: раз за каждое «Иди за мной» считает Follow, здесь - только чтобы не твердил одно и то же.
             if (Lines.FOLLOW_NO_ROAD.equals(kind)) {
                 return 2400L;

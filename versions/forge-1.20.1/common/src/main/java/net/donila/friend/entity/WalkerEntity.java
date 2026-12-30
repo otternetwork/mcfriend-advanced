@@ -2048,6 +2048,10 @@ public class WalkerEntity extends PathfinderMob {
         return false;
     }
 
+    protected boolean sitsByFire() {
+        return false;
+    }
+
     private void swimLook() {
         if (!this.level().isClientSide && !this.isSleeping() && !this.withoutConsciousness()) {
             boolean afloat = !this.isPassenger() && this.deepWater() && this.rows();
@@ -2055,7 +2059,8 @@ public class WalkerEntity extends PathfinderMob {
                 this.setSwimming(afloat);
             }
 
-            Pose want = afloat ? Pose.SWIMMING : (this.crouch() ? Pose.CROUCHING : Pose.STANDING);
+            Pose want = afloat ? Pose.SWIMMING
+                : this.crouch() ? Pose.CROUCHING : this.sitsByFire() ? Pose.SITTING : Pose.STANDING;
             if (this.getPose() != want) {
                 this.setPose(want);
             }
