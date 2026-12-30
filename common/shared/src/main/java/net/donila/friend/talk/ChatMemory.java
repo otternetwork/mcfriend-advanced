@@ -23,6 +23,7 @@ public final class ChatMemory {
     static final long NANOS = 10L * 60L * 1_000_000_000L;
 
     private final Map<Between, Talk> talks = new HashMap<>();
+    private int timesCleared;
 
     /** Who talks with whom, by UUID. */
     public record Between(UUID player, UUID borya) {
@@ -60,9 +61,15 @@ public final class ChatMemory {
         return List.copyOf(fitting);
     }
 
-    /** Only for an answer the player got to see. */
-    public synchronized void remember(Between who, Setting setting, Llm.Exchange exchange, Collection<String> names,
-                                      long now) {
+    /** To be read before asking and given to {@link #remember} with the answer. */
+    public synchronized int timesCleared() {
+        return this.timesCleared;
+    }
+
+    /** Only for an answer the player got to see. Asked before the last {@link #forgetAll}, it is not stored. */
+    public synchronized void remember(Between who, Setting setting, int clearedWhenAsked, Llm.Exchange exchange,
+                                      Collection<String> names, long now) {
+        if (clearedWhenAsked != this.timesCleared) return;
         if (exchange.question().isBlank() || exchange.answer().isBlank()) return;
         forgetOld(now);
         Talk talk = this.talks.get(who);
@@ -80,6 +87,7 @@ public final class ChatMemory {
     }
 
     public synchronized void forgetAll() {
+        this.timesCleared++;
         this.talks.clear();
     }
 

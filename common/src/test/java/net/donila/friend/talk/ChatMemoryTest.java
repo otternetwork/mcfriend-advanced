@@ -27,7 +27,7 @@ class ChatMemoryTest {
     }
 
     private void remember(ChatMemory.Between who, String question, long now) {
-        this.memory.remember(who, LOCAL, said(question, "Meow"), NOBODY, now);
+        this.memory.remember(who, LOCAL, this.memory.timesCleared(), said(question, "Meow"), NOBODY, now);
     }
 
     private List<String> questions(ChatMemory.Between who, ChatMemory.Setting setting, long now) {
@@ -46,7 +46,7 @@ class ChatMemoryTest {
     void tooMuchTextDropsWholeOldExchanges() {
         String longest = "q".repeat(256);
         for (int i = 1; i <= 3; i++) {
-            this.memory.remember(ALEX_BORYA, LOCAL, said(i + longest.substring(1), "a".repeat(340)), NOBODY, START);
+            this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said(i + longest.substring(1), "a".repeat(340)), NOBODY, START);
         }
         List<Llm.Exchange> earlier = this.memory.earlier(ALEX_BORYA, LOCAL, NOBODY, START);
         assertEquals(2, earlier.size());
@@ -56,13 +56,13 @@ class ChatMemoryTest {
 
     @Test
     void theLongestAnswerAlwaysFits() {
-        this.memory.remember(ALEX_BORYA, LOCAL, said("q".repeat(256), "a".repeat(361)), NOBODY, START);
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("q".repeat(256), "a".repeat(361)), NOBODY, START);
         assertEquals(1, this.memory.earlier(ALEX_BORYA, LOCAL, NOBODY, START).size());
     }
 
     @Test
     void anExchangeOverTheLimitIsLeftOut() {
-        this.memory.remember(ALEX_BORYA, LOCAL, said("Hi", "a".repeat(ChatMemory.MOST_CHARACTERS)), NOBODY, START);
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("Hi", "a".repeat(ChatMemory.MOST_CHARACTERS)), NOBODY, START);
         assertEquals(List.of(), questions(ALEX_BORYA, LOCAL, START));
     }
 
@@ -80,7 +80,7 @@ class ChatMemoryTest {
         remember(ALEX_BORYA, "Answered", START);
         // Asked, then a failure or an empty answer: the next question sees only what was answered.
         questions(ALEX_BORYA, LOCAL, START);
-        this.memory.remember(ALEX_BORYA, LOCAL, said("Not answered", " "), NOBODY, START);
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("Not answered", " "), NOBODY, START);
         assertEquals(List.of("Answered"), questions(ALEX_BORYA, LOCAL, START));
     }
 
@@ -132,7 +132,7 @@ class ChatMemoryTest {
     void anAnswerInAnotherSettingReplacesTheOldTalk() {
         ChatMemory.Setting russian = new ChatMemory.Setting("http://localhost", "friend", "ru_ru");
         remember(ALEX_BORYA, "Before", START);
-        this.memory.remember(ALEX_BORYA, russian, said("После", "Мяу"), NOBODY, START);
+        this.memory.remember(ALEX_BORYA, russian, this.memory.timesCleared(), said("После", "Мяу"), NOBODY, START);
         assertEquals(List.of("После"), questions(ALEX_BORYA, russian, START));
     }
 
@@ -144,8 +144,18 @@ class ChatMemoryTest {
     }
 
     @Test
+    void anAnswerFromBeforeSwitchingOffIsNotStored() {
+        int clearedWhenAsked = this.memory.timesCleared();
+        this.memory.forgetAll();
+        this.memory.remember(ALEX_BORYA, LOCAL, clearedWhenAsked, said("Before", "Late"), NOBODY, START);
+        assertEquals(List.of(), questions(ALEX_BORYA, LOCAL, START));
+        remember(ALEX_BORYA, "After", START);
+        assertEquals(List.of("After"), questions(ALEX_BORYA, LOCAL, START));
+    }
+
+    @Test
     void namesAreCutWhenStoredAndWhenSent() {
-        this.memory.remember(ALEX_BORYA, LOCAL, said("Is MARKED_One with MARKED_Two?", "marked_one hides"),
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("Is MARKED_One with MARKED_Two?", "marked_one hides"),
             List.of("MARKED_One"), START);
         assertEquals(List.of(said("Is … with MARKED_Two?", "… hides")),
             this.memory.earlier(ALEX_BORYA, LOCAL, NOBODY, START));

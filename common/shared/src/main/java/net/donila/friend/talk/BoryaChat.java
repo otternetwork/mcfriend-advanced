@@ -65,6 +65,7 @@ public final class BoryaChat {
     }
 
     private static void request(MinecraftServer server, ServerPlayer from, String question) {
+        int cleared = MEMORY.timesCleared();
         Settings settings = Settings.get();
         double range = Math.min(24.0, settings.hearingRange);
         if (!settings.enabled || !(range > 0) || server.getPlayerList().getPlayer(from.getUUID()) != from) return;
@@ -115,7 +116,8 @@ public final class BoryaChat {
                 }
                 borya.bubble().say2(text, "спокойно", BoryaChat.class);
                 Platform.get().sendToPlayer(from, new ChatReply(borya.getName().getString(), text));
-                MEMORY.remember(between, setting, new Llm.Exchange(asked, text), playerNames(server), System.nanoTime());
+                MEMORY.remember(between, setting, cleared, new Llm.Exchange(asked, text), playerNames(server),
+                    System.nanoTime());
             }));
     }
 

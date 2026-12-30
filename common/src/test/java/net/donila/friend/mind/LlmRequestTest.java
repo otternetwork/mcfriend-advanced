@@ -50,7 +50,7 @@ class LlmRequestTest {
         var who = new ChatMemory.Between(new UUID(1L, 1L), new UUID(2L, 2L));
         var setting = new ChatMemory.Setting("http://localhost", "friend", "en_us");
         List<String> names = List.of("MARKED_Asker", "MARKED_Other");
-        memory.remember(who, setting, new Llm.Exchange("I'm MARKED_Asker, where is marked_other?",
+        memory.remember(who, setting, memory.timesCleared(), new Llm.Exchange("I'm MARKED_Asker, where is marked_other?",
             "MARKED_Other sleeps, MARKED_Asker."), names, 0L);
         String messages = messages("http://localhost", memory.earlier(who, setting, names, 1L), "And now?").toString();
         assertFalse(messages.toLowerCase().contains("marked"), messages);
