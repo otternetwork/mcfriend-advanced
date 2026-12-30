@@ -676,7 +676,9 @@ public final class Sleep implements Task {
                             }
                         }
 
-                        if (this.byBed(who)) {
+                        if (this.byBed(who) && this.goesUnderRoof(who, world3)) {
+                            this.went++;
+                        } else if (this.byBed(who)) {
                             if (this.go2(who)) {
                                 who.stop();
                             }
@@ -773,6 +775,16 @@ public final class Sleep implements Task {
                 }
             }
         }
+    }
+
+    // Ждать ночи встаёт под крышей кровати, а не за шаг до неё: с мокрого места его тут же угнало бы в дом. Пока ноги идут.
+    private boolean goesUnderRoof(BoryaEntity who, ServerLevel world3) {
+        return !timeToLieDown(world3, who)
+            && who.weather().outsideRain()
+            && !Hide.dry(who)
+            && !BoryaBed.underRain(world3, this.bed)
+            && this.went < this.goTick
+            && this.go2(who);
     }
 
     // Дойдя, он сам встаёт у края LIE_DOWN и ждёт, пока договорит, а ноги ещё скользят: отъехав на волос, он считал бы,

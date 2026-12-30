@@ -94,7 +94,11 @@ public final class Hide implements Task {
                 boolean notThere = hid2 == null || Math.sqrt(hid2.distSqr(m.where())) > 1.5;
                 // Сухой у своей кровати, где ждёт ночи, домой не бежит: иначе ходил бы между домом и кроватью весь день.
                 boolean waitsAtBed = Sleep.waitNearby(who);
-                return !dry(who) || home && !waitsAtBed && (notThere || Math.sqrt(who.blockPosition().distSqr(m.where())) > 4.5);
+                // Так же и сухой у огня: клетка укрытия бывает у другой, погасшей печки.
+                boolean warmsUp = who.warmSpot().active(who);
+                return !dry(who)
+                    || home && !waitsAtBed && !warmsUp
+                        && (notThere || Math.sqrt(who.blockPosition().distSqr(m.where())) > 4.5);
             } else {
                 return false;
             }

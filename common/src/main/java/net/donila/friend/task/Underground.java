@@ -610,6 +610,7 @@ public final class Underground {
     static boolean ore2(ItemStack s) {
         return !s.is(Items.COAL)
                 && !s.is(Items.RAW_IRON)
+                && !s.is(Items.RAW_COPPER)
                 && !s.is(Items.RAW_GOLD)
                 && !s.is(Items.REDSTONE)
                 && !s.is(Items.LAPIS_LAZULI)

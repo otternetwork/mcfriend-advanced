@@ -14,8 +14,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.donila.friend.McFriend;
+import net.donila.friend.box.Box;
 import net.donila.friend.diary.Where;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.BoryaSack;
 import net.donila.friend.entity.WalkerEntity;
 import net.donila.friend.home.HomeMemory;
 import net.donila.friend.home.Placed;
@@ -40,6 +42,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -105,6 +108,10 @@ public final class HimselfIntoMine implements Task {
     private int minesWas;
     public static volatile boolean withoutMinesOnPrepWall;
     private static final int MINES_NOT_LONG = 4800;
+    /** Больше из блока руды не выпадает: лазурит - до 9, с удачей вдвое. */
+    static final int MOST_DROPS = 18;
+    private BlockPos dropsFrom;
+    private List<ItemStack> drops = List.of();
     private BlockPos beat2;
     private double made;
     private int swing;
@@ -2221,7 +2228,7 @@ public final class HimselfIntoMine implements Task {
             }
         }
 
-        if (packedFull(who)) {
+        if (Excess.packed(who) && this.packedFull(who, world3, veinBlock(world3, toward.oreVein))) {
             p.throwName = "мешок полон";
             this.endedMines(who, world3, p, "мешок полон");
             return true;
@@ -2413,9 +2420,9 @@ public final class HimselfIntoMine implements Task {
     }
 
     // Мешок забит: выкидывает самое дешёвое (руду, находки и факелы похода - нет, Excess.tossed) и пишет что. true -
-    // выкинуть нечего, мешок полон.
-    private static boolean packedFull(BoryaEntity who) {
-        if (!Excess.packed(who)) {
+    // выкинуть нечего, мешок полон. Пустых клеток нет, но выпавшее из руды b ляжет в начатую стопку - ещё не полон.
+    private boolean packedFull(BoryaEntity who, ServerLevel world3, BlockPos b) {
+        if (!Excess.packed(who) || this.dropFits(who, world3, b)) {
             return false;
         }
 
@@ -2427,6 +2434,47 @@ public final class HimselfIntoMine implements Task {
         McFriend.LOGGER
             .info("Боря: своя шахта — мешок забит, выкинул {} ×{}", threw.getHoverName().getString(), threw.getCount());
         return false;
+    }
+
+    // Ляжет ли в мешок всё, что выпадет из b. Выпавшее (как в Pickaxe.harvest, без инструмента) считается раз на блок,
+    // место - каждый раз. b == null - жила кончилась, он добирает выпавшее: смотрит по последнему блоку.
+    private boolean dropFits(BoryaEntity who, ServerLevel world3, BlockPos b) {
+        // При лишнем в закрытых клетках он с земли не подбирает (WalkerEntity.pickUp).
+        if (!(who.bag() instanceof BoryaSack sack) || sack.hasOverflow()) {
+            return false;
+        }
+
+        if (b != null && !b.equals(this.dropsFrom)) {
+            this.dropsFrom = b.immutable();
+            this.drops = Block.getDrops(world3.getBlockState(b), world3, b, null, who, ItemStack.EMPTY);
+        }
+
+        return allFit(sack, this.drops);
+    }
+
+    /** Есть ли место под каждую вещь из drops. Сколько выпадет - случайно, поэтому место нужно под MOST_DROPS штук. */
+    static boolean allFit(Container bag, List<ItemStack> drops) {
+        for (ItemStack drop : drops) {
+            int most = Math.min(MOST_DROPS, drop.getMaxStackSize());
+            if (Box.room(bag, drop.copyWithCount(most)) < most) {
+                return false;
+            }
+        }
+
+        return !drops.isEmpty();
+    }
+
+    // Блок жилы, которую он копает (выпадает из них одно и то же); null - жилы нет или она кончилась.
+    private static BlockPos veinBlock(ServerLevel world3, Pickaxe.Vein oreVein) {
+        if (oreVein != null) {
+            for (BlockPos b : oreVein.block2) {
+                if (world3.isLoaded(b) && Pickaxe.oreWhether(world3, b, oreVein.which)) {
+                    return b;
+                }
+            }
+        }
+
+        return null;
     }
 
     static void inTallyTrip(BoryaEntity who, BlockPos b, Underground.Ore which) {
@@ -2458,7 +2506,7 @@ public final class HimselfIntoMine implements Task {
         ItemStack pickaxe = who.getMainHandItem();
         if (!pickaxe.isCorrectToolForDrops(s)) {
             this.beat2 = null;
-        } else if (this.made == 0.0 && packedFull(who)) {
+        } else if (this.made == 0.0 && this.packedFull(who, world3, b)) {
             p.throwName = "мешок полон";
         } else if (this.hit(who, world3, b, s)) {
             Map<Item, Integer> was = Pickaxe.oreByHim(who);
@@ -2531,7 +2579,9 @@ public final class HimselfIntoMine implements Task {
 
             // Модовая руда копается как камень, но выпавшее не пропадает: подбирает и считает своей рудой, как в beat()
             boolean moddedOre = ModdedRock.ore(s);
-            boolean take2 = moddedOre ? !Excess.packed(who) : blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
+            boolean take2 = moddedOre
+                ? !Excess.packed(who) || this.dropFits(who, world3, where)
+                : blockForBuilding(s) && Burrow.block(who) < 128 && !Excess.packed(who);
             Map<Item, Integer> was = moddedOre ? Pickaxe.oreByHim(who) : Map.of();
             world3.destroyBlock(where, take2 || moddedOre, who);
             if (take2) {

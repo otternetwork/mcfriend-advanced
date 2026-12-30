@@ -97,6 +97,10 @@ public final class Lines {
     public static final ResourceLocation MUSIC = McFriend.id("music");
     public static final ResourceLocation MUSIC_CREEPY = McFriend.id("music_creepy");
     public static final ResourceLocation MUSIC_SPECIAL = McFriend.id("music_special");
+    public static final ResourceLocation WARM_FURNACE = McFriend.id("warm_furnace");
+    public static final ResourceLocation WARM_CAMPFIRE = McFriend.id("warm_campfire");
+    public static final ResourceLocation WARM_WAKE = McFriend.id("warm_wake");
+    public static final ResourceLocation WARM_OUT = McFriend.id("warm_out");
     public static final ResourceLocation POTION_HEAL = McFriend.id("potion_heal");
     public static final ResourceLocation POTION_HARM = McFriend.id("potion_harm");
     public static final ResourceLocation POTION_POISON = McFriend.id("potion_poison");
@@ -968,6 +972,10 @@ public final class Lines {
         MUSIC,
         MUSIC_CREEPY,
         MUSIC_SPECIAL,
+        WARM_FURNACE,
+        WARM_CAMPFIRE,
+        WARM_WAKE,
+        WARM_OUT,
         POTION_HEAL,
         POTION_HARM,
         POTION_POISON,
