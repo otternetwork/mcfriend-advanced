@@ -46,7 +46,8 @@ class ChatMemoryTest {
     void tooMuchTextDropsWholeOldExchanges() {
         String longest = "q".repeat(256);
         for (int i = 1; i <= 3; i++) {
-            this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said(i + longest.substring(1), "a".repeat(340)), NOBODY, START);
+            this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(),
+                said(i + longest.substring(1), "a".repeat(340)), NOBODY, START);
         }
         List<Llm.Exchange> earlier = this.memory.earlier(ALEX_BORYA, LOCAL, NOBODY, START);
         assertEquals(2, earlier.size());
@@ -56,13 +57,15 @@ class ChatMemoryTest {
 
     @Test
     void theLongestAnswerAlwaysFits() {
-        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("q".repeat(256), "a".repeat(361)), NOBODY, START);
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(),
+            said("q".repeat(256), "a".repeat(361)), NOBODY, START);
         assertEquals(1, this.memory.earlier(ALEX_BORYA, LOCAL, NOBODY, START).size());
     }
 
     @Test
     void anExchangeOverTheLimitIsLeftOut() {
-        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("Hi", "a".repeat(ChatMemory.MOST_CHARACTERS)), NOBODY, START);
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(),
+            said("Hi", "a".repeat(ChatMemory.MOST_CHARACTERS)), NOBODY, START);
         assertEquals(List.of(), questions(ALEX_BORYA, LOCAL, START));
     }
 
@@ -155,7 +158,8 @@ class ChatMemoryTest {
 
     @Test
     void namesAreCutWhenStoredAndWhenSent() {
-        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(), said("Is MARKED_One with MARKED_Two?", "marked_one hides"),
+        this.memory.remember(ALEX_BORYA, LOCAL, this.memory.timesCleared(),
+            said("Is MARKED_One with MARKED_Two?", "marked_one hides"),
             List.of("MARKED_One"), START);
         assertEquals(List.of(said("Is … with MARKED_Two?", "… hides")),
             this.memory.earlier(ALEX_BORYA, LOCAL, NOBODY, START));
