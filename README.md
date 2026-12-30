@@ -81,17 +81,23 @@ marked *(1.20.1 only)*.
 - **Orders:** craft orders from an order window (he plans crafting and smelting, gathers missing materials and brings
   the result), mining orders by a sample block, "Руби тут" to chop where you point. Anyone can cancel an order.
   Materials come from chests and from modded storage at home (drawers, placed backpacks, Sophisticated Storage,
-  Occultism), and what is left over goes back there.
-  A queue of up to 6 orders that he works through one by one; anyone can add, reorder or remove them, and the queue
-  survives a restart. Orders also use a stonecutter, smithing table or blast furnace that stands near home, and what
-  he makes goes into his bag, never into his tool slots. If an order ends only partly done, he says so and how much
-  he made. Ordered items already in his bag count, and he waits for his own ingots in the furnace instead of mining more.
+  Occultism), and what is left over goes back there. A queue of up to 6 orders that he works through one by one;
+  anyone can add, reorder or remove them, and the queue survives a restart. Orders also use a stonecutter, smithing
+  table or blast furnace that stands near home, and what he makes goes into his bag, never into his tool slots. If an
+  order ends only partly done, he says so and how much he made. If you are more than 64 blocks away when he is
+  done, he puts the things into a home chest and says in chat what is there, as long as you are in his dimension.
+  Ordered items already in his bag count, and he waits for his own ingots in the furnace instead of mining more.
 - **Supplies:** he counts food, wood, stone, coal and ingots in his bag and home chests (also inside Sophisticated
   Backpacks, placed backpacks, drawers and Occultism storage at home) and asks for more when something drops below
   its minimum; `/borya supplies` shows and sets the minimums for everyone.
 - **Food:** fishing at open water (new skill, plus Rich catch) and cooking raw meat and fish in a free furnace or
   smoker near home. For himself he hunts only until he has eaten enough or carries enough food.
-- **Sleep:** he carries his bed out of the rain, also when it starts after he fell asleep.
+- **Sleep:** he carries his bed out of the rain, also when it starts after he fell asleep, and walks through the rain
+  to a bed that stands dry in another building.
+- **A cat in the warmth:** in the evening, or once per spell of rain or snow, he sits down by a burning furnace or
+  campfire at home when a player is near (while it rains only if he is already dry indoors), dozes with half-closed
+  eyes for a few minutes and sometimes says something about it. A call, an order or an enemy gets him up at once. He
+  lights no fire and burns no fuel for this.
 - **Home:** repairs after explosions (the destroyed blocks, with dirt where grass or a path was, after a player
   agrees; the crater first, then the floor and the walls from the bottom up; he skips what he can't reach or place
   and says so at the end, and he stops to eat when hungry; from the home chests he takes only as many blocks as the
@@ -105,13 +111,15 @@ marked *(1.20.1 only)*.
 - **Storage:** paw marks on "his" chests as a priority hint, sorting by what a chest already holds, things go back to
   where he took them, and a hungry Borya takes a little food from other home chests.
 - **Mining:** finds (enchanted books, golden apples), a one-line report after an asked-for trip or wood order, picking
-  up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips.
-  His own mining trips have a goal ("For diamonds", "Coal and iron"): only the goal's ores count toward the trip
-  target, while he still mines every ore he sees and brings it home as extra; a trip ends after 20 minutes, 1500
-  blocks dug or a long stretch without the goal ore, and he says why; the wheel and the H window show the trip's
-  stage; any player can end a trip with "End the trip", also while he is still preparing. When the lowest floor of
-  his mine is used up, he goes on with the next one above it. "Coal and iron" needs a
-  stone pickaxe or better (greyed in the wheel, and he won't set off without one).
+  up drops after the work; up to 32 torches placed a bit less often and torch preparation for postponed trips. His own
+  mining trips have a goal ("For diamonds", "Coal and iron"): only the goal's ores count toward the trip target, while
+  he still mines every ore he sees and brings it home as extra; he goes on as long as the ore fits into his bag, also
+  onto a started stack, and throws no gold, iron, raw copper, diamonds, emeralds, lapis, enchanted books or Curios
+  rings, necklaces and charms out of a full bag (item tag `mcfriend:never_toss`, a datapack can add more); a trip ends
+  after 20 minutes, 1500 blocks dug or a long stretch without the goal ore, and he says why; the wheel and the H window
+  show the trip's stage; any player can end a trip with "End the trip", also while he is still preparing. When the
+  lowest floor of his mine is used up, he goes on with the next one above it. "Coal and iron" needs a stone pickaxe or
+  better (greyed in the wheel, and he won't set off without one).
 - **Skills and fighting:** a second page in the Borya branch (thick fur, generous, fishing, rich catch, go to this
   block, sleep guard - he fights the monsters that keep you from sleeping, needs the Combat skill), crossbow and
   accuracy, modest growth from activity. The combat branch has 17 levels, enough points for all its 17 skills. The
@@ -146,6 +154,10 @@ marked *(1.20.1 only)*.
   coordinates. This is on by default and asks a model on the same computer (Ollama); the text goes elsewhere only if
   you choose another address or service, such as OpenAI or OpenRouter. On a server the server's settings and model are
   used.
+- **Bug reports:** `/borya report` (with your words after it, if you like) or "Report a bug" in his settings opens
+  this repository's bug form already filled in: your text, the versions, how Borya is and which of the mods he knows
+  are installed. No player names, coordinates, worlds or server addresses are added. GitHub sees the form as soon as
+  it opens; nothing is published until you press Submit. You need a GitHub account for it.
 - **Settings:** a "Light graphics" option for weak PCs; "Read lines aloud" (Appearance page, off by default) reads
   his new lines with the computer's own voice (on Windows the system voice from the Speech settings; a voice for
   your language must be installed there). On the Behavior page, "AI chat replies" sets how close you must be for him to
@@ -196,7 +208,8 @@ on the loaders where the mod exists; exceptions are marked below.
   (never an empty or armed one, never the last seat a player nearby may want); he gets off only when it has landed
   and stopped, onto solid ground; toggle `immersiveAircraft` (not on Forge 1.21.1).
 - **Curios:** he has ring, necklace and charm slots and wears a curio you give him; the wheel item «Сними украшения»
-  gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1.
+  gets it back. On Fabric 1.21.1 the same goes through Accessories; not on Forge 1.21.1. When a world from 1.20.1 is
+  opened with 1.21.1, the jewelry he wore is in his bag; give it to him again.
 - **Map and tooltips:** his home is marked on the JourneyMap map; Jade shows what he is doing, his hunger and mood,
   and whether he is fainted, knocked out or asleep (no Jade on Forge 1.21.1). If the server turns on `xaero.homeWaypoint`, the wheel shares his home as a Xaero's
   Minimap waypoint you can add.
@@ -233,10 +246,11 @@ on the loaders where the mod exists; exceptions are marked below.
   Fabric 1.21.1 with RS 2).
 - **MineColonies:** he chops, digs, builds and farms on colony land only if the colony lets the player he does it for
   break and place blocks: whoever gave the order, and for his own work the owner of his home. That player may be far
-  away or offline. He says why he won't work there, still crosses such land on his way, and takes blocks for orders
-  from outside it; there he takes nothing from chests either, except at his own home. Colonists, guards and visitors
-  are friends; huts, racks and warehouses are not his storage, and he never breaks huts, construction tape or other
-  colony blocks (Forge 1.20.1, NeoForge 1.21.1).
+  away or offline. If the rights are taken away during a wood or mining order, the order ends. He says why he won't
+  work there, still crosses such land on his way, and takes blocks for orders from outside it; there he takes nothing
+  from chests either, except at his own home. Colonists, guards and visitors are friends; huts, racks and warehouses
+  are not his storage, and he never breaks huts, construction tape or other colony blocks (Forge 1.20.1, NeoForge
+  1.21.1).
 - **Friends & Foes:** he goes for the real Illusioner and doesn't mistake the copies for an army; when your tame Glare
   grumbles at a dark corner of his home, he offers to put a torch there ("House check" skill). He has a line for each new
   creature, leaves Maulers unfed, breeds Penguins and Crabs only when asked, steps around crab eggs, and counts the
@@ -368,13 +382,13 @@ Kenshelent's changes (from the Kenshelent fork):
 
 ## Languages
 
-The interface and Borya's lines follow the player's language: Russian (`ru_*`) gets Russian, English
-(`en_us`, `en_gb` and other `en_*`) gets English. The code is ready for other languages: a translation is looked up by the language code
-(`fr_fr` → `fr`, `pt_br` → `pt`…), and whatever it lacks is shown in English, then in Russian.
-On a server and in network play every player has their own language: the same Borya talks to each player in their own language.
-Details and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian).
-The English translation was made by **Serj-Kir** in [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
-English is available on all builds: 1.21.1 and 1.20.1.
+The interface and Borya's lines follow the player's language: English, Russian, German, French, Portuguese, Japanese
+and Chinese (simplified). A translation is looked up by the language code (`fr_fr` → `fr`, `pt_br` → `pt`…), and
+whatever it lacks is shown in English, then in Russian; other languages can be added the same way. On a server and in
+network play every player has their own language: the same Borya talks to each player in their own language. Details
+and how to add texts are in [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод) (in Russian). The
+English translation is based on the one by **Serj-Kir** in
+[mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake). All languages are in all builds, 1.21.1 and 1.20.1.
 
 ## How the repository is organized
 
@@ -487,7 +501,8 @@ is not touched without need.
 
 Bugs and suggestions for Borya Packmate go to
 [this fork's Issues](https://github.com/otternetwork/mcfriend-advanced/issues): there are forms in English and
-Russian. Problems with Sollarix's own builds, 1.16.5 included, go to
+Russian, and `/borya report` in the game opens the bug form with the versions, the mods he knows and Borya's state
+already filled in. Problems with Sollarix's own builds, 1.16.5 included, go to
 [Sollarix's Issues](https://github.com/Sollarix-Software/mcfriend-advanced/issues). Please report a vulnerability
 privately, see [`.github/SECURITY.md`](.github/SECURITY.md).
 How to cut a release and maintain the repository — [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
