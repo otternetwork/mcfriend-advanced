@@ -2158,14 +2158,15 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         }
     }
 
+    // Без кровати ванильный ответ - null, а у Forge и NeoForge - UP: из-за него он на них всегда лежал головой на запад
+    // и на полтора блока дальше места, где для него искали свободное место.
     public Direction getBedOrientation() {
-        Direction bed = super.getBedOrientation();
-        if (bed == null && this.hasPose(Pose.SLEEPING) && !this.getSleepingPos().isPresent()) {
+        if (this.hasPose(Pose.SLEEPING) && this.getSleepingPos().isEmpty()) {
             int whereTo = (Integer)this.entityData.get(LIE);
             return whereTo >= 0 ? Direction.from2DDataValue(whereTo) : null;
-        } else {
-            return bed;
         }
+
+        return super.getBedOrientation();
     }
 
     private Direction lieDownWhereTo() {
