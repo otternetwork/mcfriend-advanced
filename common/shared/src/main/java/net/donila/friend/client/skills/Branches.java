@@ -181,7 +181,7 @@ final class Branches {
         node.add(new Branches.Node(BoryaSkills.BAG_III, 3, 4, Branches.Kind.MAY, new ItemStack(Items.BARREL), -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING, "Мешок III", "Уровень III — 27 обычных ячеек вместо 18."));
         node.add(new Branches.Node(BoryaSkills.BUILD_UNLOCK, 1, 5, Branches.Kind.MAY, new ItemStack(Items.BRICK),
             -1.0F, -2.0F, -11.0F, 13.0F, List.of(), true, Branches.Sign.NOTHING,
-            "Строительство", "Открывает ветку строительства. Боря чинит разрывы в заборах дома до 2 блоков."));
+            "Строительство", "Открывает ветку строительства. Боря чинит дом после взрыва и разрывы в заборах до 2 блоков."));
 
         BORYA = new Branches.Branch(
             "borya",

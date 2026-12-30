@@ -16,6 +16,8 @@ import net.donila.friend.box.Storage;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeMemory;
+import net.donila.friend.skills.BoryaSkills;
+import net.donila.friend.wheel.WheelShow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -72,8 +74,13 @@ public final class HomeRepair implements Task {
     static final int CRATER_DEPTH = 4;
     /** Ground just outside the walls that also goes into the job (a blast hole in front of the doorway). */
     static final int GROUND_MARGIN = 3;
-    /** How long the player can answer the offer (a minute: long enough to read the chat line and walk up). */
-    static final long OFFER_DURATION = 20 * 60L;
+    /** The buttons in his wheel while an offer is open. */
+    private static final String REPAIR_YES = "ремонт_да";
+    private static final String REPAIR_NO = "ремонт_нет";
+    /** How long the player can answer the offer: after a fight a minute was too short to read it and open the wheel. */
+    static final long OFFER_DURATION = 20 * 180L;
+    /** Without the skill he names it after a blast, at most once in a game day. */
+    static final long SKILL_HINT_REPEAT = 24000L;
     static final long RETRY_DELAY = 20 * 30L;
     static final long OFFER_REPEAT = 20 * 120L;
     private static final ResourceLocation REPAIR_OFFER = McFriend.id("repair_offer");
@@ -110,6 +117,7 @@ public final class HomeRepair implements Task {
     private long reviewUntil;
     private long pendingUntil;
     private long nextOffer;
+    private long nextSkillHint;
     private long nextPlacement;
     private long nextChestSearch;
     /** The "waiting for material, no chest to take it from" log line went out for this job. */
@@ -128,6 +136,9 @@ public final class HomeRepair implements Task {
         long now = world.getGameTime();
         HomeMemory.Home home = who.home().home();
         if (accepted && !paused) return;
+        boolean skill = ci || BoryaSkills.learned(BoryaSkills.BUILD_UNLOCK);
+        // A world from before the skill was needed: only the open offer goes, an accepted or paused job is finished.
+        if (offered && !paused && !skill) withdrawOffer(now, 0L);
         if (offered || paused) {
             ServerPlayer player = requester(world);
             if (paused && !eligible(who, player) && HouseholdChests.playerNearby(who, 12) instanceof ServerPlayer other
@@ -158,7 +169,7 @@ public final class HomeRepair implements Task {
         // bed outside or with the player far off, it used to be forgotten before anyone could answer.
         Player nearby = HouseholdChests.playerNearby(who, 12);
         boolean together = nearHome(home, who.position()) && nearby instanceof ServerPlayer near && eligible(who, near);
-        if (!together) pendingUntil += 10;
+        if (!together && skill) pendingUntil += 10;
         if (now < nextOffer) return;
         if (!ci && now >= pendingUntil) {
             McFriend.LOGGER.info("Боря: ремонт — никто не пришёл, забыл повреждение, блоков {}", remaining());
@@ -167,21 +178,53 @@ public final class HomeRepair implements Task {
         }
         if (!together) return;
         ServerPlayer player = (ServerPlayer) nearby;
+        if (!skill) {
+            // The damage stays remembered for PENDING_DURATION: the skill bought meanwhile still helps.
+            if (now >= nextSkillHint) {
+                nextSkillHint = now + SKILL_HINT_REPEAT;
+                McFriend.LOGGER.info("Боря: ремонт — нет навыка «Строительство», не предлагаю, блоков {}", remaining());
+                player.displayClientMessage(
+                    Component.translatable("mcfriend.repair.skill", Component.keybind("key.mcfriend.skills")), false);
+            }
+            return;
+        }
         // The phrase keeps the default pause of Said.term (30 min), much longer than OFFER_REPEAT: on that pause the
         // offer goes on without it, the chat line and the marks carry it. Silent for another reason (angry, no
         // line) - he asks later, as before.
         if (!who.answer2(REPAIR_OFFER, player) && who.said().may(REPAIR_OFFER, now)) return;
         beginOffer(player.getUUID(), now);
         McFriend.LOGGER.info("Боря: ремонт — предлагаю {}, блоков {}", player.getGameProfile().getName(), remaining());
-        player.displayClientMessage(Component.translatable("mcfriend.repair.offer", remaining()), false);
+        player.displayClientMessage(Component.translatable(
+            "mcfriend.repair.offer", remaining(), Component.keybind("key.mcfriend.wheel")), false);
+    }
+
+    /** Only while an offer is open, and only for a player whose right-click would answer it. */
+    public void wheel(BoryaEntity who, Player player, List<WheelShow.Answer> answers) {
+        if (!offered || paused || !nearby(who, player)) return;
+        answers.add(new WheelShow.Answer(REPAIR_YES, "Починить", true, ""));
+        answers.add(new WheelShow.Answer(REPAIR_NO, "Не надо", true, ""));
+    }
+
+    public static boolean isChoice(String id) {
+        return REPAIR_YES.equals(id) || REPAIR_NO.equals(id);
+    }
+
+    public boolean choice(BoryaEntity who, Player player, String id) {
+        McFriend.LOGGER.info("Боря: колесо — ремонт: «{}»", REPAIR_NO.equals(id) ? "Не надо" : "Починить");
+        return answer(who, player, REPAIR_NO.equals(id));
+    }
+
+    /** Right-click with an empty hand; sneaking means no. */
+    public boolean interact(BoryaEntity who, Player player) {
+        return answer(who, player, player.isShiftKeyDown());
     }
 
     /** Borya is shared: any player next to him answers the offer, stops, resumes or cancels the job. */
-    public boolean interact(BoryaEntity who, Player player) {
+    private boolean answer(BoryaEntity who, Player player, boolean no) {
         if ((!offered && !paused && !accepted) || !nearby(who, player)) return false;
         ServerLevel world = (ServerLevel) who.level();
         long now = world.getGameTime();
-        if (player.isShiftKeyDown()) {
+        if (no) {
             if (accepted) {
                 paused = true;
                 accepted = false;
