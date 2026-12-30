@@ -35,6 +35,8 @@ public final class MineOrder {
     private int mined;
     /** Сколько добыто с последнего start, помнится и после cancel; в сохранение не идёт. */
     private int minedSinceStart;
+    /** Растёт с каждым start: отличает новый заказ от такого же прежнего; в сохранение не идёт. */
+    private int number;
     private UUID asker;
     private BlockPos center;
     private boolean waitingTool;
@@ -54,6 +56,7 @@ public final class MineOrder {
         this.want = want;
         this.mined = 0;
         this.minedSinceStart = 0;
+        this.number++;
         this.asker = asker;
         this.center = center.immutable();
         this.waitingTool = false;
@@ -114,6 +117,10 @@ public final class MineOrder {
 
     public int minedSinceStart() {
         return this.minedSinceStart;
+    }
+
+    public int number() {
+        return this.number;
     }
 
     public int left() {
