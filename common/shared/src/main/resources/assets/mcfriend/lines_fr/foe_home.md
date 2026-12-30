@@ -20,7 +20,7 @@
 17. Je suis poilu et dégoûtant ! [взгляд испуг] [зомби]
 18. Il fonce droit sur moi ! [взгляд испуг] [зомби]
 19. Zombie ! Zombie ! Zombie ! [взгляд испуг] [зомби]
-20. Lâche-moi la queue ! [взгляд злость] [зомби]
+20. Lâche-moi les pattes ! [взгляд злость] [зомби]
 21. Au secours, un zombie ! [взгляд испуг] [зомби]
 22. Surtout, mords pas ! [взгляд испуг] [зомби]
 23. Je suis plus rapide, je suis plus rapide ! [взгляд не испугался] [зомби]

@@ -3,7 +3,7 @@
 2. Ein fliegender Busch. Schlecht gelaunt. Wir werden Freunde. [остроликий]
 3. Ein Vogel. Kann nicht fliegen, riecht aber nach Fisch. Respekt. [пингвин]
 4. Den ganzen Tag am Wasser und voller Fisch. Der hat's gut. [пингвин]
-5. Läuft seitwärts und guckt auf meine Schnurrhaare. Gefällt mir nicht. [взгляд прищур] [краб]
+5. Läuft seitwärts und will mich in den Schwanz zwicken. Gefällt mir nicht. [взгляд прищур] [краб]
 6. Eine Krabbe. Sieht lecker aus. Die Scheren eher nicht. [краб]
 7. Nur Zähne. Den streicheln wir nicht. [взгляд прищур] [прожора]
 8. Ein Maul auf Beinen. Und ich dachte, ich fresse viel. [прожора]

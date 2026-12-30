@@ -3,7 +3,7 @@
 голос испуг
 1. [пауза 1] Un éclair ! Juste à côté de nous ! [близко]
 2. Aïe ! [пауза 1] Le ciel est fâché contre nous ?
-3. [пауза 1] Le tonnerre est si fort que j'ai le poil tout hérissé.
+3. [пауза 1] Le tonnerre est si fort que j'en ai la queue tout ébouriffée.
 4. [пауза 1] Attendons que ça passe sous un toit. [тебе] [не под крышей]
 5. [пауза 1] Un peu plus près et j'étais un chat grillé. [рядом]
 6. [пауза 1] Je déteste les orages. C'est mouillé et ça fait du bruit. [голос ворчит]

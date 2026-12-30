@@ -12,6 +12,6 @@
 11. Läufst du ihm auch hinterher? Dann sind wir wohl Kollegen. [ручной] [не сидит]
 12. Braver Junge! Brav! Okay, nicht so brav. Ich bin braver. [ручной]
 13. Sitzt, wartet, gehorcht. Könnte ich nie. [ручной] [сидит]
-14. Er wedelt. Warum? Ergibt keinen Sinn. [ручной]
+14. Wedelt mit dem Schwanz. Warum? Ergibt keinen Sinn. [ручной]
 15. So ein gehorsamer Junge. [ручной]
 16. Meinen Fisch teil ich nicht. Nicht mal mit dir. [ручной]

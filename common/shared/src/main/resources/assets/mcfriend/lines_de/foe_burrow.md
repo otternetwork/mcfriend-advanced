@@ -18,7 +18,7 @@
 15. Ich bin flauschig und schmecke furchtbar! [взгляд испуг] [зомби]
 16. Er kommt auf mich zu! [взгляд испуг] [зомби]
 17. Zombie! Zombie! Zombie! [взгляд испуг] [зомби]
-18. Weg von meinem Schwanz! [взгляд злость] [зомби]
+18. Lass mich in Ruhe! [взгляд злость] [зомби]
 19. Hilfe, ein Zombie! [взгляд испуг] [зомби]
 20. Bloß nicht beißen! [взгляд испуг] [зомби]
 21. Ich bin schneller, ich bin schneller! [взгляд не испугался] [зомби]

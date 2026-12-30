@@ -11,6 +11,6 @@
 9. [пауза 1] C'était juste. [взгляд настороженный]
 10. [пауза 1] Il m'a pas eu ! [взгляд прищур]
 11. [пауза 1] Oh, il est où le creeper ? Ah, laisse tomber. [взгляд вопрос]
-12. [пауза 1] Le poil est intact. Les moustaches aussi. [взгляд радость]
+12. [пауза 1] Le poil est intact. La queue est toujours là. [взгляд радость]
 13. [пауза 1] Et le creeper a disparu. [взгляд обычный]
 14. [пауза 1] Je me suis sauvé juste à temps ! [взгляд радость]

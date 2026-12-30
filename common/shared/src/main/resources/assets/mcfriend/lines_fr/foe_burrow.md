@@ -18,7 +18,7 @@
 15. Je suis poilu et j'ai un goût affreux ! [взгляд испуг] [зомби]
 16. Il vient vers moi ! [взгляд испуг] [зомби]
 17. Zombie ! Zombie ! Zombie ! [взгляд испуг] [зомби]
-18. Lâche-moi la queue ! [взгляд злость] [зомби]
+18. Lâche-moi les pattes ! [взгляд злость] [зомби]
 19. Au secours, un zombie ! [взгляд испуг] [зомби]
 20. Surtout, mords pas ! [взгляд испуг] [зомби]
 21. Je suis plus rapide, je suis plus rapide ! [взгляд не испугался] [зомби]

@@ -11,6 +11,6 @@
 9. [пауза 1] Das war knapp. [взгляд настороженный]
 10. [пауза 1] Hat mich nicht erwischt! [взгляд прищур]
 11. [пауза 1] Oh, wo ist der Creeper? Ach, egal. [взгляд вопрос]
-12. [пауза 1] Fell ist heil. Schnurrhaare sind noch dran. [взгляд радость]
+12. [пауза 1] Fell ist heil. Schwanz ist noch dran. [взгляд радость]
 13. [пауза 1] Und der Creeper ist weg. [взгляд обычный]
 14. [пауза 1] Gerade rechtzeitig weggerannt! [взгляд радость]
