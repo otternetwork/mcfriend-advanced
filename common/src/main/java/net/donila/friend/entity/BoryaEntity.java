@@ -72,6 +72,7 @@ import net.donila.friend.task.Fight;
 import net.donila.friend.task.Foe;
 import net.donila.friend.task.Gaze;
 import net.donila.friend.task.HeldWear;
+import net.donila.friend.task.Hide;
 import net.donila.friend.task.HomeIdle;
 import net.donila.friend.task.NothingToDo;
 import net.donila.friend.task.RainTalk;
@@ -894,10 +895,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     // Горящему дождь нужен: под крышей он иначе отказывался бы идти под него и горел дальше (GoesOut).
     // fleeing() - только от жара. Удирая от врага (runsAway), он тоже бежит под дождь: иначе край навеса держал его,
-    // как стена, и зомби забивал его на месте.
+    // как стена, и зомби забивал его на месте. Прячась от самого дождя (Hide), он тоже runsAway, но сухим и остаётся.
     private boolean keepsDry() {
+        boolean fromDanger = this.runsAway && !(this.tasks.current() instanceof Hide);
         return !this.level().isClientSide && this.level().isRaining() && !this.isPassenger() && !this.isOnFire()
-            && !this.fleeing() && !this.runsAway && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
+            && !this.fleeing() && !fromDanger && !this.getsOut() && !this.climbsOutOfOwnMine() && !this.guidingHome()
             && !this.underPrecipitation(this.blockPosition(), Weather.head(this)) && !this.goesForWetOwnBed();
     }
 
